@@ -1,0 +1,24 @@
+## Application Building Context
+
+This is a 2D top-down village mystery game where NPCs are driven by a language model instead of scripted behavior. Library versions move fast (Phaser, Vite, Zod, model servers). Check the installed version's docs in `node_modules/` or the official site before writing code against an API from memory. Heed deprecation notices.
+
+Read the following files in order before implementing or making any architectural decision:
+
+1. `context/project-overview.md` — product definition, goals, features, and scope
+2. `context/architecture-context.md` — system structure, boundaries, state model, and invariants
+3. `context/ui-context.md` — art direction, palette, typography, game view, and UI panel conventions
+4. `context/code-standards.md` — implementation rules and conventions
+5. `context/ai-workflow-rules.md` — development workflow, scoping rules, and delivery approach
+6. `context/progress-tracker.md` — current phase, completed work, open questions, and next steps
+
+Feature work is defined in `context/feature-specs/`. Specs are grouped into phase folders (`00-project-setup/`, `01-agent-skills/`, `02-world-model/`, …) and numbered globally (`001`, `002`, …). Implement them in number order, one spec at a time. `context/feature-specs/README.md` is the index.
+
+`context/feature-specs/future-ideas/` (specs `F01`, `F02`, …) holds ideas for later. They are not part of the build order. Do not implement them until they are moved into a numbered phase.
+
+Project skills live in `.claude/skills/` (index: `.claude/skills/README.md`). Specs titled "Skill: …" create them; each is placed right before the phase that first uses that tech.
+
+`Game Plan.md` in the repo root holds the original design notes. When it disagrees with the context files, the context files win.
+
+Update `context/progress-tracker.md` after each meaningful implementation change.
+
+If implementation changes the architecture, scope, or standards documented in the context files, update the relevant file before continuing.

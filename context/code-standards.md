@@ -1,0 +1,88 @@
+# Code Standards
+
+## General
+
+- Keep modules small and single-purpose.
+- Fix root causes — do not layer workarounds.
+- Do not mix unrelated concerns in one module, scene, or component.
+- Respect the system boundaries and import directions defined in `architecture-context.md`.
+
+## TypeScript
+
+- Strict mode is required throughout the project.
+- Avoid `any`; use explicit interfaces or narrowly scoped types. Use `unknown` for untrusted input and narrow it.
+- Validate unknown external input at system boundaries with Zod before trusting it: model output, worker messages, save files, env vars, Tiled map data.
+- Read environment variables only through `loadEnv()` in `src/shared/env.ts` (browser keys use the `VITE_` prefix).
+- Log through `createLogger(scope)` from `src/shared/logger.ts`; `console.*` is a lint error outside the logger and `tools/`.
+- Import across folders with the path aliases (`@shared/*`, `@sim/*`, …). Import boundaries are enforced by `eslint-plugin-boundaries` in `eslint.config.js`.
+- Use `interface` for object contracts; use discriminated unions for events, actions, and messages.
+- Prefer returning a `Result` over throwing for expected failures (rejected action, invalid model output).
+
+## Simulation (`src/sim`)
+
+- Pure functions over plain data. A function takes state and input and returns new state and events.
+- No `Math.random` — use the seeded RNG from `src/shared/rng.ts`, passed in explicitly.
+- No `Date.now` or timers — use the game clock.
+- No imports from `phaser`, `preact`, DOM globals, `src/brain`, or `src/minds`.
+- Every state change emits a typed event.
+- IDs are stable strings (`npc:mara`, `obj:relic`, `loc:river`), never array indexes. Build them with the helpers in `src/shared/ids.ts`; the name after the prefix is lowercase letters, digits, `_`, or `-`. Runtime IDs come from `nextId` counters, never UUIDs or timestamps.
+
+## Minds and Prompts (`src/minds`)
+
+- Each prompt is a pure builder function in `src/minds/prompts/` that returns `{ system, messages }` and exports a `PROMPT_VERSION` string.
+- Each model call has a Zod schema for its output, defined next to its prompt.
+- Player text is inserted only through the shared quoting helper, never concatenated into instructions.
+- Keep prompts short. Measure token counts; do not add context blocks without a reason in the spec.
+
+## Brain (`src/brain`)
+
+- All model calls go through `Brain.think`. No direct `fetch` to a model server anywhere else.
+- Adapters speak the OpenAI-compatible API unless the backend cannot.
+- Every call is cancellable via `AbortSignal` and has a timeout.
+
+## Game (`src/game`)
+
+- Scenes are thin: they compose systems (map, actors, bubbles, camera, input) from their own modules.
+- Never compute game rules in Phaser code. If it changes the world, it is a command to the sim.
+- Integer zoom and pixel-aligned positions only.
+
+## UI (`src/ui`)
+
+- Use tokens from `src/ui/styles/tokens.css` — no hardcoded colors.
+- Components render state and emit intents; no game logic in components.
+- Follow the radius and border rules in `ui-context.md`.
+
+## Testing
+
+- Every `src/sim` module ships with Vitest unit tests.
+- `src/minds` prompt builders have snapshot tests; model-dependent behavior is tested with the `mock` brain.
+- Do not call a real model in unit tests.
+- Harness runs (`npm run sim`) are the integration test for behavior quality.
+
+## Content (`src/content`)
+
+- Content files export typed data validated by the same Zod schemas the sim uses.
+- No logic in content files beyond simple composition.
+
+## File Organization
+
+- `src/shared/` — ids, rng, result, logger, env.
+- `src/sim/` — simulation state, actions, events, rules.
+- `src/content/` — game data.
+- `src/brain/` — model access.
+- `src/minds/` — prompts and model-driven NPC behavior.
+- `src/safety/`, `src/persistence/`, `src/bridge/`, `src/game/`, `src/ui/` — as named.
+- `tools/` — command-line tools.
+- Tests live next to the code as `*.test.ts`.
+- File names are kebab-case and named after the responsibility they contain, not the technology.
+
+## Scripts
+
+- `npm run dev` — Vite dev server
+- `npm run build` — production web build
+- `npm run typecheck` — `tsc --noEmit`
+- `npm run lint` — ESLint
+- `npm test` — Vitest (`npm run test:watch` for watch mode)
+- `npm run check` — typecheck, lint, and test in sequence
+- `npm run format` / `npm run format:check` — Prettier
+- `npm run sim -- [args]` — headless harness

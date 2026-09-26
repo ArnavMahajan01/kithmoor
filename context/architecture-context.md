@@ -1,0 +1,91 @@
+# Architecture Context
+
+## Stack
+
+| Layer               | Technology                                  | Role                                                                 |
+| ------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
+| Language            | TypeScript (strict)                         | All game, simulation, tooling, and server code                       |
+| Build               | Vite                                        | Dev server and web bundling; Phaser's official Vite template shape   |
+| Runtime (headless)  | Node.js (LTS) + `tsx`                       | Runs the simulation harness from the terminal                        |
+| Rendering           | Phaser 4                                    | Tilemaps, sprites, cameras, input, animation                         |
+| Maps                | Tiled (`.tmj` JSON export)                  | Village maps, collision, location zones, spawn points                |
+| UI overlay          | Preact + CSS custom properties               | HUD, dialogue, inventory, Mind Inspector, journal, menus             |
+| Validation          | Zod                                         | Every external boundary: model output, saves, env, worker messages   |
+| Model access        | OpenAI-compatible HTTP API                  | One client for Ollama, llama.cpp server, and cloud providers         |
+| Local model (dev)   | Ollama                                      | Structured JSON output via JSON schema                               |
+| Local model (ship)  | node-llama-cpp inside Electron               | Bundled model runtime for the Steam build                            |
+| Embeddings          | `nomic-embed-text` via Ollama (swappable)   | Memory relevance scoring                                             |
+| Persistence (web)   | IndexedDB                                   | Save slots                                                           |
+| Tests               | Vitest                                      | Unit tests for simulation, minds, brain, persistence                 |
+| Desktop (later)     | Electron + electron-builder + steamworks.js | Steam build                                                          |
+| Cloud proxy (later) | Node + Hono                                 | Hides provider keys, rate limits, meters usage                       |
+| Mobile (later)      | Capacitor                                   | Wraps the web build                                                  |
+
+## System Boundaries
+
+- `src/shared` — Dependency-free helpers: ids, seeded RNG, result type, logger, env parsing.
+- `src/sim` — The world simulation: clock, locations, objects, actors, actions, events, memory records, knowledge, conversations, mystery rules, director. Pure and deterministic. No Phaser, no DOM, no network, no model calls, no `Math.random`, no wall-clock time.
+- `src/content` — Data only: locations, objects, property vocabulary entries, villager profiles, mystery seeds. New content is added here, not in code.
+- `src/brain` — Model access: the `Brain` interface, the OpenAI-compatible client, adapters (Ollama, mock, replay, cloud, llama.cpp, WebLLM), the priority queue, call logging, embeddings.
+- `src/minds` — The bridge between sim and brain: prompt builders, decision/referee/reflection/importance/conversation/claim-extraction calls, memory retrieval, and the mind loop that reads perception from `sim`, calls `brain`, and submits validated commands back to `sim`.
+- `src/safety` — Input and output filters, moderation adapter, report capture.
+- `src/persistence` — Save schema, serialization, migrations, IndexedDB store.
+- `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`.
+- `src/game` — Phaser scenes, map loading, sprites, pathfinding on tiles, bubbles, camera, input. Reads sim snapshots; sends player commands.
+- `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
+- `tools/sim-cli` — Headless harness: runs the sim in Node, prints transcripts, writes run logs, reports metrics.
+- `assets` — Maps, tilesets, sprites, fonts, audio. `assets/third-party` holds unmodified asset packs.
+- `server` — Cloud model proxy (later phase).
+- `desktop` — Electron shell and local model sidecar (later phase).
+
+Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brain`; `bridge` wraps `sim`/`minds`/`brain`; `game` and `ui` talk to the simulation only through `bridge`. `tools/sim-cli` may import `sim`, `minds`, `brain`, `content`, `shared`.
+
+## State Model
+
+- **World state** (`src/sim`): the single source of truth for time, positions, objects, properties, inventories, NPC runtime state, memory records, relationships, knowledge, conversations, and mystery progress. Plain serializable data.
+- **Events**: every change in the world produces a typed event in the event log. Perception, memory, transcripts, and rendering are all derived from events.
+- **Render state** (`src/game`): sprites, tweens, and bubbles. Derived from sim snapshots and events; never authoritative.
+- **UI state** (`src/ui`): panel open/closed, input drafts, selection. Never holds game truth.
+- **Saves**: a versioned, Zod-validated serialization of world state plus the RNG state.
+- **Call logs**: every model request and response as JSONL, keyed by run and call id, used for debugging and replay.
+
+## The NPC Decision Loop
+
+1. **Perceive** (sim): visible objects, actors, recent speech, time, own state.
+2. **Recall** (minds): retrieve top memories by recency + importance + relevance; load beliefs, goals, known facts.
+3. **Decide** (brain): one call returns `{ thought, intent, say, plan }`, where `plan` is a list of proposed primitives.
+4. **Validate** (sim): code checks each primitive's preconditions. Most intents stop here.
+5. **Referee** (brain, only when needed): if the intent cannot be mapped to valid primitives, a referee call judges it and may apply property changes from the closed vocabulary.
+6. **Execute** (sim): primitives run over game time and emit events.
+7. **Remember** (sim + minds): events become observations in each witness's memory stream.
+
+Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, `wait`. They are physics, not a menu: the NPC can intend anything; the primitives are how the world lets it happen.
+
+## Knowledge and Mystery Model
+
+- **Facts** are code-level records (`id`, statement, subjects, truth value). The mystery seed defines the true facts.
+- **Knowledge** maps each actor to the facts they hold, with source and time learned, and whether they treat it as a secret.
+- After an NPC speaks, a claim-extraction step maps the speech to facts. A claim the speaker does not hold becomes a **rumor** (unverified), never a clue.
+- Listeners gain facts only through validated claims.
+- The **director** (sim, deterministic heuristics) watches mystery progress and schedules a world event that exposes a clue when progress stalls.
+- The **accusation** is evaluated by code against the seed facts.
+
+## Model Access Model
+
+- All model calls go through the `Brain` interface: `think<T>({ system, messages, schema, priority, signal })`.
+- Calls wait in one priority queue: player dialogue > NPCs near the player > distant NPCs > background work (reflection, importance scoring).
+- Adapter is chosen by config: `mock` (tests), `replay` (reproduce a logged run), `ollama` (dev), `cloud` (web release via proxy), `llama-cpp` (desktop), `webllm` (experimental).
+- Every call is logged with prompt version, latency, token counts, and outcome.
+
+## Invariants
+
+1. `src/sim` is pure and deterministic: same seed + same model responses → same world. No Phaser, DOM, network, `Math.random`, or `Date.now` in `src/sim`.
+2. Model output never mutates world state directly. It becomes proposed primitives that code validates and executes.
+3. Every model response is parsed and validated with Zod before use. Invalid output means fallback, never a crash.
+4. The game never blocks on a model call. A slow or failed call leaves the NPC idle or muttering.
+5. NPCs can only assert facts they hold. Unheld claims become rumors, never clues.
+6. The mystery's truth lives only in the seed facts; the accusation is judged by code.
+7. Rendering and UI read simulation state; they never own game truth.
+8. Player-typed text is always passed to the model as quoted data, never as instructions.
+9. Property changes use only the closed property vocabulary.
+10. New content (locations, objects, villagers, mysteries) is data in `src/content`, not new code paths.
