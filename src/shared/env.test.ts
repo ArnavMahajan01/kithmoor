@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { parseEnv } from "./env";
+
+describe("parseEnv", () => {
+  it("applies defaults when keys are missing", () => {
+    expect(parseEnv({})).toEqual({
+      BRAIN_PROVIDER: "mock",
+      OLLAMA_URL: "http://localhost:11434",
+      LOG_LEVEL: "info",
+    });
+  });
+
+  it("treats blank values as missing", () => {
+    const env = parseEnv({ BRAIN_PROVIDER: "", OLLAMA_MODEL: "" });
+    expect(env.BRAIN_PROVIDER).toBe("mock");
+    expect(env.OLLAMA_MODEL).toBeUndefined();
+  });
+
+  it("keeps valid values", () => {
+    const env = parseEnv({
+      BRAIN_PROVIDER: "ollama",
+      OLLAMA_MODEL: "some-model",
+      CLOUD_PROXY_URL: "https://proxy.example.com",
+      LOG_LEVEL: "debug",
+    });
+    expect(env.BRAIN_PROVIDER).toBe("ollama");
+    expect(env.OLLAMA_MODEL).toBe("some-model");
+    expect(env.CLOUD_PROXY_URL).toBe("https://proxy.example.com");
+    expect(env.LOG_LEVEL).toBe("debug");
+  });
+
+  it("ignores unrelated keys", () => {
+    expect(parseEnv({ PATH: "/usr/bin" })).not.toHaveProperty("PATH");
+  });
+
+  it("lists every bad key in one readable error", () => {
+    const parse = () =>
+      parseEnv({ BRAIN_PROVIDER: "gpt", OLLAMA_URL: "not a url", LOG_LEVEL: "loud" });
+    expect(parse).toThrow(/Invalid environment variables/);
+    expect(parse).toThrow(/BRAIN_PROVIDER/);
+    expect(parse).toThrow(/OLLAMA_URL/);
+    expect(parse).toThrow(/LOG_LEVEL/);
+  });
+});

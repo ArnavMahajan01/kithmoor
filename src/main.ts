@@ -1,1 +1,3 @@
-console.info('kithmoor boot')
+import { createLogger } from "@shared/logger";
+
+createLogger("main").info("kithmoor boot");
