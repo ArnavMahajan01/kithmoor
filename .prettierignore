@@ -1,0 +1,7 @@
+dist/
+runs/
+assets/
+# Context Markdown is hand-formatted (spec 005 scope limit).
+context/
+# Original design notes, kept as written.
+Game Plan.md
