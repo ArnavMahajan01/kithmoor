@@ -7,6 +7,15 @@
 - Do not mix unrelated concerns in one module, scene, or component.
 - Respect the system boundaries and import directions defined in `architecture-context.md`.
 
+## Time and Space Complexity
+
+- Choose the algorithm and data structure with the lowest time and space complexity that keeps the code correct, deterministic, and readable. Reaching the lower bound for the problem is the goal; e.g. building from N items is at least O(N), so aim for O(N) or O(N log N).
+- Look things up by id with a `Map` or `Set` (O(1)), not by scanning an array (O(N)). No nested loops over the same collection (O(N²)) unless N is fixed and tiny, and say so in a comment.
+- Don't copy data you don't need to. Allocate once, reuse where it stays pure, and avoid building intermediate arrays in loops.
+- Code that runs every tick, per NPC, or per event is the hot path: keep it at O(1) or O(log N) per call, and precompute anything derived from static content (graphs, lookup tables) once instead of on every call.
+- Determinism and correctness win over speed. A sort that makes iteration order stable (O(N log N)) is required even when an unsorted O(N) version would be faster.
+- For any function that isn't O(1), state its time and space complexity in its doc comment (e.g. `Time O(L + E log E), space O(L + E).`).
+
 ## TypeScript
 
 - Strict mode is required throughout the project.
