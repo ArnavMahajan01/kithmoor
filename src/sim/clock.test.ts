@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { compareTime, formatTime, fromTotalMinutes, toTotalMinutes, type GameTime } from "./clock";
+import {
+  advanceTime,
+  compareTime,
+  formatTime,
+  fromTotalMinutes,
+  TIME_OF_DAY_STARTS,
+  timeOfDay,
+  toTotalMinutes,
+  type GameTime,
+  type TimeOfDay,
+} from "./clock";
 
 describe("formatTime", () => {
   it("formats day and zero-padded hours and minutes", () => {
@@ -56,5 +66,64 @@ describe("compareTime", () => {
   it("sorts times", () => {
     const times: GameTime[] = [late, { day: 1, minute: 5 }, early];
     expect([...times].sort(compareTime)).toEqual([{ day: 1, minute: 5 }, early, late]);
+  });
+});
+
+describe("advanceTime", () => {
+  it("moves forward within a day", () => {
+    expect(advanceTime({ day: 1, minute: 460 }, 20)).toEqual({ day: 1, minute: 480 });
+    expect(advanceTime({ day: 1, minute: 460 }, 0)).toEqual({ day: 1, minute: 460 });
+  });
+
+  it("rolls over midnight", () => {
+    expect(advanceTime({ day: 1, minute: 1439 }, 1)).toEqual({ day: 2, minute: 0 });
+    expect(advanceTime({ day: 1, minute: 1430 }, 20)).toEqual({ day: 2, minute: 10 });
+  });
+
+  it("rolls over several days", () => {
+    expect(advanceTime({ day: 1, minute: 0 }, 1500)).toEqual({ day: 2, minute: 60 });
+    expect(advanceTime({ day: 2, minute: 600 }, 3 * 1440 + 30)).toEqual({ day: 5, minute: 630 });
+  });
+
+  it("returns a new object", () => {
+    const start: GameTime = { day: 1, minute: 0 };
+    expect(advanceTime(start, 0)).not.toBe(start);
+    expect(start).toEqual({ day: 1, minute: 0 });
+  });
+
+  it("rejects negative or fractional minutes", () => {
+    expect(() => advanceTime({ day: 1, minute: 0 }, -1)).toThrow(RangeError);
+    expect(() => advanceTime({ day: 1, minute: 0 }, 0.5)).toThrow(RangeError);
+  });
+});
+
+describe("timeOfDay", () => {
+  const at = (hh: number, mm: number): TimeOfDay => timeOfDay({ day: 1, minute: hh * 60 + mm });
+
+  it("switches phase exactly at each boundary", () => {
+    const cases: [number, TimeOfDay, TimeOfDay][] = [
+      [5, "night", "dawn"],
+      [7, "dawn", "morning"],
+      [11, "morning", "midday"],
+      [13, "midday", "afternoon"],
+      [18, "afternoon", "evening"],
+      [21, "evening", "night"],
+    ];
+    for (const [hour, before, after] of cases) {
+      expect(at(hour - 1, 59)).toBe(before);
+      expect(at(hour, 0)).toBe(after);
+    }
+  });
+
+  it("keeps night across midnight", () => {
+    expect(at(23, 59)).toBe("night");
+    expect(at(0, 0)).toBe("night");
+    expect(at(4, 59)).toBe("night");
+  });
+
+  it("maps every minute of the day to exactly one phase, in boundary order", () => {
+    const phases = Array.from({ length: 1440 }, (_, minute) => timeOfDay({ day: 1, minute }));
+    const runs = phases.filter((phase, i) => i === 0 || phase !== phases[i - 1]);
+    expect(runs).toEqual(["night", ...TIME_OF_DAY_STARTS.map((entry) => entry.phase)]);
   });
 });
