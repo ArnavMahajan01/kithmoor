@@ -25,3 +25,4 @@
 ## Notes
 
 - No pathfinding (per the spec's scope limits); that's 031.
+- Changed in 031: `locations` and `neighbors` are plain records instead of `Map`s, so the graph can live in JSON world state (spec 042).
