@@ -8,7 +8,6 @@
 
 - `src/sim/think-schedule.ts`: `scheduleNextThink(world, npcId, reason)` with reasons `thought`, `plan_finished`, and `spoken_to`.
 - `THINK_SCHEDULE.gapMinutes` is the one config object: `thought` 30 minutes, `plan_finished` 0, `spoken_to` 0 ("think now").
-- After a `thought` it also sets `lastThinkAt` to now, which is what perception uses to decide which speech is new.
 - An unknown villager throws `RangeError`.
 
 ## Verified

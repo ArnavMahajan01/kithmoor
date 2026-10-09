@@ -1,0 +1,85 @@
+# File Map and Glossary
+
+Covers: specs 025–052e. Last updated: 2026-10-10.
+
+## File map
+
+Every file from this phase, what it is for, and the main things it exports. Each `x.ts` has an `x.test.ts` beside it unless noted.
+
+### `src/sim/` — the rules
+
+| File | Purpose | Main exports |
+|---|---|---|
+| [clock.ts](../../../src/sim/clock.ts) | Game time and parts of the day | `GameTime`, `toTotalMinutes`, `fromTotalMinutes`, `advanceTime`, `compareTime`, `formatTime`, `timeOfDay`, `TIME_OF_DAY_STARTS`, `GameTimeSchema` |
+| [locations.ts](../../../src/sim/locations.ts) | Places, paths, the graph | `LocationSchema`, `LocationEdgeSchema`, `buildLocationGraph`, `LocationGraph` |
+| [pathing.ts](../../../src/sim/pathing.ts) | Shortest route | `findRoute`, `Route` |
+| [properties.ts](../../../src/sim/properties.ts) | The closed property list | `PROPERTY_VOCABULARY`, `PropertyName`, `isKnownProperty`, `propertyKind`, `PropertyNameSchema` |
+| [objects.ts](../../../src/sim/objects.ts) | What an object is | `ObjectSchema`, `WorldObject`, `isContainer`, `isClosed`, `CONTAINER_TAG` |
+| [placement.ts](../../../src/sim/placement.ts) | Where objects are | `PlacementSchema`, `Placement`, `locationOf`, `contentsOf`, `validatePlacements`, `missingPlacements` |
+| [actors.ts](../../../src/sim/actors.ts) | What every actor shares | `ActorState`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
+| [npc-profile.ts](../../../src/sim/npc-profile.ts) | A villager's fixed personality | `NpcProfileSchema`, `NpcProfile`, limits |
+| [npc-state.ts](../../../src/sim/npc-state.ts) | A villager's changing condition | `NpcState`, `clampStat`, `withEnergy`, `withHunger`, `createNpcState`, `NPC_START` |
+| [inventory.ts](../../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |
+| [world.ts](../../../src/sim/world.ts) | The whole world and how to create one | `WorldState`, `createWorld`, `START_TIME`, `PLAYER_START` |
+| [snapshot.ts](../../../src/sim/snapshot.ts) | Safe copies | `snapshotWorld`, `deepFreeze` |
+| [events.ts](../../../src/sim/events.ts) | The 11 event types | `WorldEventSchema`, `WorldEvent`, `EVENT_TYPES`, `NewEvent` |
+| [event-log.ts](../../../src/sim/event-log.ts) | Adding and querying events | `appendEvent`, `eventsSince`, `eventsAt`, `eventsBy`, `eventsAfter`, `eventNumber`, `EVENT_LOG_CONFIG` |
+| [perception.ts](../../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
+| [perception-text.ts](../../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
+| [invariants.ts](../../../src/sim/invariants.ts) | Impossible-state checker | `checkInvariants`, `assertInvariants` |
+| [scheduler.ts](../../../src/sim/scheduler.ts) | Time passing and who's due | `tick`, `dueThinkers` |
+| [think-schedule.ts](../../../src/sim/think-schedule.ts) | When to think next | `scheduleNextThink`, `THINK_SCHEDULE`, `ThinkReason` |
+| [test-world.ts](../../../src/sim/test-world.ts) | Starter world for tests (no test file) | `starterWorld`, `starterWorldInput` |
+| `starter-*.test.ts` | Check the content files against the schemas | (tests only) |
+
+### `src/content/` — the data
+
+| File | Purpose |
+|---|---|
+| [locations.ts](../../../src/content/locations.ts) | 10 places and 11 paths, plus id constants |
+| [objects.ts](../../../src/content/objects.ts) | 15 objects and `starterPlacements`, plus id constants |
+| [npcs/](../../../src/content/npcs/) | `mara.ts`, `tom.ts`, `elda.ts`, `ids.ts`, and `index.ts` exporting `STARTER_NPCS` |
+
+### `src/shared/` — small tools
+
+See [11-shared-helpers.md](11-shared-helpers.md).
+
+### `tools/` — terminal and browser tools
+
+| File | Purpose |
+|---|---|
+| [tools/shared/starter-world.ts](../../../tools/shared/starter-world.ts) | `createStarterWorld(seed)` |
+| [tools/demo/](../../../tools/demo/) | `npm run demo`: [demo.md](../dev-tools/demo.md) |
+| [tools/viewer/](../../../tools/viewer/) | `npm run viewer`: [viewer.md](../dev-tools/viewer.md) |
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| **Actor** | Anything that can act or carry things: a villager or the player |
+| **Adjacency list** | A graph stored as "for each place, the places next to it" |
+| **Binary search** | Finding something in a sorted list by repeatedly checking the middle |
+| **Branded id** | A text id that TypeScript treats as its own type, so an object id can't be used as a villager id |
+| **Closed vocabulary** | A fixed list nothing outside it may join (properties, event types) |
+| **Content** | Game data in `src/content`: the places, objects, and villagers |
+| **Cursor** | A number remembering "how far I have got". Here: `heardUpTo` |
+| **Derived data** | Information worked out from the single source of truth when needed, never stored separately |
+| **Determinism** | The same starting point always gives the same result |
+| **Dijkstra's algorithm** | The standard method for shortest routes on a graph with positive distances |
+| **Discriminated union** | A type that is one of several variants, each tagged with a `type` field |
+| **Event** | A record that something happened. Every change should produce one |
+| **Invariant** | A rule that must always be true (e.g. "every object has exactly one placement") |
+| **Immutable / pure** | A function that doesn't change its inputs and depends on nothing hidden |
+| **NPC** | "Non-player character": a villager |
+| **Perception** | What one villager can see and hear right now |
+| **Placement** | Where an object is: at a place, held by someone, or inside a container |
+| **Plain data** | Only numbers, text, true/false, null, lists, and plain objects: safe to save as JSON |
+| **Profile / state** | A villager's fixed personality / their changing condition |
+| **Property** | A named fact about an object from the closed list (`locked`, `wet`, `value`, …) |
+| **Result** | A return value that is either `{ ok: true, value }` or `{ ok: false, error }` |
+| **Schema** | A Zod description of what valid data looks like; also produces the TypeScript type |
+| **Seed** | A number that fixes the sequence of "random" numbers |
+| **Snapshot** | A safe, separate copy of the world for something to read |
+| **Tick** | One step of the clock, advancing time by some minutes |
+| **Visible** | In the room, not `hidden`, and not inside a closed or hidden container |
+| **Zod** | The library used for schemas |

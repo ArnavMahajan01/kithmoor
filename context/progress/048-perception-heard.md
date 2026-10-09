@@ -6,14 +6,14 @@
 
 ## What was done
 
-- `perceive` now also returns `heard`: the `said` events at the villager's location since they last thought (`self.lastThinkAt`, or the start of the game if they never have), oldest first.
+- `perceive` now also returns `heard`: the `said` events at the villager's location that they haven't heard before, oldest first. (First written as "since they last thought"; replaced by a cursor in 052b.)
 - Each entry has `eventId`, `speakerId`, `text`, and `time`. The villager's own speech and private thoughts are left out.
-- Speech from the minute of the last think is included again, so a line said just after the villager thought is never missed. The event id lets readers skip ones they have seen.
+- Which speech is new is decided by `heardUpTo` and `markPerceived` (052b), so each line is heard once.
 
 ## Verified
 
 - `perception.test.ts`: speech from another location is not included; own speech and `thought` events are left out.
-- Also covered: only speech since the last think; the same-minute case; everything on record for a villager who has never thought; each villager's own cut-off.
+- Also covered: oldest first; each line heard once; a villager who has never looked hears everything on record; each villager's own cursor (052b).
 - `npm run check` passes.
 
 ## Notes

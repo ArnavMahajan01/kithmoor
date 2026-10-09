@@ -7,7 +7,7 @@
 ## What was done
 
 - `src/sim/npc-state.ts`: `NpcState extends ActorState` with `energy`, `hunger`, `mood`, `currentIntent`, `lastThought`, and `nextThinkAt`.
-- Added `lastThinkAt: GameTime | null`, which the spec doesn't list. Perception (048) needs it to know which speech a villager hasn't heard yet; `scheduleNextThink` (052) sets it.
+- Added `heardUpTo: number`, which the spec doesn't list: the number of the last event the villager's perception covered, so perception (048) knows which speech is new. It first appeared as `lastThinkAt` and was replaced in 052b.
 - `clampStat` keeps a stat in 0–100 (infinity clamps; NaN throws). `withEnergy` and `withHunger` return a copy with the value clamped.
 - Direction of the stats: energy 100 is fully rested; hunger 0 is full and 100 is starving.
 - `createNpcState(profile, time)` and `NPC_START` build a villager at home, idle, due to think now (used by `createWorld` in 043).

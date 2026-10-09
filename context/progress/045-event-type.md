@@ -10,7 +10,7 @@
 - Every event has `id` (`evt:N`), `time`, `actorId`, and `locationId`, plus fields of its own. `moved`: `to`, `minutes`. `arrived`: `from`. `picked_up`: `objectId`, `from` (a placement). `dropped`: `objectId`. `gave`: `objectId`, `recipientId`. `said`: `text`, `toId` (null for everyone present). `used`: `objectId`, `targetId` (or null). `property_changed`: `objectId`, `property`, `from`, `to`. `waited`: `minutes`. `action_rejected`: `action`, `reason`. `thought`: `text`.
 - `property_changed` only accepts names from the property vocabulary (invariant 9). A `thought` is private and nobody else perceives it.
 - `EVENT_TYPES` lists the types, and `NewEvent` is an event without its id (the event log assigns it).
-- `GameTimeSchema` and `EPOCH` were added to `clock.ts`; `PropertyNameSchema` to `properties.ts`.
+- `GameTimeSchema` was added to `clock.ts` and `PropertyNameSchema` to `properties.ts`.
 
 ## Verified
 

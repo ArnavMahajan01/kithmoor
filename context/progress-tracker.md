@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model` (025–052). 025–029 done.
+- **Feature:** `02-world-model` (025–052, plus the 052b–052e additions) is complete. Next is `03-actions`, starting at 053.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -43,6 +43,33 @@ Update this file whenever the current phase, active feature, or implementation s
 | 027 | [Time-of-Day Phases](progress/027-time-of-day.md) | Named parts of the day (dawn, morning, … night) with fixed boundaries. | ✅ Done | 2026-09-27 |
 | 028 | [Location Type](progress/028-location-type.md) | Places in the world as nodes in a graph, validated by `LocationSchema`. | ✅ Done | 2026-09-27 |
 | 029 | [Location Graph](progress/029-location-graph.md) | Two-way connections between places with travel minutes, built into a validated graph. | ✅ Done | 2026-09-27 |
+| 030 | [Starter Village Locations](progress/030-starter-locations.md) | The 10 phase 0 village places and the paths between them, as content data. | ✅ Done | 2026-09-27 |
+| 031 | [Location Pathfinding](progress/031-location-pathing.md) | Shortest route and travel time between two places (Dijkstra). | ✅ Done | 2026-09-28 |
+| 032 | [Property Vocabulary](progress/032-property-vocabulary.md) | The closed list of object properties (12 flags, 3 numbers). | ✅ Done | 2026-09-28 |
+| 033 | [World Object Type](progress/033-object-type.md) | Objects as tags plus vocabulary-checked properties, validated by `ObjectSchema`. | ✅ Done | 2026-09-28 |
+| 034 | [Object Placement](progress/034-object-placement.md) | Where each object is (at a place, held, or inside), and `locationOf`. | ✅ Done | 2026-09-28 |
+| 035 | [Container Objects](progress/035-container-objects.md) | Containers with optional capacity, `contentsOf`, and placement-cycle checks. | ✅ Done | 2026-09-28 |
+| 036 | [Starter Objects](progress/036-starter-objects.md) | 15 phase 0 objects and where each one starts (relic locked in the chapel reliquary). | ✅ Done | 2026-10-10 |
+| 037 | [Actor Base Type](progress/037-actor-base.md) | What every NPC and the player share, plus `actorsAt`. | ✅ Done | 2026-10-10 |
+| 038 | [NPC Profile Type](progress/038-npc-profile-type.md) | A villager's fixed personality, validated by `NpcProfileSchema`. | ✅ Done | 2026-10-10 |
+| 039 | [Three Starter Villagers](progress/039-starter-npcs.md) | Mara, Tom, and Elda as content data. | ✅ Done | 2026-10-10 |
+| 040 | [NPC Runtime State](progress/040-npc-runtime-state.md) | The changing part of a villager: energy, hunger, mood, thoughts, think times. | ✅ Done | 2026-10-10 |
+| 041 | [Inventory Helpers](progress/041-inventory-helpers.md) | What an actor carries, derived from placements, with a limit of 6. | ✅ Done | 2026-10-10 |
+| 042 | [World State Aggregate](progress/042-world-state.md) | `WorldState`: the whole simulation as plain JSON data. | ✅ Done | 2026-10-10 |
+| 043 | [Create World from Content](progress/043-world-create.md) | `createWorld` builds a starting world from content and a seed. | ✅ Done | 2026-10-10 |
+| 044 | [World Snapshot](progress/044-world-snapshot.md) | Safe deep copy of the world, frozen in dev. | ✅ Done | 2026-10-10 |
+| 045 | [World Event Type](progress/045-event-type.md) | The 11 event types as a Zod union. | ✅ Done | 2026-10-10 |
+| 046 | [Event Log](progress/046-event-log.md) | Append events (capped) and query them by time, place, or actor. | ✅ Done | 2026-10-10 |
+| 047 | [Perception: What an Actor Sees](progress/047-perception-visible.md) | What a villager sees here, skipping hidden things and closed containers. | ✅ Done | 2026-10-10 |
+| 048 | [Perception: What an Actor Heard](progress/048-perception-heard.md) | Speech at the villager's location since they last thought. | ✅ Done | 2026-10-10 |
+| 049 | [Perception to Text](progress/049-perception-text.md) | Short labelled prompt text from a perception, using display names. | ✅ Done | 2026-10-10 |
+| 050 | [World Invariant Checker](progress/050-world-invariants.md) | `checkInvariants` reports impossible states; `tick` runs it in dev. | ✅ Done | 2026-10-10 |
+| 051 | [Tick Scheduler](progress/051-tick-scheduler.md) | `tick` advances time and frees finished actors; `dueThinkers` lists who should think. | ✅ Done | 2026-10-10 |
+| 052 | [Next Think Time](progress/052-think-schedule.md) | `scheduleNextThink`: 30-minute gap, or think now after a plan or being spoken to. | ✅ Done | 2026-10-10 |
+| 052b | [Heard Cursor](progress/052b-heard-cursor.md) | Each line of speech is heard once (`heardUpTo` cursor and `markPerceived`). | ✅ Done | 2026-10-10 |
+| 052c | [Demo Script](progress/052c-demo-script.md) | `npm run demo` prints a scripted walkthrough of the world model. | ✅ Done | 2026-10-10 |
+| 052d | [Dev Viewer: Map and Clock](progress/052d-viewer-map.md) | `npm run viewer`: browser map of the village with a clock and step buttons. | ✅ Done | 2026-10-10 |
+| 052e | [Dev Viewer: Inspector and Controls](progress/052e-viewer-inspector.md) | Villager inspector, event log, invariants, and dev controls on the viewer. | ✅ Done | 2026-10-10 |
 
 ## In Progress
 
@@ -52,14 +79,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 030 | [Starter Village Locations](feature-specs/02-world-model/030-starter-locations.md) | The phase 0 village locations as data. | ⏳ Next |
-| 031 | [Location Pathfinding](feature-specs/02-world-model/031-location-pathing.md) | Shortest route between two places on the graph. | ⬜ Not started |
-| 032 | [Property Vocabulary](feature-specs/02-world-model/032-property-vocabulary.md) | The closed list of properties objects can have; the referee may only use these. | ⬜ Not started |
-| 033 | [World Object Type](feature-specs/02-world-model/033-object-type.md) | Things in the world, described by tags and properties instead of scripted interactions. | ⬜ Not started |
-| 034 | [Object Placement](feature-specs/02-world-model/034-object-placement.md) | Where each object is: at a location, held by an actor, or inside a container. | ⬜ Not started |
+| 053 | [Action Primitive Types](feature-specs/03-actions/053-action-types.md) | The closed set of things the world can do. | ⏳ Next |
+| 054 | [Rejection Reasons](feature-specs/03-actions/054-rejection-type.md) | When the world says no, say why in words an NPC can remember. | ⬜ Not started |
+| 055 | [Move-To Precondition](feature-specs/03-actions/055-move-to-check.md) | Can the actor go there? | ⬜ Not started |
+| 056 | [Move-To Execution](feature-specs/03-actions/056-move-to-exec.md) | Walk along the route over game time. | ⬜ Not started |
+| 057 | [Pick Up](feature-specs/03-actions/057-pick-up.md) | Take an object at the current location. | ⬜ Not started |
 
 ## Follow-ups
 
+- The dev viewer (`npm run viewer`) has not been looked at in a browser by me; check the layout and CSS and say what looks wrong. Its hand edits (move villager, open/lock reliquary) and `tools/viewer/` as a whole are temporary: remove the hand edits when the actions phase adds real ones, and replace the viewer with the game UI later.
+- `src/sim/test-world.ts` builds the starter village for tests and is the only non-test sim file that imports `src/content`. The harness (`12-sim-harness`) should use `tools/shared/starter-world.ts`, which the demo already uses.
+- A villager who walks to a place still hears speech said there before they arrived (see 052b). Fix it when the actions phase adds the `arrived` event.
+- The 030 cottages were moved to match the cast (see the 030 and 039 records). If you want different travel times, they are plain numbers in `src/content/locations.ts`.
 - `npm run sim` does not load `.env` (tsx doesn't read it automatically). When the harness starts reading env (`12-sim-harness`), use Node's `--env-file-if-exists=.env` or similar.
 - `.gitignore` contains `.claude/`, which keeps the project skills in `.claude/skills/` out of git. Confirm whether that's intended (ignoring only `.claude/settings.local.json` would keep the skills tracked).
 
@@ -84,6 +115,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- Added `context/guides/`: plain-language explanations of how the finished code works (an overview, 12 topic guides for `02-world-model`, and `dev-tools/` guides for the viewer and the demo). Keeping them current is now a rule in `code-standards.md` ("Guides"), `ai-workflow-rules.md`, `AGENTS.md`, and the `next-spec` skill.
 - Added a "Time and Space Complexity" section to `code-standards.md` (lowest complexity that stays correct, deterministic, and readable; state complexity in doc comments for non-O(1) functions). Existing code audited: all already at the lower bound; complexity comments added to `buildLocationGraph` and `timeOfDay`.
 - Added 25 unscheduled future-idea specs (`feature-specs/future-ideas/F01–F25`): amnesia/identity storyline in a second village, magic world with monsters, forest/lake/river regions, code-driven combat, trainers and progression.
 - Context files written from `Game Plan.md`: project overview, architecture, UI context, code standards, workflow rules, and the feature specs (index at `context/feature-specs/README.md`).
