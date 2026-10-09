@@ -1,12 +1,27 @@
 // In-game time. Days start at 1; `minute` is the minute of that day (0–1439).
 // Total minutes count from Day 1 00:00 = 0, so time math is plain integer arithmetic.
 
+import { z } from "zod";
+
 export const MINUTES_PER_DAY = 1440;
 
 export interface GameTime {
   readonly day: number;
   readonly minute: number;
 }
+
+/** Validates time read from saves, events, and content. */
+export const GameTimeSchema = z.strictObject({
+  day: z.number().int().min(1),
+  minute: z
+    .number()
+    .int()
+    .min(0)
+    .max(MINUTES_PER_DAY - 1),
+}) satisfies z.ZodType<GameTime>;
+
+/** The first moment of the game, Day 1 00:00. Nothing happens earlier. */
+export const EPOCH: GameTime = { day: 1, minute: 0 };
 
 function assertTime(time: GameTime): void {
   const { day, minute } = time;

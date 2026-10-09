@@ -1,0 +1,123 @@
+import {
+  locationId,
+  type IdCounters,
+  type LocationId,
+  type NpcId,
+  type ObjectId,
+} from "@shared/ids";
+import { createRng } from "@shared/rng";
+import { IDLE_ACTIVITY, PLAYER, type ActorState } from "./actors";
+import type { GameTime } from "./clock";
+import type { WorldEvent } from "./events";
+import {
+  buildLocationGraph,
+  type Location,
+  type LocationEdge,
+  type LocationGraph,
+} from "./locations";
+import { createNpcState, type NpcState } from "./npc-state";
+import type { NpcProfile } from "./npc-profile";
+import type { WorldObject } from "./objects";
+import { missingPlacements, validatePlacements, type Placements } from "./placement";
+
+// The whole simulation in one value. Everything in it is plain JSON data (no classes, functions, Maps, or
+// Sets), so a world can be copied, saved, and compared with deep equality. Functions in this folder take a
+// world and return a new one; they never change the one they are given.
+
+export interface WorldState {
+  readonly time: GameTime;
+  /** The locations and the connections between them. Locations live here once; there is no second copy. */
+  readonly graph: LocationGraph;
+  readonly objects: Readonly<Record<ObjectId, WorldObject>>;
+  /** Where each object is. Inventories and container contents are derived from this, never stored. */
+  readonly placements: Placements;
+  readonly npcs: Readonly<Record<NpcId, NpcState>>;
+  readonly player: ActorState;
+  /** The most recent events, oldest first, capped by the event log (event-log.ts). */
+  readonly events: readonly WorldEvent[];
+  /** Last runtime id handed out per prefix (`nextId`). */
+  readonly counters: IdCounters;
+  /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
+  readonly rngState: readonly number[];
+}
+
+/** A new game starts at Day 1, 06:00. */
+export const START_TIME: GameTime = { day: 1, minute: 6 * 60 };
+
+/** Where the player arrives unless the input says otherwise. */
+export const PLAYER_START: LocationId = locationId("loc:square");
+
+export interface CreateWorldInput {
+  readonly seed: number;
+  readonly locations: readonly Location[];
+  readonly edges: readonly LocationEdge[];
+  readonly objects: readonly WorldObject[];
+  readonly placements: Placements;
+  readonly npcs: readonly NpcProfile[];
+  readonly playerStart?: LocationId;
+}
+
+/**
+ * Builds a starting world from content data and a seed: time at Day 1 06:00, every villager at home and due
+ * to think, the player at the square, id counters at zero, and the RNG state taken from the seed.
+ * Throws one error listing every problem if the content is inconsistent, because that is a bug in the data,
+ * not something to recover from at runtime. The result shares no objects with the input.
+ * Time O(L + E log E + N + P log P + V), space O(size of the world).
+ */
+export function createWorld(input: CreateWorldInput): WorldState {
+  const problems: string[] = [];
+  if (!Number.isInteger(input.seed)) problems.push(`seed must be an integer, got ${input.seed}`);
+
+  const graph = buildLocationGraph(input.locations, input.edges);
+  if (!graph.ok) problems.push(...graph.error);
+
+  const objects: Record<ObjectId, WorldObject> = {};
+  for (const object of input.objects) {
+    if (objects[object.id]) problems.push(`duplicate object ${object.id}`);
+    else objects[object.id] = object;
+  }
+
+  const npcs: Record<NpcId, NpcState> = {};
+  for (const profile of input.npcs) {
+    if (npcs[profile.id]) {
+      problems.push(`duplicate npc ${profile.id}`);
+      continue;
+    }
+    npcs[profile.id] = createNpcState(profile, START_TIME);
+    if (graph.ok && !graph.value.locations[profile.homeId]) {
+      problems.push(`${profile.id} has unknown home ${profile.homeId}`);
+    }
+  }
+
+  const playerLocation = input.playerStart ?? PLAYER_START;
+  if (graph.ok) {
+    if (!graph.value.locations[playerLocation]) {
+      problems.push(`the player's start ${playerLocation} is not a known location`);
+    }
+    const placed = validatePlacements(objects, input.placements, {
+      locations: graph.value.locations,
+      npcs,
+    });
+    if (!placed.ok) problems.push(...placed.error);
+  }
+  problems.push(...missingPlacements(objects, input.placements));
+
+  if (!graph.ok || problems.length > 0) {
+    throw new Error(
+      `Cannot create world:\n${problems.map((problem) => `  - ${problem}`).join("\n")}`,
+    );
+  }
+
+  const world: WorldState = {
+    time: START_TIME,
+    graph: graph.value,
+    objects,
+    placements: input.placements,
+    npcs,
+    player: { id: PLAYER, location: playerLocation, activity: IDLE_ACTIVITY, busyUntil: null },
+    events: [],
+    counters: { evt: 0, mem: 0, fact: 0, conv: 0 },
+    rngState: createRng(input.seed).state(),
+  };
+  return structuredClone(world);
+}

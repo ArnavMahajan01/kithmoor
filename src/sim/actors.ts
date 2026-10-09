@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { idSchema } from "@shared/id-schemas";
+import type { LocationId, NpcId } from "@shared/ids";
+import { compareStrings } from "@shared/records";
+import { compareTime, type GameTime } from "./clock";
+
+// What every NPC and the player share: an id, a place, and what they are doing. Personality is elsewhere.
+
+export const PLAYER = "player";
+
+/** Anyone who can act or carry things: a villager or the player. */
+export type ActorId = NpcId | typeof PLAYER;
+
+export const ActorIdSchema = z.union([idSchema("npc"), z.literal(PLAYER)]);
+
+/** What an actor is doing when they are not doing anything else. */
+export const IDLE_ACTIVITY = "idle";
+
+export interface ActorState {
+  readonly id: ActorId;
+  readonly location: LocationId;
+  /** Short description of what they are doing now, e.g. "fishing". */
+  readonly activity: string;
+  /** Set while an action is in progress; the actor can't start another until this time. */
+  readonly busyUntil: GameTime | null;
+}
+
+/** The part of world state that actor lookups read. */
+export interface ActorWorld {
+  readonly npcs: Readonly<Record<NpcId, ActorState>>;
+  readonly player: ActorState;
+}
+
+/** O(1). */
+export function getActor(world: ActorWorld, id: ActorId): ActorState | undefined {
+  return id === PLAYER ? world.player : world.npcs[id];
+}
+
+/**
+ * Everyone at a location, sorted by id. Time O(A + K log K) for A actors and K results, space O(K).
+ * A is the cast size (about ten villagers plus the player), so scanning every actor is cheap.
+ */
+export function actorsAt(world: ActorWorld, locationId: LocationId): ActorState[] {
+  const here: ActorState[] = [];
+  for (const actor of Object.values(world.npcs)) {
+    if (actor.location === locationId) here.push(actor);
+  }
+  if (world.player.location === locationId) here.push(world.player);
+  return here.sort((a, b) => compareStrings(a.id, b.id));
+}
+
+/** True while an action is still in progress at `now`. O(1). */
+export function isBusy(actor: ActorState, now: GameTime): boolean {
+  return actor.busyUntil !== null && compareTime(actor.busyUntil, now) > 0;
+}

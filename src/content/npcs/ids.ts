@@ -1,0 +1,7 @@
+import { npcId } from "@shared/ids";
+
+// Villager ids, shared by the villagers themselves and by content that refers to them (e.g. who holds a key).
+
+export const MARA = npcId("npc:mara");
+export const TOM = npcId("npc:tom");
+export const ELDA = npcId("npc:elda");

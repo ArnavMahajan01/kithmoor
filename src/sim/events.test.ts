@@ -1,0 +1,168 @@
+import { describe, expect, expectTypeOf, it } from "vitest";
+import { assertNever } from "@shared/assert-never";
+import { eventId, locationId, type EventId } from "@shared/ids";
+import { PLAYER } from "./actors";
+import {
+  EVENT_TYPES,
+  WorldEventSchema,
+  type EventType,
+  type NewEvent,
+  type WorldEvent,
+} from "./events";
+
+const common = {
+  id: "evt:1",
+  time: { day: 1, minute: 400 },
+  actorId: "npc:mara",
+  locationId: "loc:chapel",
+};
+
+/** One valid example of every event type. */
+const examples: Record<EventType, Record<string, unknown>> = {
+  moved: { type: "moved", ...common, to: "loc:square", minutes: 8 },
+  arrived: { type: "arrived", ...common, from: "loc:chapel" },
+  picked_up: { type: "picked_up", ...common, objectId: "obj:candle", from: { at: "loc:chapel" } },
+  dropped: { type: "dropped", ...common, objectId: "obj:candle" },
+  gave: { type: "gave", ...common, objectId: "obj:candle", recipientId: "npc:tom" },
+  said: { type: "said", ...common, text: "Good morning.", toId: "npc:tom" },
+  used: { type: "used", ...common, objectId: "obj:chapel-key", targetId: "obj:reliquary" },
+  property_changed: {
+    type: "property_changed",
+    ...common,
+    objectId: "obj:reliquary",
+    property: "locked",
+    from: true,
+    to: false,
+  },
+  waited: { type: "waited", ...common, minutes: 10 },
+  action_rejected: { type: "action_rejected", ...common, action: "pick_up", reason: "too far" },
+  thought: { type: "thought", ...common, text: "Someone has been in here." },
+};
+
+/** Exhaustive by construction: adding an event type without handling it here is a compile error. */
+function describeEvent(event: WorldEvent): string {
+  switch (event.type) {
+    case "moved":
+      return `moved to ${event.to}`;
+    case "arrived":
+      return `arrived from ${event.from}`;
+    case "picked_up":
+      return `picked up ${event.objectId}`;
+    case "dropped":
+      return `dropped ${event.objectId}`;
+    case "gave":
+      return `gave ${event.objectId} to ${event.recipientId}`;
+    case "said":
+      return `said ${event.text}`;
+    case "used":
+      return `used ${event.objectId}`;
+    case "property_changed":
+      return `changed ${event.property}`;
+    case "waited":
+      return `waited ${event.minutes}`;
+    case "action_rejected":
+      return `was refused: ${event.reason}`;
+    case "thought":
+      return `thought ${event.text}`;
+    default:
+      return assertNever(event);
+  }
+}
+
+describe("WorldEventSchema", () => {
+  it("accepts a valid example of every event type", () => {
+    for (const type of EVENT_TYPES) {
+      const result = WorldEventSchema.safeParse(examples[type]);
+      expect(result.error, type).toBeUndefined();
+      expect(result.data, type).toEqual(examples[type]);
+    }
+  });
+
+  it("covers exactly the eleven event types the spec lists", () => {
+    expect([...EVENT_TYPES]).toEqual([
+      "moved",
+      "arrived",
+      "picked_up",
+      "dropped",
+      "gave",
+      "said",
+      "used",
+      "property_changed",
+      "waited",
+      "action_rejected",
+      "thought",
+    ]);
+    expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
+  });
+
+  it("gives every event an id, time, actor, and location", () => {
+    for (const type of EVENT_TYPES) {
+      for (const field of ["id", "time", "actorId", "locationId"]) {
+        const incomplete = { ...examples[type] };
+        delete incomplete[field];
+        expect(WorldEventSchema.safeParse(incomplete).success, `${type} without ${field}`).toBe(
+          false,
+        );
+      }
+    }
+  });
+
+  it("rejects unknown types, bad ids and times, and extra fields", () => {
+    expect(WorldEventSchema.safeParse({ ...examples.said, type: "shouted" }).success).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...examples.said, id: "mem:1" }).success).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...examples.said, actorId: "mara" }).success).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...examples.said, locationId: "obj:x" }).success).toBe(
+      false,
+    );
+    expect(
+      WorldEventSchema.safeParse({ ...examples.said, time: { day: 0, minute: 0 } }).success,
+    ).toBe(false);
+    expect(
+      WorldEventSchema.safeParse({ ...examples.said, time: { day: 1, minute: 1440 } }).success,
+    ).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...examples.said, extra: true }).success).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...examples.said, text: "" }).success).toBe(false);
+  });
+
+  it("only lets properties from the closed vocabulary change", () => {
+    const changed = examples.property_changed;
+    expect(WorldEventSchema.safeParse({ ...changed, property: "shiny" }).success).toBe(false);
+    expect(WorldEventSchema.safeParse({ ...changed, from: null, to: 3 }).success).toBe(true);
+  });
+
+  it("allows the player as an actor and an unaddressed line of speech", () => {
+    expect(
+      WorldEventSchema.safeParse({ ...examples.said, actorId: "player", toId: null }).success,
+    ).toBe(true);
+  });
+});
+
+describe("WorldEvent", () => {
+  it("is an exhaustive union: a switch with a never check handles every type", () => {
+    for (const type of EVENT_TYPES) {
+      const event = WorldEventSchema.parse(examples[type]);
+      expect(describeEvent(event)).toEqual(expect.any(String));
+    }
+  });
+
+  it("narrows by type", () => {
+    const event = WorldEventSchema.parse(examples.said);
+    if (event.type === "said") expectTypeOf(event.text).toEqualTypeOf<string>();
+    expectTypeOf<WorldEvent["id"]>().toEqualTypeOf<EventId>();
+  });
+
+  it("has a NewEvent form without the id that keeps each variant's fields", () => {
+    const draft: NewEvent = {
+      type: "waited",
+      time: { day: 1, minute: 5 },
+      actorId: PLAYER,
+      locationId: locationId("loc:square"),
+      minutes: 5,
+    };
+    expect(draft.type).toBe("waited");
+    // @ts-expect-error a draft has no id; the event log assigns it
+    const withId: NewEvent = { ...draft, id: eventId("evt:1") };
+    expect(withId).toBeDefined();
+    expectTypeOf<NewEvent<Extract<WorldEvent, { type: "said" }>>>().toHaveProperty("text");
+  });
+});

@@ -54,3 +54,9 @@ export function loadEnv(): Env {
   cached ??= parseEnv(readRawEnv());
   return cached;
 }
+
+/** True in dev servers and tests, false in production builds. Dev-only checks (invariants, freezing) key off this. */
+export function isDevBuild(): boolean {
+  if (typeof process !== "undefined") return process.env["NODE_ENV"] !== "production";
+  return import.meta.env.DEV;
+}

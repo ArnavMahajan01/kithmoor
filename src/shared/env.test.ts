@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { parseEnv } from "./env";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { isDevBuild, parseEnv } from "./env";
 
 describe("parseEnv", () => {
   it("applies defaults when keys are missing", () => {
@@ -40,5 +40,22 @@ describe("parseEnv", () => {
     expect(parse).toThrow(/BRAIN_PROVIDER/);
     expect(parse).toThrow(/OLLAMA_URL/);
     expect(parse).toThrow(/LOG_LEVEL/);
+  });
+});
+
+describe("isDevBuild", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("is true under test and development", () => {
+    expect(isDevBuild()).toBe(true);
+    vi.stubEnv("NODE_ENV", "development");
+    expect(isDevBuild()).toBe(true);
+  });
+
+  it("is false in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(isDevBuild()).toBe(false);
   });
 });

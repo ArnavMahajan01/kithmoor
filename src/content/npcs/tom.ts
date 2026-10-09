@@ -1,0 +1,21 @@
+import type { NpcProfile } from "@sim/npc-profile";
+import { COTTAGE_TOM } from "../locations";
+import { TOM } from "./ids";
+
+export const tom: NpcProfile = {
+  id: TOM,
+  name: "Tom",
+  age: 34,
+  role: "Fisherman",
+  traits: ["chatty", "early riser", "observant", "easygoing"],
+  speechStyle:
+    "Talks fast and a lot, with plenty of asides, and loves to tell people what he has noticed lately.",
+  backstory:
+    "Tom has fished the river since he was a boy and is out before sunrise most days. He knows every bend of the bank and who walks past it, and he notices small things other people miss. He likes company and cannot resist passing along what he has seen.",
+  homeId: COTTAGE_TOM,
+  startingGoals: [
+    "Catch enough fish to sell in the square",
+    "Chat with whoever comes by the river",
+    "Keep an eye on who comes and goes",
+  ],
+};

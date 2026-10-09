@@ -1,0 +1,104 @@
+import { locationId } from "@shared/ids";
+import type { Location, LocationEdge } from "@sim/locations";
+
+// The phase 0 village: ten places around the square, joined by paths of 5–20 minutes' walk.
+// Validated against the sim schemas in src/sim/starter-locations.test.ts.
+
+export const SQUARE = locationId("loc:square");
+export const TAVERN = locationId("loc:tavern");
+export const RIVER = locationId("loc:river");
+export const WELL = locationId("loc:well");
+export const CHAPEL = locationId("loc:chapel");
+export const FARM = locationId("loc:farm");
+export const FOREST_EDGE = locationId("loc:forest-edge");
+export const COTTAGE_MARA = locationId("loc:cottage-mara");
+export const COTTAGE_TOM = locationId("loc:cottage-tom");
+export const COTTAGE_ELDA = locationId("loc:cottage-elda");
+
+export const starterLocations: readonly Location[] = [
+  {
+    id: SQUARE,
+    name: "Village Square",
+    description: "The trampled green at the heart of the village, where every path meets.",
+    tags: ["public", "outdoors", "gathering"],
+    indoors: false,
+  },
+  {
+    id: TAVERN,
+    name: "The Tavern",
+    description: "A low, smoky taproom off the square where villagers drink and trade gossip.",
+    tags: ["public", "gathering", "food"],
+    indoors: true,
+  },
+  {
+    id: RIVER,
+    name: "The River",
+    description: "The slow river below the village, where people fish, wash, and draw water.",
+    tags: ["outdoors", "water", "fishing"],
+    indoors: false,
+  },
+  {
+    id: WELL,
+    name: "The Well",
+    description:
+      "The old stone well on the lane down to the river, a common place to stop and talk.",
+    tags: ["public", "outdoors", "water"],
+    indoors: false,
+  },
+  {
+    id: CHAPEL,
+    name: "The Chapel",
+    description: "A small stone chapel at the top of the square, quiet except on feast days.",
+    tags: ["public", "quiet", "worship"],
+    indoors: true,
+  },
+  {
+    id: FARM,
+    name: "The Farm",
+    description: "Fields and a barn on the village's edge that feed most of the households.",
+    tags: ["outdoors", "work", "food"],
+    indoors: false,
+  },
+  {
+    id: FOREST_EDGE,
+    name: "Forest Edge",
+    description: "Where the fields give way to dark trees that villagers rarely go past.",
+    tags: ["outdoors", "wild", "remote"],
+    indoors: false,
+  },
+  {
+    id: COTTAGE_MARA,
+    name: "Mara's Cottage",
+    description: "Mara's small thatched cottage beside the chapel, close enough to hear its bell.",
+    tags: ["home", "private"],
+    indoors: true,
+  },
+  {
+    id: COTTAGE_TOM,
+    name: "Tom's Cottage",
+    description: "Tom's cottage on the riverbank, with fishing nets drying along its wall.",
+    tags: ["home", "private"],
+    indoors: true,
+  },
+  {
+    id: COTTAGE_ELDA,
+    name: "Elda's Cottage",
+    description: "Elda's cottage tucked behind the tavern, with a back door into its kitchen.",
+    tags: ["home", "private"],
+    indoors: true,
+  },
+];
+
+export const starterLocationEdges: readonly LocationEdge[] = [
+  { from: SQUARE, to: TAVERN, minutes: 5 },
+  { from: SQUARE, to: WELL, minutes: 5 },
+  { from: SQUARE, to: CHAPEL, minutes: 8 },
+  { from: SQUARE, to: FARM, minutes: 15 },
+  { from: WELL, to: RIVER, minutes: 10 },
+  { from: WELL, to: COTTAGE_TOM, minutes: 8 },
+  { from: RIVER, to: COTTAGE_TOM, minutes: 5 },
+  { from: RIVER, to: FOREST_EDGE, minutes: 12 },
+  { from: FARM, to: FOREST_EDGE, minutes: 10 },
+  { from: CHAPEL, to: COTTAGE_MARA, minutes: 5 },
+  { from: TAVERN, to: COTTAGE_ELDA, minutes: 5 },
+];

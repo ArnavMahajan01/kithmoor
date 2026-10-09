@@ -69,18 +69,18 @@ describe("buildLocationGraph", () => {
     ]);
     if (!result.ok) throw new Error(result.error.join("\n"));
     const { neighbors, locations } = result.value;
-    expect(locations.size).toBe(3);
-    expect(neighbors.get(locationId("loc:square"))).toEqual([
+    expect(Object.keys(locations)).toHaveLength(3);
+    expect(neighbors[locationId("loc:square")]).toEqual([
       { to: "loc:tavern", minutes: 10 },
       { to: "loc:well", minutes: 5 },
     ]);
-    expect(neighbors.get(locationId("loc:well"))).toEqual([{ to: "loc:square", minutes: 5 }]);
-    expect(neighbors.get(locationId("loc:tavern"))).toEqual([{ to: "loc:square", minutes: 10 }]);
+    expect(neighbors[locationId("loc:well")]).toEqual([{ to: "loc:square", minutes: 5 }]);
+    expect(neighbors[locationId("loc:tavern")]).toEqual([{ to: "loc:square", minutes: 10 }]);
   });
 
   it("gives an unconnected location an empty neighbor list", () => {
     const result = buildLocationGraph(places, []);
-    expect(result.ok && result.value.neighbors.get(locationId("loc:well"))).toEqual([]);
+    expect(result.ok && result.value.neighbors[locationId("loc:well")]).toEqual([]);
   });
 
   it("returns an error result for a dangling edge", () => {
@@ -116,6 +116,12 @@ describe("buildLocationGraph", () => {
     expect(!result.ok && result.error).toEqual([
       "edge loc:well <-> loc:well: an edge must join two different locations",
     ]);
+  });
+
+  it("is plain JSON data", () => {
+    const result = buildLocationGraph(places, [edge("loc:square", "loc:well", 5)]);
+    if (!result.ok) throw new Error(result.error.join("\n"));
+    expect(JSON.parse(JSON.stringify(result.value))).toEqual(result.value);
   });
 
   it("does not mutate its inputs", () => {

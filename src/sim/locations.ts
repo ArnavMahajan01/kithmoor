@@ -1,14 +1,12 @@
 import { z } from "zod";
-import { isId, type LocationId } from "@shared/ids";
+import { idSchema } from "@shared/id-schemas";
+import type { LocationId } from "@shared/ids";
 import { err, ok, type Result } from "@shared/result";
 
 // Places in the world, as nodes of the location graph. Content data is validated with these schemas.
 // No map coordinates: the renderer maps Tiled zones onto these ids later.
 
-export const LocationIdSchema = z.custom<LocationId>(
-  (value) => typeof value === "string" && isId("loc", value),
-  { message: 'Expected a location id like "loc:square"' },
-);
+export const LocationIdSchema = idSchema("loc");
 
 export const LocationSchema = z.strictObject({
   id: LocationIdSchema,
@@ -34,10 +32,11 @@ export interface Neighbor {
   readonly minutes: number;
 }
 
+/** Plain JSON data (no Map or Set), so it can live in world state (spec 042). */
 export interface LocationGraph {
-  readonly locations: ReadonlyMap<LocationId, Location>;
+  readonly locations: Readonly<Record<LocationId, Location>>;
   /** Every location has an entry; neighbors are sorted by id so iteration order is stable. */
-  readonly neighbors: ReadonlyMap<LocationId, readonly Neighbor[]>;
+  readonly neighbors: Readonly<Record<LocationId, readonly Neighbor[]>>;
 }
 
 /**
@@ -49,23 +48,23 @@ export function buildLocationGraph(
   edges: readonly LocationEdge[],
 ): Result<LocationGraph, string[]> {
   const problems: string[] = [];
-  const byId = new Map<LocationId, Location>();
-  const neighbors = new Map<LocationId, Neighbor[]>();
+  const byId: Record<LocationId, Location> = {};
+  const neighbors: Record<LocationId, Neighbor[]> = {};
 
   for (const location of locations) {
-    if (byId.has(location.id)) {
+    if (byId[location.id]) {
       problems.push(`duplicate location ${location.id}`);
       continue;
     }
-    byId.set(location.id, location);
-    neighbors.set(location.id, []);
+    byId[location.id] = location;
+    neighbors[location.id] = [];
   }
 
   const seen = new Set<string>();
   for (const { from, to, minutes } of edges) {
     const label = `edge ${from} <-> ${to}`;
-    const fromList = neighbors.get(from);
-    const toList = neighbors.get(to);
+    const fromList = neighbors[from];
+    const toList = neighbors[to];
     if (!fromList) problems.push(`${label}: unknown location ${from}`);
     if (!toList) problems.push(`${label}: unknown location ${to}`);
     if (from === to) problems.push(`${label}: an edge must join two different locations`);
@@ -81,7 +80,7 @@ export function buildLocationGraph(
   }
 
   if (problems.length > 0) return err(problems);
-  for (const list of neighbors.values()) {
+  for (const list of Object.values(neighbors)) {
     list.sort((a, b) => (a.to < b.to ? -1 : a.to > b.to ? 1 : 0));
   }
   return ok({ locations: byId, neighbors });
