@@ -57,15 +57,15 @@ export const starterObjects: readonly WorldObject[] = [
     id: ROPE,
     name: "Rope",
     description: "A coil of rough hemp rope, about three paces long.",
-    tags: ["tool"],
+    tags: ["tool", "rope"],
     properties: { tieable: true, length_m: 3 },
   },
   {
     id: BUCKET,
     name: "Bucket",
-    description: "A wooden bucket with an iron handle, still wet from the well.",
+    description: "A wooden bucket with an iron handle, dry and ready to fill.",
     tags: ["tool", "vessel"],
-    properties: { wet: true },
+    properties: { wet: false, tieable: true },
   },
   {
     id: LANTERN,
@@ -107,7 +107,7 @@ export const starterObjects: readonly WorldObject[] = [
     id: SHOVEL,
     name: "Shovel",
     description: "A farm shovel crusted with dried earth.",
-    tags: ["tool", "farm"],
+    tags: ["tool", "farm", "digging"],
     properties: { dirty: true },
   },
   {

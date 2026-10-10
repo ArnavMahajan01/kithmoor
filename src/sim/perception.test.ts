@@ -11,7 +11,7 @@ import { PLAYER } from "./actors";
 import { appendEvent } from "./event-log";
 import type { NewEvent } from "./events";
 import type { Placement } from "./placement";
-import { perceive, visibleObjectsAt } from "./perception";
+import { markPerceived, perceive, visibleObjectsAt } from "./perception";
 import { starterWorld } from "./test-world";
 import type { WorldState } from "./world";
 
@@ -52,6 +52,19 @@ const setProperties = (world: WorldState, id: ObjectId, properties: object): Wor
     },
   };
 };
+const sayDraft = (
+  who: NpcId | typeof PLAYER,
+  where: LocationId,
+  minute: number,
+  text: string,
+): NewEvent => ({
+  type: "said",
+  time: { day: 1, minute },
+  actorId: who,
+  locationId: where,
+  text,
+  toId: null,
+});
 const say = (
   world: WorldState,
   who: NpcId | typeof PLAYER,
@@ -67,11 +80,6 @@ const say = (
     text,
     toId: null,
   } satisfies NewEvent);
-const thinkAt = (world: WorldState, id: NpcId, minute: number): WorldState => {
-  const npc = world.npcs[id];
-  if (!npc) throw new Error(`no ${id}`);
-  return { ...world, npcs: { ...world.npcs, [id]: { ...npc, lastThinkAt: { day: 1, minute } } } };
-};
 
 describe("perceive: what an actor sees", () => {
   const world = moveNpc(starterWorld(), mara, chapel);
@@ -175,6 +183,7 @@ describe("perceive: what an actor sees", () => {
 
 describe("perceive: what an actor heard", () => {
   const base = moveNpc(moveNpc(starterWorld(), mara, chapel), tom, chapel);
+  const texts = (world: WorldState, id: NpcId) => perceive(world, id).heard.map((h) => h.text);
 
   it("includes speech at the NPC's location, with speaker, text, and time", () => {
     const world = say(base, tom, chapel, 365, "Morning, Mara.");
@@ -201,33 +210,104 @@ describe("perceive: what an actor heard", () => {
     expect(perceive(world, mara).heard).toEqual([]);
   });
 
-  it("includes only speech since the NPC last thought, oldest first", () => {
-    let world = say(base, tom, chapel, 360, "old news");
-    world = say(world, tom, chapel, 380, "fresh one");
-    world = say(world, PLAYER, chapel, 390, "fresh two");
-    world = thinkAt(world, mara, 370);
-    expect(perceive(world, mara).heard.map((h) => h.text)).toEqual(["fresh one", "fresh two"]);
-    expect(perceive(thinkAt(world, mara, 391), mara).heard).toEqual([]);
+  it("returns oldest first and includes the player's speech", () => {
+    let world = say(base, tom, chapel, 380, "one");
+    world = say(world, PLAYER, chapel, 390, "two");
+    expect(texts(world, mara)).toEqual(["one", "two"]);
   });
 
-  it("includes speech from the minute of the last think, which readers can skip by id", () => {
-    const world = thinkAt(say(base, tom, chapel, 370, "same minute"), mara, 370);
-    expect(perceive(world, mara).heard).toHaveLength(1);
+  it("returns a line of speech once: after markPerceived it is not heard again", () => {
+    const world = say(base, tom, chapel, 360, "same minute as everything else");
+    const first = perceive(world, mara);
+    expect(first.heard).toHaveLength(1);
+    const after = markPerceived(world, mara, first);
+    expect(perceive(after, mara).heard).toEqual([]);
+    expect(perceive(after, mara).eventCursor).toBe(first.eventCursor);
   });
 
-  it("includes everything on record when the NPC has never thought", () => {
+  it("hears only what was said since the last time it was marked", () => {
+    let world = say(base, tom, chapel, 360, "old");
+    world = markPerceived(world, mara, perceive(world, mara));
+    world = say(world, tom, chapel, 360, "new, even in the same minute");
+    world = say(world, PLAYER, chapel, 361, "newer");
+    expect(texts(world, mara)).toEqual(["new, even in the same minute", "newer"]);
+  });
+
+  it("does not lose speech that arrives between perceiving and marking", () => {
+    let world = say(base, tom, chapel, 360, "before");
+    const looked = perceive(world, mara);
+    world = say(world, tom, chapel, 361, "during the slow work");
+    world = markPerceived(world, mara, looked);
+    expect(texts(world, mara)).toEqual(["during the slow work"]);
+  });
+
+  it("hears everything on record for a villager who has never been marked", () => {
     let world = say(base, tom, chapel, 361, "first");
     world = say(world, tom, chapel, 362, "second");
-    expect(base.npcs[mara]?.lastThinkAt).toBeNull();
-    expect(perceive(world, mara).heard.map((h) => h.text)).toEqual(["first", "second"]);
+    expect(base.npcs[mara]?.heardUpTo).toBe(0);
+    expect(texts(world, mara)).toEqual(["first", "second"]);
   });
 
-  it("hears other NPCs' speech separately, based on each one's own last think", () => {
-    let world = say(base, mara, chapel, 380, "Welcome.");
-    world = thinkAt(thinkAt(world, tom, 385), mara, 0);
-    expect(perceive(world, tom).heard).toEqual([]);
+  it("keeps a separate cursor for each villager", () => {
+    let world = say(base, elda, chapel, 380, "Welcome.");
+    world = markPerceived(world, tom, perceive(world, tom));
+    expect(texts(world, tom)).toEqual([]);
+    expect(texts(world, mara)).toEqual(["Welcome."]);
+  });
+
+  it("still works after the log has dropped old events", () => {
+    let world = appendEvent(base, { ...sayDraft(tom, chapel, 360, "dropped") }, 2);
+    world = appendEvent(world, sayDraft(tom, chapel, 361, "kept one"), 2);
+    world = appendEvent(world, sayDraft(tom, chapel, 362, "kept two"), 2);
+    expect(texts(world, mara)).toEqual(["kept one", "kept two"]);
+    const marked = markPerceived(world, mara, perceive(world, mara));
+    expect(marked.npcs[mara]?.heardUpTo).toBe(3);
+    expect(texts(marked, mara)).toEqual([]);
+  });
+});
+
+describe("perceive: eventCursor", () => {
+  const base = moveNpc(starterWorld(), mara, chapel);
+
+  it("is 0 for an empty log and the number of the last event otherwise", () => {
+    expect(perceive(base, mara).eventCursor).toBe(0);
+    const world = say(say(base, tom, tavern, 361, "a"), tom, tavern, 362, "b");
+    expect(perceive(world, mara).eventCursor).toBe(2);
+  });
+
+  it("counts events at other locations and private thoughts too", () => {
+    const world = say(base, elda, tavern, 365, "far away");
     expect(perceive(world, mara).heard).toEqual([]);
-    const toTom = say(thinkAt(base, tom, 370), mara, chapel, 380, "Welcome.");
-    expect(perceive(toTom, tom).heard.map((h) => h.text)).toEqual(["Welcome."]);
+    expect(perceive(world, mara).eventCursor).toBe(1);
+  });
+});
+
+describe("markPerceived", () => {
+  const base = say(moveNpc(starterWorld(), mara, chapel), "player", chapel, 360, "Hello");
+
+  it("sets the villager's cursor and leaves everything else alone", () => {
+    const marked = markPerceived(base, mara, perceive(base, mara));
+    expect(marked.npcs[mara]?.heardUpTo).toBe(1);
+    expect(marked.npcs[tom]).toBe(base.npcs[tom]);
+    expect({ ...marked, npcs: base.npcs }).toEqual(base);
+  });
+
+  it("never moves the cursor backwards, and returns the same world when nothing is new", () => {
+    const marked = markPerceived(base, mara, perceive(base, mara));
+    const stale = perceive(base, mara);
+    expect(markPerceived(marked, mara, stale)).toBe(marked);
+  });
+
+  it("rejects an unknown villager and another villager's perception", () => {
+    expect(() => markPerceived(base, npcId("npc:nobody"), perceive(base, mara))).toThrow(
+      RangeError,
+    );
+    expect(() => markPerceived(base, tom, perceive(base, mara))).toThrow(RangeError);
+  });
+
+  it("does not change the world it was given", () => {
+    const before = structuredClone(base);
+    markPerceived(base, mara, perceive(base, mara));
+    expect(base).toEqual(before);
   });
 });

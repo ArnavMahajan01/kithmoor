@@ -56,3 +56,8 @@ export function propertyKind(name: PropertyName): PropertyKind {
   if (kind === undefined) throw new Error(`property ${name} missing from the vocabulary`);
   return kind;
 }
+
+/** True if `value` is the right kind for the property: a boolean for a flag, a number for a number. O(1). */
+export function propertyValueFits(name: PropertyName, value: unknown): boolean {
+  return typeof value === (propertyKind(name) === "flag" ? "boolean" : "number");
+}

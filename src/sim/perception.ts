@@ -1,8 +1,8 @@
 import type { EventId, LocationId, NpcId, ObjectId } from "@shared/ids";
 import { compareStrings, entriesOf } from "@shared/records";
 import { actorsAt, type ActorId } from "./actors";
-import { EPOCH, timeOfDay, type GameTime, type TimeOfDay } from "./clock";
-import { eventsAt } from "./event-log";
+import { timeOfDay, type GameTime, type TimeOfDay } from "./clock";
+import { eventNumber, eventsAfter } from "./event-log";
 import { inventoryOf } from "./inventory";
 import type { NpcState } from "./npc-state";
 import { isClosed, isContainer } from "./objects";
@@ -34,8 +34,10 @@ export interface Perception {
   readonly actorsHere: readonly PerceivedActor[];
   /** What the NPC is holding, sorted by id. */
   readonly carrying: readonly ObjectId[];
-  /** Speech at this location since the NPC last thought, oldest first. */
+  /** Speech at this location that the NPC has not heard before, oldest first. */
   readonly heard: readonly HeardSpeech[];
+  /** Number of the last event in the log when this was taken; pass the perception to `markPerceived`. */
+  readonly eventCursor: number;
   readonly self: NpcState;
 }
 
@@ -70,7 +72,10 @@ export function visibleObjectsAt(
   return visible.sort(compareStrings);
 }
 
-/** Everything an NPC perceives right now. Throws if the id is not a villager in this world. */
+/**
+ * Everything an NPC perceives right now. Throws if the id is not a villager in this world.
+ * Time O(P + V log V + log M + K) for P placements, V visible objects, M events, and K events since the last look.
+ */
 export function perceive(world: WorldState, npcId: NpcId): Perception {
   const self = world.npcs[npcId];
   if (!self) throw new RangeError(`Unknown villager ${npcId}`);
@@ -79,11 +84,11 @@ export function perceive(world: WorldState, npcId: NpcId): Perception {
     .filter((actor) => actor.id !== npcId)
     .map(({ id, activity }) => ({ id, activity }));
 
-  // Events from the minute of the last think are included again; each carries its id so readers can skip
-  // ones they have already seen. Missing a line of speech would be worse than hearing one twice.
+  // Speech is new if it comes after the last event this villager's earlier perceptions covered (`heardUpTo`),
+  // so each line is heard once, however many events share a minute.
   const heard: HeardSpeech[] = [];
-  for (const event of eventsAt(world, self.location, self.lastThinkAt ?? EPOCH)) {
-    if (event.type === "said" && event.actorId !== npcId) {
+  for (const event of eventsAfter(world, self.heardUpTo)) {
+    if (event.type === "said" && event.locationId === self.location && event.actorId !== npcId) {
       heard.push({
         eventId: event.id,
         speakerId: event.actorId,
@@ -92,6 +97,8 @@ export function perceive(world: WorldState, npcId: NpcId): Perception {
       });
     }
   }
+  const last = world.events.at(-1);
+  const eventCursor = last ? Math.max(eventNumber(last.id), self.heardUpTo) : self.heardUpTo;
 
   return {
     time: world.time,
@@ -101,6 +108,25 @@ export function perceive(world: WorldState, npcId: NpcId): Perception {
     actorsHere,
     carrying: inventoryOf(world, npcId),
     heard,
+    eventCursor,
     self,
+  };
+}
+
+/**
+ * Records that a villager has taken in a perception, so the speech in it is not returned again. Call it right
+ * after `perceive`, before any slow work: events added meanwhile are numbered higher than the cursor, so they
+ * are heard next time instead of lost. The cursor never moves backwards. O(N) for N villagers (record copy).
+ */
+export function markPerceived(world: WorldState, npcId: NpcId, perception: Perception): WorldState {
+  const npc = world.npcs[npcId];
+  if (!npc) throw new RangeError(`Unknown villager ${npcId}`);
+  if (perception.self.id !== npcId) {
+    throw new RangeError(`That perception belongs to ${perception.self.id}, not ${npcId}`);
+  }
+  if (perception.eventCursor <= npc.heardUpTo) return world;
+  return {
+    ...world,
+    npcs: { ...world.npcs, [npcId]: { ...npc, heardUpTo: perception.eventCursor } },
   };
 }

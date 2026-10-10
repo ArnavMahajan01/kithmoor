@@ -25,6 +25,7 @@ describe("WorldState", () => {
       "player",
       "rngState",
       "time",
+      "useRules",
     ]);
     expect(sortedKeys(starterWorld().graph)).toEqual(["locations", "neighbors"]);
   });
@@ -65,6 +66,7 @@ describe("createWorld", () => {
       location: "loc:square",
       activity: "idle",
       busyUntil: null,
+      pending: null,
     });
   });
 

@@ -1,9 +1,14 @@
 import { isDevBuild } from "@shared/env";
 import type { NpcId } from "@shared/ids";
 import { compareStrings, entriesOf } from "@shared/records";
-import { IDLE_ACTIVITY, isBusy, type ActorState } from "./actors";
+import { completeAction } from "./actions/complete";
+import { applyInterruptions } from "./actions/interrupt";
+import { advancePlans } from "./actions/plan";
+import { isBusy, type ActorId } from "./actors";
 import { advanceTime, compareTime, type GameTime } from "./clock";
+import { eventsAfter } from "./event-log";
 import { assertInvariants } from "./invariants";
+import { applyNeeds } from "./needs";
 import type { NpcState } from "./npc-state";
 import type { WorldState } from "./world";
 
@@ -15,36 +20,59 @@ export interface TickOptions {
   readonly checkInvariants?: boolean;
 }
 
-/** An actor whose action has finished is free again and goes back to idle. */
-function finishAction<A extends ActorState>(actor: A, now: GameTime): A {
-  if (actor.busyUntil === null || compareTime(actor.busyUntil, now) > 0) return actor;
-  return { ...actor, busyUntil: null, activity: IDLE_ACTIVITY };
+/** Actors whose action ends at or before `time`, in the order they finished (ties by id). Time O(A log A). */
+function finishedActors(world: WorldState, time: GameTime): ActorId[] {
+  const done: { id: ActorId; at: GameTime }[] = [];
+  for (const actor of [...Object.values(world.npcs), world.player]) {
+    if (actor.busyUntil !== null && compareTime(actor.busyUntil, time) <= 0) {
+      done.push({ id: actor.id, at: actor.busyUntil });
+    }
+  }
+  done.sort((a, b) => compareTime(a.at, b.at) || compareStrings(a.id, b.id));
+  return done.map((entry) => entry.id);
+}
+
+/** Villagers after time passes: hunger rises and energy falls (or is restored while sleeping). O(N). */
+function decayNeeds(world: WorldState, time: GameTime): WorldState["npcs"] {
+  const npcs: Record<NpcId, NpcState> = {};
+  for (const [id, npc] of entriesOf(world.npcs)) npcs[id] = applyNeeds(npc, world.time, time);
+  return npcs;
 }
 
 /**
- * Moves the clock forward by `minutes` and completes every action that has finished by the new time.
- * Deterministic: the same world and minutes always give the same result. Emits no events yet; the actions
- * phase decides what a finished action leaves behind.
- * Time O(A), plus O(P log P + ...) for the invariant check when it is on. Space O(A) for A actors.
+ * Moves the clock forward by `minutes`, in this order:
+ * 1. villagers' needs change (hunger up, energy down or restored while sleeping);
+ * 2. every action whose time is up finishes, in the order they finished. A finished walk puts the actor at
+ *    their destination and adds an `arrived` event stamped with the minute the walk ended, so a tick that
+ *    jumps several minutes still orders events correctly;
+ * 3. villagers who should be interrupted by those arrivals are (see actions/interrupt.ts);
+ * 4. each villager with a plan who is now free starts their next step (see actions/plan.ts).
+ * Plan steps start at the tick that notices the previous step finished, so run the clock in small steps if
+ * you need them to follow on at the exact minute. Deterministic: the same world and minutes always give the
+ * same result.
+ * Time O(A log A) plus the events added, the plan steps run, and the invariant check when it is on.
  */
 export function tick(world: WorldState, minutes: number, options: TickOptions = {}): WorldState {
   const time = advanceTime(world.time, minutes);
-  const npcs: Record<NpcId, NpcState> = {};
-  for (const [id, npc] of entriesOf(world.npcs)) npcs[id] = finishAction(npc, time);
-
-  const next: WorldState = { ...world, time, npcs, player: finishAction(world.player, time) };
+  const marker = world.counters.evt ?? 0;
+  let next: WorldState = { ...world, time, npcs: decayNeeds(world, time) };
+  for (const id of finishedActors(world, time)) next = completeAction(next, id);
+  next = applyInterruptions(next, eventsAfter(next, marker));
+  next = advancePlans(next);
   if (options.checkInvariants ?? isDevBuild()) assertInvariants(next);
   return next;
 }
 
 /**
- * Villagers whose think time has come and who are not busy, in id order so ties always break the same way.
+ * Villagers whose think time has come, who are not busy, and who have no plan still running (a villager
+ * carrying out a plan does not think until it is over), in id order so ties always break the same way.
  * Time O(A + K log K) for A villagers and K due, space O(K).
  */
 export function dueThinkers(world: WorldState): NpcId[] {
   const due: NpcId[] = [];
   for (const [id, npc] of entriesOf(world.npcs)) {
-    if (compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time)) due.push(id);
+    const ready = compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time);
+    if (ready && npc.plan.length === 0) due.push(id);
   }
   return due.sort(compareStrings);
 }

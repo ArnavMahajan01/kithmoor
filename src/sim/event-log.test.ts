@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { locationId, npcId } from "@shared/ids";
 import { PLAYER } from "./actors";
-import { appendEvent, EVENT_LOG_CONFIG, eventsAt, eventsBy, eventsSince } from "./event-log";
+import {
+  appendEvent,
+  EVENT_LOG_CONFIG,
+  eventNumber,
+  eventsAfter,
+  eventsAt,
+  eventsBy,
+  eventsSince,
+} from "./event-log";
 import type { NewEvent } from "./events";
 import { starterWorld } from "./test-world";
 
@@ -138,5 +146,43 @@ describe("queries", () => {
     eventsAt(world, chapel, at(0));
     eventsBy(world, mara, at(0));
     expect(world).toEqual(before);
+  });
+});
+
+describe("eventNumber and eventsAfter", () => {
+  const world = busyWorld();
+
+  it("reads the number out of an event id", () => {
+    expect(eventNumber("evt:1" as never)).toBe(1);
+    expect(eventNumber("evt:120" as never)).toBe(120);
+    expect(() => eventNumber("evt:abc" as never)).toThrow(RangeError);
+  });
+
+  it("returns the events numbered higher, oldest first", () => {
+    expect(texts(eventsAfter(world, 0))).toEqual(["one", "two", "three", "four"]);
+    expect(texts(eventsAfter(world, 2))).toEqual(["three", "four"]);
+    expect(eventsAfter(world, 4)).toEqual([]);
+    expect(eventsAfter(world, 99)).toEqual([]);
+  });
+
+  it("splits events in the same minute by number", () => {
+    // "two" and "three" share minute 365; the number still tells them apart.
+    expect(texts(eventsAfter(world, 2))).toEqual(["three", "four"]);
+  });
+
+  it("works after the log has dropped old events", () => {
+    let capped = starterWorld();
+    for (let i = 0; i < 6; i++)
+      capped = appendEvent(capped, said(mara, chapel, 360 + i, `n${i}`), 3);
+    expect(capped.events.map((e) => e.id)).toEqual(["evt:4", "evt:5", "evt:6"]);
+    expect(texts(eventsAfter(capped, 0))).toEqual(["n3", "n4", "n5"]);
+    expect(texts(eventsAfter(capped, 5))).toEqual(["n5"]);
+  });
+
+  it("finds the right start in a long log", () => {
+    let long = starterWorld();
+    for (let i = 0; i < 1000; i++) long = appendEvent(long, said(mara, chapel, 360, `m${i}`), 5000);
+    expect(eventsAfter(long, 997)).toHaveLength(3);
+    expect(eventsAfter(long, 0)).toHaveLength(1000);
   });
 });

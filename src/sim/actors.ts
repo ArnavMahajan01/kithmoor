@@ -16,6 +16,16 @@ export const ActorIdSchema = z.union([idSchema("npc"), z.literal(PLAYER)]);
 /** What an actor is doing when they are not doing anything else. */
 export const IDLE_ACTIVITY = "idle";
 
+/**
+ * An action that has started and will finish at `busyUntil`, with what to do when it does. Only walking takes
+ * time so far; other timed actions join this union as they are built.
+ */
+export type PendingAction = {
+  readonly type: "move_to";
+  readonly from: LocationId;
+  readonly to: LocationId;
+};
+
 export interface ActorState {
   readonly id: ActorId;
   readonly location: LocationId;
@@ -23,6 +33,8 @@ export interface ActorState {
   readonly activity: string;
   /** Set while an action is in progress; the actor can't start another until this time. */
   readonly busyUntil: GameTime | null;
+  /** What is in progress, if anything. Set together with `busyUntil`; the tick finishes it. */
+  readonly pending: PendingAction | null;
 }
 
 /** The part of world state that actor lookups read. */

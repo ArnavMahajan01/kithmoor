@@ -15,6 +15,7 @@ import {
   type LocationEdge,
   type LocationGraph,
 } from "./locations";
+import type { UseRule } from "./actions/use-rules";
 import { createNpcState, type NpcState } from "./npc-state";
 import type { NpcProfile } from "./npc-profile";
 import type { WorldObject } from "./objects";
@@ -33,6 +34,8 @@ export interface WorldState {
   readonly placements: Placements;
   readonly npcs: Readonly<Record<NpcId, NpcState>>;
   readonly player: ActorState;
+  /** What using things does, in the order they are tried (see actions/use-rules.ts). Content, copied in at creation. */
+  readonly useRules: readonly UseRule[];
   /** The most recent events, oldest first, capped by the event log (event-log.ts). */
   readonly events: readonly WorldEvent[];
   /** Last runtime id handed out per prefix (`nextId`). */
@@ -54,6 +57,8 @@ export interface CreateWorldInput {
   readonly objects: readonly WorldObject[];
   readonly placements: Placements;
   readonly npcs: readonly NpcProfile[];
+  /** What using things does; none by default, so `use` always does nothing. */
+  readonly useRules?: readonly UseRule[];
   readonly playerStart?: LocationId;
 }
 
@@ -102,6 +107,12 @@ export function createWorld(input: CreateWorldInput): WorldState {
   }
   problems.push(...missingPlacements(objects, input.placements));
 
+  const ruleIds = new Set<string>();
+  for (const rule of input.useRules ?? []) {
+    if (ruleIds.has(rule.id)) problems.push(`duplicate use rule ${rule.id}`);
+    ruleIds.add(rule.id);
+  }
+
   if (!graph.ok || problems.length > 0) {
     throw new Error(
       `Cannot create world:\n${problems.map((problem) => `  - ${problem}`).join("\n")}`,
@@ -114,7 +125,14 @@ export function createWorld(input: CreateWorldInput): WorldState {
     objects,
     placements: input.placements,
     npcs,
-    player: { id: PLAYER, location: playerLocation, activity: IDLE_ACTIVITY, busyUntil: null },
+    player: {
+      id: PLAYER,
+      location: playerLocation,
+      activity: IDLE_ACTIVITY,
+      busyUntil: null,
+      pending: null,
+    },
+    useRules: input.useRules ?? [],
     events: [],
     counters: { evt: 0, mem: 0, fact: 0, conv: 0 },
     rngState: createRng(input.seed).state(),

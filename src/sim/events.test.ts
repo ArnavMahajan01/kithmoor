@@ -22,10 +22,17 @@ const examples: Record<EventType, Record<string, unknown>> = {
   moved: { type: "moved", ...common, to: "loc:square", minutes: 8 },
   arrived: { type: "arrived", ...common, from: "loc:chapel" },
   picked_up: { type: "picked_up", ...common, objectId: "obj:candle", from: { at: "loc:chapel" } },
-  dropped: { type: "dropped", ...common, objectId: "obj:candle" },
+  dropped: { type: "dropped", ...common, objectId: "obj:candle", to: { at: "loc:chapel" } },
   gave: { type: "gave", ...common, objectId: "obj:candle", recipientId: "npc:tom" },
   said: { type: "said", ...common, text: "Good morning.", toId: "npc:tom" },
-  used: { type: "used", ...common, objectId: "obj:chapel-key", targetId: "obj:reliquary" },
+  used: {
+    type: "used",
+    ...common,
+    objectId: "obj:chapel-key",
+    targetId: "obj:reliquary",
+    result: "You turn the key.",
+  },
+  consumed: { type: "consumed", ...common, objectId: "obj:bread" },
   property_changed: {
     type: "property_changed",
     ...common,
@@ -34,7 +41,7 @@ const examples: Record<EventType, Record<string, unknown>> = {
     from: true,
     to: false,
   },
-  waited: { type: "waited", ...common, minutes: 10 },
+  waited: { type: "waited", ...common, minutes: 10, activity: "fishing" },
   action_rejected: { type: "action_rejected", ...common, action: "pick_up", reason: "too far" },
   thought: { type: "thought", ...common, text: "Someone has been in here." },
 };
@@ -56,6 +63,8 @@ function describeEvent(event: WorldEvent): string {
       return `said ${event.text}`;
     case "used":
       return `used ${event.objectId}`;
+    case "consumed":
+      return `used up ${event.objectId}`;
     case "property_changed":
       return `changed ${event.property}`;
     case "waited":
@@ -78,7 +87,7 @@ describe("WorldEventSchema", () => {
     }
   });
 
-  it("covers exactly the eleven event types the spec lists", () => {
+  it("covers the eleven event types the spec lists, plus consumed", () => {
     expect([...EVENT_TYPES]).toEqual([
       "moved",
       "arrived",
@@ -87,6 +96,7 @@ describe("WorldEventSchema", () => {
       "gave",
       "said",
       "used",
+      "consumed",
       "property_changed",
       "waited",
       "action_rejected",
@@ -158,6 +168,7 @@ describe("WorldEvent", () => {
       actorId: PLAYER,
       locationId: locationId("loc:square"),
       minutes: 5,
+      activity: "waiting",
     };
     expect(draft.type).toBe("waited");
     // @ts-expect-error a draft has no id; the event log assigns it

@@ -189,6 +189,29 @@ describe("missingPlacements", () => {
   });
 });
 
+describe("a placement of gone", () => {
+  it("is accepted by the schema, but only as { gone: true }", () => {
+    expect(PlacementSchema.safeParse({ gone: true }).success).toBe(true);
+    expect(PlacementSchema.safeParse({ gone: false }).success).toBe(false);
+    expect(PlacementSchema.safeParse({ gone: true, at: "loc:square" }).success).toBe(false);
+  });
+
+  it("means the object is nowhere: locationOf says so", () => {
+    const used: PlacementWorld = {
+      ...world,
+      placements: { ...world.placements, [coin]: { gone: true } },
+    };
+    expect(locationOf(used, coin)).toEqual({ ok: false, error: "obj:coin is gone" });
+  });
+
+  it("is valid, and not counted as inside, held by, or at anything", () => {
+    const placements: Placements = { ...world.placements, [coin]: { gone: true } };
+    expect(validatePlacements(objects, placements)).toEqual({ ok: true, value: undefined });
+    expect(contentsOf({ placements }, box)).toEqual([]);
+    expect(missingPlacements(objects, placements)).toEqual([]);
+  });
+});
+
 describe("PlacementSchema", () => {
   it("accepts the three placement shapes", () => {
     expect(PlacementSchema.safeParse({ at: "loc:square" }).success).toBe(true);

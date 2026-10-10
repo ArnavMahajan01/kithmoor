@@ -3,6 +3,7 @@
 import { starterLocationEdges, starterLocations } from "@content/locations";
 import { STARTER_NPCS } from "@content/npcs";
 import { starterObjects, starterPlacements } from "@content/objects";
+import { starterUseRules } from "@content/use-rules";
 import { createWorld, type CreateWorldInput, type WorldState } from "./world";
 
 export function starterWorldInput(seed = 1): CreateWorldInput {
@@ -13,6 +14,7 @@ export function starterWorldInput(seed = 1): CreateWorldInput {
     objects: starterObjects,
     placements: starterPlacements,
     npcs: STARTER_NPCS,
+    useRules: starterUseRules,
   };
 }
 

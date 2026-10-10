@@ -1,0 +1,107 @@
+import { assertNever } from "@shared/assert-never";
+import { objectPhrase } from "./actions/rejection";
+import type { ActorId } from "./actors";
+import type { WorldEvent } from "./events";
+import type { NameLookup } from "./perception-text";
+
+// Readable lines for transcripts and memories. Pure text from the event's own fields; no model paraphrasing.
+// The viewpoint changes the wording: "You picked up the rope" for the one who did it, "Tom picked up the rope"
+// for anyone else, and "gave you" for the one who received.
+
+/** What an `action_rejected` event's action was, in words. */
+const ACTION_VERBS: Readonly<Record<string, string>> = {
+  move_to: "walk there",
+  pick_up: "pick something up",
+  drop: "put something down",
+  give: "give something away",
+  say: "say that",
+  use: "use that",
+  wait: "wait",
+};
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * One sentence describing an event, from the point of view of `viewpoint` (an actor), or `null` for a neutral
+ * narrator who names everyone. Ids without a name become "someone", "something", or "somewhere" rather than
+ * appearing raw. Exhaustive over event types: adding one without describing it won't compile. O(1).
+ */
+export function describeEvent(
+  event: WorldEvent,
+  names: NameLookup,
+  viewpoint: ActorId | null,
+): string {
+  const who = (id: ActorId) => {
+    if (id === viewpoint) return "you";
+    return names.actors[id] ?? "someone";
+  };
+  const subject = capitalize(
+    event.actorId === viewpoint ? "you" : (names.actors[event.actorId] ?? "someone"),
+  );
+  const thing = (id: string) => {
+    const name = names.objects[id as keyof typeof names.objects];
+    return name ? objectPhrase(name) : "something";
+  };
+  const place = (id: string) => names.locations[id as keyof typeof names.locations] ?? "somewhere";
+  const self = event.actorId === viewpoint;
+
+  switch (event.type) {
+    case "moved":
+      return `${subject} set off for ${place(event.to)} (${event.minutes} minutes).`;
+    case "arrived":
+      return `${subject} arrived at ${place(event.locationId)}.`;
+    case "picked_up":
+      return `${subject} picked up ${thing(event.objectId)}.`;
+    case "dropped":
+      return "inside" in event.to
+        ? `${subject} put ${thing(event.objectId)} into ${thing(event.to.inside)}.`
+        : `${subject} dropped ${thing(event.objectId)}.`;
+    case "gave":
+      return event.recipientId === viewpoint
+        ? `${subject} gave you ${thing(event.objectId)}.`
+        : `${subject} gave ${thing(event.objectId)} to ${who(event.recipientId)}.`;
+    case "said": {
+      const line = JSON.stringify(event.text);
+      if (event.toId === null) return `${subject} said: ${line}`;
+      return `${subject} said to ${who(event.toId)}: ${line}`;
+    }
+    case "used": {
+      if (self) return event.result;
+      const target = event.targetId;
+      if (target === null) return `${subject} used ${thing(event.objectId)}.`;
+      const onWhom =
+        target === event.actorId
+          ? "themselves"
+          : target.startsWith("obj:")
+            ? thing(target)
+            : who(target as ActorId);
+      return `${subject} used ${thing(event.objectId)} on ${onWhom}.`;
+    }
+    case "consumed":
+      return `${capitalize(thing(event.objectId))} was used up.`;
+    case "property_changed": {
+      const object = capitalize(thing(event.objectId));
+      const property = event.property.replaceAll("_", " ");
+      if (typeof event.to === "boolean") {
+        return event.to ? `${object} became ${property}.` : `${object} is no longer ${property}.`;
+      }
+      if (event.to === null) return `${object}'s ${property} was cleared.`;
+      const from = event.from === null ? "" : ` from ${String(event.from)}`;
+      return `${object}'s ${property} changed${from} to ${event.to}.`;
+    }
+    case "waited": {
+      const label = event.activity === "waiting" ? "" : `, ${event.activity}`;
+      return `${subject} waited ${event.minutes} minutes${label}.`;
+    }
+    case "action_rejected": {
+      const verb = ACTION_VERBS[event.action] ?? event.action;
+      return self ? `You could not ${verb}: ${event.reason}` : `${subject} could not ${verb}.`;
+    }
+    case "thought":
+      return self
+        ? `You thought: ${JSON.stringify(event.text)}`
+        : `${subject} seemed lost in thought.`;
+    default:
+      return assertNever(event);
+  }
+}

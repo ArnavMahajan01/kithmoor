@@ -1,6 +1,7 @@
 import { entriesOf, compareStrings, sortedKeys } from "@shared/records";
-import { PLAYER, type ActorId } from "./actors";
+import { PLAYER, type ActorId, type ActorState } from "./actors";
 import { compareTime, formatTime } from "./clock";
+import { MAX_PLAN_STEPS } from "./actions/plan-state";
 import { CARRY_LIMIT } from "./inventory";
 import { missingPlacements, validatePlacements } from "./placement";
 import type { WorldState } from "./world";
@@ -14,6 +15,8 @@ import type { WorldState } from "./world";
  * - containers hold only containable things within capacity, and nothing is inside itself
  * - every placement points at a real location, villager, or container
  * - every actor is at a known location, and carries no more than the carry limit
+ * - an actor mid-walk is busy, is still where the walk began, and is heading somewhere real
+ * - every villager's energy and hunger are within 0–100, and no plan is longer than the limit
  * - event times never go backwards
  * Time O(N + P log P + A + M) for N objects, P placements, A actors, and M events. Space O(N + P + A).
  */
@@ -40,6 +43,27 @@ export function checkInvariants(world: WorldState): string[] {
     violations.push(`${PLAYER} is at unknown location ${world.player.location}`);
   }
 
+  for (const actor of [...Object.values(world.npcs), world.player]) {
+    violations.push(...pendingViolations(world, actor));
+  }
+  for (const id of sortedKeys(world.npcs)) {
+    const npc = world.npcs[id];
+    if (!npc) continue;
+    for (const [name, value] of [
+      ["energy", npc.energy],
+      ["hunger", npc.hunger],
+    ] as const) {
+      if (!Number.isFinite(value) || value < 0 || value > 100) {
+        violations.push(`${id} has ${name} ${value}, outside 0–100`);
+      }
+    }
+    if (npc.plan.length > MAX_PLAN_STEPS) {
+      violations.push(
+        `${id} has a plan of ${npc.plan.length} steps; the most is ${MAX_PLAN_STEPS}`,
+      );
+    }
+  }
+
   violations.push(...carryLimitViolations(world));
 
   for (let i = 1; i < world.events.length; i++) {
@@ -52,6 +76,21 @@ export function checkInvariants(world: WorldState): string[] {
     }
   }
   return violations;
+}
+
+/** Problems with an action in progress. O(1). */
+function pendingViolations(world: WorldState, actor: ActorState): string[] {
+  const { pending } = actor;
+  if (pending === null) return [];
+  const problems: string[] = [];
+  if (actor.busyUntil === null) problems.push(`${actor.id} has a pending move but is not busy`);
+  if (pending.from !== actor.location) {
+    problems.push(`${actor.id} is mid-move from ${pending.from} but is at ${actor.location}`);
+  }
+  if (!world.graph.locations[pending.to]) {
+    problems.push(`${actor.id} is moving to unknown location ${pending.to}`);
+  }
+  return problems;
 }
 
 /** Counts held objects per actor in one pass over placements. Time O(P + A log A), space O(A). */

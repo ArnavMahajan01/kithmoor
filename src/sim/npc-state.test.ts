@@ -61,12 +61,15 @@ describe("createNpcState", () => {
       location: "loc:cottage-mara",
       activity: "idle",
       busyUntil: null,
+      pending: null,
       energy: 80,
       hunger: 20,
       mood: "calm",
       currentIntent: null,
       lastThought: null,
-      lastThinkAt: null,
+      plan: [],
+      watchFor: [],
+      heardUpTo: 0,
       nextThinkAt: start,
     });
   });

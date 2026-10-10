@@ -17,7 +17,12 @@ function allThought(world: WorldState): WorldState {
 
 describe("THINK_SCHEDULE", () => {
   it("keeps every gap in one config object", () => {
-    expect(THINK_SCHEDULE.gapMinutes).toEqual({ thought: 30, plan_finished: 0, spoken_to: 0 });
+    expect(THINK_SCHEDULE.gapMinutes).toEqual({
+      thought: 30,
+      plan_finished: 0,
+      spoken_to: 0,
+      interrupted: 0,
+    });
   });
 });
 
@@ -30,10 +35,12 @@ describe("scheduleNextThink", () => {
     expect(dueThinkers(tick(world, 30))).toContain(mara);
   });
 
-  it("records when the villager last thought", () => {
-    const world = scheduleNextThink(starterWorld(), mara, "thought");
-    expect(world.npcs[mara]?.lastThinkAt).toEqual(at(360));
-    expect(world.npcs[tom]?.lastThinkAt).toBeNull();
+  it("changes only the next think time", () => {
+    const world = starterWorld();
+    const next = scheduleNextThink(world, mara, "thought");
+    expect({ ...next.npcs[mara], nextThinkAt: world.npcs[mara]?.nextThinkAt }).toEqual(
+      world.npcs[mara],
+    );
   });
 
   it("makes a villager due right now when their plan is finished", () => {
@@ -51,10 +58,10 @@ describe("scheduleNextThink", () => {
     expect(dueThinkers(tick(world, 5))).toEqual([elda]);
   });
 
-  it("does not record a think for the immediate reasons", () => {
+  it("can be rescheduled: the latest reason wins", () => {
     const thought = scheduleNextThink(starterWorld(), mara, "thought");
     const spoken = scheduleNextThink(thought, mara, "spoken_to");
-    expect(spoken.npcs[mara]?.lastThinkAt).toEqual(at(360));
+    expect(thought.npcs[mara]?.nextThinkAt).toEqual(at(390));
     expect(spoken.npcs[mara]?.nextThinkAt).toEqual(at(360));
   });
 

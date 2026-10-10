@@ -13,6 +13,8 @@ export const PlacementSchema = z.union([
   z.strictObject({ at: LocationIdSchema }),
   z.strictObject({ heldBy: ActorIdSchema }),
   z.strictObject({ inside: ObjectIdSchema }),
+  /** Used up (eaten, burned): still a known object, but no longer anywhere in the world. */
+  z.strictObject({ gone: z.literal(true) }),
 ]);
 
 export type Placement = z.infer<typeof PlacementSchema>;
@@ -37,6 +39,7 @@ export function locationOf(world: PlacementWorld, objectId: ObjectId): Result<Lo
     const placement = world.placements[current];
     if (!placement) return err(`${current} has no placement`);
     if ("at" in placement) return ok(placement.at);
+    if ("gone" in placement) return err(`${current} is gone`);
     if ("heldBy" in placement) {
       const holder = placement.heldBy === PLAYER ? world.player : world.npcs[placement.heldBy];
       return holder
@@ -100,6 +103,7 @@ export function validatePlacements(
       }
       continue;
     }
+    if ("gone" in placement) continue;
     const container = objects[placement.inside];
     if (!container) {
       problems.push(`${id} is inside unknown object ${placement.inside}`);

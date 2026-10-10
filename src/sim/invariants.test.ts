@@ -33,6 +33,7 @@ describe("checkInvariants", () => {
       actorId: mara,
       locationId: locationId("loc:cottage-mara"),
       minutes: 5,
+      activity: "waiting",
     });
     world = withPlacements(world, { [lantern]: { heldBy: PLAYER } });
     expect(checkInvariants(world)).toEqual([]);
@@ -98,6 +99,60 @@ describe("checkInvariants", () => {
     ]);
   });
 
+  it("reports a walk that is inconsistent", () => {
+    const world = starterWorld();
+    const mara_ = world.npcs[mara]!;
+    const pending = { type: "move_to" as const, from: locationId("loc:cottage-mara"), to: square };
+    const broken = (changes: object): WorldState => ({
+      ...world,
+      npcs: { ...world.npcs, [mara]: { ...mara_, ...changes } },
+    });
+    expect(checkInvariants(broken({ pending }))).toEqual([
+      "npc:mara has a pending move but is not busy",
+    ]);
+    expect(
+      checkInvariants(broken({ pending, busyUntil: { day: 1, minute: 400 }, location: square })),
+    ).toEqual(["npc:mara is mid-move from loc:cottage-mara but is at loc:square"]);
+    expect(
+      checkInvariants(
+        broken({
+          pending: { ...pending, to: locationId("loc:atlantis") },
+          busyUntil: { day: 1, minute: 400 },
+        }),
+      ),
+    ).toEqual(["npc:mara is moving to unknown location loc:atlantis"]);
+    expect(checkInvariants(broken({ pending, busyUntil: { day: 1, minute: 400 } }))).toEqual([]);
+  });
+
+  it("reports energy or hunger outside 0–100, including NaN", () => {
+    const world = starterWorld();
+    const set = (changes: object): WorldState => ({
+      ...world,
+      npcs: { ...world.npcs, [mara]: { ...world.npcs[mara]!, ...changes } },
+    });
+    expect(checkInvariants(set({ energy: -1 }))).toEqual(["npc:mara has energy -1, outside 0–100"]);
+    expect(checkInvariants(set({ hunger: 101 }))).toEqual([
+      "npc:mara has hunger 101, outside 0–100",
+    ]);
+    expect(checkInvariants(set({ energy: NaN }))).toEqual([
+      "npc:mara has energy NaN, outside 0–100",
+    ]);
+    expect(checkInvariants(set({ energy: 0, hunger: 100 }))).toEqual([]);
+  });
+
+  it("reports a plan longer than the limit", () => {
+    const world = starterWorld();
+    const step = { type: "wait" as const, minutes: 5 };
+    const long: WorldState = {
+      ...world,
+      npcs: {
+        ...world.npcs,
+        [mara]: { ...world.npcs[mara]!, plan: Array.from({ length: 6 }, () => step) },
+      },
+    };
+    expect(checkInvariants(long)).toEqual(["npc:mara has a plan of 6 steps; the most is 5"]);
+  });
+
   it("reports an object held by someone who does not exist", () => {
     const broken = withPlacements(starterWorld(), { [lantern]: { heldBy: npcId("npc:nobody") } });
     expect(checkInvariants(broken)).toEqual(["obj:lantern is held by unknown npc:nobody"]);
@@ -112,6 +167,7 @@ describe("checkInvariants", () => {
       actorId: mara,
       locationId: square,
       minutes: 1,
+      activity: "waiting",
     });
     const broken: WorldState = {
       ...world,

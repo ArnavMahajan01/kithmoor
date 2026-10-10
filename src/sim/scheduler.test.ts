@@ -45,7 +45,9 @@ describe("tick", () => {
   it("leaves other actors and the rest of the world alone", () => {
     const world = withNpc(starterWorld(), mara, { busyUntil: at(390), activity: "walking" });
     const next = tick(world, 30);
-    expect(next.npcs[tom]).toEqual(world.npcs[tom]);
+    // Tom only changes by getting hungrier and more tired as the half hour passes.
+    const before = world.npcs[tom]!;
+    expect({ ...next.npcs[tom], energy: before.energy, hunger: before.hunger }).toEqual(before);
     expect(next.placements).toEqual(world.placements);
     expect(next.graph).toBe(world.graph);
     expect(next.events).toBe(world.events);

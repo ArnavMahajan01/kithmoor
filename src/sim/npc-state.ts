@@ -1,4 +1,5 @@
-import { IDLE_ACTIVITY, type ActorState } from "./actors";
+import type { Action } from "./actions/types";
+import { IDLE_ACTIVITY, type ActorId, type ActorState } from "./actors";
 import type { GameTime } from "./clock";
 import type { NpcProfile } from "./npc-profile";
 
@@ -25,8 +26,12 @@ export interface NpcState extends ActorState {
   /** What they are trying to do now, in their own words. */
   readonly currentIntent: string | null;
   readonly lastThought: string | null;
-  /** When they last finished thinking; used to decide which speech they have not yet heard. */
-  readonly lastThinkAt: GameTime | null;
+  /** Actions queued to run one after another (see actions/plan.ts). At most 5; empty when they have no plan. */
+  readonly plan: readonly Action[];
+  /** People whose arrival where this villager is should interrupt what they are doing. Empty for now. */
+  readonly watchFor: readonly ActorId[];
+  /** Number of the last event their perception has covered (`evt:12` is 12); 0 before any. Decides which speech is new. */
+  readonly heardUpTo: number;
   readonly nextThinkAt: GameTime;
 }
 
@@ -56,12 +61,15 @@ export function createNpcState(
     location: profile.homeId,
     activity: IDLE_ACTIVITY,
     busyUntil: null,
+    pending: null,
     energy: NPC_START.energy,
     hunger: NPC_START.hunger,
     mood: NPC_START.mood,
     currentIntent: null,
     lastThought: null,
-    lastThinkAt: null,
+    plan: [],
+    watchFor: [],
+    heardUpTo: 0,
     nextThinkAt: time,
   };
 }

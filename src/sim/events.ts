@@ -34,7 +34,13 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     objectId: ObjectIdSchema,
     from: PlacementSchema,
   }),
-  z.strictObject({ type: z.literal("dropped"), ...base, objectId: ObjectIdSchema }),
+  /** `to` is where it ended up: on the ground at this place, or inside a container. */
+  z.strictObject({
+    type: z.literal("dropped"),
+    ...base,
+    objectId: ObjectIdSchema,
+    to: PlacementSchema,
+  }),
   z.strictObject({
     type: z.literal("gave"),
     ...base,
@@ -48,12 +54,16 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     text: z.string().min(1),
     toId: ActorIdSchema.nullable(),
   }),
+  /** `result` is what the use did, in the user's words (\"You light the lantern.\"). */
   z.strictObject({
     type: z.literal("used"),
     ...base,
     objectId: ObjectIdSchema,
     targetId: z.union([ObjectIdSchema, ActorIdSchema]).nullable(),
+    result: z.string().min(1),
   }),
+  /** The object was used up and is no longer anywhere in the world. */
+  z.strictObject({ type: z.literal("consumed"), ...base, objectId: ObjectIdSchema }),
   /** Only properties from the closed vocabulary can change (invariant 9). */
   z.strictObject({
     type: z.literal("property_changed"),
@@ -63,7 +73,8 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     from: PropertyValueSchema,
     to: PropertyValueSchema,
   }),
-  z.strictObject({ type: z.literal("waited"), ...base, minutes }),
+  /** `activity` is what the actor is doing while they wait, e.g. "fishing" or "sleeping". */
+  z.strictObject({ type: z.literal("waited"), ...base, minutes, activity: z.string().min(1) }),
   z.strictObject({
     type: z.literal("action_rejected"),
     ...base,
@@ -86,6 +97,7 @@ export const EVENT_TYPES = [
   "gave",
   "said",
   "used",
+  "consumed",
   "property_changed",
   "waited",
   "action_rejected",

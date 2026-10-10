@@ -12,7 +12,9 @@ export type ThinkReason =
   /** Their plan is done: think again right away. */
   | "plan_finished"
   /** Someone spoke to them: think again right away. */
-  | "spoken_to";
+  | "spoken_to"
+  /** Something important happened (they were spoken to, handed something, or a watched person arrived). */
+  | "interrupted";
 
 export const THINK_SCHEDULE = {
   /** In-game minutes until the next think, by reason. */
@@ -20,12 +22,12 @@ export const THINK_SCHEDULE = {
     thought: 30,
     plan_finished: 0,
     spoken_to: 0,
+    interrupted: 0,
   },
 } as const satisfies { gapMinutes: Record<ThinkReason, number> };
 
 /**
- * Sets when a villager is next due to think. After a `thought` it also records that they just thought, which
- * is what decides which speech they have not yet heard. Throws if the id is not a villager in this world.
+ * Sets when a villager is next due to think. Throws if the id is not a villager in this world.
  * Time O(N) for N villagers (the record is copied), space O(N).
  */
 export function scheduleNextThink(
@@ -39,7 +41,6 @@ export function scheduleNextThink(
   const updated: NpcState = {
     ...npc,
     nextThinkAt: advanceTime(world.time, THINK_SCHEDULE.gapMinutes[reason]),
-    lastThinkAt: reason === "thought" ? world.time : npc.lastThinkAt,
   };
   return { ...world, npcs: { ...world.npcs, [npcId]: updated } };
 }

@@ -24,6 +24,7 @@ const actor = (id: ActorId, location = square, extra: Partial<ActorState> = {}):
   location,
   activity: IDLE_ACTIVITY,
   busyUntil: null,
+  pending: null,
   ...extra,
 });
 

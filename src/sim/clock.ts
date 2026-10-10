@@ -20,9 +20,6 @@ export const GameTimeSchema = z.strictObject({
     .max(MINUTES_PER_DAY - 1),
 }) satisfies z.ZodType<GameTime>;
 
-/** The first moment of the game, Day 1 00:00. Nothing happens earlier. */
-export const EPOCH: GameTime = { day: 1, minute: 0 };
-
 function assertTime(time: GameTime): void {
   const { day, minute } = time;
   if (!Number.isInteger(day) || day < 1) {
