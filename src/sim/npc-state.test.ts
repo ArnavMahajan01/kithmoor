@@ -67,11 +67,37 @@ describe("createNpcState", () => {
       mood: "calm",
       currentIntent: null,
       lastThought: null,
+      goals: [],
+      recentIntents: [],
+      thinking: false,
+      thinkingSince: null,
+      fallbacks: 0,
       plan: [],
       watchFor: [],
       heardUpTo: 0,
       nextThinkAt: start,
     });
+  });
+});
+
+describe("createNpcState goals", () => {
+  it("starts with the profile's starting goals, at most five", () => {
+    const goals = ["a", "b", "c", "d", "e", "f", "g"];
+    expect(createNpcState({ ...profile, startingGoals: goals.slice(0, 3) }, start).goals).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(createNpcState({ ...profile, startingGoals: goals }, start).goals).toEqual(
+      goals.slice(0, 5),
+    );
+    expect(createNpcState(profile, start).goals).toEqual([]);
+  });
+
+  it("does not share the profile's list", () => {
+    const startingGoals = ["a"];
+    const state = createNpcState({ ...profile, startingGoals }, start);
+    expect(state.goals).not.toBe(startingGoals);
   });
 });
 

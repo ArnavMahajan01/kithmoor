@@ -42,7 +42,7 @@ function quoteSpeech(text: string): string {
 }
 
 /**
- * Five labelled lines (time, place, who is here, what is here, what you carry) plus what you heard.
+ * Five labelled lines (time, place, people here, things here, what you carry) plus what you heard.
  * An id with no name becomes "someone", "something", or "somewhere" instead of leaking the raw id.
  * Time O(n) in the size of the perception, space O(n).
  */
@@ -59,8 +59,8 @@ export function renderPerception(perception: Perception, names: NameLookup): str
   const lines = [
     `Time: ${formatTime(perception.time)} (${perception.timeOfDay})`,
     `Place: ${names.locations[perception.location] ?? "somewhere"}`,
-    `Here with you: ${list(here, "nobody")}`,
-    `You see: ${list(perception.objectsHere.map(objectName), "nothing of note")}`,
+    `People here: ${list(here, "nobody")}`,
+    `Things here: ${list(perception.objectsHere.map(objectName), "nothing notable")}`,
     `You carry: ${list(perception.carrying.map(objectName), "nothing")}`,
   ];
 

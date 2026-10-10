@@ -128,7 +128,7 @@ describe("waiting with the scheduler", () => {
   it("shows other villagers what they are doing", () => {
     const together = placeActor(waiting, elda, waiting.npcs[tom]?.location ?? tavern);
     const text = renderPerception(perceive(together, elda), buildNames(together, STARTER_NPCS));
-    expect(text).toContain("Here with you: Tom (fishing)");
+    expect(text).toContain("People here: Tom (fishing)");
   });
 });
 

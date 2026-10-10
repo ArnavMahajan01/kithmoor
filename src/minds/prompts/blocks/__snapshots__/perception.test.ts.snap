@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`perceptionBlock > matches the snapshot for a quiet start 1`] = `
+"## What is around you
+Time: Day 1, 06:00 (dawn)
+Place: Mara's Cottage
+People here: nobody
+Things here: nothing notable
+You carry: Chapel Key
+You heard: nothing"
+`;

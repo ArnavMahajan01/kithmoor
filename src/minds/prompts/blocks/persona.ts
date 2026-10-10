@@ -1,0 +1,70 @@
+import type { NpcProfile } from "@sim/npc-profile";
+import type { NpcState } from "@sim/npc-state";
+import { block } from "../helpers";
+
+// Who the villager is: the fixed profile plus how they feel right now, in a few short lines. No secrets here: what
+// a villager hides is not part of the persona.
+
+/** Backstory shown in a prompt, in characters. The profile allows more; the prompt stays short. */
+export const PERSONA_BACKSTORY_MAX_CHARS = 280;
+
+/** Energy to words. Each entry applies from its `min` upward. */
+const ENERGY_WORDS = [
+  { min: 70, word: "rested" },
+  { min: 40, word: "a little tired" },
+  { min: 15, word: "tired" },
+  { min: 0, word: "exhausted" },
+] as const;
+
+/** Hunger to words. Each entry applies from its `min` upward. */
+const HUNGER_WORDS = [
+  { min: 75, word: "starving" },
+  { min: 50, word: "hungry" },
+  { min: 25, word: "a little hungry" },
+  { min: 0, word: "not hungry" },
+] as const;
+
+function wordFor(table: readonly { min: number; word: string }[], value: number): string {
+  return table.find((entry) => value >= entry.min)?.word ?? "";
+}
+
+/** "rested", "tired", "exhausted"… for an energy value 0–100. O(1). */
+export function energyWord(energy: number): string {
+  return wordFor(ENERGY_WORDS, energy);
+}
+
+/** "not hungry", "hungry", "starving"… for a hunger value 0–100. O(1). */
+export function hungerWord(hunger: number): string {
+  return wordFor(HUNGER_WORDS, hunger);
+}
+
+/** The backstory cut at the end of a whole sentence that fits in `max` characters (or the first sentence). O(length). */
+export function shortBackstory(
+  backstory: string,
+  max: number = PERSONA_BACKSTORY_MAX_CHARS,
+): string {
+  const sentences = backstory.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) ?? [backstory];
+  let kept = "";
+  for (const sentence of sentences) {
+    const next = `${kept}${sentence}`;
+    if (kept !== "" && next.trim().length > max) break;
+    kept = next;
+  }
+  return kept.trim();
+}
+
+/**
+ * The villager in a few lines: name, age, role, traits, how they speak, a short backstory, and their mood, energy,
+ * and hunger in words. Time O(length of the profile text).
+ */
+export function personaBlock(
+  profile: NpcProfile,
+  state: Pick<NpcState, "mood" | "energy" | "hunger">,
+): string {
+  return block("Who you are", [
+    `You are ${profile.name}, ${profile.age}, the ${profile.role.toLowerCase()}. Your traits: ${profile.traits.join(", ")}.`,
+    `How you speak: ${profile.speechStyle}`,
+    `Your story: ${shortBackstory(profile.backstory)}`,
+    `Right now you feel ${state.mood}, you are ${energyWord(state.energy)}, and you are ${hungerWord(state.hunger)}.`,
+  ]);
+}

@@ -64,15 +64,16 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
 }
 
 /**
- * Villagers whose think time has come, who are not busy, and who have no plan still running (a villager
- * carrying out a plan does not think until it is over), in id order so ties always break the same way.
+ * Villagers whose think time has come, who are not busy, who have no plan still running (a villager
+ * carrying out a plan does not think until it is over), and who are not already waiting on a model call, in id
+ * order so ties always break the same way.
  * Time O(A + K log K) for A villagers and K due, space O(K).
  */
 export function dueThinkers(world: WorldState): NpcId[] {
   const due: NpcId[] = [];
   for (const [id, npc] of entriesOf(world.npcs)) {
     const ready = compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time);
-    if (ready && npc.plan.length === 0) due.push(id);
+    if (ready && npc.plan.length === 0 && !npc.thinking) due.push(id);
   }
   return due.sort(compareStrings);
 }

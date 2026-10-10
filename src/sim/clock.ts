@@ -68,6 +68,18 @@ export function formatTime(time: GameTime): string {
 
 export type TimeOfDay = "night" | "dawn" | "morning" | "midday" | "afternoon" | "evening";
 
+/** The phases in the order a day runs through them (dawn first). Validates phase names from content. */
+export const TIME_OF_DAY_ORDER = [
+  "dawn",
+  "morning",
+  "midday",
+  "afternoon",
+  "evening",
+  "night",
+] as const satisfies readonly TimeOfDay[];
+
+export const TimeOfDaySchema = z.enum(TIME_OF_DAY_ORDER);
+
 export interface TimeOfDayStart {
   readonly phase: TimeOfDay;
   readonly start: number;

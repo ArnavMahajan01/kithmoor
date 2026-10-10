@@ -16,7 +16,7 @@ It is a separate HTML page that the production build never includes (checked: `n
 npm run viewer
 ```
 
-This starts the Vite dev server and opens `/tools/viewer/index.html`. Options through the address bar: `?seed=42` picks the starting world (any whole number; default 42). Pressing Reset with a new seed updates the address, so a reload keeps it.
+This starts the Vite dev server and opens `/tools/viewer/index.html`. (`npm run viewer:ollama` does the same with Ollama running beside it, and stops Ollama when you stop the viewer. The viewer doesn't use the model yet; see [trying it out](../04-brain/07-trying-it-out.md).) Options through the address bar: `?seed=42` picks the starting world (any whole number; default 42). Pressing Reset with a new seed updates the address, so a reload keeps it.
 
 **It updates when you edit code.** While the dev server runs, saving any file in `src/sim`, `src/content`, `src/shared`, or `tools/viewer` reloads the page automatically. The world starts again from the seed on each reload (it does not remember how far you stepped).
 

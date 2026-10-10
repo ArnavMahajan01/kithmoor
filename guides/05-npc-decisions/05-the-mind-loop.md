@@ -1,0 +1,75 @@
+# The Mind Loop, Thinking, and Transcripts
+
+Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-10.
+
+## One round: `runMindStep`
+
+`runMindStep(world, brain, { cast, priority?, signal?, onThinking? })` gives every villager who is due one decision. In order:
+
+1. **Who is due?** `dueThinkers(world)`: due, free, not in the middle of a plan, and not already thinking. They come in id order.
+2. **Look and mark.** Each perceives their surroundings, the speech they heard is marked as heard, and they are marked as **thinking** (a `think_started` event).
+3. **Ask, all together.** Every `decide` call goes out at once. The brain's queue decides the order the model serves them in (player first, then near, then far).
+4. **Apply, one at a time, in id order.** Each villager stops thinking (a `think_finished` event with `ok`), and then their decision is applied, or, if the model gave no usable answer, the fallback is.
+
+The result is a new world. The model failing never makes it throw.
+
+### Why the order is fixed
+
+The calls finish whenever the model finishes them, but the answers are applied in **villager id order**, always. So the same answers always give the same world, however the calls happen to finish. A test makes the answers arrive in three different orders and checks the worlds are identical. This is what keeps a run reproducible ([replay](../04-brain/03-mock-and-replay.md)): another test runs a whole simulated day, writes the call log, replays it, and gets exactly the same world.
+
+## The thinking state (spec 107)
+
+A villager waiting on the model has `thinking: true` and `thinkingSince: <time>`. `dueThinkers` leaves them out, so they are never asked twice. `startThinking` and `finishThinking` ([thinking.ts](../../src/sim/thinking.ts)) set and clear the mark and add the events; asking twice, or finishing someone who was not thinking, throws (a bug in the caller). The invariant checker reports a villager who is `thinking` without a `thinkingSince`, or the reverse.
+
+`onThinking(world)` is an option on `runMindStep`: it is called once everyone due has been marked and before any answer comes back. It is how a caller (later, the game, to show a thinking bubble) sees who is waiting; a test uses it to check the marks.
+
+If a game were saved while someone was mid-thought, the saved world would show them still thinking. The save system will need to clear that on load; it is noted in the tracker.
+
+## Reading a decision: transcripts (spec 111)
+
+`describeEvent` ([event-text guide](../03-actions/07-needs-and-event-text.md)) turns events into sentences. A `thought` that came from a decision is shown in full, on indented lines, to the neutral narrator (the transcript) and to the villager themselves; other villagers only see "Mara seemed lost in thought." Each planned step is marked **✓** (the world can do it) or **✗** with the reason.
+
+Here are the first minutes of a real run of the minds against a scripted brain, with a few lines trimmed (the village at 06:00; Mara and Elda have been told to rest, Tom wants to visit the chapel):
+
+```
+Elda began to think.
+Mara began to think.
+Tom began to think.
+Elda finished thinking.
+Elda thought: "Nothing to do."
+  Intent: rest
+  Plan:
+    ✓ wait 40 minutes, resting
+Mara finished thinking.
+Mara thought: "Nothing to do."
+  Intent: rest
+  Plan:
+    ✓ wait 40 minutes, resting
+Tom finished thinking.
+Tom thought: "Time to see the chapel."
+  Intent: visit the chapel
+  Plan:
+    ✓ walk to the chapel
+    ✓ pick up candle
+Tom said: "Good morning."
+Tom set off for The Chapel (21 minutes).
+Tom arrived at The Chapel.
+Tom picked up the candle.
+```
+
+Half an hour later Mara plans the same visit, and the pre-check catches that Tom has taken the candle in the meantime:
+
+```
+Mara thought: "Time to see the chapel."
+  Intent: visit the chapel
+  Plan:
+    ✓ walk to the chapel
+    ✗ pick up candle (The candle isn't here.)
+```
+
+Notice that the ✓/✗ are the world's own verdicts, in its own words. They are also how to see what a model *wanted* but could not do.
+
+## Where to see it
+
+- The test [mind-run.test.ts](../../src/minds/mind-run.test.ts) runs 48 rounds (a day) and checks the world is sound after every one.
+- The viewer's event list uses `describeEvent`, so decisions will show there once something calls `runMindStep`; nothing in the viewer does yet.

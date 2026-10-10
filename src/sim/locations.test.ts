@@ -145,3 +145,18 @@ describe("LocationEdgeSchema", () => {
     );
   });
 });
+
+describe("location aliases", () => {
+  it("are optional other names for the place", () => {
+    expect(LocationSchema.safeParse(square).success).toBe(true);
+    expect(LocationSchema.safeParse({ ...square, aliases: ["the green"] }).data).toMatchObject({
+      aliases: ["the green"],
+    });
+    expect(LocationSchema.safeParse({ ...square, aliases: [] }).success).toBe(true);
+  });
+
+  it("must be non-blank text", () => {
+    expect(LocationSchema.safeParse({ ...square, aliases: [""] }).success).toBe(false);
+    expect(LocationSchema.safeParse({ ...square, aliases: [5] }).success).toBe(false);
+  });
+});

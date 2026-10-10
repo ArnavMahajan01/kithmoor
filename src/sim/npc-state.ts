@@ -1,10 +1,13 @@
 import type { Action } from "./actions/types";
 import { IDLE_ACTIVITY, type ActorId, type ActorState } from "./actors";
 import type { GameTime } from "./clock";
-import type { NpcProfile } from "./npc-profile";
+import { GOALS_MAX, type NpcProfile } from "./npc-profile";
 
-// The changing part of a villager. Plain data, so it can be saved and copied. Need decay (energy and hunger
-// changing over time) is not here yet; it arrives with the minds phase.
+// The changing part of a villager. Plain data, so it can be saved and copied. How energy and hunger change over
+// time is in needs.ts.
+
+/** How many recent intents are remembered, so a villager stuck repeating one can be told so. */
+export const RECENT_INTENTS_MAX = 3;
 
 export const STAT_MIN = 0;
 export const STAT_MAX = 100;
@@ -26,6 +29,16 @@ export interface NpcState extends ActorState {
   /** What they are trying to do now, in their own words. */
   readonly currentIntent: string | null;
   readonly lastThought: string | null;
+  /** What they are trying to get done today, in their own words. At most `GOALS_MAX`. Changed only by reflection or the mystery. */
+  readonly goals: readonly string[];
+  /** Their last few intents, oldest first, at most `RECENT_INTENTS_MAX`. Used to notice a loop. */
+  readonly recentIntents: readonly string[];
+  /** True while a model call for this villager is pending, so they are not asked twice. */
+  readonly thinking: boolean;
+  /** When the pending call started; null exactly when `thinking` is false. */
+  readonly thinkingSince: GameTime | null;
+  /** How many times a model failure has been covered by a fallback (see minds/decide/fallback.ts). */
+  readonly fallbacks: number;
   /** Actions queued to run one after another (see actions/plan.ts). At most 5; empty when they have no plan. */
   readonly plan: readonly Action[];
   /** People whose arrival where this villager is should interrupt what they are doing. Empty for now. */
@@ -53,7 +66,7 @@ export function withHunger(state: NpcState, hunger: number): NpcState {
 
 /** A villager at home, idle, and due to think straight away. */
 export function createNpcState(
-  profile: Pick<NpcProfile, "id" | "homeId">,
+  profile: Pick<NpcProfile, "id" | "homeId"> & Partial<Pick<NpcProfile, "startingGoals">>,
   time: GameTime,
 ): NpcState {
   return {
@@ -67,6 +80,11 @@ export function createNpcState(
     mood: NPC_START.mood,
     currentIntent: null,
     lastThought: null,
+    goals: (profile.startingGoals ?? []).slice(0, GOALS_MAX),
+    recentIntents: [],
+    thinking: false,
+    thinkingSince: null,
+    fallbacks: 0,
     plan: [],
     watchFor: [],
     heardUpTo: 0,

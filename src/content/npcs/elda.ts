@@ -15,6 +15,28 @@ export const elda: NpcProfile = {
   startingGoals: [
     "Keep the tavern busy and the ale flowing",
     "Hear the latest gossip",
-    "Look after her regulars",
+    "Look after the regulars",
+  ],
+  routine: [
+    {
+      from: "dawn",
+      hint: "usually lighting the fire and baking at the tavern",
+      activity: "baking",
+    },
+    {
+      from: "midday",
+      hint: "usually getting the tavern ready for the evening",
+      activity: "preparing the tavern",
+    },
+    {
+      from: "evening",
+      hint: "usually serving drinks and food at the tavern",
+      activity: "serving at the tavern",
+    },
+    {
+      from: "night",
+      hint: "usually closing up the tavern and going to bed",
+      activity: "closing up the tavern",
+    },
   ],
 };

@@ -19,6 +19,8 @@ export const ObjectSchema = z
     properties: z.partialRecord(PropertyNameSchema, z.union([z.boolean(), z.number()])),
     /** Containers only: the most objects that fit directly inside. No capacity means no limit. */
     capacity: z.number().int().positive().optional(),
+    /** Other ways villagers might name this object ("key" for the Chapel Key). Used to understand a model's words. */
+    aliases: z.array(z.string().trim().min(1)).optional(),
   })
   .superRefine((object, ctx) => {
     for (const [name, value] of Object.entries(object.properties)) {

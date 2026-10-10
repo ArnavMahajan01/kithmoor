@@ -22,8 +22,8 @@ const ACTION_VERBS: Readonly<Record<string, string>> = {
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * One sentence describing an event, from the point of view of `viewpoint` (an actor), or `null` for a neutral
- * narrator who names everyone. Ids without a name become "someone", "something", or "somewhere" rather than
+ * One sentence describing an event (a thought also lists its intent and plan on indented lines), from the point of
+ * view of `viewpoint` (an actor), or `null` for a neutral narrator who names everyone. Ids without a name become "someone", "something", or "somewhere" rather than
  * appearing raw. Exhaustive over event types: adding one without describing it won't compile. O(1).
  */
 export function describeEvent(
@@ -97,10 +97,27 @@ export function describeEvent(
       const verb = ACTION_VERBS[event.action] ?? event.action;
       return self ? `You could not ${verb}: ${event.reason}` : `${subject} could not ${verb}.`;
     }
-    case "thought":
-      return self
-        ? `You thought: ${JSON.stringify(event.text)}`
-        : `${subject} seemed lost in thought.`;
+    case "thought": {
+      // A thought is private: other villagers only see that someone is lost in thought. The one who had it, and the
+      // neutral narrator (transcripts, debugging), see it in full.
+      if (viewpoint !== null && !self) return `${subject} seemed lost in thought.`;
+      const lines = [`${subject} thought: ${JSON.stringify(event.text)}`];
+      if (event.intent !== undefined) lines.push(`  Intent: ${event.intent}`);
+      if (event.steps !== undefined && event.steps.length > 0) {
+        lines.push("  Plan:");
+        for (const step of event.steps) {
+          const mark = step.ok ? "✓" : "✗";
+          lines.push(
+            `    ${mark} ${step.text}${step.reason === undefined ? "" : ` (${step.reason})`}`,
+          );
+        }
+      }
+      return lines.join("\n");
+    }
+    case "think_started":
+      return `${subject} began to think.`;
+    case "think_finished":
+      return event.ok ? `${subject} finished thinking.` : `${subject} could not think it through.`;
     default:
       return assertNever(event);
   }

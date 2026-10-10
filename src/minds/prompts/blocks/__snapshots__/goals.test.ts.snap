@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`goalsBlock > matches the snapshot for each starter villager at dawn 1`] = `
+[
+  "## What you want to do today
+- Open the chapel and tend its candles
+- Keep the chapel in good order
+- Keep the village's trust
+Your habit at this time of day (not an order): usually opening the chapel and lighting its candles by now.",
+  "## What you want to do today
+- Catch enough fish to sell in the square
+- Chat with whoever comes by the river
+- Keep an eye on who comes and goes
+Your habit at this time of day (not an order): usually fishing by now.",
+  "## What you want to do today
+- Keep the tavern busy and the ale flowing
+- Hear the latest gossip
+- Look after the regulars
+Your habit at this time of day (not an order): usually lighting the fire and baking at the tavern.",
+]
+`;

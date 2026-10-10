@@ -82,3 +82,24 @@ describe("starter village locations", () => {
     expect(reachableFrom(graph, SQUARE).size).toBe(starterLocations.length);
   });
 });
+
+describe("starter location aliases", () => {
+  it("are valid, and no name or alias is shared by two places (so none is ambiguous)", () => {
+    const owners = new Map<string, string>();
+    for (const location of starterLocations) {
+      for (const text of [location.name, ...(location.aliases ?? [])]) {
+        const key = text.toLowerCase().replace(/^the /, "");
+        const owner = owners.get(key);
+        expect(
+          owner === undefined || owner === location.id,
+          `${text} belongs to ${owner} and ${location.id}`,
+        ).toBe(true);
+        owners.set(key, location.id);
+      }
+    }
+  });
+
+  it("include the pub for the tavern, as the spec describes", () => {
+    expect(starterLocations.find((l) => l.name === "The Tavern")?.aliases).toContain("pub");
+  });
+});

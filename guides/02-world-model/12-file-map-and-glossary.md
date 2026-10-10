@@ -17,12 +17,13 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [objects.ts](../../src/sim/objects.ts) | What an object is | `ObjectSchema`, `WorldObject`, `isContainer`, `isClosed`, `CONTAINER_TAG` |
 | [placement.ts](../../src/sim/placement.ts) | Where objects are | `PlacementSchema`, `Placement`, `locationOf`, `contentsOf`, `validatePlacements`, `missingPlacements` |
 | [actors.ts](../../src/sim/actors.ts) | What every actor shares | `ActorState`, `PendingAction`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
-| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality | `NpcProfileSchema`, `NpcProfile`, limits |
+| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality | `NpcProfileSchema`, `NpcProfile`, `RoutineEntrySchema`, `GOALS_MAX`, limits |
+| [routine.ts](../../src/sim/routine.ts) | The habit that applies now | `currentRoutine` |
 | [npc-state.ts](../../src/sim/npc-state.ts) | A villager's changing condition | `NpcState`, `clampStat`, `withEnergy`, `withHunger`, `createNpcState`, `NPC_START` |
 | [inventory.ts](../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |
 | [world.ts](../../src/sim/world.ts) | The whole world and how to create one | `WorldState`, `createWorld`, `START_TIME`, `PLAYER_START` |
 | [snapshot.ts](../../src/sim/snapshot.ts) | Safe copies | `snapshotWorld`, `deepFreeze` |
-| [events.ts](../../src/sim/events.ts) | The 11 event types | `WorldEventSchema`, `WorldEvent`, `EVENT_TYPES`, `NewEvent` |
+| [events.ts](../../src/sim/events.ts) | The 14 event types | `WorldEventSchema`, `WorldEvent`, `EVENT_TYPES`, `NewEvent` |
 | [event-log.ts](../../src/sim/event-log.ts) | Adding and querying events | `appendEvent`, `eventsSince`, `eventsAt`, `eventsBy`, `eventsAfter`, `eventNumber`, `EVENT_LOG_CONFIG` |
 | [perception.ts](../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
 | [perception-text.ts](../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
@@ -31,6 +32,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [needs.ts](../../src/sim/needs.ts) | Energy and hunger over time | `NEEDS`, `applyNeeds`, `SLEEP_ACTIVITY` |
 | [event-text.ts](../../src/sim/event-text.ts) | Events as sentences | `describeEvent` |
 | [think-schedule.ts](../../src/sim/think-schedule.ts) | When to think next | `scheduleNextThink`, `THINK_SCHEDULE`, `ThinkReason` |
+| [thinking.ts](../../src/sim/thinking.ts) | Marking a villager as waiting on a model | `startThinking`, `finishThinking` |
 | [test-world.ts](../../src/sim/test-world.ts) | Starter world for tests (no test file) | `starterWorld`, `starterWorldInput` |
 | `starter-*.test.ts` | Check the content files against the schemas | (tests only) |
 

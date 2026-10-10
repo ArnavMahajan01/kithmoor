@@ -58,8 +58,8 @@ This follows one small thing through the code, using the real function names. (T
    ```
    Time: Day 1, 06:00 (dawn)
    Place: The Chapel
-   Here with you: Tom
-   You see: Candle, Prayer Book, Reliquary
+   People here: Tom
+   Things here: Candle, Prayer Book, Reliquary
    You carry: Chapel Key
    You heard:
    - Tom said "Morning, Mara."
@@ -70,7 +70,7 @@ This follows one small thing through the code, using the real function names. (T
 
 ## What is *not* built yet
 
-- **Anything that chooses actions on its own.** All seven actions exist (see the [actions guide](../03-actions/00-overview.md)), and a villager can run a plan of up to five, but plans are set by hand until a model proposes them. Nothing in the world changes by itself except the clock (and needs) and actions in progress.
+- **Anything that chooses actions on its own** is built in later phases and described in their guides: [the brain](../04-brain/00-overview.md) delivers a model's answers, and [NPC decisions](../05-npc-decisions/00-overview.md) turns them into plans. The world model itself only says *who is due to think* and *what they perceive*.
 - **Memory, knowledge, and the mystery**: later phases.
 - **The language model ("brain") and the villagers' actual thinking**: later phases. The world model only says *who is due to think* and *what they perceive*.
 - **The real game screen**: much later. The dev viewer is a temporary stand-in.

@@ -27,6 +27,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: RELIC,
     name: "Saint's Relic",
+    aliases: ["relic", "silver charm", "charm"],
     description: "A palm-sized silver charm said to hold a bone of the chapel's saint.",
     tags: ["small", "valuable", "sacred"],
     properties: { value: 100 },
@@ -34,6 +35,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: RELIQUARY,
     name: "Reliquary",
+    aliases: ["chest", "altar chest"],
     description: "A heavy iron-banded chest on the chapel altar, where the relic is kept.",
     tags: ["container", "furniture", "sacred"],
     properties: { locked: true, open: false, heavy: true },
@@ -42,6 +44,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: CHAPEL_KEY,
     name: "Chapel Key",
+    aliases: ["key", "church key"],
     description: "A long iron key that opens the reliquary.",
     tags: ["key", "small"],
     properties: {},
@@ -49,6 +52,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: FISHING_ROD,
     name: "Fishing Rod",
+    aliases: ["rod", "fishing pole", "pole"],
     description: "A willow rod with a line of braided flax, worn smooth by use.",
     tags: ["tool", "fishing"],
     properties: { length_m: 3 },
@@ -70,6 +74,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: LANTERN,
     name: "Lantern",
+    aliases: ["lamp"],
     description: "A tin lantern with a horn window, not lit at the moment.",
     tags: ["tool", "light"],
     properties: { flammable: true, lit: false },
@@ -85,6 +90,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: BREAD,
     name: "Loaf of Bread",
+    aliases: ["bread", "loaf"],
     description: "A round loaf, still warm from the tavern oven.",
     tags: ["food"],
     properties: { edible: true },
@@ -92,6 +98,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: ALE_MUG,
     name: "Ale Mug",
+    aliases: ["mug", "ale", "tankard"],
     description: "A dented pewter mug with a sticky rim.",
     tags: ["drink", "household"],
     properties: {},
@@ -99,6 +106,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: KNIFE,
     name: "Kitchen Knife",
+    aliases: ["knife"],
     description: "A short, well-honed knife used for bread and cheese.",
     tags: ["tool", "household"],
     properties: { sharp: true },
@@ -106,6 +114,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: SHOVEL,
     name: "Shovel",
+    aliases: ["spade"],
     description: "A farm shovel crusted with dried earth.",
     tags: ["tool", "farm", "digging"],
     properties: { dirty: true },
@@ -113,6 +122,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: RING,
     name: "Child's Ring",
+    aliases: ["ring"],
     description:
       "A tiny tin ring a child lost in the shallows, glinting only when the water is still.",
     tags: ["small", "lost"],
@@ -128,6 +138,7 @@ export const starterObjects: readonly WorldObject[] = [
   {
     id: PRAYER_BOOK,
     name: "Prayer Book",
+    aliases: ["book"],
     description: "A thin, well-thumbed book of prayers kept on the chapel bench.",
     tags: ["book", "sacred"],
     properties: { flammable: true },

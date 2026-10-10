@@ -15,9 +15,9 @@ export interface PromptBlock {
   readonly priority: number;
 }
 
-export interface FittedBlocks {
+export interface FittedBlocks<B extends PromptBlock = PromptBlock> {
   /** The blocks that fit, in their original order. */
-  readonly kept: readonly PromptBlock[];
+  readonly kept: readonly B[];
   /** Names of the blocks that were dropped, in the order they were dropped. */
   readonly dropped: readonly string[];
   /** Estimated tokens of `kept`. */
@@ -31,7 +31,10 @@ export interface FittedBlocks {
  *
  * Time O(B log B) for B blocks (one sort), space O(B). Dropping every block always fits, so the result always does.
  */
-export function fitToBudget(blocks: readonly PromptBlock[], budget: number): FittedBlocks {
+export function fitToBudget<B extends PromptBlock>(
+  blocks: readonly B[],
+  budget: number,
+): FittedBlocks<B> {
   if (!Number.isFinite(budget) || budget < 0) {
     throw new RangeError(`Invalid token budget ${budget}: expected a number >= 0`);
   }

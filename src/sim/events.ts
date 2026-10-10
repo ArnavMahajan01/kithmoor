@@ -8,7 +8,7 @@ import { PlacementSchema } from "./placement";
 import { PropertyNameSchema } from "./properties";
 
 // Every change in the world is an event. Perception, memory, transcripts, and rendering are all derived from
-// events. This file only defines their shape; nothing emits them yet.
+// events. This file only defines their shape; the actions and the minds emit them.
 
 /** Fields every event has. `locationId` is where the actor was when it happened. */
 const base = {
@@ -19,6 +19,18 @@ const base = {
 };
 
 const minutes = z.number().int().nonnegative();
+
+/**
+ * One step of a decision's plan, as it turned out: `text` says what was asked in words, `ok` whether the world can do
+ * it, and `reason` why not when it can't. Kept in the thought event so the transcript can show what happened.
+ */
+export const PlanStepReportSchema = z.strictObject({
+  text: z.string().min(1),
+  ok: z.boolean(),
+  reason: z.string().min(1).optional(),
+});
+
+export type PlanStepReport = z.infer<typeof PlanStepReportSchema>;
 
 /** A property value in an event: a flag, a number, or null when the property was not set. */
 const PropertyValueSchema = z.union([z.boolean(), z.number(), z.null()]);
@@ -81,8 +93,21 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     action: z.string().min(1),
     reason: z.string().min(1),
   }),
-  /** A private thought. Nobody else perceives it. */
-  z.strictObject({ type: z.literal("thought"), ...base, text: z.string().min(1) }),
+  /**
+   * A private thought. Nobody else perceives it. A decision also records the intent it set and how each planned step
+   * fared; a fallback after a failed model call has neither.
+   */
+  z.strictObject({
+    type: z.literal("thought"),
+    ...base,
+    text: z.string().min(1),
+    intent: z.string().min(1).optional(),
+    steps: z.array(PlanStepReportSchema).optional(),
+  }),
+  /** A model call for this villager has gone out. */
+  z.strictObject({ type: z.literal("think_started"), ...base }),
+  /** The model call came back (`ok`) or failed, so the villager had to fall back. */
+  z.strictObject({ type: z.literal("think_finished"), ...base, ok: z.boolean() }),
 ]);
 
 export type WorldEvent = z.infer<typeof WorldEventSchema>;
@@ -102,6 +127,8 @@ export const EVENT_TYPES = [
   "waited",
   "action_rejected",
   "thought",
+  "think_started",
+  "think_finished",
 ] as const satisfies readonly EventType[];
 
 /** An event before the log gives it an id. Distributes over the union so each variant keeps its fields. */

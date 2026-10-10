@@ -54,7 +54,7 @@ The bracketed numbers are the guide files that explain each layer. `createBrain`
 
 - **Nothing asks the brain anything real yet.** The prompts, the decision format, and the mind loop are the next phases (`05-npc-decisions` onwards). Until then the only callers are tests, `npm run brain:ping`, and a throwaway "toy mind" used to test replay.
 - **No cloud provider** (`BRAIN_PROVIDER=cloud` says so and stops), no llama.cpp or WebLLM adapters, and no streaming of replies.
-- **Nothing has been run against a real Ollama.** Ollama isn't installed on the development machine. The adapter was tested with a stubbed `fetch` and against a small fake server on this computer that speaks just enough of Ollama's API. The first real check is yours: see [trying it out](07-trying-it-out.md).
+- **Only the two check scripts have run against a real model** (`qwen2.5:1.5b` and `nomic-embed-text`): both work. Everything else was tested with a stubbed `fetch` and a small fake server on this computer. Ollama itself runs only while a wrapped command does, and stops with it: see [trying it out](07-trying-it-out.md).
 
 ## The files
 

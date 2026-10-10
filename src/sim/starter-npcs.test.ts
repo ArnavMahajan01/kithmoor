@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { starterLocations } from "@content/locations";
 import { starterObjects, starterPlacements } from "@content/objects";
 import { ELDA, MARA, STARTER_NPCS, TOM } from "@content/npcs";
+import { TIME_OF_DAY_ORDER } from "./clock";
 import { BACKSTORY_MAX_CHARS, NpcProfileSchema } from "./npc-profile";
+import { currentRoutine } from "./routine";
 
 // Checks the content data in src/content/npcs against the sim schema and the rest of the starter content.
 
@@ -53,5 +55,32 @@ describe("starter villagers", () => {
     }
     const npcIds = new Set<string>(STARTER_NPCS.map((npc) => npc.id));
     for (const holder of holders) expect(npcIds.has(holder), holder).toBe(true);
+  });
+
+  it("gives each villager a routine with a habit for every part of the day", () => {
+    for (const npc of STARTER_NPCS) {
+      expect(npc.routine?.length, npc.id).toBeGreaterThanOrEqual(3);
+      for (const phase of TIME_OF_DAY_ORDER) {
+        expect(currentRoutine(npc, phase), `${npc.id} at ${phase}`).not.toBeNull();
+      }
+    }
+  });
+
+  it("has Tom fishing at dawn, as the spec describes", () => {
+    const tom = STARTER_NPCS.find((npc) => npc.name === "Tom");
+    expect(currentRoutine(tom ?? { routine: [] }, "dawn")?.hint).toBe("usually fishing by now");
+  });
+
+  it("gives every villager a night habit that winds down for bed, only ever as a habit", () => {
+    for (const npc of STARTER_NPCS) {
+      expect(currentRoutine(npc, "night")?.activity, npc.id).toMatch(/sleeping|closing up/);
+    }
+  });
+
+  it("writes goals that read fine in the second person", () => {
+    for (const npc of STARTER_NPCS) {
+      for (const goal of npc.startingGoals)
+        expect(goal, npc.id).not.toMatch(/\b(her|his|she|he)\b/i);
+    }
   });
 });

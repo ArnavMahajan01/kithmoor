@@ -158,7 +158,7 @@ describe("runDemo", () => {
     const end = lines.findIndex((line) => line.startsWith("=== 8."));
     const perceptions = lines
       .slice(start, end)
-      .filter((line) => /^(Time|Place|Here with you|You see|You carry|- )/.test(line));
+      .filter((line) => /^(Time|Place|People here|Things here|You carry|- )/.test(line));
     expect(perceptions.length).toBeGreaterThan(10);
     for (const line of perceptions) expect(line, line).not.toMatch(/\b(npc|obj|loc|evt):/);
   });

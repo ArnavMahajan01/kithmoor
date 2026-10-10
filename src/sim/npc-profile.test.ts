@@ -1,6 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { LocationId, NpcId } from "@shared/ids";
-import { BACKSTORY_MAX_CHARS, NpcProfileSchema, TRAITS_MAX, type NpcProfile } from "./npc-profile";
+import {
+  BACKSTORY_MAX_CHARS,
+  GOALS_MAX,
+  NpcProfileSchema,
+  RoutineEntrySchema,
+  TRAITS_MAX,
+  type NpcProfile,
+} from "./npc-profile";
 
 const mara = {
   id: "npc:mara",
@@ -59,5 +66,37 @@ describe("NpcProfileSchema", () => {
     expectTypeOf<NpcProfile["id"]>().toEqualTypeOf<NpcId>();
     expectTypeOf<NpcProfile["homeId"]>().toEqualTypeOf<LocationId>();
     expectTypeOf<NpcProfile["traits"]>().toEqualTypeOf<string[]>();
+  });
+});
+
+describe("goals and routine", () => {
+  it("allows at most five starting goals", () => {
+    expect(GOALS_MAX).toBe(5);
+    expect(parse({ startingGoals: ["a", "b", "c", "d", "e"] }).success).toBe(true);
+    expect(parse({ startingGoals: ["a", "b", "c", "d", "e", "f"] }).success).toBe(false);
+  });
+
+  it("accepts a routine of habits, and none at all", () => {
+    expect(parse({ routine: [] }).success).toBe(true);
+    expect(parse({}).success).toBe(true);
+    expect(
+      parse({
+        routine: [
+          { from: "dawn", hint: "usually fishing by now", activity: "fishing" },
+          { from: "night", hint: "asleep" },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a habit with an unknown part of the day, a blank hint, or extra fields", () => {
+    expect(RoutineEntrySchema.safeParse({ from: "noon", hint: "x" }).success).toBe(false);
+    expect(RoutineEntrySchema.safeParse({ from: "dawn", hint: "  " }).success).toBe(false);
+    expect(RoutineEntrySchema.safeParse({ from: "dawn", hint: "x", mood: "y" }).success).toBe(
+      false,
+    );
+    expect(RoutineEntrySchema.safeParse({ from: "dawn", hint: "x", activity: "" }).success).toBe(
+      false,
+    );
   });
 });

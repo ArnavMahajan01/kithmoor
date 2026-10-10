@@ -16,6 +16,24 @@ export const mara: NpcProfile = {
   startingGoals: [
     "Open the chapel and tend its candles",
     "Keep the chapel in good order",
-    "Keep the village's trust in her",
+    "Keep the village's trust",
+  ],
+  routine: [
+    {
+      from: "dawn",
+      hint: "usually opening the chapel and lighting its candles by now",
+      activity: "tending the chapel",
+    },
+    {
+      from: "midday",
+      hint: "usually tidying and mending things around the chapel",
+      activity: "tidying the chapel",
+    },
+    {
+      from: "evening",
+      hint: "usually closing the chapel and heading home",
+      activity: "closing up the chapel",
+    },
+    { from: "night", hint: "usually asleep at home", activity: "sleeping" },
   ],
 };

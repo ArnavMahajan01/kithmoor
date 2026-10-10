@@ -14,6 +14,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sim": "tsx tools/sim-cli/main.ts",
+    "demo": "tsx tools/demo/main.ts",
+    "viewer": "vite --open /tools/viewer/index.html",
+    "viewer:ollama": "tsx --env-file-if-exists=.env tools/with-ollama.ts npm run viewer",
+    "brain:ping": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx tools/brain-ping.ts",
+    "embed:ping": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx tools/embed-ping.ts",
+    "ollama:stop": "tsx tools/ollama-stop.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {

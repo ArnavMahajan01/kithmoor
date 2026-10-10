@@ -19,6 +19,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: SQUARE,
     name: "Village Square",
+    aliases: ["square", "the green", "village green", "town square"],
     description: "The trampled green at the heart of the village, where every path meets.",
     tags: ["public", "outdoors", "gathering"],
     indoors: false,
@@ -26,6 +27,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: TAVERN,
     name: "The Tavern",
+    aliases: ["pub", "inn", "taproom"],
     description: "A low, smoky taproom off the square where villagers drink and trade gossip.",
     tags: ["public", "gathering", "food"],
     indoors: true,
@@ -33,6 +35,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: RIVER,
     name: "The River",
+    aliases: ["riverbank", "the bank"],
     description: "The slow river below the village, where people fish, wash, and draw water.",
     tags: ["outdoors", "water", "fishing"],
     indoors: false,
@@ -40,6 +43,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: WELL,
     name: "The Well",
+    aliases: ["the old well"],
     description:
       "The old stone well on the lane down to the river, a common place to stop and talk.",
     tags: ["public", "outdoors", "water"],
@@ -48,6 +52,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: CHAPEL,
     name: "The Chapel",
+    aliases: ["church"],
     description: "A small stone chapel at the top of the square, quiet except on feast days.",
     tags: ["public", "quiet", "worship"],
     indoors: true,
@@ -55,6 +60,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: FARM,
     name: "The Farm",
+    aliases: ["fields", "barn"],
     description: "Fields and a barn on the village's edge that feed most of the households.",
     tags: ["outdoors", "work", "food"],
     indoors: false,
@@ -62,6 +68,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: FOREST_EDGE,
     name: "Forest Edge",
+    aliases: ["forest", "the woods", "woods"],
     description: "Where the fields give way to dark trees that villagers rarely go past.",
     tags: ["outdoors", "wild", "remote"],
     indoors: false,
@@ -69,6 +76,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: COTTAGE_MARA,
     name: "Mara's Cottage",
+    aliases: ["mara's house", "mara's home"],
     description: "Mara's small thatched cottage beside the chapel, close enough to hear its bell.",
     tags: ["home", "private"],
     indoors: true,
@@ -76,6 +84,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: COTTAGE_TOM,
     name: "Tom's Cottage",
+    aliases: ["tom's house", "tom's home"],
     description: "Tom's cottage on the riverbank, with fishing nets drying along its wall.",
     tags: ["home", "private"],
     indoors: true,
@@ -83,6 +92,7 @@ export const starterLocations: readonly Location[] = [
   {
     id: COTTAGE_ELDA,
     name: "Elda's Cottage",
+    aliases: ["elda's house", "elda's home"],
     description: "Elda's cottage tucked behind the tavern, with a back door into its kitchen.",
     tags: ["home", "private"],
     indoors: true,

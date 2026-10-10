@@ -18,4 +18,10 @@ export const tom: NpcProfile = {
     "Chat with whoever comes by the river",
     "Keep an eye on who comes and goes",
   ],
+  routine: [
+    { from: "dawn", hint: "usually fishing by now", activity: "fishing" },
+    { from: "midday", hint: "usually selling his catch in the square", activity: "selling fish" },
+    { from: "evening", hint: "usually at the tavern with a drink", activity: "having a drink" },
+    { from: "night", hint: "usually asleep at home", activity: "sleeping" },
+  ],
 };

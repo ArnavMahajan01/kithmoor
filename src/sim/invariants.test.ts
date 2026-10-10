@@ -153,6 +153,26 @@ describe("checkInvariants", () => {
     expect(checkInvariants(long)).toEqual(["npc:mara has a plan of 6 steps; the most is 5"]);
   });
 
+  it("reports too many goals, too many remembered intents, and a bad fallback count", () => {
+    const world = starterWorld();
+    const npc = world.npcs[mara]!;
+    const bad = (changes: Partial<typeof npc>): WorldState => ({
+      ...world,
+      npcs: { ...world.npcs, [mara]: { ...npc, ...changes } },
+    });
+    expect(checkInvariants(bad({ goals: ["a", "b", "c", "d", "e", "f"] }))).toEqual([
+      "npc:mara has 6 goals; the most is 5",
+    ]);
+    expect(checkInvariants(bad({ goals: ["a", "b", "c", "d", "e"] }))).toEqual([]);
+    expect(checkInvariants(bad({ recentIntents: ["a", "b", "c", "d"] }))).toEqual([
+      "npc:mara remembers 4 recent intents; the most is 3",
+    ]);
+    expect(checkInvariants(bad({ fallbacks: -1 }))).toEqual([
+      "npc:mara has fallbacks -1; expected a whole number >= 0",
+    ]);
+    expect(checkInvariants(bad({ fallbacks: 1.5 }))).toHaveLength(1);
+  });
+
   it("reports an object held by someone who does not exist", () => {
     const broken = withPlacements(starterWorld(), { [lantern]: { heldBy: npcId("npc:nobody") } });
     expect(checkInvariants(broken)).toEqual(["obj:lantern is held by unknown npc:nobody"]);

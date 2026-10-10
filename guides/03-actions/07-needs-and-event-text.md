@@ -1,6 +1,6 @@
 # Needs and Event Text
 
-Covers: specs 069, 070. Files: [needs.ts](../../src/sim/needs.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [needs.test.ts](../../src/sim/needs.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-10.
+Covers: specs 069, 070. Files: [needs.ts](../../src/sim/needs.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [needs.test.ts](../../src/sim/needs.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). The thought and thinking lines were extended in 107 and 111; see the [decision transcript](../05-npc-decisions/05-the-mind-loop.md). Last updated: 2026-10-10.
 
 ## Needs: tiredness and hunger (`needs.ts`)
 
@@ -56,11 +56,12 @@ The viewpoint is whose eyes the sentence is told through (an actor, or `null` fo
 | moved | Mara set off for Village Square (8 minutes). | You set off for … | Mara set off for … |
 | used | Mara used the chapel key on the reliquary. | You unlock the reliquary with the chapel key. | Mara used the chapel key on the reliquary. |
 | rejected | Mara could not pick something up. | You could not pick something up: The candle isn't here. | Mara could not pick something up. |
-| thought | Mara seemed lost in thought. | You thought: "…" | Mara seemed lost in thought. |
+| thought | Mara thought: "…" (and, for a decision, her intent and plan on indented lines) | You thought: "…" | Mara seemed lost in thought. |
+| began / finished thinking | Mara began to think. · Mara finished thinking. | You began to think. | Mara began to think. |
 
 Points to note:
 
-- For a **use**, the one who did it gets the rule's own message (already in the second person); everyone else gets a third-person version. The reason for a refusal and the content of a private thought are told only to the one they belong to.
+- For a **use**, the one who did it gets the rule's own message (already in the second person); everyone else gets a third-person version. The reason for a refusal and the content of a private thought are told only to the one they belong to (and to the neutral narrator used for transcripts and debugging).
 - **Speech is quoted JSON-style**, so a line containing quotes or new lines stays one line and can't pose as something else.
 - Property changes read like facts about the object: "The reliquary is no longer locked.", "The lantern became lit.", "The ring's value changed from 5 to 7."
 - A name that isn't known becomes "someone", "something", or "somewhere" instead of a raw id.

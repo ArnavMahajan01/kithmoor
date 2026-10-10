@@ -1,10 +1,12 @@
 # The Starter Content (the actual village)
 
-Covers: specs 030, 036, 039, 065. Files: [src/content/locations.ts](../../src/content/locations.ts), [src/content/objects.ts](../../src/content/objects.ts), [src/content/npcs/](../../src/content/npcs). Checked by: [starter-locations.test.ts](../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
+Covers: specs 030, 036, 039, 065. Files: [src/content/locations.ts](../../src/content/locations.ts), [src/content/objects.ts](../../src/content/objects.ts), [src/content/npcs/](../../src/content/npcs). Checked by: [starter-locations.test.ts](../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the aliases and routines added in specs 100 and 108. Last updated: 2026-10-10.
 
 ## What it is
 
 The phase 0 village as **data**: 10 places, 11 paths, 15 objects, 3 villagers, and 13 rules for using things ([listed here](../03-actions/05-using-things.md)). There is no logic in these files (rule 10: new content is data, not new code). Each exports typed constants and lists; the sim's schemas check them in tests.
+
+Places and objects also have optional **aliases** (other names, such as "the pub" for the tavern or "key" for the chapel key) so the words a model writes can be understood ([name resolution](../05-npc-decisions/03-names-to-actions.md)); no alias is shared by two places or two objects, which a test checks. Each villager has a **routine** of habits through the day (for example Tom: fishing by dawn, selling fish at midday, the tavern in the evening, asleep at night).
 
 Each place, object, and villager also has an exported **id constant** (`SQUARE`, `RELIC`, `MARA`, …), so other content can refer to them without mistyping a string.
 

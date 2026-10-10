@@ -103,6 +103,14 @@ describe("dueThinkers", () => {
     expect(dueThinkers(tick(world, 20))).toEqual([elda, mara, tom]);
   });
 
+  it("leaves out villagers who are waiting on a model call", () => {
+    const world = withNpc(starterWorld(), mara, { thinking: true, thinkingSince: at(360) });
+    expect(dueThinkers(world)).toEqual([elda, tom]);
+    expect(dueThinkers(withNpc(world, mara, { thinking: false, thinkingSince: null }))).toContain(
+      mara,
+    );
+  });
+
   it("treats a busy time that has already passed as not busy", () => {
     expect(dueThinkers(withNpc(starterWorld(), tom, { busyUntil: at(300) }))).toContain(tom);
   });

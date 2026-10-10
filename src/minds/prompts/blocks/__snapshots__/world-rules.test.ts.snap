@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`worldRulesBlock > matches the snapshot 1`] = `
+"## How the world works
+You have a body. With it you can walk to a named place, pick up something you can see, put something down (on the ground or into an open container), give something to someone who is here, say something aloud, use one thing on another, or wait while doing an activity.
+You may intend anything. Your plan is how your body would do it, step by step; the world decides what really happens.
+Places: Village Square; The Tavern; The River; The Well; The Chapel; The Farm; Forest Edge; Mara's Cottage; Tom's Cottage; Elda's Cottage.
+Name things exactly as written here."
+`;

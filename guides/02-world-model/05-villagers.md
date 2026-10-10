@@ -1,6 +1,6 @@
 # Villagers, Actors, and Inventory
 
-Covers: specs 037, 038, 039, 040, 041, and parts of 052b, 056, 067, and 068. Files: [actors.ts](../../src/sim/actors.ts), [npc-profile.ts](../../src/sim/npc-profile.ts), [npc-state.ts](../../src/sim/npc-state.ts), [inventory.ts](../../src/sim/inventory.ts); data in [src/content/npcs/](../../src/content/npcs). Tests: [actors.test.ts](../../src/sim/actors.test.ts), [npc-profile.test.ts](../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../src/sim/npc-state.test.ts), [inventory.test.ts](../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
+Covers: specs 037, 038, 039, 040, 041, and parts of 052b, 056, 067, and 068. Files: [actors.ts](../../src/sim/actors.ts), [npc-profile.ts](../../src/sim/npc-profile.ts), [npc-state.ts](../../src/sim/npc-state.ts), [inventory.ts](../../src/sim/inventory.ts); data in [src/content/npcs/](../../src/content/npcs). Tests: [actors.test.ts](../../src/sim/actors.test.ts), [npc-profile.test.ts](../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../src/sim/npc-state.test.ts), [inventory.test.ts](../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the goals, routine, and thinking fields added in `05-npc-decisions` (098, 107, 108, 110). Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -50,7 +50,8 @@ interface ActorState {
 | `traits` | at most **6** (`TRAITS_MAX`) |
 | `backstory` | at most **600 characters** (`BACKSTORY_MAX_CHARS`) |
 | `homeId` | a `loc:…` id |
-| `startingGoals` | list of text |
+| `startingGoals` | list of text, at most **5** (`GOALS_MAX`) |
+| `routine` | *(optional)* habits through the day: `{ from, hint, activity? }`, where `from` is a part of the day (`dawn` … `night`). Shown to the villager as a habit, never enforced. `currentRoutine(profile, phase)` in [routine.ts](../../src/sim/routine.ts) picks the one that applies; before a villager's first habit of the day, the last one still applies (the night carries over) |
 
 Unknown fields (e.g. `secrets`) are rejected on purpose: secrets and relationships come with the mystery, later. The limits exist because profile text goes into every decision prompt, so it must stay short.
 
@@ -67,6 +68,10 @@ The three starter profiles are in [src/content/npcs/](../../src/content/npcs): M
 | `mood` | a word like "calm" |
 | `currentIntent` | what they're trying to do, in their words, or `null` |
 | `lastThought` | their last thought, or `null` |
+| `goals` | what they want to do today, at most 5, copied from `startingGoals` at the start. Changed only by reflection or the mystery, never by a decision |
+| `recentIntents` | their last three intents, oldest first, so a villager stuck repeating one can be told ([decisions guide](../05-npc-decisions/04-deciding-and-applying.md)) |
+| `thinking`, `thinkingSince` | true (and since when) while a model call for them is pending; see [thinking](../05-npc-decisions/05-the-mind-loop.md) |
+| `fallbacks` | how many times a failed model call was covered by a fallback |
 | `plan` | up to 5 queued actions, run one after another ([plans](../03-actions/06-executor-and-plans.md)); empty when they have none |
 | `watchFor` | people whose arrival where they are should interrupt them; empty for now |
 | `heardUpTo` | a number: the last event their perception covered (see below) |
@@ -76,7 +81,7 @@ Helpers:
 
 - `clampStat(n)` keeps a number inside 0–100 (infinity becomes the nearest bound; `NaN` is a bug and throws).
 - `withEnergy(state, n)` / `withHunger(state, n)` return a **copy** with the value set and clamped.
-- `createNpcState(profile, time)` builds a new villager: at their home, idle, energy 80, hunger 20, mood "calm", due to think right now (`NPC_START` holds the starting numbers).
+- `createNpcState(profile, time)` builds a new villager: at their home, idle, energy 80, hunger 20, mood "calm", their goals copied from the profile, due to think right now (`NPC_START` holds the starting numbers).
 
 Energy and hunger **decay** as time passes (see [needs](../03-actions/07-needs-and-event-text.md)); eating lowers hunger and sleeping restores energy.
 

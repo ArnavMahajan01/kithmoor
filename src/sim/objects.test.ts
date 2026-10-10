@@ -75,3 +75,16 @@ describe("containers", () => {
     expect(isContainer(ObjectSchema.parse(rope))).toBe(false);
   });
 });
+
+describe("object aliases", () => {
+  it("are optional other names for the object", () => {
+    expect(ObjectSchema.safeParse(rope).success).toBe(true);
+    expect(ObjectSchema.safeParse({ ...rope, aliases: ["cord"] }).data).toMatchObject({
+      aliases: ["cord"],
+    });
+  });
+
+  it("must be non-blank text", () => {
+    expect(ObjectSchema.safeParse({ ...rope, aliases: [" "] }).success).toBe(false);
+  });
+});

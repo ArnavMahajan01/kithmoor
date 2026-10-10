@@ -1,6 +1,6 @@
 # Perception: What a Villager Sees and Hears
 
-Covers: specs 047, 048, 049, and 052b. Files: [perception.ts](../../src/sim/perception.ts), [perception-text.ts](../../src/sim/perception-text.ts). Tests: [perception.test.ts](../../src/sim/perception.test.ts), [perception-text.test.ts](../../src/sim/perception-text.test.ts). Last updated: 2026-10-10.
+Covers: specs 047, 048, 049, and 052b. Files: [perception.ts](../../src/sim/perception.ts), [perception-text.ts](../../src/sim/perception-text.ts). Tests: [perception.test.ts](../../src/sim/perception.test.ts), [perception-text.test.ts](../../src/sim/perception-text.test.ts). The "People here" and "Things here" labels were set in spec 097. Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -71,8 +71,8 @@ Produces short labelled lines, using **display names, never raw ids**:
 ```
 Time: Day 1, 06:00 (dawn)
 Place: The Chapel
-Here with you: Tom (praying), the newcomer
-You see: Candle, Prayer Book, Reliquary
+People here: Tom (praying), the newcomer
+Things here: Candle, Prayer Book, Reliquary
 You carry: Chapel Key
 You heard:
 - Tom said "Morning, Mara."
@@ -80,7 +80,7 @@ You heard:
 
 Details:
 
-- Empty parts read "Here with you: nobody", "You see: nothing of note", "You carry: nothing", "You heard: nothing".
+- Empty parts read "People here: nobody", "Things here: nothing notable", "You carry: nothing", "You heard: nothing".
 - A villager doing something shows it in brackets; "idle" is left out.
 - The player is called **"the newcomer"**.
 - If a name is missing, the text says "someone", "something", or "somewhere" rather than printing a raw id.

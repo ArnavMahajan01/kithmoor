@@ -56,7 +56,18 @@ Start with the overview, then read whichever topic you need.
 | [04-queue-and-logs.md](04-brain/04-queue-and-logs.md) | The priority queue, its statistics, and the call log |
 | [05-starting-up.md](04-brain/05-starting-up.md) | The factory, the health check, warm-up, and the token budget |
 | [06-embeddings.md](04-brain/06-embeddings.md) | Embeddings, the Ollama embedder, and the cache |
-| [07-trying-it-out.md](04-brain/07-trying-it-out.md) | Setting up Ollama and running `npm run brain:ping` / `embed:ping` |
+| [07-trying-it-out.md](04-brain/07-trying-it-out.md) | Setting up Ollama (it runs only while you use it) and running `npm run brain:ping` / `embed:ping` |
+
+### [05-npc-decisions/](05-npc-decisions/00-overview.md) — a villager decides what to do (specs 093–111, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](05-npc-decisions/00-overview.md) | **Start here.** The flow for one villager, what is built and not, every file |
+| [01-the-decision.md](05-npc-decisions/01-the-decision.md) | The JSON a mind returns: thought, intent, say, and a plan of named steps |
+| [02-building-the-prompt.md](05-npc-decisions/02-building-the-prompt.md) | The blocks (persona, world rules, perception, goals), routine hints, and the decision prompt with its token budget |
+| [03-names-to-actions.md](05-npc-decisions/03-names-to-actions.md) | Turning names into ids, mapping a plan, and pre-checking it against the world's rules |
+| [04-deciding-and-applying.md](05-npc-decisions/04-deciding-and-applying.md) | `decide`, `applyDecision`, the fallback when the model fails, sleeping at night, and the repeat guard |
+| [05-the-mind-loop.md](05-npc-decisions/05-the-mind-loop.md) | `runMindStep`, the thinking state, and reading a decision transcript |
 
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 

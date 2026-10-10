@@ -14,6 +14,8 @@ export const LocationSchema = z.strictObject({
   description: z.string().trim().min(1),
   tags: z.array(z.string().trim().min(1)),
   indoors: z.boolean(),
+  /** Other ways villagers might name this place ("the pub"). Used to understand names a model writes. */
+  aliases: z.array(z.string().trim().min(1)).optional(),
 });
 
 export type Location = z.infer<typeof LocationSchema>;

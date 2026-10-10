@@ -51,8 +51,8 @@ describe("renderPerception", () => {
     expect(renderPerception(perceive(world, mara), names)).toMatchInlineSnapshot(`
       "Time: Day 1, 06:00 (dawn)
       Place: The Chapel
-      Here with you: Tom (praying), the newcomer
-      You see: Candle, Prayer Book, Reliquary
+      People here: Tom (praying), the newcomer
+      Things here: Candle, Prayer Book, Reliquary
       You carry: Chapel Key
       You heard:
       - Tom said "Morning, Mara."
@@ -66,8 +66,8 @@ describe("renderPerception", () => {
       .toMatchInlineSnapshot(`
       "Time: Day 1, 06:00 (dawn)
       Place: The River
-      Here with you: nobody
-      You see: nothing of note
+      People here: nobody
+      Things here: nothing notable
       You carry: nothing
       You heard: nothing"
     `);
@@ -96,7 +96,7 @@ describe("renderPerception", () => {
       tavern,
     );
     const text = renderPerception(perceive(crowded, elda), buildNames(crowded, STARTER_NPCS));
-    expect(text).toContain("Here with you: Mara, Tom");
+    expect(text).toContain("People here: Mara, Tom");
     expect(text).toContain("Ale Mug");
     expect(wordCount(text)).toBeLessThan(120);
   });
@@ -125,8 +125,8 @@ describe("renderPerception", () => {
       actors: {},
     });
     expect(text).toContain("Place: somewhere");
-    expect(text).toContain("Here with you: someone (praying), someone");
-    expect(text).toContain("You see: something, something, something");
+    expect(text).toContain("People here: someone (praying), someone");
+    expect(text).toContain("Things here: something, something, something");
     expect(text).not.toMatch(/\b(npc|obj|loc|evt):/);
   });
 });

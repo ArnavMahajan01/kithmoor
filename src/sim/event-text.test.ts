@@ -49,6 +49,8 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
       reason: "The candle isn't here.",
     },
     thought: { type: "thought", text: "Someone has been in here." },
+    think_started: { type: "think_started" },
+    think_finished: { type: "think_finished", ok: true },
   }).map(([type, fields]) => [type, WorldEventSchema.parse({ ...common, ...fields })]),
 ) as Record<EventType, WorldEvent>;
 
@@ -85,7 +87,9 @@ describe("a neutral narrator", () => {
         "The reliquary is no longer locked.",
         "Mara waited 30 minutes, fishing.",
         "Mara could not pick something up.",
-        "Mara seemed lost in thought.",
+        "Mara thought: "Someone has been in here."",
+        "Mara began to think.",
+        "Mara finished thinking.",
       ]
     `);
   });
@@ -107,6 +111,8 @@ describe("the one who did it", () => {
         "You waited 30 minutes, fishing.",
         "You could not pick something up: The candle isn't here.",
         "You thought: "Someone has been in here."",
+        "You began to think.",
+        "You finished thinking.",
       ]
     `);
   });
@@ -139,6 +145,18 @@ describe("someone else watching", () => {
 
   it("does not reveal a private thought or the reason for a refusal", () => {
     expect(describe_("thought", elda)).toBe("Mara seemed lost in thought.");
+    expect(
+      describeEvent(
+        variant({
+          type: "thought",
+          text: "Secret.",
+          intent: "hide",
+          steps: [{ text: "x", ok: true }],
+        }),
+        names,
+        elda,
+      ),
+    ).toBe("Mara seemed lost in thought.");
     expect(describe_("action_rejected", elda)).toBe("Mara could not pick something up.");
   });
 
@@ -224,5 +242,66 @@ describe("missing names", () => {
     );
     expect(describeEvent(samples.picked_up, blank, null)).toBe("Someone picked up something.");
     expect(describeEvent(samples.gave, blank, null)).toBe("Someone gave something to someone.");
+  });
+});
+
+describe("a thought that came from a decision (the transcript)", () => {
+  const decided = variant({
+    type: "thought",
+    text: "The chapel needs opening.",
+    intent: "open the chapel",
+    steps: [
+      { text: "walk to the chapel", ok: true },
+      { text: "pick up candle", ok: true },
+      { text: "pick up sword", ok: false, reason: 'nothing called "sword"' },
+      { text: "pick up rope", ok: false, reason: "The rope isn't here." },
+      { text: "wait 10 minutes", ok: false, reason: "an earlier step could not be done" },
+    ],
+  });
+
+  it("shows the thought, the intent, and each step with a mark and the reason, in full for the transcript", () => {
+    expect(describeEvent(decided, names, null)).toMatchInlineSnapshot(`
+      "Mara thought: "The chapel needs opening."
+        Intent: open the chapel
+        Plan:
+          ✓ walk to the chapel
+          ✓ pick up candle
+          ✗ pick up sword (nothing called "sword")
+          ✗ pick up rope (The rope isn't here.)
+          ✗ wait 10 minutes (an earlier step could not be done)"
+    `);
+  });
+
+  it("says you for the one who had the thought, and shows nothing to anyone else", () => {
+    expect(describeEvent(decided, names, mara).split("\n")[0]).toBe(
+      'You thought: "The chapel needs opening."',
+    );
+    expect(describeEvent(decided, names, tom)).toBe("Mara seemed lost in thought.");
+    expect(describeEvent(decided, names, PLAYER)).toBe("Mara seemed lost in thought.");
+  });
+
+  it("shows a decision with no steps as just the thought and the intent", () => {
+    const quiet = variant({ type: "thought", text: "All is calm.", intent: "carry on", steps: [] });
+    expect(describeEvent(quiet, names, null)).toBe(
+      'Mara thought: "All is calm."\n  Intent: carry on',
+    );
+  });
+
+  it("shows a failed think as the thought alone", () => {
+    expect(describeEvent(variant({ type: "thought", text: "…" }), names, null)).toBe(
+      'Mara thought: "…"',
+    );
+  });
+
+  it("describes the thinking events", () => {
+    expect(describeEvent(variant({ type: "think_started" }), names, null)).toBe(
+      "Mara began to think.",
+    );
+    expect(describeEvent(variant({ type: "think_finished", ok: true }), names, null)).toBe(
+      "Mara finished thinking.",
+    );
+    expect(describeEvent(variant({ type: "think_finished", ok: false }), names, null)).toBe(
+      "Mara could not think it through.",
+    );
   });
 });

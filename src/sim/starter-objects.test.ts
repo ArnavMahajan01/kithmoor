@@ -92,3 +92,20 @@ describe("starter placements", () => {
     expect(objects[RING]?.properties.hidden).toBe(true);
   });
 });
+
+describe("starter object aliases", () => {
+  it("are valid, and no name or alias is shared by two objects (so none is ambiguous)", () => {
+    const owners = new Map<string, string>();
+    for (const object of starterObjects) {
+      for (const text of [object.name, ...(object.aliases ?? [])]) {
+        const key = text.toLowerCase().replace(/^the /, "");
+        const owner = owners.get(key);
+        expect(
+          owner === undefined || owner === object.id,
+          `${text} belongs to ${owner} and ${object.id}`,
+        ).toBe(true);
+        owners.set(key, object.id);
+      }
+    }
+  });
+});

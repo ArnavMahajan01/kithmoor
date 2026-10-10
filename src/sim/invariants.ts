@@ -2,6 +2,8 @@ import { entriesOf, compareStrings, sortedKeys } from "@shared/records";
 import { PLAYER, type ActorId, type ActorState } from "./actors";
 import { compareTime, formatTime } from "./clock";
 import { MAX_PLAN_STEPS } from "./actions/plan-state";
+import { GOALS_MAX } from "./npc-profile";
+import { RECENT_INTENTS_MAX } from "./npc-state";
 import { CARRY_LIMIT } from "./inventory";
 import { missingPlacements, validatePlacements } from "./placement";
 import type { WorldState } from "./world";
@@ -16,7 +18,8 @@ import type { WorldState } from "./world";
  * - every placement points at a real location, villager, or container
  * - every actor is at a known location, and carries no more than the carry limit
  * - an actor mid-walk is busy, is still where the walk began, and is heading somewhere real
- * - every villager's energy and hunger are within 0–100, and no plan is longer than the limit
+ * - every villager's energy and hunger are within 0–100, and no plan, goal list, or intent history is longer than its limit
+ * - a villager is `thinking` exactly when `thinkingSince` is set
  * - event times never go backwards
  * Time O(N + P log P + A + M) for N objects, P placements, A actors, and M events. Space O(N + P + A).
  */
@@ -61,6 +64,20 @@ export function checkInvariants(world: WorldState): string[] {
       violations.push(
         `${id} has a plan of ${npc.plan.length} steps; the most is ${MAX_PLAN_STEPS}`,
       );
+    }
+    if (npc.goals.length > GOALS_MAX) {
+      violations.push(`${id} has ${npc.goals.length} goals; the most is ${GOALS_MAX}`);
+    }
+    if (npc.recentIntents.length > RECENT_INTENTS_MAX) {
+      violations.push(
+        `${id} remembers ${npc.recentIntents.length} recent intents; the most is ${RECENT_INTENTS_MAX}`,
+      );
+    }
+    if (npc.thinking !== (npc.thinkingSince !== null)) {
+      violations.push(`${id} is ${npc.thinking ? "" : "not "}thinking but thinkingSince disagrees`);
+    }
+    if (!Number.isInteger(npc.fallbacks) || npc.fallbacks < 0) {
+      violations.push(`${id} has fallbacks ${npc.fallbacks}; expected a whole number >= 0`);
     }
   }
 

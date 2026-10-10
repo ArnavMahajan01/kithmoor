@@ -82,5 +82,5 @@ All of it is linear in the size of the messages and the reply. The schema conver
 
 ## Where to see it
 
-- `npm run brain:ping` against a real Ollama ([trying it out](07-trying-it-out.md)).
+- `npm run brain:ping`, which has been run against a real Ollama ([trying it out](07-trying-it-out.md)).
 - The tests: [adapter-base.test.ts](../../src/brain/adapter-base.test.ts) is the clearest tour of retry and timeout behaviour, and [fake-ollama.test.ts](../../src/brain/fake-ollama.test.ts) runs the whole path over real HTTP against a pretend server.

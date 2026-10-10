@@ -44,6 +44,8 @@ const examples: Record<EventType, Record<string, unknown>> = {
   waited: { type: "waited", ...common, minutes: 10, activity: "fishing" },
   action_rejected: { type: "action_rejected", ...common, action: "pick_up", reason: "too far" },
   thought: { type: "thought", ...common, text: "Someone has been in here." },
+  think_started: { type: "think_started", ...common },
+  think_finished: { type: "think_finished", ...common, ok: true },
 };
 
 /** Exhaustive by construction: adding an event type without handling it here is a compile error. */
@@ -73,6 +75,10 @@ function describeEvent(event: WorldEvent): string {
       return `was refused: ${event.reason}`;
     case "thought":
       return `thought ${event.text}`;
+    case "think_started":
+      return "began to think";
+    case "think_finished":
+      return event.ok ? "finished thinking" : "failed to think";
     default:
       return assertNever(event);
   }
@@ -87,7 +93,7 @@ describe("WorldEventSchema", () => {
     }
   });
 
-  it("covers the eleven event types the spec lists, plus consumed", () => {
+  it("covers the event types the specs list, plus consumed and the two thinking events", () => {
     expect([...EVENT_TYPES]).toEqual([
       "moved",
       "arrived",
@@ -101,6 +107,8 @@ describe("WorldEventSchema", () => {
       "waited",
       "action_rejected",
       "thought",
+      "think_started",
+      "think_finished",
     ]);
     expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
   });
@@ -175,5 +183,36 @@ describe("WorldEvent", () => {
     const withId: NewEvent = { ...draft, id: eventId("evt:1") };
     expect(withId).toBeDefined();
     expectTypeOf<NewEvent<Extract<WorldEvent, { type: "said" }>>>().toHaveProperty("text");
+  });
+});
+
+describe("thought events", () => {
+  it("may carry the intent and how each planned step fared", () => {
+    const decided = {
+      ...examples.thought,
+      intent: "bake bread",
+      steps: [
+        { text: "walk to The Tavern", ok: true },
+        { text: "pick up the candle", ok: false, reason: "The candle isn't here." },
+      ],
+    };
+    expect(WorldEventSchema.safeParse(decided).data).toEqual(decided);
+  });
+
+  it("rejects an empty intent, a step with no text, or an unknown step field", () => {
+    expect(WorldEventSchema.safeParse({ ...examples.thought, intent: "" }).success).toBe(false);
+    expect(
+      WorldEventSchema.safeParse({ ...examples.thought, steps: [{ text: "", ok: true }] }).success,
+    ).toBe(false);
+    expect(
+      WorldEventSchema.safeParse({ ...examples.thought, steps: [{ text: "x", ok: true, why: 1 }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it("needs ok on think_finished", () => {
+    const withoutOk = { ...examples.think_finished };
+    delete withoutOk.ok;
+    expect(WorldEventSchema.safeParse(withoutOk).success).toBe(false);
   });
 });
