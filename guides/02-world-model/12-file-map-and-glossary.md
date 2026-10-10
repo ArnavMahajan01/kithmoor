@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-10.
+Covers: specs 025–052e. Last updated: 2026-10-11.
 
 ## File map
 
@@ -27,6 +27,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [event-log.ts](../../src/sim/event-log.ts) | Adding and querying events | `appendEvent`, `eventsSince`, `eventsAt`, `eventsBy`, `eventsAfter`, `eventNumber`, `EVENT_LOG_CONFIG` |
 | [perception.ts](../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
 | [perception-text.ts](../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
+| [referee-calls.ts](../../src/sim/referee-calls.ts) | Counts of referee calls per day and villager | `recordRefereeCall`, `refereeCallsFor`, `refereeCallsOn` |
 | [invariants.ts](../../src/sim/invariants.ts) | Impossible-state checker | `checkInvariants`, `assertInvariants` |
 | [scheduler.ts](../../src/sim/scheduler.ts) | Time passing, finishing actions, plans, and who's due | `tick`, `dueThinkers` |
 | [needs.ts](../../src/sim/needs.ts) | Energy and hunger over time | `NEEDS`, `applyNeeds`, `SLEEP_ACTIVITY` |

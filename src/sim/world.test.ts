@@ -23,6 +23,7 @@ describe("WorldState", () => {
       "objects",
       "placements",
       "player",
+      "refereeCalls",
       "rngState",
       "time",
       "useRules",

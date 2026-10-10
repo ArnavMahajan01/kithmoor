@@ -53,7 +53,7 @@ Several of these changed code in `src/sim` too (new villager fields, two events,
 
 ## What is *not* built
 
-- **The referee.** A step the code cannot map (a name it does not know) is simply left out and recorded as ✗ in the transcript. A later phase will let a referee judge such steps.
+- **The referee is a separate phase** ([06-referee](../06-referee/00-overview.md)). In this phase a step the code cannot map is left out and recorded as ✗; the referee phase lets a referee judge such steps.
 - **Memory.** The prompt has a place for memories, but nothing fills it yet.
 - **Distance priority.** Every decision is asked at `far` priority.
 - **Connection to a game or the harness.** `runMindStep` works, and a test runs a whole day with it, but there is no command that runs it yet (the harness is phase 12).

@@ -26,8 +26,8 @@ export interface MatchedUse {
   readonly target: UseTargetRef;
 }
 
-/** True if the actor is holding the object or it is visible where they are. */
-function isWithin(world: WorldState, actorId: ActorId, objectId: ObjectId): boolean {
+/** True if the actor is holding the object or it is visible where they are. Time O(P + V log V). */
+export function isWithin(world: WorldState, actorId: ActorId, objectId: ObjectId): boolean {
   const placement = world.placements[objectId];
   if (placement && "heldBy" in placement && placement.heldBy === actorId) return true;
   return visibleObjectsAt(world, requireActor(world, actorId).location).includes(objectId);

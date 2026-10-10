@@ -41,8 +41,15 @@ const examples: Record<EventType, Record<string, unknown>> = {
     from: true,
     to: false,
   },
+  narrated: { type: "narrated", ...common, text: "The water soaks the basket." },
   waited: { type: "waited", ...common, minutes: 10, activity: "fishing" },
-  action_rejected: { type: "action_rejected", ...common, action: "pick_up", reason: "too far" },
+  action_rejected: {
+    type: "action_rejected",
+    ...common,
+    action: "pick_up",
+    reason: "too far",
+    memorable: true,
+  },
   thought: { type: "thought", ...common, text: "Someone has been in here." },
   think_started: { type: "think_started", ...common },
   think_finished: { type: "think_finished", ...common, ok: true },
@@ -69,6 +76,8 @@ function describeEvent(event: WorldEvent): string {
       return `used up ${event.objectId}`;
     case "property_changed":
       return `changed ${event.property}`;
+    case "narrated":
+      return `narrated ${event.text}`;
     case "waited":
       return `waited ${event.minutes}`;
     case "action_rejected":
@@ -93,7 +102,7 @@ describe("WorldEventSchema", () => {
     }
   });
 
-  it("covers the event types the specs list, plus consumed and the two thinking events", () => {
+  it("covers the event types the specs list, plus consumed, the two thinking events, and narrated", () => {
     expect([...EVENT_TYPES]).toEqual([
       "moved",
       "arrived",
@@ -104,6 +113,7 @@ describe("WorldEventSchema", () => {
       "used",
       "consumed",
       "property_changed",
+      "narrated",
       "waited",
       "action_rejected",
       "thought",
@@ -208,6 +218,15 @@ describe("thought events", () => {
       WorldEventSchema.safeParse({ ...examples.thought, steps: [{ text: "x", ok: true, why: 1 }] })
         .success,
     ).toBe(false);
+  });
+
+  it("lets action_rejected carry a memorable flag, which must be true or false if present", () => {
+    const rejected = examples.action_rejected;
+    expect(WorldEventSchema.safeParse(rejected).success).toBe(true);
+    const unmarked = { ...rejected };
+    delete unmarked["memorable"];
+    expect(WorldEventSchema.safeParse(unmarked).success).toBe(true);
+    expect(WorldEventSchema.safeParse({ ...rejected, memorable: "yes" }).success).toBe(false);
   });
 
   it("needs ok on think_finished", () => {

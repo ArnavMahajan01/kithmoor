@@ -38,8 +38,10 @@
 
 ## Minds and Prompts (`src/minds`)
 
-- Each prompt is a pure builder function in `src/minds/prompts/` that returns `{ system, messages }` and exports a `PROMPT_VERSION` string.
-- Each model call has a Zod schema for its output, defined next to its prompt.
+- Each prompt is a pure builder function in `src/minds/prompts/` that returns `{ system, messages }` (it may also return extra facts such as the token count and what was dropped) and exports a `PROMPT_VERSION` string.
+- Each model call has a Zod schema for its output, defined in `src/minds` beside the code that uses it (the decision's is `src/minds/decide/schema.ts`, the referee's `src/minds/referee/schema.ts`).
+- A model's output is a proposal. Names are resolved to ids in code, steps are pre-checked against the world's rules, and only what passes is applied. Villagers' fixed profiles are passed in as a `Cast`, not stored in the world.
+- A referee verdict may only change properties from the closed vocabulary, only on things within the villager's reach, and never create, delete, or move anything; whatever else it asks for is ignored and reported. Every refusal (`action_rejected`) is flagged `memorable: true`.
 - Player text is inserted only through the shared quoting helper, never concatenated into instructions.
 - Keep prompts short. Measure token counts; do not add context blocks without a reason in the spec.
 
@@ -112,5 +114,8 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run sim -- [args]` — headless harness
 - `npm run demo -- [--seed N]` — scripted walkthrough of the world model (replaced by the harness in phase 12)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
-- `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; needs Ollama running)
-- `npm run embed:ping -- [--a "text"] [--b "text"]` — embeds two sentences and prints their cosine similarity (needs `EMBED_MODEL`)
+- `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; starts Ollama if needed and stops it after)
+- `npm run embed:ping -- [--a "text"] [--b "text"]` — embeds two sentences and prints their cosine similarity (needs `EMBED_MODEL`; same start/stop as above)
+- `npm run eval:referee -- [--case id]` — asks the configured model the 22 referee cases in `tools/fixtures/referee-cases.json` and prints a table and an agreement score (calls a real model; not part of `npm test`; same Ollama start/stop)
+- `npm run viewer:ollama` — the viewer with Ollama running beside it; Ollama stops when the viewer does
+- `npm run ollama:stop` — stops any `ollama serve` on this machine (for one left behind by a hard kill)

@@ -1,13 +1,19 @@
 import type { Brain, Priority } from "@brain/types";
 import type { NpcId } from "@shared/ids";
+import { createLogger, type Logger } from "@shared/logger";
+import { recordRefereeCall } from "@sim/referee-calls";
 import { markPerceived, perceive, type Perception } from "@sim/perception";
 import { dueThinkers } from "@sim/scheduler";
 import { finishThinking, startThinking } from "@sim/thinking";
 import type { WorldState } from "@sim/world";
 import type { Cast } from "./cast";
-import { applyDecision } from "./decide/apply";
+import { analyzeDecision, applyDecision, type RefereeAnswer } from "./decide/apply";
 import { decide } from "./decide/decide";
 import { applyFallback } from "./decide/fallback";
+import { refereeCallsLeft, resolveRefereeConfig, type RefereeConfig } from "./referee/budget";
+import { referee } from "./referee/referee";
+import type { RefereeVerdict } from "./referee/schema";
+import { refereeRequestFor } from "./referee/request";
 
 // Running the minds: every villager who is due to think gets one decision. The model calls go out together (the
 // brain's queue decides the order they are served in), but the answers are applied one at a time in villager id order,
@@ -23,6 +29,10 @@ export interface MindStepOptions {
    * a caller (the game, a test) sees who is waiting on the model.
    */
   readonly onThinking?: ((world: WorldState) => void) | undefined;
+  /** Referee settings, such as the daily limit per villager. Defaults to `DEFAULT_REFEREE_CONFIG`. */
+  readonly referee?: Partial<RefereeConfig> | undefined;
+  /** Where referee problems are reported (a failed call, a property change that was ignored). Defaults to a `referee` logger. */
+  readonly logger?: Logger | undefined;
 }
 
 /**
@@ -31,9 +41,13 @@ export interface MindStepOptions {
  * 2. they are marked `thinking` (a `think_started` event), so they are not asked twice;
  * 3. their decision is requested from the brain, all together;
  * 4. then, in id order, each is no longer thinking (`think_finished`) and the decision is applied, or, if the model
- *    gave no usable answer, the fallback is.
+ *    gave no usable answer, the fallback is;
+ * 5. if a decision's plan has a step the rules could not settle (`refereeTrigger`), the referee is asked about it, one
+ *    villager at a time, unless the villager has used up their referee calls for the day, in which case the step is
+ *    refused ("You can't quite manage that."). Each call is counted in the world on the day it is made.
  *
- * Returns the new world. Never throws because of a model failure. Time O(D * cost of one decision) for D due villagers.
+ * Returns the new world. Never throws because of a model failure. Time O(D * cost of one decision) for D due villagers,
+ * plus one more model call for each decision that needs the referee and has calls left.
  */
 export async function runMindStep(
   world: WorldState,
@@ -41,6 +55,8 @@ export async function runMindStep(
   options: MindStepOptions,
 ): Promise<WorldState> {
   const due: NpcId[] = dueThinkers(world);
+  const config = resolveRefereeConfig(options.referee);
+  const logger = options.logger ?? createLogger("referee");
   const perceptions = new Map<NpcId, Perception>();
 
   let current = world;
@@ -67,9 +83,39 @@ export async function runMindStep(
     const answer = answers[index];
     if (!answer) continue;
     current = finishThinking(current, id, answer.ok);
-    current = answer.ok
-      ? applyDecision(current, id, answer.value, options.cast)
-      : applyFallback(current, id, options.cast);
+    if (!answer.ok) {
+      current = applyFallback(current, id, options.cast);
+      continue;
+    }
+
+    const decision = answer.value;
+    const { trigger } = analyzeDecision(current, id, decision, options.cast);
+    let judged: RefereeAnswer | undefined;
+    if (trigger !== null) {
+      // Over budget means not asked at all, and the step is refused like any the villager cannot manage.
+      let verdict: RefereeVerdict | null = null;
+      if (refereeCallsLeft(current, id, config) > 0) {
+        current = recordRefereeCall(current, id);
+        const asked = await referee(current, id, refereeRequestFor(decision, trigger), brain, {
+          cast: options.cast,
+          priority: options.priority,
+          signal: options.signal,
+        });
+        if (asked.ok) verdict = asked.value;
+        else
+          logger.warn(
+            `${id}: the referee could not answer (${asked.error.kind}): ${asked.error.message}`,
+          );
+      }
+      judged = { verdict };
+    }
+    current = applyDecision(current, id, decision, options.cast, {
+      referee: judged,
+      onIgnored: (ignored) =>
+        logger.warn(
+          `${id}: ignored the referee's change to "${ignored.change.object}": ${ignored.why}`,
+        ),
+    });
   }
   return current;
 }

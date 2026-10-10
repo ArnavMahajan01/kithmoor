@@ -17,6 +17,7 @@ import {
 } from "./locations";
 import type { UseRule } from "./actions/use-rules";
 import { createNpcState, type NpcState } from "./npc-state";
+import type { RefereeCalls } from "./referee-calls";
 import type { NpcProfile } from "./npc-profile";
 import type { WorldObject } from "./objects";
 import { missingPlacements, validatePlacements, type Placements } from "./placement";
@@ -40,6 +41,8 @@ export interface WorldState {
   readonly events: readonly WorldEvent[];
   /** Last runtime id handed out per prefix (`nextId`). */
   readonly counters: IdCounters;
+  /** How many times the referee was asked, per day and villager (referee-calls.ts). Empty until it is used. */
+  readonly refereeCalls: RefereeCalls;
   /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
   readonly rngState: readonly number[];
 }
@@ -135,6 +138,7 @@ export function createWorld(input: CreateWorldInput): WorldState {
     useRules: input.useRules ?? [],
     events: [],
     counters: { evt: 0, mem: 0, fact: 0, conv: 0 },
+    refereeCalls: {},
     rngState: createRng(input.seed).state(),
   };
   return structuredClone(world);

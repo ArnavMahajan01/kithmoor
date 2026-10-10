@@ -75,7 +75,7 @@ Each has a speech style, a 250–280 character backstory, and three starting goa
 Two things worth knowing:
 
 - The **relic** is locked away and not visible to anyone in the chapel until the reliquary is opened. The relic's chapel placement is a starting point; the mystery seed will change it later.
-- The **ring** is `hidden` in the river and nothing can reveal it yet (the referee, which can change properties, comes later). It is there for the "look for the child's ring" idea.
+- The **ring** is `hidden` in the river and nothing in the rules can reveal it (the referee can change properties, but a hidden thing is not "here" for it, so it cannot reveal it either). It is there for the "look for the child's ring" idea.
 
 ## How to add content
 

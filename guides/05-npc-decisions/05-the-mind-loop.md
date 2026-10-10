@@ -1,6 +1,6 @@
 # The Mind Loop, Thinking, and Transcripts
 
-Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-10.
+Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-11.
 
 ## One round: `runMindStep`
 
@@ -10,6 +10,7 @@ Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts)
 2. **Look and mark.** Each perceives their surroundings, the speech they heard is marked as heard, and they are marked as **thinking** (a `think_started` event).
 3. **Ask, all together.** Every `decide` call goes out at once. The brain's queue decides the order the model serves them in (player first, then near, then far).
 4. **Apply, one at a time, in id order.** Each villager stops thinking (a `think_finished` event with `ok`), and then their decision is applied, or, if the model gave no usable answer, the fallback is.
+5. **The referee, only when needed.** If a decision's plan has a step the rules couldn't settle, the referee is asked about it (one more model call, at the same priority) unless the villager has used their daily calls, and its verdict is applied with the decision. See [the referee](../06-referee/00-overview.md). `runMindStep` takes two more options for this: `referee` (the daily limit) and `logger`.
 
 The result is a new world. The model failing never makes it throw.
 

@@ -1,6 +1,6 @@
 # Deciding and Applying
 
-Covers: specs 103, 104, 105, 109, 110, and `cast.ts`. Files: [decide/decide.ts](../../src/minds/decide/decide.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [decide/fallback.ts](../../src/minds/decide/fallback.ts), [decide/repeat-guard.ts](../../src/minds/decide/repeat-guard.ts), [cast.ts](../../src/minds/cast.ts). Tests beside each. Last updated: 2026-10-10.
+Covers: specs 103, 104, 105, 109, 110, and `cast.ts`. Files: [decide/decide.ts](../../src/minds/decide/decide.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [decide/fallback.ts](../../src/minds/decide/fallback.ts), [decide/repeat-guard.ts](../../src/minds/decide/repeat-guard.ts), [cast.ts](../../src/minds/cast.ts). Tests beside each. Last updated: 2026-10-11.
 
 ## The cast
 
@@ -26,7 +26,7 @@ A villager's **profile** (name, personality, routine) never changes during a run
 5. **Plan.** The plan is set. It holds **five steps in all**, so a spoken line leaves room for four of the planned steps; a fifth is reported as "no room left in the plan".
 6. **Next think.** If the plan ended up empty (nothing to do, nothing to say), the villager thinks again after the usual 30 minutes, rather than straight away (otherwise they would think again in the same minute, forever). If there is a plan, finishing it sets the next think, as for any plan.
 
-Steps the code could not map are **ignored** for now (a later phase gives them to a referee). They still show as ✗ in the transcript, so you can see what the model wanted.
+Steps the code could not map are **ignored** unless the referee is asked about them ([referee guide](../06-referee/00-overview.md)): `applyDecision` takes an optional referee answer and then also applies its verdict (extra steps, narration, property changes, or a refusal). Either way they show in the transcript, so you can see what the model wanted. `analyzeDecision` does the mapping, pre-check, and trigger test without changing the world.
 
 ## When the model fails: `applyFallback` (spec 105)
 

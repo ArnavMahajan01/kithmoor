@@ -1,6 +1,6 @@
 # World State, Creating a World, and Snapshots
 
-Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Tool helper: [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts). Last updated: 2026-10-10.
+Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Tool helper: [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts). Last updated: 2026-10-11.
 
 ## What it is for
 
@@ -19,6 +19,7 @@ interface WorldState {
   useRules:   UseRule[];                      // what using things does, in the order tried (content, copied in)
   events:     WorldEvent[];                   // what has happened (capped), oldest first
   counters:   IdCounters;                     // last id handed out per kind, e.g. { evt: 7 }
+  refereeCalls: RefereeCalls;                 // referee questions asked, by day then villager (empty until used)
   rngState:   number[];                       // where the seeded random generator is up to
 }
 ```
@@ -44,7 +45,7 @@ The inputs are the content lists. What it does:
 3. Indexes the objects by id; creates each villager's state at their **home** (`createNpcState`), idle and due to think straight away.
 4. Checks every placement with `validatePlacements` (with targets, so `at` and `heldBy` must be real) and `missingPlacements`.
 5. Puts the player at `loc:square` (or `playerStart`), and copies in the use rules (none by default; a duplicate rule id is an error).
-6. Sets the start time to **Day 1, 06:00** (`START_TIME`), event list empty, counters `{ evt: 0, mem: 0, fact: 0, conv: 0 }`, and `rngState` from the seed (`createRng(seed).state()`).
+6. Sets the start time to **Day 1, 06:00** (`START_TIME`), event list empty, counters `{ evt: 0, mem: 0, fact: 0, conv: 0 }`, no referee calls (`{}`), and `rngState` from the seed (`createRng(seed).state()`).
 7. Returns a **deep copy** (`structuredClone`) so the world shares no objects with the content constants.
 
 **If anything is inconsistent it throws one error listing every problem**, for example:

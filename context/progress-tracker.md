@@ -2,12 +2,12 @@
 
 Update this file whenever the current phase, active feature, or implementation state changes.
 
-**How to record a finished spec:** write `context/progress/<spec file name>.md` (what was done, how it was verified, notes), then add a row to **Completed** and refresh **Next Up**. Keep details in the progress file, not here.
+**How to record a finished spec:** write `context/progress/<spec file name>.md` (what was done, how it was verified, notes), then add a row to **Completed** and refresh **Next Up**. Keep details in the progress file, not here. After an important milestone (see `context/medium-articles.md`), also write a **new** Medium article; never edit an old one to add new material.
 
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions` and `04-brain` (071–092) are complete (three brain items need a check on a real Ollama; see Follow-ups). Next is `05-npc-decisions`, starting at 093.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), and `06-referee` (112–119) are complete. Next is `07-memory`, starting at 120.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -113,6 +113,34 @@ Update this file whenever the current phase, active feature, or implementation s
 | 090 | [Embedding Interface](progress/090-embedding-interface.md) | `Embedder`, a deterministic mock embedder, and `cosineSimilarity`. | ✅ Done | 2026-10-10 |
 | 091 | [Ollama Embedder](progress/091-ollama-embedder.md) | Real embeddings in batches of 16 at background priority, plus `npm run embed:ping`. | 🟡 Built, needs your Ollama check | 2026-10-10 |
 | 092 | [Embedding Cache](progress/092-embedding-cache.md) | Never embed the same text twice; `serialize()` / `restore()` for saves. | ✅ Done | 2026-10-10 |
+| 092b | [Ollama On Demand](progress/092b-ollama-on-demand.md) | Ollama and two small models installed (about 1.5 GB); Ollama runs only while a wrapped command runs. | ✅ Done | 2026-10-11 |
+| 093 | [Decision Output Schema](progress/093-decision-schema.md) | The JSON a mind returns: thought, intent, say, and a plan of named steps. | ✅ Done | 2026-10-10 |
+| 094 | [Prompt Building Helpers](progress/094-prompt-helpers.md) | `block` and `quotePlayerText` (player text cannot break out of its quote). | ✅ Done | 2026-10-10 |
+| 095 | [Persona Block](progress/095-persona-block.md) | Who the villager is, in under 120 words. | ✅ Done | 2026-10-10 |
+| 096 | [World Rules Block](progress/096-world-rules-block.md) | The rules as physics, plus the place names. | ✅ Done | 2026-10-10 |
+| 097 | [Perception Block](progress/097-perception-block.md) | What they see, with People here / Things here always present. | ✅ Done | 2026-10-10 |
+| 098 | [Goals Block](progress/098-goals-block.md) | `goals` on the villager, and "No particular plans." when empty. | ✅ Done | 2026-10-10 |
+| 099 | [Decision Prompt Builder](progress/099-decision-prompt.md) | `decision@1`, fitted to a 2,000-token budget. | ✅ Done | 2026-10-10 |
+| 100 | [Name to ID Resolution](progress/100-name-resolution.md) | Exact, forgiving, alias, then typo matching; ambiguous means none. | ✅ Done | 2026-10-10 |
+| 101 | [Map Proposed Plan to Actions](progress/101-plan-mapping.md) | Names to ids; stops at the first step it can't understand. | ✅ Done | 2026-10-10 |
+| 102 | [Pre-Check the Mapped Plan](progress/102-plan-precheck.md) | Tries the plan on a copy of the world; keeps the valid prefix. | ✅ Done | 2026-10-10 |
+| 103 | [Decide Call](progress/103-decide-call.md) | Builds the prompt and asks the brain for one villager's decision. | ✅ Done | 2026-10-10 |
+| 104 | [Apply a Decision](progress/104-apply-decision.md) | Thought, intent, and the valid plan applied; every step reported ✓ / ✗. | ✅ Done | 2026-10-10 |
+| 105 | [Decision Fallback](progress/105-decision-fallback.md) | When the model fails: wait 20 minutes, count it, keep the sim running. | ✅ Done | 2026-10-10 |
+| 106 | [Mind Loop](progress/106-mind-loop.md) | `runMindStep`: all due villagers decide; answers applied in id order. | ✅ Done | 2026-10-10 |
+| 107 | [Thinking State](progress/107-thinking-state.md) | `thinking` flag and `think_started` / `think_finished` events. | ✅ Done | 2026-10-10 |
+| 108 | [Routine Hints](progress/108-routine-hints.md) | Habits through the day, shown as habits, never enforced. | ✅ Done | 2026-10-10 |
+| 109 | [Night and Sleep](progress/109-sleep-cycle.md) | A late-and-tired line at night; failed thinks at home sleep until dawn. | ✅ Done | 2026-10-10 |
+| 110 | [Repeat Guard](progress/110-repeat-guard.md) | After the same intent three times, the prompt says so. | ✅ Done | 2026-10-10 |
+| 111 | [Decision Transcript Lines](progress/111-decision-transcript.md) | Decisions read as thought, intent, and ✓ / ✗ plan steps. | ✅ Done | 2026-10-10 |
+| 112 | [When to Call the Referee](progress/112-referee-trigger.md) | `refereeTrigger` (unmapped step or `use` with no rule; never for mapped plans) and per-day referee call counts in the world. | ✅ Done | 2026-10-11 |
+| 113 | [Referee Output Schema](progress/113-referee-schema.md) | `RefereeVerdictSchema`: possible, reason, up to 3 steps, up to 3 property changes from the closed vocabulary, narration. | ✅ Done | 2026-10-11 |
+| 114 | [Referee Prompt](progress/114-referee-prompt.md) | `referee@1`: a strict judge of physical possibility, with the property list and a token budget. | ✅ Done | 2026-10-11 |
+| 115 | [Referee Call](progress/115-referee-call.md) | `referee(...)` asks the brain at the decision's priority; changes nothing. | ✅ Done | 2026-10-11 |
+| 116 | [Apply Referee Verdict](progress/116-referee-apply.md) | Steps, narration, and property changes (only things within reach); refusals as events; `narrated` event and `source` on property changes. | ✅ Done | 2026-10-11 |
+| 117 | [Referee Budget](progress/117-referee-budget.md) | Six calls per villager per day (resets daily); the whole referee path runs inside `runMindStep`. | ✅ Done | 2026-10-11 |
+| 118 | [Referee Test Fixtures](progress/118-referee-fixtures.md) | 22 odd-intent cases and `npm run eval:referee`; first real run 16/22 on `qwen2.5:1.5b`. | ✅ Done | 2026-10-11 |
+| 119 | [Rejections Feed Memory](progress/119-rejection-memory-hook.md) | Every `action_rejected` event is flagged `memorable: true` for the memory phase. | ✅ Done | 2026-10-11 |
 
 ## In Progress
 
@@ -122,22 +150,31 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 093 | [Decision Output Schema](feature-specs/05-npc-decisions/093-decision-schema.md) | The exact JSON shape the mind returns. | ⏳ Next |
-| 094 | [Prompt Building Helpers](feature-specs/05-npc-decisions/094-prompt-helpers.md) | Shared utilities every prompt builder uses. | ⬜ Not started |
-| 095 | [Persona Block](feature-specs/05-npc-decisions/095-persona-block.md) | Who the NPC is. | ⬜ Not started |
-| 096 | [World Rules Block](feature-specs/05-npc-decisions/096-world-rules-block.md) | Explain the primitives as physics, not as a menu. | ⬜ Not started |
-| 097 | [Perception Block](feature-specs/05-npc-decisions/097-perception-block.md) | What the NPC sees right now. | ⬜ Not started |
+| 120 | [Skill: Agent Memory](feature-specs/07-memory/120-skill-agent-memory.md) | A project skill for the memory phase. | ⏳ Next |
+| 121 | [Memory Record Type](feature-specs/07-memory/121-memory-record.md) | The shape of one memory. | ⬜ Not started |
+| 122 | [Memory Stream Store](feature-specs/07-memory/122-memory-store.md) | Where a villager's memories are kept. | ⬜ Not started |
+| 123 | [Observations from Events](feature-specs/07-memory/123-observation-creation.md) | Events become memories. | ⬜ Not started |
+| 124 | [Observation Dedupe](feature-specs/07-memory/124-observation-dedupe.md) | Don't remember the same thing twice. | ⬜ Not started |
 
 ## Follow-ups
 
-- **Run the real-Ollama checks (078, 088, 091).** Install Ollama, `ollama pull` a 3–8B instruct model and `nomic-embed-text`, copy `.env.example` to `.env` (set `BRAIN_PROVIDER=ollama`, `OLLAMA_MODEL`, `EMBED_MODEL`), then run `npm run brain:ping` and `npm run embed:ping`. Everything was tested against a fake local server and stubbed `fetch`, never a real model. The 088 check (the first real decision is not the slowest call) also needs the harness.
-- For long play sessions, set `OLLAMA_KEEP_ALIVE=30m` on the Ollama server: `/v1` requests can't set `keep_alive`, so the model unloads after the default 5 quiet minutes.
+- **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@1`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
+- `runMindStep` is not called from any command yet. The harness (`12-sim-harness`) should call it, and the viewer could show thoughts (its event list collapses the new multi-line decision text).
+- A world saved while a villager is `thinking` would load with them stuck as thinking. The save system (`25-save-load`) must clear `thinking` and `thinkingSince` on load.
+- **Referee quality is unproven.** `npm run eval:referee` on `qwen2.5:1.5b` agreed with 16 of 22 cases (73%) and made 0 of 4 expected property changes (118 record). Try a 3–8B model and a `referee@2` prompt revision, comparing with the eval; the model also needs to actually fill in `propertyChanges` for the referee to be worth its cost.
+- The referee judges the situation as it is when asked (what is here or carried now), not at the place a later step would reach, so a change to something at a place not yet reached is ignored and logged. Verdict steps are pre-checked before its property changes are applied (116 record).
+- `memorable: true` is set on every `action_rejected` event but nothing reads it until the memory phase (`07-memory`, spec 123 or nearby); a missing flag should count as not memorable.
+- Only a per-villager daily referee limit exists; there is no village-wide cap. Referee calls run one villager at a time inside `runMindStep`, so a round with several odd plans takes several model calls in a row.
+- Plan steps are a union of seven shapes (spec 093). If a real small model has trouble with that in structured output, flatten it (only `map-plan.ts` reads steps).
+- Distance priority does not exist yet: every decision is asked at `far`.
+- **Real Ollama (done 2026-10-11, see 092b):** `brain:ping` (078) and `embed:ping` (091) pass on `qwen2.5:1.5b` and `nomic-embed-text`. Still open: the 088 check (the first real decision is not the slowest call), which needs the harness. Ollama stops by itself when a wrapped command ends; after a `kill -9`, run `npm run ollama:stop`.
+- A server started by `with-ollama` already has `OLLAMA_KEEP_ALIVE=30m`. If you run `ollama serve` by hand for a long session, set it yourself: `/v1` requests can't set `keep_alive`, so the model unloads after the default 5 quiet minutes.
 - When spec 093 adds the real decision schema, check that `toJsonSchema` converts it (077's check used a decision-shaped test schema).
 - `src/brain/fake-ollama.ts` and `tools/brain/toy-mind.ts` are test and tool helpers added during this phase. The toy mind is replaced by `src/minds` in phase 05+.
 - Nothing chooses a villager's actions yet: plans are set by hand (the viewer's queue checkbox, the demo, tests). The brain and minds phases will fill `NpcState.plan` from a model's decision.
 - `NpcState.watchFor` is always empty. Something in the minds phase needs to decide who a villager watches for.
 - Villagers don't yet eat, sleep, or look for rest on their own, so needs decay with no consequences until the minds phase gives them reasons to act.
-- The dev viewer (`npm run viewer`) has not been looked at in a browser by me; check the layout and CSS and say what looks wrong. `tools/viewer/` is temporary; the only hand edit left is Teleport, and the viewer is replaced by the game UI later.
+- The dev viewer (`npm run viewer`): its first screen was looked at on 2026-10-11 through a headless-browser screenshot (used in the first article) and the layout is fine: the map, the villager panel, due-to-think, events, and invariants all show. Clicking through it (selecting a villager, using things, queueing plans) has still not been checked in a browser; say what looks wrong. `tools/viewer/` is temporary; the only hand edit left is Teleport, and the viewer is replaced by the game UI later.
 - `src/sim/test-world.ts` builds the starter village for tests and is the only non-test sim file that imports `src/content`. The harness (`12-sim-harness`) should use `tools/shared/starter-world.ts`, which the demo already uses.
 - A villager who walks to a place still hears speech said there before they arrived (see 052b). The `arrived` event now exists (056), so this can be fixed: when a villager arrives, set their `heardUpTo` to the latest event number at that moment. Do it as a small spec before the minds phase.
 - The 030 cottages were moved to match the cast (see the 030 and 039 records). If you want different travel times, they are plain numbers in `src/content/locations.ts`.
@@ -147,7 +184,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Open Questions
 
 - **Web model hosting:** web players can't be expected to run Ollama. The plan is a cloud proxy (`32-cloud-brain`). Which provider, and what cost per player-hour is acceptable?
-- **Phase 0 dev model:** which 3–8B instruction model gives the best JSON reliability and latency on the dev machine? Decide with `bench:models` once it exists; until then pick one Qwen/Llama/Gemma/Mistral instruct model in Ollama and record it here.
+- **Phase 0 dev model:** which 3–8B instruction model gives the best JSON reliability and latency on the dev machine? Decide with `bench:models` once it exists; until then pick one Qwen/Llama/Gemma/Mistral instruct model in Ollama and record it here. Current stand-in: `qwen2.5:1.5b` (986 MB, chosen for size; decisions unmeasured, referee eval 16/22).
 - **Game title:** "Kithmoor" is the working title (renamed from "Hollowmere", which is used by many existing games). Check trademarks and Steam before the store page goes live.
 - **Gift refusal:** should NPCs be able to refuse a `give`? (Currently automatic acceptance — spec `give`.)
 - **Mind Inspector access:** always on, gated behind an in-game "read minds" item, or off in a hard mode?
@@ -165,6 +202,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- **Medium articles started (2026-10-11):** `medium-articles/` now has an index and the first eleven articles (draft), covering everything built up to the end of `06-referee`, with 11 images in `medium-articles/images/` (a real viewer screenshot, a card of real demo output, a chart of the real referee eval run, and diagrams, with their SVG sources). The rules (one important step = one new article; written articles are never reworked for new material) are in `context/medium-articles.md`, `context/AGENTS.md`, and `context/ai-workflow-rules.md`. The articles are drafts for the author to edit and publish; check Medium's rules about AI-assisted writing first.
+- Phase `05-npc-decisions` built in one pass (093–111): the decision schema, the prompt blocks and builder (`decision@1`), name resolution, plan mapping and pre-check, `decide` / `applyDecision` / the fallback, the mind loop, the thinking state, routines, sleep, the repeat guard, and readable decision transcripts. Guides are in `guides/05-npc-decisions/`. Sim changes: new villager fields (`goals`, `recentIntents`, `thinking`, `thinkingSince`, `fallbacks`), two events, `routine` on profiles, `aliases` on places and objects, the perception labels ("People here", "Things here"), and `dueThinkers` skipping thinkers.
 - Phase `04-brain` built in one pass (071–092): the `Brain` contract, mock/Ollama/replay adapters, one retry, timeouts, a priority queue with stats, call logs (memory and JSONL), the factory, health check and warm-up, token budgeting, and embeddings with a cache. Guides are in `guides/04-brain/`. New scripts: `npm run brain:ping`, `npm run embed:ping`. New shared helper: `src/shared/hash.ts`.
 - Added `guides/`: plain-language explanations of how the finished code works (an overview, 12 topic guides for `02-world-model`, and `dev-tools/` guides for the viewer and the demo). Keeping them current is now a rule in `code-standards.md` ("Guides"), `ai-workflow-rules.md`, `AGENTS.md`, and the `next-spec` skill.
 - Added a "Time and Space Complexity" section to `code-standards.md` (lowest complexity that stays correct, deterministic, and readable; state complexity in doc comments for non-O(1) functions). Existing code audited: all already at the lower bound; complexity comments added to `buildLocationGraph` and `timeOfDay`.

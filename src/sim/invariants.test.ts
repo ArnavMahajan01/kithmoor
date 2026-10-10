@@ -173,6 +173,26 @@ describe("checkInvariants", () => {
     expect(checkInvariants(bad({ fallbacks: 1.5 }))).toHaveLength(1);
   });
 
+  it("reports referee call counts that make no sense", () => {
+    const world = starterWorld();
+    const withCalls = (refereeCalls: WorldState["refereeCalls"]): WorldState => ({
+      ...world,
+      refereeCalls,
+    });
+    expect(checkInvariants(withCalls({ "1": { [mara]: 2 } }))).toEqual([]);
+    expect(checkInvariants(withCalls({ "1": { [mara]: 0 } }))).toEqual([
+      "npc:mara has 0 referee calls on day 1; expected a whole number >= 1",
+    ]);
+    expect(checkInvariants(withCalls({ "1": { [mara]: 1.5 } }))).toHaveLength(1);
+    expect(checkInvariants(withCalls({ "1": { [npcId("npc:nobody")]: 1 } }))).toEqual([
+      "referee calls are counted for unknown villager npc:nobody",
+    ]);
+    expect(checkInvariants(withCalls({ "9": { [mara]: 1 } }))).toEqual([
+      'referee calls are counted for day "9", which is not a day that has started',
+    ]);
+    expect(checkInvariants(withCalls({ today: { [mara]: 1 } }))).toHaveLength(1);
+  });
+
   it("reports an object held by someone who does not exist", () => {
     const broken = withPlacements(starterWorld(), { [lantern]: { heldBy: npcId("npc:nobody") } });
     expect(checkInvariants(broken)).toEqual(["obj:lantern is held by unknown npc:nobody"]);

@@ -89,6 +89,8 @@ export function describeEvent(
       const from = event.from === null ? "" : ` from ${String(event.from)}`;
       return `${object}'s ${property} changed${from} to ${event.to}.`;
     }
+    case "narrated":
+      return event.text;
     case "waited": {
       const label = event.activity === "waiting" ? "" : `, ${event.activity}`;
       return `${subject} waited ${event.minutes} minutes${label}.`;

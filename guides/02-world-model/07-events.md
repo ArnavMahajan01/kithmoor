@@ -1,6 +1,6 @@
 # Events and the Event Log
 
-Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111). Last updated: 2026-10-10.
+Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-11.
 
 ## What it is for
 
@@ -31,9 +31,10 @@ And then fields of its own:
 | `said` | `text`, `toId` | Speech anyone at the place can hear; `toId` is `null` when addressed to everyone |
 | `used` | `objectId`, `targetId` (or `null`), `result` | Used an object, maybe on something; `result` is what happened, in the user's words |
 | `consumed` | `objectId` | The object was used up and is no longer anywhere in the world |
-| `property_changed` | `objectId`, `property`, `from`, `to` | A property changed; `property` must be from the closed vocabulary |
+| `property_changed` | `objectId`, `property`, `from`, `to`, optional `source` | A property changed; `property` must be from the closed vocabulary. `source` is `referee` when the referee's judgement did it; use rules leave it out |
+| `narrated` | `text` | The referee's one-sentence telling of what happened; reads the same to everyone |
 | `waited` | `minutes`, `activity` | Did nothing for a while; `activity` is the label ("fishing") |
-| `action_rejected` | `action`, `reason` | The world said no |
+| `action_rejected` | `action`, `reason`, optional `memorable` | The world (or the referee) said no. `memorable: true` marks it for the memory phase; every refusal sets it |
 | `thought` | `text`; for a decision also `intent` and `steps` (each `{ text, ok, reason? }`: how each planned step fared) | A private thought nobody else perceives |
 | `think_started` | — | A model call for this villager has gone out |
 | `think_finished` | `ok` | The call came back (`ok`), or failed and the villager fell back |

@@ -48,6 +48,14 @@ Do not modify these unless a spec explicitly requires it:
 - third-party library internals and vendored code
 - `src/content/mysteries/*` seed facts once a mystery is marked final in the progress tracker
 
+## Articles
+
+- `medium-articles/` holds a series about building the game. The rules (voice, depth, images, what counts as important) are in `context/medium-articles.md`; read that file before writing one.
+- Write a **new** article, with the next number, after every important step: a finished phase, a decision that changes how the project works, the first real-model result or a result that taught something, a setup milestone, a mistake with a lesson. Do it in the same change as the work, after the progress record and the guide.
+- Never edit an existing article to add new material, even on a close topic. Write a new one and link back. An old article may only get a correction of a mistake, a typo, or a broken link.
+- Facts and numbers in an article come from the progress records, the guides, or a command that was run. Do not state anything about the project that was not checked, and do not write down something the author did or judged unless the record or the author says so.
+- Add the new article to the series table in `context/medium-articles.md` and to `medium-articles/README.md`. Look at every image before using it.
+
 ## Keeping Docs In Sync
 
 Update the relevant context file whenever implementation changes:

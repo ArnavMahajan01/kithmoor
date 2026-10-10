@@ -117,6 +117,7 @@ describe("a refusal", () => {
         locationId: chapel,
         action: type,
         reason: outcome.rejection?.message,
+        memorable: true,
       });
     });
   }

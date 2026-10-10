@@ -107,4 +107,4 @@ The relic sits inside a locked, closed reliquary, so nobody can see or take it. 
 ## Limits
 
 - A rule shouldn't consume a container that has things inside it; they would be left inside something that is gone.
-- If no rule fits, the answer is "Nothing happens." The referee (a later phase) may handle intents the rules don't cover.
+- If no rule fits, the answer is "Nothing happens." The [referee](../06-referee/00-overview.md) can be asked about a `use` the rules don't cover.

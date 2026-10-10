@@ -69,6 +69,16 @@ Start with the overview, then read whichever topic you need.
 | [04-deciding-and-applying.md](05-npc-decisions/04-deciding-and-applying.md) | `decide`, `applyDecision`, the fallback when the model fails, sleeping at night, and the repeat guard |
 | [05-the-mind-loop.md](05-npc-decisions/05-the-mind-loop.md) | `runMindStep`, the thinking state, and reading a decision transcript |
 
+### [06-referee/](06-referee/00-overview.md) — when a model judges odd ideas (specs 112–119, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](06-referee/00-overview.md) | **Start here.** The flow, what is built and not, every file |
+| [01-when-to-ask.md](06-referee/01-when-to-ask.md) | When the referee is asked (and when never), the per-day call counts, and the daily budget |
+| [02-asking-the-referee.md](06-referee/02-asking-the-referee.md) | The reply format, the prompt, and the call |
+| [03-applying-the-verdict.md](06-referee/03-applying-the-verdict.md) | What a verdict can change (and can't), and remembering refusals |
+| [04-trying-it-out.md](06-referee/04-trying-it-out.md) | `npm run eval:referee` and the first result |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

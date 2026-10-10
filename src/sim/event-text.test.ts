@@ -42,6 +42,7 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
       from: true,
       to: false,
     },
+    narrated: { type: "narrated", text: "The water soaks the basket." },
     waited: { type: "waited", minutes: 30, activity: "fishing" },
     action_rejected: {
       type: "action_rejected",
@@ -85,6 +86,7 @@ describe("a neutral narrator", () => {
         "Mara used the chapel key on the reliquary.",
         "The loaf of bread was used up.",
         "The reliquary is no longer locked.",
+        "The water soaks the basket.",
         "Mara waited 30 minutes, fishing.",
         "Mara could not pick something up.",
         "Mara thought: "Someone has been in here."",
@@ -108,6 +110,7 @@ describe("the one who did it", () => {
         "You unlock the reliquary with the chapel key.",
         "The loaf of bread was used up.",
         "The reliquary is no longer locked.",
+        "The water soaks the basket.",
         "You waited 30 minutes, fishing.",
         "You could not pick something up: The candle isn't here.",
         "You thought: "Someone has been in here."",
@@ -213,6 +216,18 @@ describe("the details of each wording", () => {
     expect(change(5, 7, "value")).toBe("The lantern's value changed from 5 to 7.");
     expect(change(null, 3, "length_m")).toBe("The lantern's length m changed to 3.");
     expect(change(4, null, "uses_left")).toBe("The lantern's uses left was cleared.");
+  });
+
+  it("narration reads the same to everyone", () => {
+    const narrated = variant({
+      type: "narrated",
+      text: "Mara wades in, and the water soaks her basket.",
+    });
+    for (const viewpoint of [null, mara, tom]) {
+      expect(describeEvent(narrated, names, viewpoint)).toBe(
+        "Mara wades in, and the water soaks her basket.",
+      );
+    }
   });
 
   it("waiting without a label, and a walk's length", () => {

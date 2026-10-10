@@ -20,6 +20,7 @@ import type { WorldState } from "./world";
  * - an actor mid-walk is busy, is still where the walk began, and is heading somewhere real
  * - every villager's energy and hunger are within 0–100, and no plan, goal list, or intent history is longer than its limit
  * - a villager is `thinking` exactly when `thinkingSince` is set
+ * - referee call counts are whole numbers >= 1, for real villagers, on days that have started
  * - event times never go backwards
  * Time O(N + P log P + A + M) for N objects, P placements, A actors, and M events. Space O(N + P + A).
  */
@@ -82,6 +83,7 @@ export function checkInvariants(world: WorldState): string[] {
   }
 
   violations.push(...carryLimitViolations(world));
+  violations.push(...refereeCallViolations(world));
 
   for (let i = 1; i < world.events.length; i++) {
     const before = world.events[i - 1];
@@ -106,6 +108,30 @@ function pendingViolations(world: WorldState, actor: ActorState): string[] {
   }
   if (!world.graph.locations[pending.to]) {
     problems.push(`${actor.id} is moving to unknown location ${pending.to}`);
+  }
+  return problems;
+}
+
+/** Problems with the referee call counts. Time O(D * N) for D days with calls and N villagers. */
+function refereeCallViolations(world: WorldState): string[] {
+  const problems: string[] = [];
+  for (const key of sortedKeys(world.refereeCalls)) {
+    const day = Number(key);
+    if (!Number.isInteger(day) || day < 1 || day > world.time.day) {
+      problems.push(
+        `referee calls are counted for day "${key}", which is not a day that has started`,
+      );
+    }
+    const byNpc = world.refereeCalls[key] ?? {};
+    for (const id of sortedKeys(byNpc)) {
+      const count = byNpc[id];
+      if (!world.npcs[id]) problems.push(`referee calls are counted for unknown villager ${id}`);
+      if (count === undefined || !Number.isInteger(count) || count < 1) {
+        problems.push(
+          `${id} has ${count} referee calls on day ${key}; expected a whole number >= 1`,
+        );
+      }
+    }
   }
   return problems;
 }

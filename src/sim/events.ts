@@ -76,7 +76,10 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
   }),
   /** The object was used up and is no longer anywhere in the world. */
   z.strictObject({ type: z.literal("consumed"), ...base, objectId: ObjectIdSchema }),
-  /** Only properties from the closed vocabulary can change (invariant 9). */
+  /**
+   * Only properties from the closed vocabulary can change (invariant 9). `source` says what changed it: a use rule
+   * (`rule`, which is what no `source` means) or the referee's judgement (`referee`).
+   */
   z.strictObject({
     type: z.literal("property_changed"),
     ...base,
@@ -84,14 +87,22 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     property: PropertyNameSchema,
     from: PropertyValueSchema,
     to: PropertyValueSchema,
+    source: z.enum(["rule", "referee"]).optional(),
   }),
+  /** The referee's one-sentence telling of what happened, for anyone at `locationId`. Not a villager's own words. */
+  z.strictObject({ type: z.literal("narrated"), ...base, text: z.string().min(1) }),
   /** `activity` is what the actor is doing while they wait, e.g. "fishing" or "sleeping". */
   z.strictObject({ type: z.literal("waited"), ...base, minutes, activity: z.string().min(1) }),
+  /**
+   * The world (or the referee) said no. `memorable` marks it as something the villager should remember having tried
+   * ("I tried to X but Y"): the memory phase turns every event with it set into an observation. Every refusal sets it.
+   */
   z.strictObject({
     type: z.literal("action_rejected"),
     ...base,
     action: z.string().min(1),
     reason: z.string().min(1),
+    memorable: z.boolean().optional(),
   }),
   /**
    * A private thought. Nobody else perceives it. A decision also records the intent it set and how each planned step
@@ -124,6 +135,7 @@ export const EVENT_TYPES = [
   "used",
   "consumed",
   "property_changed",
+  "narrated",
   "waited",
   "action_rejected",
   "thought",

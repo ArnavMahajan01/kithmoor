@@ -19,6 +19,8 @@ Project skills live in `.claude/skills/` (index: `.claude/skills/README.md`). Sp
 
 `guides/` explains how the finished code works in plain language (start at `guides/README.md`). Read the relevant guide before changing code it covers, and update it in the same change.
 
+`medium-articles/` holds a series of articles about building the game (rules in `context/medium-articles.md`). After an important step (a finished phase, a real-model result, a decision that changes the project, a setup milestone), write a **new** article with the next number, in the same change as the work. Never edit a written article to add new material; only fix mistakes in it.
+
 `Game Plan.md` in the repo root holds the original design notes. When it disagrees with the context files, the context files win.
 
 Update `context/progress-tracker.md` after each meaningful implementation change. When a spec is finished, write its details (what was done, how it was verified, notes) to `context/progress/<spec file name>.md` and add a one-line row to the tracker's **Completed** table; keep the tracker itself to tables and short lists.

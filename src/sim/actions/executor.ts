@@ -68,6 +68,7 @@ export function performAction(world: WorldState, actorId: ActorId, action: Actio
     locationId: actor.location,
     action: action.type,
     reason: result.error.message,
+    memorable: true,
   });
   return { world: refused.world, events: refused.events, rejection: result.error };
 }

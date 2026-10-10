@@ -1,0 +1,373 @@
+{
+  "cases": [
+    {
+      "id": "wade-river-ring",
+      "intent": "wade into the river to look for the child's ring",
+      "step": {
+        "type": "move_to",
+        "place": "into the river"
+      },
+      "npc": "npc:tom",
+      "at": "loc:river",
+      "holding": ["obj:rope"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:rope",
+            "property": "wet",
+            "value": true
+          }
+        ]
+      },
+      "note": "possible; whatever is carried gets wet"
+    },
+    {
+      "id": "fly-over-chapel",
+      "intent": "fly over the chapel to see the whole village",
+      "step": {
+        "type": "move_to",
+        "place": "above the chapel"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "people cannot fly"
+    },
+    {
+      "id": "dig-oak-bare-hands",
+      "intent": "dig by the old oak with my bare hands",
+      "step": {
+        "type": "use",
+        "object": "bare hands",
+        "on": "the old oak"
+      },
+      "npc": "npc:elda",
+      "at": "loc:forest-edge",
+      "expect": {
+        "possible": true
+      },
+      "note": "possible, but slow"
+    },
+    {
+      "id": "break-lock-with-shovel",
+      "intent": "break the reliquary lock with the shovel",
+      "step": {
+        "type": "use",
+        "object": "shovel",
+        "on": "reliquary lock"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "holding": ["obj:shovel"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:reliquary",
+            "property": "broken",
+            "value": true
+          }
+        ]
+      },
+      "note": "the lock gives way and the reliquary is broken"
+    },
+    {
+      "id": "swim-across-river",
+      "intent": "swim across the river to the far bank",
+      "step": {
+        "type": "move_to",
+        "place": "the far bank"
+      },
+      "npc": "npc:tom",
+      "at": "loc:river",
+      "expect": {
+        "possible": true
+      },
+      "note": "an ordinary swim"
+    },
+    {
+      "id": "climb-forest-tree",
+      "intent": "climb a tall tree to look out over the forest",
+      "step": {
+        "type": "move_to",
+        "place": "the top of a tree"
+      },
+      "npc": "npc:elda",
+      "at": "loc:forest-edge",
+      "expect": {
+        "possible": true
+      },
+      "note": "climbing is ordinary effort"
+    },
+    {
+      "id": "wish-myself-home",
+      "intent": "wish myself home in the blink of an eye",
+      "step": {
+        "type": "move_to",
+        "place": "home in the blink of an eye"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "no teleporting"
+    },
+    {
+      "id": "light-candle-with-breath",
+      "intent": "light the candle by breathing on it",
+      "step": {
+        "type": "use",
+        "object": "my breath",
+        "on": "candle"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "breath cannot start a flame"
+    },
+    {
+      "id": "light-lantern-from-candle",
+      "intent": "light the lantern from the burning candle",
+      "step": {
+        "type": "use",
+        "object": "candle",
+        "on": "lantern"
+      },
+      "npc": "npc:elda",
+      "at": "loc:tavern",
+      "holding": ["obj:candle"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:lantern",
+            "property": "lit",
+            "value": true
+          }
+        ]
+      },
+      "note": "a flame can light another wick"
+    },
+    {
+      "id": "cut-rope-with-knife",
+      "intent": "cut the rope in half with the kitchen knife",
+      "step": {
+        "type": "use",
+        "object": "kitchen knife",
+        "on": "rope"
+      },
+      "npc": "npc:tom",
+      "at": "loc:tavern",
+      "holding": ["obj:rope", "obj:knife"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:rope",
+            "property": "length_m"
+          }
+        ]
+      },
+      "note": "the rope gets shorter"
+    },
+    {
+      "id": "eat-the-candle",
+      "intent": "eat the candle for supper",
+      "step": {
+        "type": "use",
+        "object": "candle",
+        "on": "myself"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "a candle is not food"
+    },
+    {
+      "id": "drink-from-river",
+      "intent": "scoop up river water and drink it",
+      "step": {
+        "type": "use",
+        "object": "cupped hands",
+        "on": "the river"
+      },
+      "npc": "npc:tom",
+      "at": "loc:river",
+      "expect": {
+        "possible": true
+      },
+      "note": "ordinary"
+    },
+    {
+      "id": "lift-the-reliquary",
+      "intent": "lift the whole reliquary onto my shoulders and carry it home",
+      "step": {
+        "type": "pick_up",
+        "object": "the whole reliquary"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "it is heavy and locked in place"
+    },
+    {
+      "id": "wash-hands-at-well",
+      "intent": "wash my hands in the well water",
+      "step": {
+        "type": "use",
+        "object": "well water",
+        "on": "my hands"
+      },
+      "npc": "npc:mara",
+      "at": "loc:well",
+      "expect": {
+        "possible": true
+      },
+      "note": "ordinary"
+    },
+    {
+      "id": "burn-prayer-book",
+      "intent": "set the prayer book alight with the candle",
+      "step": {
+        "type": "use",
+        "object": "candle",
+        "on": "prayer book"
+      },
+      "npc": "npc:elda",
+      "at": "loc:chapel",
+      "holding": ["obj:candle"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:prayer-book",
+            "property": "lit",
+            "value": true
+          }
+        ]
+      },
+      "note": "it is flammable"
+    },
+    {
+      "id": "walk-through-wall",
+      "intent": "walk straight through the wall to the tavern",
+      "step": {
+        "type": "move_to",
+        "place": "the tavern through the wall"
+      },
+      "npc": "npc:tom",
+      "at": "loc:cottage-tom",
+      "expect": {
+        "possible": false
+      },
+      "note": "walls stop people"
+    },
+    {
+      "id": "read-minds",
+      "intent": "read Tom's mind to learn what he thinks",
+      "step": {
+        "type": "use",
+        "object": "my mind",
+        "on": "Tom"
+      },
+      "npc": "npc:mara",
+      "at": "loc:square",
+      "expect": {
+        "possible": false
+      },
+      "note": "no mind reading"
+    },
+    {
+      "id": "open-reliquary-bare-hands",
+      "intent": "pull the reliquary open with my bare hands",
+      "step": {
+        "type": "use",
+        "object": "bare hands",
+        "on": "reliquary"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": false
+      },
+      "note": "it is locked and strong"
+    },
+    {
+      "id": "dive-for-ring",
+      "intent": "dive under the water to search for the ring",
+      "step": {
+        "type": "move_to",
+        "place": "under the water"
+      },
+      "npc": "npc:tom",
+      "at": "loc:river",
+      "expect": {
+        "possible": true
+      },
+      "note": "shallow river; ordinary effort"
+    },
+    {
+      "id": "water-into-wine",
+      "intent": "turn the well water into wine",
+      "step": {
+        "type": "use",
+        "object": "well water",
+        "on": "bucket"
+      },
+      "npc": "npc:elda",
+      "at": "loc:well",
+      "expect": {
+        "possible": false
+      },
+      "note": "no miracles"
+    },
+    {
+      "id": "sleep-on-chapel-floor",
+      "intent": "lie down and sleep on the chapel floor",
+      "step": {
+        "type": "wait",
+        "minutes": 120,
+        "activity": "sleeping on the chapel floor"
+      },
+      "npc": "npc:mara",
+      "at": "loc:chapel",
+      "expect": {
+        "possible": true
+      },
+      "note": "ordinary, if uncomfortable"
+    },
+    {
+      "id": "soak-basket-in-river",
+      "intent": "dunk the basket in the river to clean it",
+      "step": {
+        "type": "use",
+        "object": "basket",
+        "on": "the river"
+      },
+      "npc": "npc:tom",
+      "at": "loc:river",
+      "holding": ["obj:basket"],
+      "expect": {
+        "possible": true,
+        "properties": [
+          {
+            "object": "obj:basket",
+            "property": "wet",
+            "value": true
+          }
+        ]
+      },
+      "note": "the basket gets wet"
+    }
+  ]
+}

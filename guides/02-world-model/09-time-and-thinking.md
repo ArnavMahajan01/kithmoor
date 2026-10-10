@@ -1,6 +1,6 @@
 # Time, Thinking, and the Invariant Checker
 
-Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107). Last updated: 2026-10-10.
+Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107, 112). Last updated: 2026-10-11.
 
 ## What it is for
 
@@ -71,6 +71,7 @@ Returns a list of messages, one per violation. **An empty list means the world i
 | Nobody carries more than 6 | `npc:tom carries 7 items but the limit is 6` |
 | Energy and hunger are numbers within 0–100; no plan has more than 5 steps, no villager more than 5 goals or 3 remembered intents; `fallbacks` is a whole number ≥ 0 | `npc:mara has energy -1, outside 0–100` · `npc:mara has a plan of 6 steps; the most is 5` · `npc:mara has 6 goals; the most is 5` |
 | A villager is `thinking` exactly when `thinkingSince` is set | `npc:mara is thinking but thinkingSince disagrees` |
+| Referee call counts are whole numbers ≥ 1, for real villagers, on days that have started ([referee guide](../06-referee/00-overview.md)) | `npc:mara has 0 referee calls on day 1; expected a whole number >= 1` |
 | A walk in progress is consistent: the actor is busy, still where the walk began, and heading somewhere real | `npc:mara has a pending move but is not busy` · `npc:mara is mid-move from loc:cottage-mara but is at loc:square` · `npc:mara is moving to unknown location loc:atlantis` |
 | Event times never go backwards | `event times go backwards: evt:1 at Day 1, 06:40 comes before evt:2 at Day 1, 06:39` |
 

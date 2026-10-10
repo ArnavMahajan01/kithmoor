@@ -54,8 +54,8 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 1. **Perceive** (sim): visible objects, actors, recent speech, time, own state.
 2. **Recall** (minds): retrieve top memories by recency + importance + relevance; load beliefs, goals, known facts.
 3. **Decide** (brain): one call returns `{ thought, intent, say, plan }`, where `plan` is a list of proposed primitives.
-4. **Validate** (sim): code checks each primitive's preconditions. Most intents stop here.
-5. **Referee** (brain, only when needed): if the intent cannot be mapped to valid primitives, a referee call judges it and may apply property changes from the closed vocabulary.
+4. **Validate** (sim): code resolves the names in the plan to ids, then tries each primitive on a copy of the world with the sim's own rules (`resolve-names`, `mapPlan`, `precheckPlan`). The valid prefix is kept; steps that cannot be mapped or are refused are recorded in the transcript. Most intents stop here.
+5. **Referee** (brain, only when needed): `refereeTrigger` asks only for a step that could not be mapped or a `use` with no matching rule, never for a plan the rules settled, and at most `maxRefereeCallsPerNpcPerDay` (default 6) times per villager. The referee's verdict can add up to three ordinary steps, make up to three property changes from the closed vocabulary to things the villager carries or can see (anything else is ignored and logged), and narrate; a "no" or an unavailable referee is recorded as a refusal.
 6. **Execute** (sim): primitives run over game time and emit events.
 7. **Remember** (sim + minds): events become observations in each witness's memory stream.
 
