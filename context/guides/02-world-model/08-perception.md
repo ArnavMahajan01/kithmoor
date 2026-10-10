@@ -62,7 +62,7 @@ world = markPerceived(world, mara, seen);        // mark right away, before any 
 
 Marking uses the cursor **from the perception**, not "whatever is latest now", so speech that arrives while a slow model call is running is heard next time instead of being lost. The cursor never moves backwards.
 
-**Known gap.** A villager who walks to a place still hears speech said there *before* they arrived, the first time they look. Fixing it needs the `arrived` event from the actions phase. It is listed under Follow-ups in the [tracker](../../progress-tracker.md).
+**Known gap.** A villager who walks to a place still hears speech said there *before* they arrived, the first time they look. The `arrived` event now exists, so it can be fixed (on arrival, move the villager's cursor to the latest event). It is listed under Follow-ups in the [tracker](../../progress-tracker.md).
 
 ## Perception to text: `renderPerception(perception, names)`
 

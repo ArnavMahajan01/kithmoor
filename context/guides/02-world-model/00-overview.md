@@ -48,7 +48,7 @@ Two rules hold everywhere:
 
 ## A worked example: Tom says hello to Mara
 
-This follows one small thing through the code, using the real function names. (Tom and Mara have to be moved by hand because walking does not exist yet; the viewer's "Dev edit" buttons do exactly this.)
+This follows one small thing through the code, using the real function names. (Tom and Mara are moved by hand here to keep the example short. Walking now exists, so they could also walk there; see the [walking guide](../03-actions/02-walking.md).)
 
 1. **The world exists.** `createWorld` ([world.ts](../../../src/sim/world.ts)) built it from the content files at Day 1, 06:00. Mara is in her cottage, Tom in his.
 2. **Both are placed at the chapel.** Their `location` is changed on a copy of the world (`moveVillager` in the viewer's [dev-actions.ts](../../../tools/viewer/dev-actions.ts)).
@@ -65,12 +65,12 @@ This follows one small thing through the code, using the real function names. (T
    - Tom said "Morning, Mara."
    ```
 6. **She is marked as having heard it.** `markPerceived` stores "Mara has covered events up to `evt:1`", so the next look shows `You heard: nothing`.
-7. **Time passes.** `tick` ([scheduler.ts](../../../src/sim/scheduler.ts)) moves the clock; `dueThinkers` says who is due to think; `scheduleNextThink` sets when each villager thinks again.
+7. **Time passes.** `tick` ([scheduler.ts](../../../src/sim/scheduler.ts)) moves the clock and finishes any walk whose time is up; `dueThinkers` says who is due to think; `scheduleNextThink` sets when each villager thinks again.
 8. **Checks run.** After each tick in a dev build, `assertInvariants` ([invariants.ts](../../../src/sim/invariants.ts)) makes sure nothing impossible happened.
 
 ## What is *not* built yet
 
-- **Actions** (walking, picking up, giving, using, talking): the next phase, `03-actions`. Until then, nothing in the world changes by itself except the clock.
+- **Anything that chooses actions on its own.** All seven actions exist (see the [actions guide](../03-actions/00-overview.md)), and a villager can run a plan of up to five, but plans are set by hand until a model proposes them. Nothing in the world changes by itself except the clock (and needs) and actions in progress.
 - **Memory, knowledge, and the mystery**: later phases.
 - **The language model ("brain") and the villagers' actual thinking**: later phases. The world model only says *who is due to think* and *what they perceive*.
 - **The real game screen**: much later. The dev viewer is a temporary stand-in.
@@ -81,12 +81,12 @@ This follows one small thing through the code, using the real function names. (T
 |---|---|
 | `npm run viewer` | Opens a browser page with a map you can click and step through time ([guide](../dev-tools/viewer.md)) |
 | `npm run demo` | Prints a scripted walkthrough in the terminal ([guide](../dev-tools/demo.md)) |
-| `npm test` | Runs all 369 tests (37 files) |
+| `npm test` | Runs all 725 tests (54 files) |
 | `npm run check` | Typecheck, lint, and tests together |
 
 ## By the numbers
 
-About 1,500 lines of rules in `src/sim`, 300 in `src/shared`, 340 lines of content in `src/content`, 880 in `tools/`, and roughly 4,000 lines of tests next to them. Each finished spec has a record in [`context/progress/`](../../progress/).
+About 3,100 lines of rules in `src/sim` (including the actions), 300 in `src/shared`, 440 lines of content in `src/content`, 1,300 in `tools/`, and roughly 8,000 lines of tests next to them. Each finished spec has a record in [`context/progress/`](../../progress/).
 
 ## Where to read next
 

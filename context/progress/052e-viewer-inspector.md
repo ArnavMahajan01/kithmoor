@@ -22,5 +22,8 @@
 
 ## Notes
 
+- Changed in 070b: the generic `formatEvent` was replaced by sentences from `describeEvent`, and the reliquary hand edits and `setObjectProperty` were removed now that `use` exists.
+- Changed in 061b: **Say** now uses the real `say` action (so it takes a minute and can be refused), and the `speak` dev action was removed.
+- Renamed in 056b: the viewer's `ActionSchema`/`Action` are now `ViewerActionSchema`/`ViewerAction`, and the "Move here" hand edit is now "Teleport here" (alongside a real "Walk to").
 - The spec's "break the world with a dev edit" check is covered with a hand-broken world instead, because the dev edits refuse input that would break it. The spec text was changed to say so.
 - The hand edits (move, reliquary) stand in for actions and should be removed when the actions phase adds the real ones.

@@ -16,7 +16,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [properties.ts](../../../src/sim/properties.ts) | The closed property list | `PROPERTY_VOCABULARY`, `PropertyName`, `isKnownProperty`, `propertyKind`, `PropertyNameSchema` |
 | [objects.ts](../../../src/sim/objects.ts) | What an object is | `ObjectSchema`, `WorldObject`, `isContainer`, `isClosed`, `CONTAINER_TAG` |
 | [placement.ts](../../../src/sim/placement.ts) | Where objects are | `PlacementSchema`, `Placement`, `locationOf`, `contentsOf`, `validatePlacements`, `missingPlacements` |
-| [actors.ts](../../../src/sim/actors.ts) | What every actor shares | `ActorState`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
+| [actors.ts](../../../src/sim/actors.ts) | What every actor shares | `ActorState`, `PendingAction`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
 | [npc-profile.ts](../../../src/sim/npc-profile.ts) | A villager's fixed personality | `NpcProfileSchema`, `NpcProfile`, limits |
 | [npc-state.ts](../../../src/sim/npc-state.ts) | A villager's changing condition | `NpcState`, `clampStat`, `withEnergy`, `withHunger`, `createNpcState`, `NPC_START` |
 | [inventory.ts](../../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |
@@ -27,10 +27,16 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [perception.ts](../../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
 | [perception-text.ts](../../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
 | [invariants.ts](../../../src/sim/invariants.ts) | Impossible-state checker | `checkInvariants`, `assertInvariants` |
-| [scheduler.ts](../../../src/sim/scheduler.ts) | Time passing and who's due | `tick`, `dueThinkers` |
+| [scheduler.ts](../../../src/sim/scheduler.ts) | Time passing, finishing actions, plans, and who's due | `tick`, `dueThinkers` |
+| [needs.ts](../../../src/sim/needs.ts) | Energy and hunger over time | `NEEDS`, `applyNeeds`, `SLEEP_ACTIVITY` |
+| [event-text.ts](../../../src/sim/event-text.ts) | Events as sentences | `describeEvent` |
 | [think-schedule.ts](../../../src/sim/think-schedule.ts) | When to think next | `scheduleNextThink`, `THINK_SCHEDULE`, `ThinkReason` |
 | [test-world.ts](../../../src/sim/test-world.ts) | Starter world for tests (no test file) | `starterWorld`, `starterWorldInput` |
 | `starter-*.test.ts` | Check the content files against the schemas | (tests only) |
+
+### `src/sim/actions/` — what villagers can do
+
+See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts`, `move-to.ts`, `pick-up.ts`, `drop.ts`, `give.ts`, `say.ts`, `wait.ts`, `use-rules.ts`, `use-match.ts`, `use.ts`, `executor.ts`, `plan-state.ts`, `plan.ts`, `interrupt.ts`, `complete.ts`, `common.ts`.
 
 ### `src/content/` — the data
 
@@ -38,6 +44,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 |---|---|
 | [locations.ts](../../../src/content/locations.ts) | 10 places and 11 paths, plus id constants |
 | [objects.ts](../../../src/content/objects.ts) | 15 objects and `starterPlacements`, plus id constants |
+| [use-rules.ts](../../../src/content/use-rules.ts) | 13 rules for using things |
 | [npcs/](../../../src/content/npcs/) | `mara.ts`, `tom.ts`, `elda.ts`, `ids.ts`, and `index.ts` exporting `STARTER_NPCS` |
 
 ### `src/shared/` — small tools

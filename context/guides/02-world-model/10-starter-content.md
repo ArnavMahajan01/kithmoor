@@ -1,10 +1,10 @@
 # The Starter Content (the actual village)
 
-Covers: specs 030, 036, 039. Files: [src/content/locations.ts](../../../src/content/locations.ts), [src/content/objects.ts](../../../src/content/objects.ts), [src/content/npcs/](../../../src/content/npcs/). Checked by: [starter-locations.test.ts](../../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
+Covers: specs 030, 036, 039, 065. Files: [src/content/locations.ts](../../../src/content/locations.ts), [src/content/objects.ts](../../../src/content/objects.ts), [src/content/npcs/](../../../src/content/npcs/). Checked by: [starter-locations.test.ts](../../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
 
 ## What it is
 
-The phase 0 village as **data**: 10 places, 11 paths, 15 objects, and 3 villagers. There is no logic in these files (rule 10: new content is data, not new code). Each exports typed constants and lists; the sim's schemas check them in tests.
+The phase 0 village as **data**: 10 places, 11 paths, 15 objects, 3 villagers, and 13 rules for using things ([listed here](../03-actions/05-using-things.md)). There is no logic in these files (rule 10: new content is data, not new code). Each exports typed constants and lists; the sim's schemas check them in tests.
 
 Each place, object, and villager also has an exported **id constant** (`SQUARE`, `RELIC`, `MARA`, …), so other content can refer to them without mistyping a string.
 
@@ -60,9 +60,9 @@ Each has a speech style, a 250–280 character backstory, and three starting goa
 | Candle | flammable, lit, 12 uses left | Chapel |
 | Prayer Book | flammable | Chapel |
 | Fishing Rod | length 3 m | Tom's Cottage |
-| Rope | tieable, length 3 m | Farm |
-| Shovel | dirty | Farm |
-| Bucket | wet | Well |
+| Rope | tieable, length 3 m, tag `rope` | Farm |
+| Shovel | dirty, tag `digging` | Farm |
+| Bucket | dry (`wet: false`), tieable | Well |
 | Lantern | flammable, not lit | Tavern |
 | Basket | container (capacity 4) | Tavern |
 | Loaf of Bread | edible | **inside** the basket |
@@ -79,7 +79,8 @@ Two things worth knowing:
 
 1. **A place:** add a `Location` to `starterLocations` and at least one path in `starterLocationEdges` in [locations.ts](../../../src/content/locations.ts). The tests require every place to be reachable from the square, so an unconnected place fails. Give it a spot on the viewer map in [layout.ts](../../../tools/viewer/layout.ts) (otherwise it appears on the fallback circle).
 2. **An object:** add it to `starterObjects` using only vocabulary properties, and give it an entry in `starterPlacements`. The tests require exactly one placement per object.
-3. **A villager:** add a profile file under `src/content/npcs/`, add the id in `ids.ts`, and list it in `STARTER_NPCS`. Backstory max 600 characters, 6 traits.
-4. Run `npm run check`. The content tests check the schemas, uniqueness, reachability, placement consistency, and that anything held or located refers to something real.
+3. **A use rule:** add it to `starterUseRules` in [use-rules.ts](../../../src/content/use-rules.ts) ([how](../03-actions/05-using-things.md)).
+4. **A villager:** add a profile file under `src/content/npcs/`, add the id in `ids.ts`, and list it in `STARTER_NPCS`. Backstory max 600 characters, 6 traits.
+5. Run `npm run check`. The content tests check the schemas, uniqueness, reachability, placement consistency, and that anything held or located refers to something real.
 
 There is also a project skill for this: `add-content` (in `.claude/skills/`).

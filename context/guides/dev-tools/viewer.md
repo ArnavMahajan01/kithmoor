@@ -1,6 +1,6 @@
 # The Dev Viewer (the browser page)
 
-Covers: specs 052d, 052e. Folder: [tools/viewer/](../../../tools/viewer/). Run it with `npm run viewer`. Last updated: 2026-10-10.
+Covers: specs 052d, 052e, 056b, 061b, 070b. Folder: [tools/viewer/](../../../tools/viewer/). Run it with `npm run viewer`. Last updated: 2026-10-10.
 
 ## What it is, and what it is not
 
@@ -20,7 +20,7 @@ This starts the Vite dev server and opens `/tools/viewer/index.html`. Options th
 
 **It updates when you edit code.** While the dev server runs, saving any file in `src/sim`, `src/content`, `src/shared`, or `tools/viewer` reloads the page automatically. The world starts again from the seed on each reload (it does not remember how far you stepped).
 
-New sim features do not get buttons automatically. The event list, the due list, and the invariant panel adapt on their own (events are shown generically, see below), but a brand-new action needs a small addition to the viewer ([how, below](#adding-a-new-button)).
+New sim features do not get buttons automatically. The due list and the invariant panel adapt on their own, and a new event type only needs a sentence added in `describeEvent` (the compiler insists), but a brand-new action needs a small addition to the viewer ([how, below](#adding-a-new-button)).
 
 ## What you see
 
@@ -70,6 +70,8 @@ Pick a villager with the buttons, or click them on the map. It shows:
 | **Would see and hear now** | Exactly the text a prompt would get (`renderPerception`). It does **not** mark anything as heard, so it never changes the world by being displayed |
 | **Last look** | What they saw and heard the last time you pressed **Look** |
 
+The pickers in the controls below are filled from the same surroundings: *Pick up* lists what is visible where they are, *Drop* and *Give* list what they carry, *Drop into* lists the containers they could use, and *Give to* lists who else is here. A picker with nothing to choose says so and its button is turned off.
+
 ### The controls (inspector, bottom)
 
 All act on the **selected** villager.
@@ -77,17 +79,25 @@ All act on the **selected** villager.
 | Control | What it does | Real or hand edit |
 |---|---|---|
 | **Look** | The villager looks around: `perceive`, then `markPerceived`. Press it twice: the second time says "You heard: nothing" | Real sim functions |
-| **Schedule think** + reason | `scheduleNextThink` with `thought`, `plan_finished`, or `spoken_to` | Real |
-| **Say** + text | Adds a real `said` event at the villager's place; villagers there hear it on their next look | Real (`appendEvent`) |
-| **Move here** + place | Puts the villager at that place instantly | **Dev edit**: no walking exists yet |
-| **Open reliquary / Lock reliquary** | Sets `locked` and `open` on the reliquary | **Dev edit** |
+| **Schedule think** + reason | `scheduleNextThink` with `thought`, `plan_finished`, `spoken_to`, or `interrupted` | Real |
+| **Pick up** + object | The villager picks up something visible where they are (`execPickUp`); busy for a minute | Real sim function |
+| **Drop** + object + "into" | Puts a carried thing on the ground or into a container (`execDrop`). Containers show "(closed)" where they are | Real |
+| **Give** + object + person | Hands a carried thing to someone here (`execGive`) | Real |
+| **Use** + object + "on" | The real `use` action: use an object on nothing (the place), another object, someone here, or yourself. The rules decide what happens; if none fits you see "Nothing happens." | Real |
+| **Say** + text + "to" | The real `say` action: a `said` event that villagers there hear on their next look; busy for a minute. Pick a person in "to" and it interrupts them (e.g. cuts their wait short) | Real |
+| **Wait** + minutes + label | The real `wait` action (`execWait`): busy for that long (5–240 minutes) with the label as their activity | Real |
+| **Walk to** + place | The villager sets off with the real `move_to` action (`execMoveTo`). They stay where they are until the minutes pass; step time and watch them arrive. A refusal shows the world's message, e.g. "Mara: You are already at Mara's Cottage." | Real sim function |
+| **Teleport here** + place | Puts the villager at that place instantly | **Dev edit**: for setting up a scene |
+| **Queue the button above as a plan step** (checkbox) + **Clear plan** | With the box ticked, the action buttons (Walk to, Pick up, Drop, Give, Use, Say, Wait) add a step to the villager's plan (up to 5) instead of doing it now. Stepping the clock runs the plan. The plan is listed in the table as numbered steps | Real sim functions |
 
-"Dev edit" controls are marked as such and are meant to disappear when the actions phase gives the world real ways to do these things.
+Every button above goes through the action executor, so a refusal is also recorded in the log as an `action_rejected` event, and speaking to someone can interrupt them ([executor and plans](../03-actions/06-executor-and-plans.md)).
+
+**Teleport is the only "dev edit" left.** It exists to set up a scene without waiting for a walk. Everything else is a real action, including unlocking and opening the reliquary (use the key on it, then use the reliquary).
 
 ### The panels
 
 - **Due to think**: who `dueThinkers` returns right now.
-- **Recent events**: the last 20, newest first. Each event is drawn from whatever fields it has, with ids shown as names: `Day 1, 06:05 · said · Tom @ The Chapel · text: "Morning, Mara." · toId: null`. Because it doesn't special-case event types, **a new event type shows up with no viewer change**.
+- **Recent events**: the last 20, newest first, each as a sentence from `describeEvent` with a neutral narrator: `Day 1, 06:05 · Tom said: "Morning, Mara."`, `Day 1, 06:13 · Mara arrived at The Chapel.` ([event text](../03-actions/07-needs-and-event-text.md)).
 - **Invariants**: the result of `checkInvariants`, "no problems" in green or each violation in red. It updates after every action.
 
 ## How it works inside
@@ -98,9 +108,9 @@ All act on the **selected** villager.
 |---|---|
 | [index.html](../../../tools/viewer/index.html) | The page shell and all the CSS |
 | [main.ts](../../../tools/viewer/main.ts) | The only file that touches the browser: draws the page, listens for clicks |
-| [state.ts](../../../tools/viewer/state.ts) | `ViewerState`, `ActionSchema` (what buttons can ask for), `applyAction` (what each one does) |
-| [dev-actions.ts](../../../tools/viewer/dev-actions.ts) | World pokes: `moveVillager`, `speak`, `setObjectProperty`, `look` |
-| [view.ts](../../../tools/viewer/view.ts) | Turns a world into plain data for drawing: `buildMapView`, `buildInspectorView`, `buildSummaryView`, `formatEvent` |
+| [state.ts](../../../tools/viewer/state.ts) | `ViewerState`, `ViewerActionSchema` (what buttons can ask for), `applyAction` (what each one does) |
+| [dev-actions.ts](../../../tools/viewer/dev-actions.ts) | The pokes the real actions don't cover: `moveVillager` (teleport) and `look` |
+| [view.ts](../../../tools/viewer/view.ts) | Turns a world into plain data for drawing: `buildMapView`, `buildInspectorView` (including the lists the pickers use and the plan), `buildSummaryView`, `describeAction` (plan steps as phrases) |
 | [render.ts](../../../tools/viewer/render.ts) | Turns that data into HTML/SVG text: `renderApp`, `renderMap`, `escapeHtml` |
 | [layout.ts](../../../tools/viewer/layout.ts) | Where each place is drawn |
 
@@ -112,10 +122,10 @@ The design is **"almost everything is plain functions"**. Only `main.ts` touches
 click
   │  main.ts reads the button's data-action / data-… attributes and the current value of any inputs
   ▼
-ActionSchema.safeParse(raw)          ← Zod checks it (everything from the page arrives as text)
+ViewerActionSchema.safeParse(raw)    ← Zod checks it (everything from the page arrives as text)
   │  bad input → a notice ("Can't do that: …"), nothing changes
   ▼
-applyAction(state, action)           ← state.ts: calls the real sim function or a dev-action,
+applyAction(state, action)           ← state.ts: calls the real sim function (execMoveTo, execPickUp, …) or a dev-action,
   │                                     returns a NEW ViewerState (never throws; failures become a notice)
   ▼
 renderApp(state)                     ← render.ts: builds the whole page as an HTML string
@@ -123,7 +133,9 @@ renderApp(state)                     ← render.ts: builds the whole page as an 
 app.innerHTML = …                    ← main.ts replaces the page (it first saves what you'd typed in the inputs, then restores it)
 ```
 
-`ViewerState` is just: `seed`, `world`, `selected` villager, `lastLook`, and `notice`.
+`ViewerState` is just: `seed`, `world`, `selected` villager, `lastLook`, and `notice`. The action buttons turn into a world `Action` (`toAction` in `state.ts`) and are either added to the plan (if queueing) or run with `performAction`.
+
+The reply to a real action is always the same shape: if the world refuses, the notice is the villager's name and the world's message (`Mara: The reliquary is closed.`) and nothing changes; if it works, the new world is kept and the notice says what happened (`Mara gives Chapel Key to Tom`).
 
 ### Safety: nothing from the world is trusted as markup
 
@@ -135,14 +147,15 @@ Villager names, speech, and object names are **data**. Every such string goes th
 
 ## Adding a new button
 
-1. Add the world-changing function to [dev-actions.ts](../../../tools/viewer/dev-actions.ts) (if it isn't already a sim function), returning a `Result`.
-2. Add a variant to `ActionSchema` in [state.ts](../../../tools/viewer/state.ts) and a branch in `apply`. The `switch` ends in a check that fails to compile if you forget one.
-3. Add the button (with `data-action="…"` and any `data-…` values or an input id) to `renderInspector` in [render.ts](../../../tools/viewer/render.ts).
-4. If it needs a value from an input, read it in the `raw` object in [main.ts](../../../tools/viewer/main.ts).
+1. If it is a new world action, build it in `src/sim/actions/` and route it in the executor first. A poke that isn't a real action goes in [dev-actions.ts](../../../tools/viewer/dev-actions.ts), returning a `Result`.
+2. Add a variant to `ViewerActionSchema` in [state.ts](../../../tools/viewer/state.ts) and, for a world action, a case in `toAction` and `success`. The `switch`es fail to compile if you forget one.
+3. Add the button (with `data-action="…"` and any `data-…` values or an input id) to `renderInspector` in [render.ts](../../../tools/viewer/render.ts), and the lists its pickers need to `buildInspectorView` in [view.ts](../../../tools/viewer/view.ts).
+4. If it needs a value from an input, add its id to `INPUT_IDS` and read it in the `raw` object in [main.ts](../../../tools/viewer/main.ts).
 5. Add tests in `state.test.ts` and `render.test.ts`, then update this guide.
 
 ## Known limits
 
-- Villagers cannot walk, so the map only changes through the hand edits until the actions phase.
+- A walking villager stays drawn at the place they left until they arrive; nobody is drawn part-way along a path.
+- Plans can be added to and cleared, not edited step by step.
 - The world restarts on every reload; there is no saving.
 - It is plain, unstyled-by-design CSS in `index.html`: no design system, by intent.

@@ -1,6 +1,6 @@
 # Villagers, Actors, and Inventory
 
-Covers: specs 037, 038, 039, 040, 041, and part of 052b. Files: [actors.ts](../../../src/sim/actors.ts), [npc-profile.ts](../../../src/sim/npc-profile.ts), [npc-state.ts](../../../src/sim/npc-state.ts), [inventory.ts](../../../src/sim/inventory.ts); data in [src/content/npcs/](../../../src/content/npcs/). Tests: [actors.test.ts](../../../src/sim/actors.test.ts), [npc-profile.test.ts](../../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../../src/sim/npc-state.test.ts), [inventory.test.ts](../../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
+Covers: specs 037, 038, 039, 040, 041, and parts of 052b, 056, 067, and 068. Files: [actors.ts](../../../src/sim/actors.ts), [npc-profile.ts](../../../src/sim/npc-profile.ts), [npc-state.ts](../../../src/sim/npc-state.ts), [inventory.ts](../../../src/sim/inventory.ts); data in [src/content/npcs/](../../../src/content/npcs/). Tests: [actors.test.ts](../../../src/sim/actors.test.ts), [npc-profile.test.ts](../../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../../src/sim/npc-state.test.ts), [inventory.test.ts](../../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../../src/sim/starter-npcs.test.ts). Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -24,7 +24,9 @@ interface ActorState {
   location: LocationId;       // where they are
   activity: string;           // short text, e.g. "idle" or "fishing"
   busyUntil: GameTime | null; // set while an action is in progress
+  pending: PendingAction | null; // what is in progress (a walk: where from and to), set with busyUntil
 }
+// PendingAction = { type: "move_to", from: LocationId, to: LocationId }
 ```
 
 | Function | What it does |
@@ -32,6 +34,8 @@ interface ActorState {
 | `actorsAt(world, locationId)` | Everyone at a place, sorted by id (villagers first, then the player). Scans all actors; there are only about ten, so that is cheap |
 | `getActor(world, id)` | Look up the player or a villager by id |
 | `isBusy(actor, now)` | True while `busyUntil` is still in the future |
+
+`pending` records what the actor is in the middle of, so that the clock knows how to finish it. A walking actor has `busyUntil` set to the arrival time and `pending` set to the walk; they stay at their old `location` until it finishes. Only walking exists so far. See [walking](../03-actions/02-walking.md).
 | `IDLE_ACTIVITY` | The word `"idle"`, used when someone isn't doing anything |
 
 ## Villager profile (`npc-profile.ts`)
@@ -63,6 +67,8 @@ The three starter profiles are in [src/content/npcs/](../../../src/content/npcs/
 | `mood` | a word like "calm" |
 | `currentIntent` | what they're trying to do, in their words, or `null` |
 | `lastThought` | their last thought, or `null` |
+| `plan` | up to 5 queued actions, run one after another ([plans](../03-actions/06-executor-and-plans.md)); empty when they have none |
+| `watchFor` | people whose arrival where they are should interrupt them; empty for now |
 | `heardUpTo` | a number: the last event their perception covered (see below) |
 | `nextThinkAt` | when they should next think |
 
@@ -72,7 +78,7 @@ Helpers:
 - `withEnergy(state, n)` / `withHunger(state, n)` return a **copy** with the value set and clamped.
 - `createNpcState(profile, time)` builds a new villager: at their home, idle, energy 80, hunger 20, mood "calm", due to think right now (`NPC_START` holds the starting numbers).
 
-No energy/hunger **decay** exists yet; that is a later phase.
+Energy and hunger **decay** as time passes (see [needs](../03-actions/07-needs-and-event-text.md)); eating lowers hunger and sleeping restores energy.
 
 ### `heardUpTo`: why it exists
 

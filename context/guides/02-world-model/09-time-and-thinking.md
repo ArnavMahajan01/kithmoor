@@ -1,6 +1,6 @@
 # Time, Thinking, and the Invariant Checker
 
-Covers: specs 050, 051, 052. Files: [scheduler.ts](../../../src/sim/scheduler.ts), [think-schedule.ts](../../../src/sim/think-schedule.ts), [invariants.ts](../../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../../src/sim/invariants.test.ts). Last updated: 2026-10-10.
+Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../../src/sim/scheduler.ts), [think-schedule.ts](../../../src/sim/think-schedule.ts), [invariants.ts](../../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../../src/sim/invariants.test.ts). Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -17,19 +17,25 @@ The scheduler **never calls a language model**. It only reports "these villagers
 Advances the world's clock and returns a new world. Steps:
 
 1. Compute the new time with `advanceTime` (negative or fractional minutes throw).
-2. For every villager and the player: if they have a `busyUntil` that is now in the past or exactly now, the action has **finished**, so set `busyUntil` to `null` and `activity` back to `"idle"` (`finishAction`).
-3. In a dev build or test, run `assertInvariants` on the result and throw if anything is wrong. `{ checkInvariants: false }` turns that off (the viewer uses this so a hand-broken world can still be stepped and inspected).
+2. **Needs change**: every villager's hunger rises and energy falls (or is restored while sleeping), worked out from their state before anything finishes ([needs](../03-actions/07-needs-and-event-text.md)).
+3. **Actions finish**: find every villager and the player whose `busyUntil` is now or earlier. They are handled **in the order they finished** (earliest first, ties by id) by `completeAction`:
+   - a **walk** puts them at the destination, frees them, and emits an `arrived` event stamped with the minute the walk ended (not the tick's end time);
+   - an actor who is busy with nothing recorded (after picking something up, saying something, using something, or waiting) is simply freed and set back to `"idle"`.
+4. **Interruptions**: villagers that those arrivals should interrupt (someone they are watching for) are interrupted ([interruption](../03-actions/06-executor-and-plans.md)).
+5. **Plans**: each villager who is free and has a plan does their next step(s).
+6. In a dev build or test, run `assertInvariants` on the result and throw if anything is wrong. `{ checkInvariants: false }` turns that off (the viewer uses this so a hand-broken world can still be stepped and inspected).
 
-It emits no events yet; what a finished action *leaves behind* is for the actions phase to decide.
+Walks emit `arrived`; plan steps emit whatever their actions do. See [walking](../03-actions/02-walking.md) and [executor and plans](../03-actions/06-executor-and-plans.md).
 
-Cost: time O(A) for A actors, plus the invariant check in dev. The properties tested: deterministic; ticking 20 then 25 minutes equals ticking 45; other villagers and the rest of the world are untouched.
+Cost: time O(A log A) for A actors (sorting the finishers), plus the events added, the plan steps run, and the invariant check in dev. The properties tested: deterministic; ticking 20 then 25 minutes equals ticking 45 (needs included); other villagers and the rest of the world are untouched apart from needs.
 
 ## `dueThinkers(world)`
 
-Returns the ids of villagers who are **due** and **free**:
+Returns the ids of villagers who are **due**, **free**, and not in the middle of a plan:
 
 - due: `nextThinkAt` is now or earlier, and
-- free: not busy (`busyUntil` is `null` or already passed).
+- free: not busy (`busyUntil` is `null` or already passed), and
+- not running a plan: a villager carrying out their own plan does not think until it is over.
 
 The result is **sorted by id**, so ties always come out in the same order (determinism). This matters: with three villagers due at once, "who goes first" must never depend on the order they were stored.
 
@@ -42,6 +48,7 @@ Sets when a villager is next due. The reason decides the gap, and **all gaps liv
 | `thought` | **30 minutes** | The villager has just finished thinking: normal pace |
 | `plan_finished` | 0 (now) | Their plan is done: think again right away |
 | `spoken_to` | 0 (now) | Someone spoke to them: respond right away |
+| `interrupted` | 0 (now) | Something important broke into what they were doing ([interruption](../03-actions/06-executor-and-plans.md)) |
 
 So a villager who was spoken to is due immediately, and on the next tick too (unless they're busy). Changing the pace means editing three numbers in one place. It throws a `RangeError` for an unknown villager.
 
@@ -61,6 +68,8 @@ Returns a list of messages, one per violation. **An empty list means the world i
 | Every actor is at a known location | `player is at unknown location loc:atlantis` |
 | Each villager's state is stored under its own id | `villager npc:tom has a state with id npc:mara` |
 | Nobody carries more than 6 | `npc:tom carries 7 items but the limit is 6` |
+| Energy and hunger are numbers within 0–100; no plan has more than 5 steps | `npc:mara has energy -1, outside 0–100` · `npc:mara has a plan of 6 steps; the most is 5` |
+| A walk in progress is consistent: the actor is busy, still where the walk began, and heading somewhere real | `npc:mara has a pending move but is not busy` · `npc:mara is mid-move from loc:cottage-mara but is at loc:square` · `npc:mara is moving to unknown location loc:atlantis` |
 | Event times never go backwards | `event times go backwards: evt:1 at Day 1, 06:40 comes before evt:2 at Day 1, 06:39` |
 
 It reuses `validatePlacements` and `missingPlacements` for the placement rules, counts carried items in one pass, and returns messages in a fixed order so the same broken world always gives the same list.

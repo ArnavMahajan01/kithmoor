@@ -1,6 +1,6 @@
 # Objects, Properties, and Placement
 
-Covers: specs 032, 033, 034, 035, 036. Files: [properties.ts](../../../src/sim/properties.ts), [objects.ts](../../../src/sim/objects.ts), [placement.ts](../../../src/sim/placement.ts); data in [src/content/objects.ts](../../../src/content/objects.ts). Tests: [properties.test.ts](../../../src/sim/properties.test.ts), [objects.test.ts](../../../src/sim/objects.test.ts), [placement.test.ts](../../../src/sim/placement.test.ts), [starter-objects.test.ts](../../../src/sim/starter-objects.test.ts). Last updated: 2026-10-10.
+Covers: specs 032, 033, 034, 035, 036, and the `gone` placement from 064. Files: [properties.ts](../../../src/sim/properties.ts), [objects.ts](../../../src/sim/objects.ts), [placement.ts](../../../src/sim/placement.ts); data in [src/content/objects.ts](../../../src/content/objects.ts). Tests: [properties.test.ts](../../../src/sim/properties.test.ts), [objects.test.ts](../../../src/sim/objects.test.ts), [placement.test.ts](../../../src/sim/placement.test.ts), [starter-objects.test.ts](../../../src/sim/starter-objects.test.ts). Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -76,12 +76,13 @@ An object with the tag `container` can hold other objects. Two helper functions:
 
 ## Placement: where things are
 
-A placement is one of three shapes (`PlacementSchema`):
+A placement is one of four shapes (`PlacementSchema`):
 
 ```ts
 { at: "loc:chapel" }        // lying in a place
 { heldBy: "npc:mara" }      // carried by a villager, or { heldBy: "player" }
 { inside: "obj:reliquary" } // inside a container
+{ gone: true }              // used up (eaten): a known object that is nowhere
 ```
 
 All placements live in **one record** on the world: `world.placements`, keyed by object id (`Placements = Record<ObjectId, Placement>`). Every object has exactly one entry.

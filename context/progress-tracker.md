@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model` (025–052, plus the 052b–052e additions) is complete. Next is `03-actions`, starting at 053.
+- **Feature:** `02-world-model` is complete. `03-actions` (053–070, plus the 056b, 061b, and 070b additions) is complete. Next is `04-brain`, starting at 071.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -70,6 +70,27 @@ Update this file whenever the current phase, active feature, or implementation s
 | 052c | [Demo Script](progress/052c-demo-script.md) | `npm run demo` prints a scripted walkthrough of the world model. | ✅ Done | 2026-10-10 |
 | 052d | [Dev Viewer: Map and Clock](progress/052d-viewer-map.md) | `npm run viewer`: browser map of the village with a clock and step buttons. | ✅ Done | 2026-10-10 |
 | 052e | [Dev Viewer: Inspector and Controls](progress/052e-viewer-inspector.md) | Villager inspector, event log, invariants, and dev controls on the viewer. | ✅ Done | 2026-10-10 |
+| 053 | [Action Primitive Types](progress/053-action-types.md) | The closed set of 7 actions (`ActionSchema`) and `ActionResult`. | ✅ Done | 2026-10-10 |
+| 054 | [Rejection Reasons](progress/054-rejection-type.md) | Closed list of reasons the world says no, each with a plain-English message. | ✅ Done | 2026-10-10 |
+| 055 | [Move-To Precondition](progress/055-move-to-check.md) | `checkMoveTo`: unknown place, already there, unreachable, or busy. | ✅ Done | 2026-10-10 |
+| 056 | [Move-To Execution](progress/056-move-to-exec.md) | Walking takes time; `tick` finishes the walk and emits `arrived`. | ✅ Done | 2026-10-10 |
+| 056b | [Viewer: Walk To](progress/056b-viewer-walk.md) | Walk to button in the viewer, Teleport rename, and a walking section in the demo. | ✅ Done | 2026-10-10 |
+| 057 | [Pick Up](progress/057-pick-up.md) | Take a visible object; 1 minute; refuses hidden, heavy, far, or full hands. | ✅ Done | 2026-10-10 |
+| 058 | [Drop](progress/058-drop.md) | Put down on the ground or into an open container with room. | ✅ Done | 2026-10-10 |
+| 059 | [Give](progress/059-give.md) | Hand an object to someone here; refuses if they're away or full. | ✅ Done | 2026-10-10 |
+| 060 | [Say](progress/060-say.md) | Speak at the place, cut to 280 characters; always allowed. | ✅ Done | 2026-10-10 |
+| 061 | [Wait](progress/061-wait.md) | Wait 5–240 minutes with an activity label. | ✅ Done | 2026-10-10 |
+| 061b | [Viewer: Handling, Speaking, and Waiting](progress/061b-viewer-actions.md) | Pick up, drop, give, say, and wait buttons in the viewer; two more demo sections. | ✅ Done | 2026-10-10 |
+| 062 | [Use Rule Type](progress/062-use-rule-type.md) | Data-driven outcomes for `use`, validated against the property vocabulary. | ✅ Done | 2026-10-10 |
+| 063 | [Use Rule Matching](progress/063-use-rule-match.md) | `matchUseRule`: the first rule that fits, exact on tags and values. | ✅ Done | 2026-10-10 |
+| 064 | [Use Execution](progress/064-use-exec.md) | `checkUse` / `execUse`: effects, events, consuming, and needs. | ✅ Done | 2026-10-10 |
+| 065 | [Starter Use Rules](progress/065-starter-use-rules.md) | 13 rules: light, fill, dig, fish, lock, open, eat, and more. | ✅ Done | 2026-10-10 |
+| 066 | [Action Executor](progress/066-action-executor.md) | `performAction`: one entry point for all seven actions; refusals become events. | ✅ Done | 2026-10-10 |
+| 067 | [Plan Queue](progress/067-plan-queue.md) | Up to 5 queued actions that run as the clock moves. | ✅ Done | 2026-10-10 |
+| 068 | [Plan Interruption](progress/068-plan-interrupt.md) | Being spoken to, handed something, or a watched arrival breaks into a plan or wait. | ✅ Done | 2026-10-10 |
+| 069 | [Events to Text](progress/069-action-events-text.md) | `describeEvent`: a readable sentence for any event, from any viewpoint. | ✅ Done | 2026-10-10 |
+| 070 | [Needs Decay](progress/070-need-decay.md) | Energy falls and hunger rises over time; sleeping restores energy. | ✅ Done | 2026-10-10 |
+| 070b | [Viewer: Use, Plans, and Readable Events](progress/070b-viewer-use-and-plans.md) | Use, queued plans, speak-to, and sentence events in the viewer; demo sections 13–15. | ✅ Done | 2026-10-10 |
 
 ## In Progress
 
@@ -79,17 +100,20 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 053 | [Action Primitive Types](feature-specs/03-actions/053-action-types.md) | The closed set of things the world can do. | ⏳ Next |
-| 054 | [Rejection Reasons](feature-specs/03-actions/054-rejection-type.md) | When the world says no, say why in words an NPC can remember. | ⬜ Not started |
-| 055 | [Move-To Precondition](feature-specs/03-actions/055-move-to-check.md) | Can the actor go there? | ⬜ Not started |
-| 056 | [Move-To Execution](feature-specs/03-actions/056-move-to-exec.md) | Walk along the route over game time. | ⬜ Not started |
-| 057 | [Pick Up](feature-specs/03-actions/057-pick-up.md) | Take an object at the current location. | ⬜ Not started |
+| 071 | [Skill: Ollama](feature-specs/04-brain/071-skill-ollama.md) | Create the `ollama` Claude Code skill so every session runs and debugs the local dev model correctly. | ⏳ Next |
+| 072 | [Skill: OpenAI-Compatible API](feature-specs/04-brain/072-skill-openai-compatible-api.md) | Create the `openai-compatible-api` Claude Code skill so every session talks to every model backend through one client. | ⬜ Not started |
+| 073 | [Skill: Structured Output from Small Models](feature-specs/04-brain/073-skill-structured-output.md) | Create the `structured-output` Claude Code skill so every session gets reliable JSON from 3–8B models. | ⬜ Not started |
+| 074 | [Brain Interface](feature-specs/04-brain/074-brain-types.md) | The single contract all model calls go through. | ⬜ Not started |
+| 075 | [Mock Brain](feature-specs/04-brain/075-mock-brain.md) | A deterministic brain for tests. | ⬜ Not started |
 
 ## Follow-ups
 
-- The dev viewer (`npm run viewer`) has not been looked at in a browser by me; check the layout and CSS and say what looks wrong. Its hand edits (move villager, open/lock reliquary) and `tools/viewer/` as a whole are temporary: remove the hand edits when the actions phase adds real ones, and replace the viewer with the game UI later.
+- Nothing chooses a villager's actions yet: plans are set by hand (the viewer's queue checkbox, the demo, tests). The brain and minds phases will fill `NpcState.plan` from a model's decision.
+- `NpcState.watchFor` is always empty. Something in the minds phase needs to decide who a villager watches for.
+- Villagers don't yet eat, sleep, or look for rest on their own, so needs decay with no consequences until the minds phase gives them reasons to act.
+- The dev viewer (`npm run viewer`) has not been looked at in a browser by me; check the layout and CSS and say what looks wrong. `tools/viewer/` is temporary; the only hand edit left is Teleport, and the viewer is replaced by the game UI later.
 - `src/sim/test-world.ts` builds the starter village for tests and is the only non-test sim file that imports `src/content`. The harness (`12-sim-harness`) should use `tools/shared/starter-world.ts`, which the demo already uses.
-- A villager who walks to a place still hears speech said there before they arrived (see 052b). Fix it when the actions phase adds the `arrived` event.
+- A villager who walks to a place still hears speech said there before they arrived (see 052b). The `arrived` event now exists (056), so this can be fixed: when a villager arrives, set their `heardUpTo` to the latest event number at that moment. Do it as a small spec before the minds phase.
 - The 030 cottages were moved to match the cast (see the 030 and 039 records). If you want different travel times, they are plain numbers in `src/content/locations.ts`.
 - `npm run sim` does not load `.env` (tsx doesn't read it automatically). When the harness starts reading env (`12-sim-harness`), use Node's `--env-file-if-exists=.env` or similar.
 - `.gitignore` contains `.claude/`, which keeps the project skills in `.claude/skills/` out of git. Confirm whether that's intended (ignoring only `.claude/settings.local.json` would keep the skills tracked).

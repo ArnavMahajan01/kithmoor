@@ -1,12 +1,12 @@
 # Events and the Event Log
 
-Covers: specs 045, 046, and 052b (event numbers). Files: [events.ts](../../../src/sim/events.ts), [event-log.ts](../../../src/sim/event-log.ts). Tests: [events.test.ts](../../../src/sim/events.test.ts), [event-log.test.ts](../../../src/sim/event-log.test.ts). Last updated: 2026-10-10.
+Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../../src/sim/events.ts), [event-log.ts](../../../src/sim/event-log.ts). Tests: [events.test.ts](../../../src/sim/events.test.ts), [event-log.test.ts](../../../src/sim/event-log.test.ts). Last updated: 2026-10-10.
 
 ## What it is for
 
-An **event** is a record that something happened: "Tom said X at the chapel at 06:05". The rule of the whole project is **every change to the world produces an event**. That way perception ("who heard what"), memory ("what do I remember?"), the transcript, and the screen can all be *derived* from the same record instead of each keeping its own.
+An **event** is a record that something happened: "Tom said X at the chapel at 06:05". The rule of the whole project is **every change to the world produces an event**. They are told as sentences by [`describeEvent`](../03-actions/07-needs-and-event-text.md). That way perception ("who heard what"), memory ("what do I remember?"), the transcript, and the screen can all be *derived* from the same record instead of each keeping its own.
 
-**Nothing emits events yet** except the tests, the demo, and the viewer's "Say" button; the actions phase will make the real actions produce them.
+**The actions emit events**: walking (`moved`, `arrived`), picking up (`picked_up`), dropping (`dropped`), giving (`gave`), saying (`said`), waiting (`waited`), and using things (`used`, `property_changed`, `consumed`); and the executor adds `action_rejected` when the world says no. See the [actions guides](../03-actions/00-overview.md). Only `thought` is not emitted yet.
 
 ## The event types
 
@@ -26,12 +26,13 @@ And then fields of its own:
 | `moved` | `to`, `minutes` | Set off for `to` (`locationId` is where they left from) |
 | `arrived` | `from` | Reached the destination (`locationId` is where they now are) |
 | `picked_up` | `objectId`, `from` (a placement) | Took an object |
-| `dropped` | `objectId` | Put an object down |
+| `dropped` | `objectId`, `to` (a placement) | Put an object down; `to` is where it ended up (on the ground here, or inside a container) |
 | `gave` | `objectId`, `recipientId` | Handed something over |
 | `said` | `text`, `toId` | Speech anyone at the place can hear; `toId` is `null` when addressed to everyone |
-| `used` | `objectId`, `targetId` (or `null`) | Used an object, maybe on something |
+| `used` | `objectId`, `targetId` (or `null`), `result` | Used an object, maybe on something; `result` is what happened, in the user's words |
+| `consumed` | `objectId` | The object was used up and is no longer anywhere in the world |
 | `property_changed` | `objectId`, `property`, `from`, `to` | A property changed; `property` must be from the closed vocabulary |
-| `waited` | `minutes` | Did nothing for a while |
+| `waited` | `minutes`, `activity` | Did nothing for a while; `activity` is the label ("fishing") |
 | `action_rejected` | `action`, `reason` | The world said no |
 | `thought` | `text` | A private thought nobody else perceives |
 

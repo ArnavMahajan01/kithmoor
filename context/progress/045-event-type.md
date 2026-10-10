@@ -20,4 +20,5 @@
 
 ## Notes
 
+- Extended in 058 and 061: `dropped` gained `to` (the placement it ended up in) and `waited` gained `activity` (the label). Both are required.
 - Nothing emits events yet (per the spec's scope limits). Which fields each event carries is my reading of what memory and perception will need; adjust it when the actions phase uses them.

@@ -16,6 +16,7 @@ interface WorldState {
   placements: Record<ObjectId, Placement>;    // where each object is
   npcs:       Record<NpcId, NpcState>;        // each villager's current condition
   player:     ActorState;                     // the player's place and activity
+  useRules:   UseRule[];                      // what using things does, in the order tried (content, copied in)
   events:     WorldEvent[];                   // what has happened (capped), oldest first
   counters:   IdCounters;                     // last id handed out per kind, e.g. { evt: 7 }
   rngState:   number[];                       // where the seeded random generator is up to
@@ -33,7 +34,7 @@ Notes:
 ## Creating a world: `createWorld(input)`
 
 ```ts
-createWorld({ seed, locations, edges, objects, placements, npcs, playerStart? })
+createWorld({ seed, locations, edges, objects, placements, npcs, useRules?, playerStart? })
 ```
 
 The inputs are the content lists. What it does:
@@ -42,7 +43,7 @@ The inputs are the content lists. What it does:
 2. Builds the graph with `buildLocationGraph`.
 3. Indexes the objects by id; creates each villager's state at their **home** (`createNpcState`), idle and due to think straight away.
 4. Checks every placement with `validatePlacements` (with targets, so `at` and `heldBy` must be real) and `missingPlacements`.
-5. Puts the player at `loc:square` (or `playerStart`).
+5. Puts the player at `loc:square` (or `playerStart`), and copies in the use rules (none by default; a duplicate rule id is an error).
 6. Sets the start time to **Day 1, 06:00** (`START_TIME`), event list empty, counters `{ evt: 0, mem: 0, fact: 0, conv: 0 }`, and `rngState` from the seed (`createRng(seed).state()`).
 7. Returns a **deep copy** (`structuredClone`) so the world shares no objects with the content constants.
 

@@ -32,6 +32,19 @@ Start with the overview, then read whichever topic you need.
 | [11-shared-helpers.md](02-world-model/11-shared-helpers.md) | Ids, `Result`, sorting helpers, the RNG, and the other small tools |
 | [12-file-map-and-glossary.md](02-world-model/12-file-map-and-glossary.md) | Every file in one table, plus a glossary of terms |
 
+### [03-actions/](03-actions/00-overview.md) — what villagers can do (specs 053–070b, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](03-actions/00-overview.md) | The pattern every action follows, what is built, what isn't |
+| [01-actions-and-rejections.md](03-actions/01-actions-and-rejections.md) | The seven action types and the reasons the world refuses |
+| [02-walking.md](03-actions/02-walking.md) | Walking: setting off, taking time, arriving |
+| [03-handling-things.md](03-actions/03-handling-things.md) | Picking up, dropping, and giving |
+| [04-speaking-and-waiting.md](03-actions/04-speaking-and-waiting.md) | Saying things and waiting |
+| [05-using-things.md](03-actions/05-using-things.md) | `use` and the use rules (data-driven outcomes) |
+| [06-executor-and-plans.md](03-actions/06-executor-and-plans.md) | The one front door for actions, plans, and interruption |
+| [07-needs-and-event-text.md](03-actions/07-needs-and-event-text.md) | Tiredness and hunger, and events as sentences |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |
