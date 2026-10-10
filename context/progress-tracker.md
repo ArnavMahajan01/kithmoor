@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model` is complete. `03-actions` (053–070, plus the 056b, 061b, and 070b additions) is complete. Next is `04-brain`, starting at 071.
+- **Feature:** `02-world-model`, `03-actions` and `04-brain` (071–092) are complete (three brain items need a check on a real Ollama; see Follow-ups). Next is `05-npc-decisions`, starting at 093.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -91,6 +91,28 @@ Update this file whenever the current phase, active feature, or implementation s
 | 069 | [Events to Text](progress/069-action-events-text.md) | `describeEvent`: a readable sentence for any event, from any viewpoint. | ✅ Done | 2026-10-10 |
 | 070 | [Needs Decay](progress/070-need-decay.md) | Energy falls and hunger rises over time; sleeping restores energy. | ✅ Done | 2026-10-10 |
 | 070b | [Viewer: Use, Plans, and Readable Events](progress/070b-viewer-use-and-plans.md) | Use, queued plans, speak-to, and sentence events in the viewer; demo sections 13–15. | ✅ Done | 2026-10-10 |
+| 071 | [Skill: Ollama](progress/071-skill-ollama.md) | The `ollama` skill: setup, `/v1`, structured output, `keep_alive`, parallelism, CORS, embeddings. | ✅ Done | 2026-10-10 |
+| 072 | [Skill: OpenAI-Compatible API](progress/072-skill-openai-compatible-api.md) | The `openai-compatible-api` skill: the one client, server differences, streaming, errors. | ✅ Done | 2026-10-10 |
+| 073 | [Skill: Structured Output from Small Models](progress/073-skill-structured-output.md) | The `structured-output` skill: small flat schemas, validate, retry once, measure. | ✅ Done | 2026-10-10 |
+| 074 | [Brain Interface](progress/074-brain-types.md) | `Brain.think`, `ThinkRequest`/`ThinkResult`, priorities, and the typed `BrainError`. | ✅ Done | 2026-10-10 |
+| 075 | [Mock Brain](progress/075-mock-brain.md) | A scripted brain for tests, including bad-then-good output. | ✅ Done | 2026-10-10 |
+| 076 | [OpenAI-Compatible Client](progress/076-openai-client.md) | `chatCompletion` over `fetch`; every failure is a typed error. | ✅ Done | 2026-10-10 |
+| 077 | [Zod to JSON Schema](progress/077-schema-to-json.md) | `toJsonSchema`: Zod schema to the JSON Schema local servers accept. | ✅ Done | 2026-10-10 |
+| 078 | [Ollama Adapter](progress/078-ollama-adapter.md) | The dev brain, plus `npm run brain:ping`. Checked against a fake local server only. | 🟡 Built, needs your Ollama check | 2026-10-10 |
+| 079 | [Parse and Validate Output](progress/079-parse-validate.md) | `parseModelOutput`: finds the JSON in messy text and checks it against the schema. | ✅ Done | 2026-10-10 |
+| 080 | [One Retry on Invalid Output](progress/080-retry-once.md) | The adapter base: one retry with the validation error, then an error. | ✅ Done | 2026-10-10 |
+| 081 | [Timeouts](progress/081-timeouts.md) | 20 s per call (per priority), combined with the caller's cancel signal. | ✅ Done | 2026-10-10 |
+| 082 | [Priority Queue](progress/082-priority-queue.md) | One queue: player > near > far > background, then first come first served. | ✅ Done | 2026-10-10 |
+| 083 | [Queue Metrics](progress/083-queue-metrics.md) | `stats()`: waiting per priority, in flight, average latency of the last 50, failures. | ✅ Done | 2026-10-10 |
+| 084 | [Call Logging](progress/084-call-log.md) | Every call recorded; in memory or `runs/<runId>/calls.jsonl`. | ✅ Done | 2026-10-10 |
+| 085 | [Replay Brain](progress/085-replay-brain.md) | Replays a logged run; a mock-generated log reproduces the same world. | ✅ Done | 2026-10-10 |
+| 086 | [Brain Factory](progress/086-brain-factory.md) | `createBrain`: the configured adapter wrapped in the call log and the queue. | ✅ Done | 2026-10-10 |
+| 087 | [Brain Health Check](progress/087-brain-health.md) | `checkBrainHealth`: model name, latency, ok or error. | ✅ Done | 2026-10-10 |
+| 088 | [Model Warm-Up](progress/088-model-warmup.md) | Loads the Ollama model with a long `keep_alive` before the first call. | 🟡 Built, needs your Ollama check | 2026-10-10 |
+| 089 | [Token Estimation](progress/089-token-estimate.md) | `estimateTokens` and `fitToBudget` (drops the lowest-priority blocks first). | ✅ Done | 2026-10-10 |
+| 090 | [Embedding Interface](progress/090-embedding-interface.md) | `Embedder`, a deterministic mock embedder, and `cosineSimilarity`. | ✅ Done | 2026-10-10 |
+| 091 | [Ollama Embedder](progress/091-ollama-embedder.md) | Real embeddings in batches of 16 at background priority, plus `npm run embed:ping`. | 🟡 Built, needs your Ollama check | 2026-10-10 |
+| 092 | [Embedding Cache](progress/092-embedding-cache.md) | Never embed the same text twice; `serialize()` / `restore()` for saves. | ✅ Done | 2026-10-10 |
 
 ## In Progress
 
@@ -100,14 +122,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 071 | [Skill: Ollama](feature-specs/04-brain/071-skill-ollama.md) | Create the `ollama` Claude Code skill so every session runs and debugs the local dev model correctly. | ⏳ Next |
-| 072 | [Skill: OpenAI-Compatible API](feature-specs/04-brain/072-skill-openai-compatible-api.md) | Create the `openai-compatible-api` Claude Code skill so every session talks to every model backend through one client. | ⬜ Not started |
-| 073 | [Skill: Structured Output from Small Models](feature-specs/04-brain/073-skill-structured-output.md) | Create the `structured-output` Claude Code skill so every session gets reliable JSON from 3–8B models. | ⬜ Not started |
-| 074 | [Brain Interface](feature-specs/04-brain/074-brain-types.md) | The single contract all model calls go through. | ⬜ Not started |
-| 075 | [Mock Brain](feature-specs/04-brain/075-mock-brain.md) | A deterministic brain for tests. | ⬜ Not started |
+| 093 | [Decision Output Schema](feature-specs/05-npc-decisions/093-decision-schema.md) | The exact JSON shape the mind returns. | ⏳ Next |
+| 094 | [Prompt Building Helpers](feature-specs/05-npc-decisions/094-prompt-helpers.md) | Shared utilities every prompt builder uses. | ⬜ Not started |
+| 095 | [Persona Block](feature-specs/05-npc-decisions/095-persona-block.md) | Who the NPC is. | ⬜ Not started |
+| 096 | [World Rules Block](feature-specs/05-npc-decisions/096-world-rules-block.md) | Explain the primitives as physics, not as a menu. | ⬜ Not started |
+| 097 | [Perception Block](feature-specs/05-npc-decisions/097-perception-block.md) | What the NPC sees right now. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Run the real-Ollama checks (078, 088, 091).** Install Ollama, `ollama pull` a 3–8B instruct model and `nomic-embed-text`, copy `.env.example` to `.env` (set `BRAIN_PROVIDER=ollama`, `OLLAMA_MODEL`, `EMBED_MODEL`), then run `npm run brain:ping` and `npm run embed:ping`. Everything was tested against a fake local server and stubbed `fetch`, never a real model. The 088 check (the first real decision is not the slowest call) also needs the harness.
+- For long play sessions, set `OLLAMA_KEEP_ALIVE=30m` on the Ollama server: `/v1` requests can't set `keep_alive`, so the model unloads after the default 5 quiet minutes.
+- When spec 093 adds the real decision schema, check that `toJsonSchema` converts it (077's check used a decision-shaped test schema).
+- `src/brain/fake-ollama.ts` and `tools/brain/toy-mind.ts` are test and tool helpers added during this phase. The toy mind is replaced by `src/minds` in phase 05+.
 - Nothing chooses a villager's actions yet: plans are set by hand (the viewer's queue checkbox, the demo, tests). The brain and minds phases will fill `NpcState.plan` from a model's decision.
 - `NpcState.watchFor` is always empty. Something in the minds phase needs to decide who a villager watches for.
 - Villagers don't yet eat, sleep, or look for rest on their own, so needs decay with no consequences until the minds phase gives them reasons to act.
@@ -139,7 +165,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
-- Added `context/guides/`: plain-language explanations of how the finished code works (an overview, 12 topic guides for `02-world-model`, and `dev-tools/` guides for the viewer and the demo). Keeping them current is now a rule in `code-standards.md` ("Guides"), `ai-workflow-rules.md`, `AGENTS.md`, and the `next-spec` skill.
+- Phase `04-brain` built in one pass (071–092): the `Brain` contract, mock/Ollama/replay adapters, one retry, timeouts, a priority queue with stats, call logs (memory and JSONL), the factory, health check and warm-up, token budgeting, and embeddings with a cache. Guides are in `guides/04-brain/`. New scripts: `npm run brain:ping`, `npm run embed:ping`. New shared helper: `src/shared/hash.ts`.
+- Added `guides/`: plain-language explanations of how the finished code works (an overview, 12 topic guides for `02-world-model`, and `dev-tools/` guides for the viewer and the demo). Keeping them current is now a rule in `code-standards.md` ("Guides"), `ai-workflow-rules.md`, `AGENTS.md`, and the `next-spec` skill.
 - Added a "Time and Space Complexity" section to `code-standards.md` (lowest complexity that stays correct, deterministic, and readable; state complexity in doc comments for non-O(1) functions). Existing code audited: all already at the lower bound; complexity comments added to `buildLocationGraph` and `timeOfDay`.
 - Added 25 unscheduled future-idea specs (`feature-specs/future-ideas/F01–F25`): amnesia/identity storyline in a second village, magic world with monsters, forest/lake/river regions, code-driven combat, trainers and progression.
 - Context files written from `Game Plan.md`: project overview, architecture, UI context, code standards, workflow rules, and the feature specs (index at `context/feature-specs/README.md`).

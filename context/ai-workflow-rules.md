@@ -66,4 +66,4 @@ Progress state must reflect the actual state of the implementation, not the inte
 2. No invariant defined in `architecture-context.md` was violated.
 3. `npm run typecheck`, `npm run lint`, and `npm test` pass.
 4. `progress-tracker.md` reflects the completed work.
-5. The matching guide in `context/guides/` is updated to describe the code as it now stands (see "Guides" in `code-standards.md`).
+5. The matching guide in `guides/` is updated to describe the code as it now stands (see "Guides" in `code-standards.md`).

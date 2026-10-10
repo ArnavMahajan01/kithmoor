@@ -1,6 +1,6 @@
 # Shared Helpers (`src/shared/`)
 
-Covers: specs 009–013 (project setup) plus the helpers added during the world model. Files in [src/shared/](../../src/shared); each has a `.test.ts` next to it. Last updated: 2026-10-10.
+Covers: specs 009–013 (project setup) plus the helpers added during the world model and the brain phase (`hash.ts`). Files in [src/shared/](../../src/shared); each has a `.test.ts` next to it. Last updated: 2026-10-10.
 
 ## What it is for
 
@@ -35,6 +35,10 @@ Runtime ids come from counters stored in the world, never from random numbers or
 ## The seeded random generator ([rng.ts](../../src/shared/rng.ts))
 
 Randomness for the simulation, but **repeatable**: the same seed gives the same sequence. `createRng(seed)` returns `{ next, int, pick, state }`; `state()` is four numbers you can save, and `restoreRng(state)` continues from them. Method: the sfc32 generator seeded through splitmix32. The sim never uses `Math.random`. Nothing draws random numbers yet; `createWorld` stores the generator's starting state in `world.rngState`.
+
+## Text hashing ([hash.ts](../../src/shared/hash.ts))
+
+`hashNumber(text)` is a fast 53-bit hash of a text (the cyrb53 algorithm) and `hashText(text)` is the same as 14 hex characters. The same text always gives the same hash on every machine. It is **not secure**; it is used as a cache key and to spread words over vector slots ([embeddings guide](../04-brain/06-embeddings.md)). Added in the brain phase.
 
 ## Environment and dev flag ([env.ts](../../src/shared/env.ts))
 

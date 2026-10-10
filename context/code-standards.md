@@ -48,6 +48,9 @@
 - All model calls go through `Brain.think`. No direct `fetch` to a model server anywhere else.
 - Adapters speak the OpenAI-compatible API unless the backend cannot.
 - Every call is cancellable via `AbortSignal` and has a timeout.
+- Failures are returned as `BrainError` values (see `src/brain/errors.ts`), never thrown. Throwing is for setup bugs only, such as `createBrain` with a missing model name.
+- Code that needs Node (`node:fs`, `node:http`) lives in its own file and is not exported from `src/brain/index.ts`, so the browser build never bundles it.
+- Tests never call a real model: use `createMockBrain`, a stubbed `fetch`, or the fake Ollama server.
 
 ## Game (`src/game`)
 
@@ -68,12 +71,12 @@
 - Do not call a real model in unit tests.
 - Harness runs (`npm run sim`) are the integration test for behavior quality.
 
-## Guides (`context/guides/`)
+## Guides (`guides/`)
 
 The guides explain how the finished code works, in plain language, for a reader who did not write it. They are part of the code: **a change is not finished until the matching guide is updated.**
 
 - When you add, change, rename, move, or remove a function, module, content file, event or property, or a control on the dev viewer, update the guide that covers it **in the same change**. That means its behavior, the files and function names it points to, any numbers or example output, the tables, and the file map in `12-file-map-and-glossary.md`.
-- A new area of code gets a new guide file (or a new section in the right one). A new phase gets a folder `NN-phase-name/` with a `00-overview.md` summary, and an entry in `context/guides/README.md`.
+- A new area of code gets a new guide file (or a new section in the right one). A new phase gets a folder `NN-phase-name/` with a `00-overview.md` summary, and an entry in `guides/README.md`.
 - Every guide starts with a `Covers:` line (the specs it describes) and a `Last updated:` date. Change the date when you change the guide.
 - Link to files by path and name functions by name. **Never use line numbers**; they go stale.
 - Explain the *why* and the *method* (the strategy used, its cost), not just what the code does. Keep a worked example where it helps.
@@ -109,3 +112,5 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run sim -- [args]` — headless harness
 - `npm run demo -- [--seed N]` — scripted walkthrough of the world model (replaced by the harness in phase 12)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
+- `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; needs Ollama running)
+- `npm run embed:ping -- [--a "text"] [--b "text"]` — embeds two sentences and prints their cosine similarity (needs `EMBED_MODEL`)

@@ -76,6 +76,9 @@ Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, 
 - Calls wait in one priority queue: player dialogue > NPCs near the player > distant NPCs > background work (reflection, importance scoring).
 - Adapter is chosen by config: `mock` (tests), `replay` (reproduce a logged run), `ollama` (dev), `cloud` (web release via proxy), `llama-cpp` (desktop), `webllm` (experimental).
 - Every call is logged with prompt version, latency, token counts, and outcome.
+- Each model call has a timeout (20 seconds by default, set per priority). Invalid output gets exactly one retry with the validation error; after that the call returns an error and the caller falls back.
+- Embeddings share the same queue at `background` priority and are cached by a hash of the text.
+- Failures are `BrainError` values, never exceptions. `createBrain` throws only for setup mistakes.
 
 ## Invariants
 

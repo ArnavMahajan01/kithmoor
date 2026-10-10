@@ -45,6 +45,19 @@ Start with the overview, then read whichever topic you need.
 | [06-executor-and-plans.md](03-actions/06-executor-and-plans.md) | The one front door for actions, plans, and interruption |
 | [07-needs-and-event-text.md](03-actions/07-needs-and-event-text.md) | Tiredness and hunger, and events as sentences |
 
+### [04-brain/](04-brain/00-overview.md) — talking to a language model (specs 071–092, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](04-brain/00-overview.md) | **Start here.** What the brain is, the picture, every file |
+| [01-the-brain-contract.md](04-brain/01-the-brain-contract.md) | `Brain.think`, requests, results, priorities, and the error kinds |
+| [02-asking-a-model.md](04-brain/02-asking-a-model.md) | One call from start to finish: schema, client, checking the reply, one retry, timeouts, Ollama |
+| [03-mock-and-replay.md](04-brain/03-mock-and-replay.md) | Brains that aren't a model: the mock, the replay, and the pretend Ollama server |
+| [04-queue-and-logs.md](04-brain/04-queue-and-logs.md) | The priority queue, its statistics, and the call log |
+| [05-starting-up.md](04-brain/05-starting-up.md) | The factory, the health check, warm-up, and the token budget |
+| [06-embeddings.md](04-brain/06-embeddings.md) | Embeddings, the Ollama embedder, and the cache |
+| [07-trying-it-out.md](04-brain/07-trying-it-out.md) | Setting up Ollama and running `npm run brain:ping` / `embed:ping` |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

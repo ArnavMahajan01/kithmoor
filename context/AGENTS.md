@@ -17,7 +17,7 @@ Feature work is defined in `context/feature-specs/`. Specs are grouped into phas
 
 Project skills live in `.claude/skills/` (index: `.claude/skills/README.md`). Specs titled "Skill: …" create them; each is placed right before the phase that first uses that tech.
 
-`context/guides/` explains how the finished code works in plain language (start at `context/guides/README.md`). Read the relevant guide before changing code it covers, and update it in the same change.
+`guides/` explains how the finished code works in plain language (start at `guides/README.md`). Read the relevant guide before changing code it covers, and update it in the same change.
 
 `Game Plan.md` in the repo root holds the original design notes. When it disagrees with the context files, the context files win.
 
