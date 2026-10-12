@@ -1,6 +1,6 @@
 import type { NpcProfile } from "@sim/npc-profile";
 import { COTTAGE_ELDA } from "../locations";
-import { ELDA } from "./ids";
+import { ELDA, MARA, TOM } from "./ids";
 
 export const elda: NpcProfile = {
   id: ELDA,
@@ -39,4 +39,8 @@ export const elda: NpcProfile = {
       activity: "closing up the tavern",
     },
   ],
+  relationships: {
+    [MARA]: { trust: 1, affection: 0, note: "Proud, and tells me nothing." },
+    [TOM]: { trust: 1, affection: 3, note: "One of my regulars. Talks a lot, sees a lot." },
+  },
 };

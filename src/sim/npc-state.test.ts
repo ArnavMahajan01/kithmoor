@@ -68,6 +68,8 @@ describe("createNpcState", () => {
       currentIntent: null,
       lastThought: null,
       goals: [],
+      pinnedGoals: [],
+      opinionOfPlayer: "",
       recentIntents: [],
       thinking: false,
       thinkingSince: null,

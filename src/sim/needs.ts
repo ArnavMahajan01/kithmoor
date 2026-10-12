@@ -25,7 +25,7 @@ function points(perHour: number, from: number, to: number): number {
 }
 
 /** True while the villager is in the middle of a wait whose activity is sleeping. O(1). */
-function isSleeping(npc: NpcState): boolean {
+export function isSleeping(npc: NpcState): boolean {
   return (
     npc.pending === null &&
     npc.busyUntil !== null &&

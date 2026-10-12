@@ -10,6 +10,12 @@ export const ObjectIdSchema = idSchema("obj");
 /** Tag that marks an object as able to hold other objects. */
 export const CONTAINER_TAG = "container";
 
+/**
+ * Tag that marks an object as part of the mystery. Memories about it are never merged or pruned and count as more
+ * important (sim/memory). Set in content; a mystery seed may tag more objects later.
+ */
+export const MYSTERY_TAG = "mystery";
+
 export const ObjectSchema = z
   .strictObject({
     id: ObjectIdSchema,
@@ -44,6 +50,14 @@ export const ObjectSchema = z
   });
 
 export type WorldObject = z.infer<typeof ObjectSchema>;
+
+/** True if `objectId` is an object tagged `mystery`; false for anything else, including ids that are not objects. O(T). */
+export function isMysteryObject(
+  world: { readonly objects: Readonly<Record<string, WorldObject>> },
+  objectId: string,
+): boolean {
+  return world.objects[objectId]?.tags.includes(MYSTERY_TAG) ?? false;
+}
 
 /** O(T) for T tags. */
 export function isContainer(object: WorldObject): boolean {

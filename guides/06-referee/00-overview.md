@@ -1,6 +1,6 @@
 # The Referee: Overview
 
-Covers: specs 112–119 (the whole `06-referee` phase). Last updated: 2026-10-11.
+Covers: specs 112–119 (the whole `06-referee` phase). Last updated: 2026-10-12.
 
 ## In one paragraph
 
@@ -52,7 +52,7 @@ One round for everyone is still one call, `runMindStep` ([the mind loop](../05-n
 ## What is *not* built, or not known
 
 - **How good the referee is on a real model is only roughly known.** The first run of the eval against the small `qwen2.5:1.5b` agreed with 16 of 22 expected answers and never produced the property changes the cases expect. See [trying it out](04-trying-it-out.md). Nothing is tuned yet.
-- **Memory** does not exist yet, so the `memorable` flag is not read by anything.
+- **Memory** now exists ([07-memory](../07-memory/01-memories-and-observations.md)): every refusal becomes a `rejection` memory for the villager who tried.
 - **Steps the referee adds are judged at the moment of the question.** The referee sees what is around the villager *now*, so a property change to something at a place the villager has not reached yet is ignored.
 - **Distance priority** still does not exist: a referee call uses the priority of the decision, which is `far`.
 

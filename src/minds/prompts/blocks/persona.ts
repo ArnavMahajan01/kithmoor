@@ -68,3 +68,11 @@ export function personaBlock(
     `Right now you feel ${state.mood}, you are ${energyWord(state.energy)}, and you are ${hungerWord(state.hunger)}.`,
   ]);
 }
+
+/**
+ * The villager in one line, for background prompts (importance, reflection) that need to know who is thinking but not
+ * how they feel right now: "Mara, 41, the chapel keeper. Traits: careful, proud." O(length of the profile text).
+ */
+export function personaLine(profile: Pick<NpcProfile, "name" | "age" | "role" | "traits">): string {
+  return `${profile.name}, ${profile.age}, the ${profile.role.toLowerCase()}. Traits: ${profile.traits.join(", ")}.`;
+}

@@ -1,15 +1,18 @@
 import type { Brain, Priority } from "@brain/types";
 import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
+import { recordObservations } from "@sim/memory/observe";
 import { recordRefereeCall } from "@sim/referee-calls";
 import { markPerceived, perceive, type Perception } from "@sim/perception";
+import { buildNames } from "@sim/perception-text";
 import { dueThinkers } from "@sim/scheduler";
 import { finishThinking, startThinking } from "@sim/thinking";
 import type { WorldState } from "@sim/world";
-import type { Cast } from "./cast";
+import { castList, type Cast } from "./cast";
 import { analyzeDecision, applyDecision, type RefereeAnswer } from "./decide/apply";
 import { decide } from "./decide/decide";
 import { applyFallback } from "./decide/fallback";
+import type { RecallOptions } from "./memory/recall";
 import { refereeCallsLeft, resolveRefereeConfig, type RefereeConfig } from "./referee/budget";
 import { referee } from "./referee/referee";
 import type { RefereeVerdict } from "./referee/schema";
@@ -33,10 +36,13 @@ export interface MindStepOptions {
   readonly referee?: Partial<RefereeConfig> | undefined;
   /** Where referee problems are reported (a failed call, a property change that was ignored). Defaults to a `referee` logger. */
   readonly logger?: Logger | undefined;
+  /** How villagers recall memories: the vector store and how many memories to bring to mind. */
+  readonly memory?: Omit<RecallOptions, "signal"> | undefined;
 }
 
 /**
- * One round of thinking. For each villager due (`dueThinkers`, in id order):
+ * One round of thinking. First, everything that happened since the last round becomes memories for whoever saw it
+ * (`recordObservations`). Then, for each villager due (`dueThinkers`, in id order):
  * 1. they perceive their surroundings, and the speech they heard is marked as heard;
  * 2. they are marked `thinking` (a `think_started` event), so they are not asked twice;
  * 3. their decision is requested from the brain, all together;
@@ -45,6 +51,8 @@ export interface MindStepOptions {
  * 5. if a decision's plan has a step the rules could not settle (`refereeTrigger`), the referee is asked about it, one
  *    villager at a time, unless the villager has used up their referee calls for the day, in which case the step is
  *    refused ("You can't quite manage that."). Each call is counted in the world on the day it is made.
+ * Last, what the round itself did (speech, steps started, refusals) becomes memories too. Each decision recalls the
+ * villager's memories first (`recall`), so the round's prompts include what was remembered before it began.
  *
  * Returns the new world. Never throws because of a model failure. Time O(D * cost of one decision) for D due villagers,
  * plus one more model call for each decision that needs the referee and has calls left.
@@ -58,8 +66,9 @@ export async function runMindStep(
   const config = resolveRefereeConfig(options.referee);
   const logger = options.logger ?? createLogger("referee");
   const perceptions = new Map<NpcId, Perception>();
+  const names = buildNames(world, castList(options.cast));
 
-  let current = world;
+  let current = recordObservations(world, names);
   for (const id of due) {
     const perception = perceive(current, id);
     perceptions.set(id, perception);
@@ -75,6 +84,7 @@ export async function runMindStep(
         priority: options.priority,
         signal: options.signal,
         perception: perceptions.get(id),
+        memory: options.memory,
       }),
     ),
   );
@@ -117,5 +127,5 @@ export async function runMindStep(
         ),
     });
   }
-  return current;
+  return recordObservations(current, names);
 }

@@ -1,10 +1,10 @@
 # Embeddings
 
-Covers: specs 090, 091, 092. Files: [embeddings/types.ts](../../src/brain/embeddings/types.ts), [embeddings/mock.ts](../../src/brain/embeddings/mock.ts), [embeddings/similarity.ts](../../src/brain/embeddings/similarity.ts), [embeddings/ollama.ts](../../src/brain/embeddings/ollama.ts), [embeddings/cache.ts](../../src/brain/embeddings/cache.ts), [src/shared/hash.ts](../../src/shared/hash.ts). Tests beside each. Last updated: 2026-10-10.
+Covers: specs 090, 091, 092. Files: [embeddings/types.ts](../../src/brain/embeddings/types.ts), [embeddings/mock.ts](../../src/brain/embeddings/mock.ts), [embeddings/similarity.ts](../../src/brain/embeddings/similarity.ts), [embeddings/ollama.ts](../../src/brain/embeddings/ollama.ts), [embeddings/cache.ts](../../src/brain/embeddings/cache.ts), [src/shared/hash.ts](../../src/shared/hash.ts). Tests beside each. Last updated: 2026-10-12.
 
 ## What it is for
 
-Villagers will have many memories, and each decision should recall only the few that matter. To find "the memories most like this situation" the game turns text into **vectors** (lists of numbers) that stand for meaning: texts about similar things get vectors that point in similar directions. Nothing uses embeddings yet; the memory phase will. This phase builds the tools.
+Villagers will have many memories, and each decision should recall only the few that matter. To find "the memories most like this situation" the game turns text into **vectors** (lists of numbers) that stand for meaning: texts about similar things get vectors that point in similar directions. This phase builds the tools; the memory phase uses them through the memory vector store ([07-memory](../07-memory/02-recall.md)).
 
 ## The interface (spec 090)
 

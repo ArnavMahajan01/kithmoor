@@ -79,6 +79,16 @@ Start with the overview, then read whichever topic you need.
 | [03-applying-the-verdict.md](06-referee/03-applying-the-verdict.md) | What a verdict can change (and can't), and remembering refusals |
 | [04-trying-it-out.md](06-referee/04-trying-it-out.md) | `npm run eval:referee` and the first result |
 
+### [07-memory/](07-memory/00-overview.md) — remembering, recalling, reflecting, and feelings (specs 120–139, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](07-memory/00-overview.md) | **Start here.** The flow, what each spec added, what isn't built, every file |
+| [01-memories-and-observations.md](07-memory/01-memories-and-observations.md) | Memory records, events into observations, merging repeats, the importance heuristic, the 400 cap |
+| [02-recall.md](07-memory/02-recall.md) | Recency, relevance and memory vectors, retrieval, the memory block, model importance scoring |
+| [03-reflection.md](07-memory/03-reflection.md) | The nightly trigger, questions, insights, tomorrow's goals, pinned goals, background work |
+| [04-relationships.md](07-memory/04-relationships.md) | Trust and affection, gifts and nudges, the relationship block, the opinion of the player |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

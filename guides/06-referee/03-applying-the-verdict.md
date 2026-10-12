@@ -1,6 +1,6 @@
 # Applying the Verdict, and Remembering Refusals
 
-Covers: specs 116 and 119. Files: [referee/apply.ts](../../src/minds/referee/apply.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [events.ts](../../src/sim/events.ts), [event-text.ts](../../src/sim/event-text.ts), [actions/executor.ts](../../src/sim/actions/executor.ts). Tests beside each. Last updated: 2026-10-11.
+Covers: specs 116 and 119. Files: [referee/apply.ts](../../src/minds/referee/apply.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [events.ts](../../src/sim/events.ts), [event-text.ts](../../src/sim/event-text.ts), [actions/executor.ts](../../src/sim/actions/executor.ts). Tests beside each. Last updated: 2026-10-12.
 
 A verdict is only a proposal. [applyVerdict](../../src/minds/referee/apply.ts) and [applyDecision](../05-npc-decisions/04-deciding-and-applying.md) turn it into changes, with limits.
 
@@ -36,4 +36,4 @@ Mara thought: "I could see everything from above."
 
 ## Remembering refusals (spec 119)
 
-Every `action_rejected` event now carries `memorable: true`: from the world's rules (`performAction`) and from the referee. The memory phase will turn each one into an observation ("I tried to X but Y"), so a villager learns from being refused. Nothing reads the flag yet; tests check that it is set. It is optional in the schema so older records without it still load.
+Every `action_rejected` event now carries `memorable: true`: from the world's rules (`performAction`) and from the referee. The memory phase turns each one into a memory: a `rejection` for the villager who tried ("You could not pick something up: …") and an observation for anyone watching ([07-memory](../07-memory/01-memories-and-observations.md)). It is optional in the schema so older records without it still load.

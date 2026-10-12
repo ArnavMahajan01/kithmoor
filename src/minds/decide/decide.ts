@@ -9,6 +9,7 @@ import { buildNames } from "@sim/perception-text";
 import { currentRoutine } from "@sim/routine";
 import type { WorldState } from "@sim/world";
 import { castList, profileOf, type Cast } from "../cast";
+import { recall, type RecallOptions } from "../memory/recall";
 import { buildDecisionPrompt, PROMPT_VERSION } from "../prompts/decision";
 import { isRepeating, REPEAT_WARNING } from "./repeat-guard";
 import { DecisionSchema, type Decision } from "./schema";
@@ -32,13 +33,19 @@ export interface DecideContext {
    * without it, `decide` looks at the world as it is now.
    */
   readonly perception?: Perception | undefined;
+  /**
+   * How the villager recalls memories: the vector store and how many to bring to mind (`recall`). Without it they still
+   * recall, by recency and importance alone.
+   */
+  readonly memory?: Omit<RecallOptions, "signal"> | undefined;
 }
 
 /**
- * Builds the decision prompt for a villager and asks the brain, validating the reply against `DecisionSchema`.
+ * Recalls the villager's memories that fit the moment (`recall`), builds the decision prompt with them and with how the
+ * villager feels about the people here, and asks the brain, validating the reply against `DecisionSchema`.
  * Returns the decision, or the brain's error (timeout, invalid output after the retry, a server problem). Throws if the
  * villager is not in the world or the cast, which is a setup bug. Does not change the world.
- * Time O(size of the world's names + prompt) plus the model call.
+ * Time O(size of the world's names + prompt + M log M for M memories) plus the model call and any embedding.
  */
 export async function decide(
   world: WorldState,
@@ -50,12 +57,19 @@ export async function decide(
   if (!state) throw new RangeError(`Unknown villager ${npcId}`);
   const profile = profileOf(context.cast, npcId);
   const perception = context.perception ?? perceive(world, npcId);
+  const names = buildNames(world, castList(context.cast));
+  const memories = await recall(world, npcId, perception, names, {
+    ...context.memory,
+    signal: context.signal,
+  });
 
   const prompt = buildDecisionPrompt({
     profile,
     state,
     perception,
-    names: buildNames(world, castList(context.cast)),
+    names,
+    memories,
+    relationships: world.relationships[npcId],
     placeNames: entriesOf(world.graph.locations)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([, location]) => location.name),

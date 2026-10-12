@@ -29,7 +29,7 @@ export const starterObjects: readonly WorldObject[] = [
     name: "Saint's Relic",
     aliases: ["relic", "silver charm", "charm"],
     description: "A palm-sized silver charm said to hold a bone of the chapel's saint.",
-    tags: ["small", "valuable", "sacred"],
+    tags: ["small", "valuable", "sacred", "mystery"],
     properties: { value: 100 },
   },
   {
@@ -37,7 +37,7 @@ export const starterObjects: readonly WorldObject[] = [
     name: "Reliquary",
     aliases: ["chest", "altar chest"],
     description: "A heavy iron-banded chest on the chapel altar, where the relic is kept.",
-    tags: ["container", "furniture", "sacred"],
+    tags: ["container", "furniture", "sacred", "mystery"],
     properties: { locked: true, open: false, heavy: true },
     capacity: 2,
   },
@@ -46,7 +46,7 @@ export const starterObjects: readonly WorldObject[] = [
     name: "Chapel Key",
     aliases: ["key", "church key"],
     description: "A long iron key that opens the reliquary.",
-    tags: ["key", "small"],
+    tags: ["key", "small", "mystery"],
     properties: {},
   },
   {

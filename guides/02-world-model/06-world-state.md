@@ -1,6 +1,6 @@
 # World State, Creating a World, and Snapshots
 
-Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Tool helper: [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts). Last updated: 2026-10-11.
+Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Tool helper: [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts). Last updated: 2026-10-12.
 
 ## What it is for
 
@@ -20,6 +20,10 @@ interface WorldState {
   events:     WorldEvent[];                   // what has happened (capped), oldest first
   counters:   IdCounters;                     // last id handed out per kind, e.g. { evt: 7 }
   refereeCalls: RefereeCalls;                 // referee questions asked, by day then villager (empty until used)
+  memories: MemoryStreams;                    // what each villager remembers, oldest first (07-memory)
+  observedUpTo: number;                       // last event number turned into memories
+  reflections: ReflectionJobs;                // each villager's latest nightly reflection job
+  relationships: Relationships;               // trust, affection and a note, villager → villager or player
   rngState:   number[];                       // where the seeded random generator is up to
 }
 ```

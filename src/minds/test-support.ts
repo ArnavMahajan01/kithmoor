@@ -4,6 +4,7 @@ import { STARTER_NPCS } from "@content/npcs";
 import { PLAYER } from "@sim/actors";
 import type { NpcId } from "@shared/ids";
 import { locationId, npcId } from "@shared/ids";
+import type { Logger } from "@shared/logger";
 import type { WorldState } from "@sim/world";
 import { starterWorld } from "@sim/test-world";
 import { createCast } from "./cast";
@@ -60,5 +61,18 @@ export function recording(inner: Brain): Brain & { readonly requests: ThinkReque
       requests.push(request);
       return inner.think(request);
     },
+  };
+}
+
+/** A logger that keeps warnings instead of printing them, so a test can check them and the output stays quiet. */
+export function captureLogger(): Logger & { readonly warnings: string[] } {
+  const warnings: string[] = [];
+  const ignore = () => undefined;
+  return {
+    warnings,
+    debug: ignore,
+    info: ignore,
+    error: ignore,
+    warn: (...args: unknown[]) => warnings.push(args.map(String).join(" ")),
   };
 }

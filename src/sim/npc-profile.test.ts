@@ -54,12 +54,24 @@ describe("NpcProfileSchema", () => {
     expect(parse({ age: 41.5 }).success).toBe(false);
   });
 
-  it("rejects blank text and unknown keys such as secrets and relationships", () => {
+  it("rejects blank text and unknown keys such as secrets", () => {
     expect(parse({ name: " " }).success).toBe(false);
     expect(parse({ role: "" }).success).toBe(false);
     expect(parse({ traits: [""] }).success).toBe(false);
     expect(parse({ secrets: ["took the relic"] }).success).toBe(false);
-    expect(parse({ relationships: {} }).success).toBe(false);
+  });
+
+  it("accepts starting relationships with whole scores within -10–10 and a short note", () => {
+    const fond = { trust: 3, affection: 5, note: "Drinks too much but means well" };
+    expect(parse({ relationships: { "npc:tom": fond, player: fond } }).success).toBe(true);
+    expect(parse({ relationships: { "npc:tom": { ...fond, trust: 11 } } }).success).toBe(false);
+    expect(parse({ relationships: { "npc:tom": { ...fond, affection: 1.5 } } }).success).toBe(
+      false,
+    );
+    expect(parse({ relationships: { "npc:tom": { trust: 1, affection: 1 } } }).success).toBe(false);
+    expect(
+      parse({ relationships: { "npc:tom": { ...fond, note: "x".repeat(121) } } }).success,
+    ).toBe(false);
   });
 
   it("types ids and lists", () => {

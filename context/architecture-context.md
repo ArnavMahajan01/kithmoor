@@ -48,6 +48,7 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 - **UI state** (`src/ui`): panel open/closed, input drafts, selection. Never holds game truth.
 - **Saves**: a versioned, Zod-validated serialization of world state plus the RNG state.
 - **Call logs**: every model request and response as JSONL, keyed by run and call id, used for debugging and replay.
+- **Memory vectors** (`src/minds`): one embedding per memory id, kept outside world state because they can be rebuilt from memory text. Saved beside the world, tied to the embedding model, and never mixed across models.
 
 ## The NPC Decision Loop
 
@@ -57,7 +58,7 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 4. **Validate** (sim): code resolves the names in the plan to ids, then tries each primitive on a copy of the world with the sim's own rules (`resolve-names`, `mapPlan`, `precheckPlan`). The valid prefix is kept; steps that cannot be mapped or are refused are recorded in the transcript. Most intents stop here.
 5. **Referee** (brain, only when needed): `refereeTrigger` asks only for a step that could not be mapped or a `use` with no matching rule, never for a plan the rules settled, and at most `maxRefereeCallsPerNpcPerDay` (default 6) times per villager. The referee's verdict can add up to three ordinary steps, make up to three property changes from the closed vocabulary to things the villager carries or can see (anything else is ignored and logged), and narrate; a "no" or an unavailable referee is recorded as a refusal.
 6. **Execute** (sim): primitives run over game time and emit events.
-7. **Remember** (sim + minds): events become observations in each witness's memory stream.
+7. **Remember** (sim + minds): events become observations in each witness's memory stream (repeats merged, at most 400 per villager). Each night a villager reflects in background calls: questions, then insights stored as reflection memories, then tomorrow's goals (pinned goals kept) and an opinion of the player. Relationships (trust, affection, a note) change through code rules (a gift) and small reflection nudges (at most ±2 a night).
 
 Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, `wait`. They are physics, not a menu: the NPC can intend anything; the primitives are how the world lets it happen.
 

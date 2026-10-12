@@ -1,6 +1,6 @@
 # NPC Decisions: Overview
 
-Covers: specs 093–111 (the whole `05-npc-decisions` phase). Last updated: 2026-10-10.
+Covers: specs 093–111 (the whole `05-npc-decisions` phase). Last updated: 2026-10-12.
 
 ## In one paragraph
 
@@ -54,7 +54,7 @@ Several of these changed code in `src/sim` too (new villager fields, two events,
 ## What is *not* built
 
 - **The referee is a separate phase** ([06-referee](../06-referee/00-overview.md)). In this phase a step the code cannot map is left out and recorded as ✗; the referee phase lets a referee judge such steps.
-- **Memory.** The prompt has a place for memories, but nothing fills it yet.
+- **Memory.** Built in the next phase: see [07-memory](../07-memory/00-overview.md). The decision prompt now recalls memories and feelings about the people present.
 - **Distance priority.** Every decision is asked at `far` priority.
 - **Connection to a game or the harness.** `runMindStep` works, and a test runs a whole day with it, but there is no command that runs it yet (the harness is phase 12).
 - **Nothing has been tried with a real model.** All of it is tested with a scripted brain. Whether a small model writes good decisions from these prompts is not known yet; that is what the harness will measure.

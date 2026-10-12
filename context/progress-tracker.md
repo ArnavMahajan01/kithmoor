@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), and `06-referee` (112–119) are complete. Next is `07-memory`, starting at 120.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), and `07-memory` (120–139) are complete. Next is `08-knowledge`, starting at 140.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -141,6 +141,26 @@ Update this file whenever the current phase, active feature, or implementation s
 | 117 | [Referee Budget](progress/117-referee-budget.md) | Six calls per villager per day (resets daily); the whole referee path runs inside `runMindStep`. | ✅ Done | 2026-10-11 |
 | 118 | [Referee Test Fixtures](progress/118-referee-fixtures.md) | 22 odd-intent cases and `npm run eval:referee`; first real run 16/22 on `qwen2.5:1.5b`. | ✅ Done | 2026-10-11 |
 | 119 | [Rejections Feed Memory](progress/119-rejection-memory-hook.md) | Every `action_rejected` event is flagged `memorable: true` for the memory phase. | ✅ Done | 2026-10-11 |
+| 120 | [Skill: Agent Memory](progress/120-skill-agent-memory.md) | The `agent-memory` skill: retrieval, reflection, caps, embeddings outside the world. | ✅ Done | 2026-10-12 |
+| 121 | [Memory Record Type](progress/121-memory-record.md) | `MemoryRecord` and its schema (importance 1–10). | ✅ Done | 2026-10-12 |
+| 122 | [Memory Stream Store](progress/122-memory-store.md) | `WorldState.memories`, `addMemory`, `memoriesOf`; memories survive snapshots. | ✅ Done | 2026-10-12 |
+| 123 | [Observations from Events](progress/123-observation-creation.md) | `recordObservations`: witnesses remember events in their own words. | ✅ Done | 2026-10-12 |
+| 124 | [Observation Dedupe](progress/124-observation-dedupe.md) | Repeats within 60 minutes merge with a count; never for the player or mystery objects. | ✅ Done | 2026-10-12 |
+| 125 | [Importance Heuristic](progress/125-importance-heuristic.md) | Base 2, +3 player, +3 mystery, +2 spoken to, +2 gift, +1 refusal. | ✅ Done | 2026-10-12 |
+| 126 | [Model Importance Scoring](progress/126-importance-model.md) | `importance@1` scores conversation and reflection memories in background batches of 10. | ✅ Done | 2026-10-12 |
+| 127 | [Recency Score](progress/127-recency-score.md) | `0.995 ^ game hours`; a memory from now scores 1. | ✅ Done | 2026-10-12 |
+| 128 | [Relevance Score](progress/128-relevance-score.md) | Memory vectors kept in minds, not the world; cosine relevance, 0.5 without a vector. | ✅ Done | 2026-10-12 |
+| 129 | [Memory Retrieval](progress/129-retrieval.md) | Min-max scaled recency + importance + relevance; deterministic top k. | ✅ Done | 2026-10-12 |
+| 130 | [Memory Block in the Decision Prompt](progress/130-memory-block.md) | 8 memories with relative times; `decision@2`. | ✅ Done | 2026-10-12 |
+| 131 | [Memory Cap and Pruning](progress/131-memory-cap.md) | 400 per villager; reflections and mystery memories never dropped; held in a 30-day run. | ✅ Done | 2026-10-12 |
+| 132 | [Reflection Trigger](progress/132-reflection-trigger.md) | One reflection job per villager per night, queued by the tick. | ✅ Done | 2026-10-12 |
+| 133 | [Reflection Questions](progress/133-reflection-questions.md) | `reflect-questions@1`: up to 3 questions from the day's top 30 memories. | ✅ Done | 2026-10-12 |
+| 134 | [Reflection Insights](progress/134-reflection-insights.md) | Up to 3 insights become reflection memories (importance 7). | ✅ Done | 2026-10-12 |
+| 135 | [Goal Update After Reflection](progress/135-goal-update.md) | `plan-day`: tomorrow's goals, pinned goals kept; `runBackgroundWork`. | ✅ Done | 2026-10-12 |
+| 136 | [Relationship Scores](progress/136-relationship-type.md) | Trust, affection and a note per villager and the player, from content. | ✅ Done | 2026-10-12 |
+| 137 | [Relationship Updates from Events](progress/137-relationship-events.md) | Gift +2 affection; reflection nudges kept within ±2. | ✅ Done | 2026-10-12 |
+| 138 | [Relationship Block](progress/138-relationship-block.md) | Feelings about people present, in words only; `decision@3`. | ✅ Done | 2026-10-12 |
+| 139 | [Opinion of the Player](progress/139-player-opinion.md) | The player starts as a stranger; a one-line opinion refreshed each night. | ✅ Done | 2026-10-12 |
 
 ## In Progress
 
@@ -150,20 +170,25 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 120 | [Skill: Agent Memory](feature-specs/07-memory/120-skill-agent-memory.md) | A project skill for the memory phase. | ⏳ Next |
-| 121 | [Memory Record Type](feature-specs/07-memory/121-memory-record.md) | The shape of one memory. | ⬜ Not started |
-| 122 | [Memory Stream Store](feature-specs/07-memory/122-memory-store.md) | Where a villager's memories are kept. | ⬜ Not started |
-| 123 | [Observations from Events](feature-specs/07-memory/123-observation-creation.md) | Events become memories. | ⬜ Not started |
-| 124 | [Observation Dedupe](feature-specs/07-memory/124-observation-dedupe.md) | Don't remember the same thing twice. | ⬜ Not started |
+| 140 | [Fact Type](feature-specs/08-knowledge/140-fact-type.md) | A statement about the world the game knows is true or false. | ⏳ Next |
+| 141 | [Fact Registry](feature-specs/08-knowledge/141-fact-registry.md) | All facts in world state. | ⬜ Not started |
+| 142 | [Knowledge Map](feature-specs/08-knowledge/142-knowledge-map.md) | Who knows which fact. | ⬜ Not started |
+| 143 | [Secrets](feature-specs/08-knowledge/143-secret-flag.md) | Some facts an NPC wants to hide. | ⬜ Not started |
+| 144 | [Facts from Witnessed Events](feature-specs/08-knowledge/144-witnessed-facts.md) | Seeing is knowing. | ⬜ Not started |
 
 ## Follow-ups
 
-- **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@1`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
+- **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@3`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
 - `runMindStep` is not called from any command yet. The harness (`12-sim-harness`) should call it, and the viewer could show thoughts (its event list collapses the new multi-line decision text).
 - A world saved while a villager is `thinking` would load with them stuck as thinking. The save system (`25-save-load`) must clear `thinking` and `thinkingSince` on load.
 - **Referee quality is unproven.** `npm run eval:referee` on `qwen2.5:1.5b` agreed with 16 of 22 cases (73%) and made 0 of 4 expected property changes (118 record). Try a 3–8B model and a `referee@2` prompt revision, comparing with the eval; the model also needs to actually fill in `propertyChanges` for the referee to be worth its cost.
 - The referee judges the situation as it is when asked (what is here or carried now), not at the place a later step would reach, so a change to something at a place not yet reached is ignored and logged. Verdict steps are pre-checked before its property changes are applied (116 record).
-- `memorable: true` is set on every `action_rejected` event but nothing reads it until the memory phase (`07-memory`, spec 123 or nearby); a missing flag should count as not memorable.
+- **Memory runs on scripted answers only.** Whether a small model asks useful reflection questions, reaches sensible beliefs, scores importance sensibly, or uses recalled memories in decisions is unknown. Check with a real model once the harness exists.
+- **Nothing calls the memory background work yet.** `runBackgroundWork` (reflections, importance scoring, forgetting pruned vectors) and `recordObservations` after every tick must be called by the game loop; the harness (phase 12) and worker (13) should. `runMindStep` already records observations at the start and end of each round.
+- Memory vectors (`createMemoryVectors`) are kept outside the world and are not in the call log. Saves (`25-save-load`) must save them beside the world, and an exact replay needs the same embedder.
+- Three prompt changes were made without a harness before/after run (`decision@1` → `@3`, plus the new `importance@1`, `reflect-questions@1`, `reflect-insights@2`, `plan-day@2`). Do the `prompt-change` comparison once the harness exists.
+- Mystery objects are marked by the `mystery` tag (relic, reliquary, chapel key). The mystery seed (174) should confirm or extend that list.
+- `lied` and `helped` relationship rules exist but nothing reports a lie or help yet (knowledge phase and later).
 - Only a per-villager daily referee limit exists; there is no village-wide cap. Referee calls run one villager at a time inside `runMindStep`, so a round with several odd plans takes several model calls in a row.
 - Plan steps are a union of seven shapes (spec 093). If a real small model has trouble with that in structured output, flatten it (only `map-plan.ts` reads steps).
 - Distance priority does not exist yet: every decision is asked at `far`.
@@ -201,6 +226,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - All model access goes through one `Brain` interface over the OpenAI-compatible API, with a priority queue and JSONL call logs.
 
 ## Session Notes
+
+- **Phase `07-memory` built in one pass (2026-10-12, 120–139):** memory records and streams in the world, observations from events with merging, the importance heuristic, recency, memory vectors and relevance in the minds layer, retrieval and recall, the memory and relationship prompt blocks (`decision@3`), the 400 cap, nightly reflection (questions, insights, goals with pinned goals kept), model importance scoring, relationships with gift and reflection nudges, and the opinion of the player. New world fields: `memories`, `observedUpTo`, `reflections`, `relationships`; new villager fields `pinnedGoals`, `opinionOfPlayer`; profiles may give starting `relationships`; three objects tagged `mystery`. Guides in `guides/07-memory/`. Medium article 12 written.
 
 - **Medium articles started (2026-10-11):** `medium-articles/` now has an index and the first eleven articles (draft), covering everything built up to the end of `06-referee`, with 11 images in `medium-articles/images/` (a real viewer screenshot, a card of real demo output, a chart of the real referee eval run, and diagrams, with their SVG sources). The rules (one important step = one new article; written articles are never reworked for new material) are in `context/medium-articles.md`, `context/AGENTS.md`, and `context/ai-workflow-rules.md`. The articles are drafts for the author to edit and publish; check Medium's rules about AI-assisted writing first.
 - Phase `05-npc-decisions` built in one pass (093–111): the decision schema, the prompt blocks and builder (`decision@1`), name resolution, plan mapping and pre-check, `decide` / `applyDecision` / the fallback, the mind loop, the thinking state, routines, sleep, the repeat guard, and readable decision transcripts. Guides are in `guides/05-npc-decisions/`. Sim changes: new villager fields (`goals`, `recentIntents`, `thinking`, `thinkingSince`, `fallbacks`), two events, `routine` on profiles, `aliases` on places and objects, the perception labels ("People here", "Things here"), and `dueThinkers` skipping thinkers.

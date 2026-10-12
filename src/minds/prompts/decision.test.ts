@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_NPCS } from "@content/npcs";
 import { estimateTokens } from "@brain/tokens";
-import type { NpcId } from "@shared/ids";
+import { memoryId, type NpcId } from "@shared/ids";
+import { PLAYER } from "@sim/actors";
+import type { GameTime } from "@sim/clock";
+import type { MemoryRecord } from "@sim/memory/types";
 import { perceive } from "@sim/perception";
 import { buildNames } from "@sim/perception-text";
 import { currentRoutine } from "@sim/routine";
 import { castList, profileOf } from "../cast";
-import { cast, elda, mara, tom, world } from "../test-support";
+import { cast, CHAPEL, elda, mara, moveNpc, tom, world } from "../test-support";
 import {
   buildDecisionPrompt,
   DEFAULT_PROMPT_BUDGET_TOKENS,
@@ -34,12 +37,33 @@ function contextFor(
   };
 }
 
+let memoryCount = 0;
+/** A memory of Mara's with this text, from `time` (default Day 1, 06:00). */
+function memory(
+  text: string,
+  time: GameTime = { day: 1, minute: 360 },
+  overrides: Partial<MemoryRecord> = {},
+): MemoryRecord {
+  memoryCount += 1;
+  return {
+    id: memoryId(`mem:${memoryCount}`),
+    npcId: mara,
+    time,
+    kind: "observation",
+    text,
+    importance: 3,
+    subjects: [],
+    sourceEventIds: [],
+    ...overrides,
+  };
+}
+
 const whole = (prompt: ReturnType<typeof buildDecisionPrompt>) =>
   `${prompt.system}\n\n--- user ---\n\n${prompt.messages.map((m) => m.content).join("\n")}`;
 
 describe("buildDecisionPrompt", () => {
-  it("is version decision@1", () => {
-    expect(PROMPT_VERSION).toBe("decision@1");
+  it("is version decision@3", () => {
+    expect(PROMPT_VERSION).toBe("decision@3");
   });
 
   for (const profile of STARTER_NPCS) {
@@ -96,11 +120,11 @@ describe("buildDecisionPrompt", () => {
     const full =
       buildDecisionPrompt(
         contextFor(mara, {
-          memories: ["Tom lent me a rope."],
+          memories: [memory("Tom lent me a rope.")],
           notes: ["You have been doing this for a while."],
         }),
       ).messages[0]?.content ?? "";
-    expect(full).toContain("## What you remember\nTom lent me a rope.");
+    expect(full).toContain("## What you remember\n- Just now: Tom lent me a rope.");
     expect(full).toContain("## Notice\nYou have been doing this for a while.");
   });
 
@@ -108,13 +132,77 @@ describe("buildDecisionPrompt", () => {
     expect(buildDecisionPrompt(contextFor(mara))).toEqual(buildDecisionPrompt(contextFor(mara)));
   });
 
+  it("with memories and people present: shows both, memories before what is around, feelings after (snapshot)", () => {
+    const w = moveNpc(moveNpc(world(), mara, CHAPEL), tom, CHAPEL);
+    const playerHere = {
+      ...w,
+      player: { ...w.player, location: CHAPEL },
+      time: { day: 3, minute: 600 },
+    };
+    const prompt = buildDecisionPrompt({
+      ...contextFor(mara),
+      perception: perceive(playerHere, mara),
+      relationships: playerHere.relationships[mara],
+      memories: [
+        memory("Tom waited 20 minutes, fishing.", { day: 3, minute: 450 }, { count: 4 }),
+        memory(
+          'The newcomer said to you: "Who keeps the keys?"',
+          { day: 2, minute: 1200 },
+          { importance: 7 },
+        ),
+        memory(
+          "Tom is hiding something about the relic.",
+          { day: 1, minute: 1380 },
+          { kind: "reflection", importance: 7 },
+        ),
+      ],
+    });
+    const content = prompt.messages[0]?.content ?? "";
+    const order = [
+      "## What you remember",
+      "## What is around you",
+      "## How you feel about the people here",
+    ].map((heading) => content.indexOf(heading));
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(content).toContain("- 2 days ago: Tom is hiding something about the relic.");
+    expect(content).toContain("- Yesterday evening: The newcomer said to you:");
+    expect(content).toContain("- This morning: Tom waited 20 minutes, fishing. (4 times)");
+    expect(content).not.toMatch(/trust \d|affection|-?\d+ ?\/ ?10/);
+    expect(prompt.dropped).toEqual([]);
+    expect(whole(prompt)).toMatchSnapshot();
+  });
+
+  it("shows feelings only for the people the villager can see", () => {
+    const alone = buildDecisionPrompt({
+      ...contextFor(mara),
+      relationships: world().relationships[mara],
+    });
+    expect(alone.messages[0]?.content).not.toContain("## How you feel");
+    const w = moveNpc(world(), tom, world().npcs[mara]?.location ?? CHAPEL);
+    const withTom =
+      buildDecisionPrompt({
+        ...contextFor(mara),
+        perception: perceive(w, mara),
+        relationships: w.relationships[mara],
+      }).messages[0]?.content ?? "";
+    expect(withTom).toContain(
+      "## How you feel about the people here\n- Tom: Means well, but tells everyone everything he sees.",
+    );
+    expect(withTom).not.toContain("Elda");
+    expect(withTom).not.toContain(PLAYER);
+  });
+
   describe("fitting a budget", () => {
     const rich = contextFor(mara, {
-      memories: Array.from({ length: 20 }, (_, i) => `Memory number ${i} with some words in it.`),
+      memories: Array.from({ length: 20 }, (_, i) =>
+        memory(`Memory number ${i} with some words in it.`),
+      ),
       notes: ["You have been doing this for a while."],
     });
 
     it("drops the lowest-priority blocks first: memories, then goals, then notices", () => {
+      // Nobody else is here, so there are no feelings to drop between memories and goals.
       const full = buildDecisionPrompt(rich);
       expect(full.dropped).toEqual([]);
 

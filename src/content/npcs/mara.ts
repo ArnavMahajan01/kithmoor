@@ -1,6 +1,6 @@
 import type { NpcProfile } from "@sim/npc-profile";
 import { COTTAGE_MARA } from "../locations";
-import { MARA } from "./ids";
+import { ELDA, MARA, TOM } from "./ids";
 
 export const mara: NpcProfile = {
   id: MARA,
@@ -36,4 +36,8 @@ export const mara: NpcProfile = {
     },
     { from: "night", hint: "usually asleep at home", activity: "sleeping" },
   ],
+  relationships: {
+    [TOM]: { trust: 1, affection: 1, note: "Means well, but tells everyone everything he sees." },
+    [ELDA]: { trust: -1, affection: 0, note: "Asks too many questions." },
+  },
 };

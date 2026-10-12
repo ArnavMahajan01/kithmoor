@@ -1,6 +1,6 @@
 # Events and the Event Log
 
-Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-11.
+Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-12.
 
 ## What it is for
 
@@ -34,7 +34,7 @@ And then fields of its own:
 | `property_changed` | `objectId`, `property`, `from`, `to`, optional `source` | A property changed; `property` must be from the closed vocabulary. `source` is `referee` when the referee's judgement did it; use rules leave it out |
 | `narrated` | `text` | The referee's one-sentence telling of what happened; reads the same to everyone |
 | `waited` | `minutes`, `activity` | Did nothing for a while; `activity` is the label ("fishing") |
-| `action_rejected` | `action`, `reason`, optional `memorable` | The world (or the referee) said no. `memorable: true` marks it for the memory phase; every refusal sets it |
+| `action_rejected` | `action`, `reason`, optional `memorable` | The world (or the referee) said no. `memorable: true` marks it to be remembered; every refusal sets it |
 | `thought` | `text`; for a decision also `intent` and `steps` (each `{ text, ok, reason? }`: how each planned step fared) | A private thought nobody else perceives |
 | `think_started` | — | A model call for this villager has gone out |
 | `think_finished` | `ok` | The call came back (`ok`), or failed and the villager fell back |
@@ -45,7 +45,7 @@ Because it is a closed union, a `switch` on `event.type` that ends in `assertNev
 
 ## The log
 
-The log is just `world.events`: a list, oldest first, **always in time order**, capped at `EVENT_LOG_CONFIG.maxEvents` (2000). Older events are dropped because memories (a later phase), not the log, are meant to keep what matters.
+The log is just `world.events`: a list, oldest first, **always in time order**, capped at `EVENT_LOG_CONFIG.maxEvents` (2000). Older events are dropped because memories ([07-memory](../07-memory/01-memories-and-observations.md)), not the log, keep what matters.
 
 ### `appendEvent(world, event, maxEvents?)`
 

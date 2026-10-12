@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildImportancePrompt > is version importance@1 and matches the snapshot 1`] = `
+"You rate how much memories matter to one villager in a small village, from their point of view.
+
+## Scale
+1 is completely ordinary, like eating breakfast or seeing someone walk by.
+5 is worth mentioning to a friend.
+10 is life-changing, like a death, a betrayal, or a great discovery.
+
+## How to reply
+Reply with one JSON object and nothing else: {"importance": [<number>, ...]}
+Give one whole number from 1 to 10 for each memory, in the same order as the memories.
+
+--- user ---
+
+## Who you are rating for
+Mara, 41, the chapel keeper. Traits: careful, proud, soft-spoken, dutiful.
+
+## Memories (2)
+1. Tom is hiding something.
+2. The newcomer seems honest.
+
+How much does each memory matter to Mara?"
+`;

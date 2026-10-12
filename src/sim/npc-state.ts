@@ -31,6 +31,10 @@ export interface NpcState extends ActorState {
   readonly lastThought: string | null;
   /** What they are trying to get done today, in their own words. At most `GOALS_MAX`. Changed only by reflection or the mystery. */
   readonly goals: readonly string[];
+  /** Goals that must stay in `goals` whatever reflection decides, such as the mystery's. Empty until something pins one. */
+  readonly pinnedGoals: readonly string[];
+  /** One line on what they make of the player, refreshed each night by reflection. Empty until the first reflection. */
+  readonly opinionOfPlayer: string;
   /** Their last few intents, oldest first, at most `RECENT_INTENTS_MAX`. Used to notice a loop. */
   readonly recentIntents: readonly string[];
   /** True while a model call for this villager is pending, so they are not asked twice. */
@@ -81,6 +85,8 @@ export function createNpcState(
     currentIntent: null,
     lastThought: null,
     goals: (profile.startingGoals ?? []).slice(0, GOALS_MAX),
+    pinnedGoals: [],
+    opinionOfPlayer: "",
     recentIntents: [],
     thinking: false,
     thinkingSince: null,

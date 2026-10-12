@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-11.
+Covers: specs 025–052e. Last updated: 2026-10-12.
 
 ## File map
 
@@ -28,6 +28,9 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [perception.ts](../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
 | [perception-text.ts](../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
 | [referee-calls.ts](../../src/sim/referee-calls.ts) | Counts of referee calls per day and villager | `recordRefereeCall`, `refereeCallsFor`, `refereeCallsOn` |
+| [relationships.ts](../../src/sim/relationships.ts) | Trust, affection and notes between villagers and towards the player | `createRelationships`, `adjustRelationship`, `applyRelationshipRule` |
+| [goals.ts](../../src/sim/goals.ts) | Replacing goals with pinned ones kept, the opinion of the player | `setGoals`, `pinGoals`, `setOpinionOfPlayer` |
+| [memory/](../../src/sim/memory/) | Memory records, observations, importance, recency, pruning, reflection jobs | see [07-memory](../07-memory/00-overview.md) |
 | [invariants.ts](../../src/sim/invariants.ts) | Impossible-state checker | `checkInvariants`, `assertInvariants` |
 | [scheduler.ts](../../src/sim/scheduler.ts) | Time passing, finishing actions, plans, and who's due | `tick`, `dueThinkers` |
 | [needs.ts](../../src/sim/needs.ts) | Energy and hunger over time | `NEEDS`, `applyNeeds`, `SLEEP_ACTIVITY` |

@@ -6,7 +6,7 @@ export function compareStrings(a: string, b: string): number {
 }
 
 /** The keys of a record in sorted order. Time O(N log N), space O(N). */
-export function sortedKeys<K extends string>(record: Readonly<Record<K, unknown>>): K[] {
+export function sortedKeys<K extends string>(record: Readonly<Partial<Record<K, unknown>>>): K[] {
   return (Object.keys(record) as K[]).sort(compareStrings);
 }
 

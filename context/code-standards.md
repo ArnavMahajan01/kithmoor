@@ -42,6 +42,8 @@
 - Each model call has a Zod schema for its output, defined in `src/minds` beside the code that uses it (the decision's is `src/minds/decide/schema.ts`, the referee's `src/minds/referee/schema.ts`).
 - A model's output is a proposal. Names are resolved to ids in code, steps are pre-checked against the world's rules, and only what passes is applied. Villagers' fixed profiles are passed in as a `Cast`, not stored in the world.
 - A referee verdict may only change properties from the closed vocabulary, only on things within the villager's reach, and never create, delete, or move anything; whatever else it asks for is ignored and reported. Every refusal (`action_rejected`) is flagged `memorable: true`.
+- Memory records, merging, pruning, reflection jobs and relationships are pure sim code (`src/sim/memory`, `src/sim/relationships.ts`). Embeddings, retrieval and reflection calls live in `src/minds`. Background work (reflection, importance scoring) runs at `background` priority and never holds up a decision; its results are applied in villager id order.
+- Relationship scores reach prompts only as words, never numbers.
 - Player text is inserted only through the shared quoting helper, never concatenated into instructions.
 - Keep prompts short. Measure token counts; do not add context blocks without a reason in the spec.
 

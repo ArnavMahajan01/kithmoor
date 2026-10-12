@@ -1,19 +1,24 @@
 import { fitToBudget, type PromptBlock } from "@brain/tokens";
 import type { ChatMessage } from "@brain/types";
+import type { MemoryRecord } from "@sim/memory/types";
 import type { NpcProfile, RoutineEntry } from "@sim/npc-profile";
 import type { NpcState } from "@sim/npc-state";
 import type { Perception } from "@sim/perception";
 import type { NameLookup } from "@sim/perception-text";
+import type { RelationshipsOf } from "@sim/relationships";
 import { goalsBlock } from "./blocks/goals";
+import { memoryBlock } from "./blocks/memories";
 import { perceptionBlock } from "./blocks/perception";
 import { personaBlock } from "./blocks/persona";
+import { relationshipBlock } from "./blocks/relationships";
 import { worldRulesBlock } from "./blocks/world-rules";
 import { block, joinBlocks } from "./helpers";
 
 // The prompt that asks a villager what to do next. Change the wording and you must bump PROMPT_VERSION, and compare
 // harness runs on the same seed before and after (the `prompt-change` skill).
 
-export const PROMPT_VERSION = "decision@1";
+// decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138).
+export const PROMPT_VERSION = "decision@3";
 
 /**
  * The most tokens the whole prompt (system and user message together) may take. A 4k-window model keeps about
@@ -32,8 +37,10 @@ export interface DecisionPromptContext {
   readonly habit: RoutineEntry | null;
   /** Extra one-line notices, such as the repeat warning. */
   readonly notes?: readonly string[] | undefined;
-  /** What the villager remembers. Not used until the memory phase; left out when empty. */
-  readonly memories?: readonly string[] | undefined;
+  /** The memories the villager brought to mind (see minds/memory/recall.ts); left out when empty. */
+  readonly memories?: readonly MemoryRecord[] | undefined;
+  /** How the villager feels about each person; only the people they can see are shown. */
+  readonly relationships?: RelationshipsOf | undefined;
   readonly budgetTokens?: number | undefined;
 }
 
@@ -70,7 +77,8 @@ interface PartBlock extends PromptBlock {
 /**
  * Builds the decision prompt. The system message sets the role-play, explains the world's rules, and says what to reply
  * with; the user message gives who the villager is, what they want, what they perceive, and asks what they do next.
- * Blocks that do not fit `budgetTokens` are dropped lowest priority first (memories first, then goals, notices, and the persona); the
+ * Blocks that do not fit `budgetTokens` are dropped lowest priority first (memories first, then feelings about the people
+ * here, goals, notices, and the persona); the
  * role-play, reply format, perception, and question are never the first to go.
  *
  * Pure: the same context always gives the same prompt. Time O(size of the prompt), space the same.
@@ -93,9 +101,19 @@ export function buildDecisionPrompt(context: DecisionPromptContext): DecisionPro
       part: "user",
       name: "memories",
       priority: 30,
-      text: block("What you remember", context.memories ?? []),
+      text: memoryBlock(context.memories ?? [], perception.time),
     },
     { part: "user", name: "perception", priority: 95, text: perceptionBlock(perception, names) },
+    {
+      part: "user",
+      name: "relationships",
+      priority: 50,
+      text: relationshipBlock(
+        context.relationships,
+        perception.actorsHere.map(({ id }) => id),
+        names,
+      ),
+    },
     { part: "user", name: "notes", priority: 70, text: block("Notice", context.notes ?? []) },
     { part: "user", name: "question", priority: 100, text: QUESTION },
   ] satisfies PartBlock[];

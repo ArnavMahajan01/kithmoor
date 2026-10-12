@@ -2,9 +2,10 @@ import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { TimeOfDaySchema } from "./clock";
 import { LocationIdSchema } from "./locations";
+import { RelationshipSchema } from "./relationships";
 
 // The fixed personality of a villager. It never changes during a run; what changes lives in NpcState
-// (npc-state.ts). Relationships and secrets come later and are not part of the profile.
+// (npc-state.ts). `relationships` is only where they start; how they feel later lives in the world (relationships.ts).
 
 /** Profile text goes into every decision prompt, so it stays short. */
 export const BACKSTORY_MAX_CHARS = 600;
@@ -37,6 +38,11 @@ export const NpcProfileSchema = z.strictObject({
   startingGoals: z.array(z.string().trim().min(1)).max(GOALS_MAX),
   /** Habits through the day, in any order. Optional: a villager without one has no daily routine. */
   routine: z.array(RoutineEntrySchema).optional(),
+  /**
+   * How they feel about others at the start, by actor id (another villager or `player`). Optional: anyone not listed
+   * starts neutral, and the player starts as a stranger.
+   */
+  relationships: z.record(z.string(), RelationshipSchema).optional(),
 });
 
 export type NpcProfile = z.infer<typeof NpcProfileSchema>;

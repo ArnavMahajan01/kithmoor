@@ -1,6 +1,6 @@
 import type { NpcProfile } from "@sim/npc-profile";
 import { COTTAGE_TOM } from "../locations";
-import { TOM } from "./ids";
+import { ELDA, MARA, TOM } from "./ids";
 
 export const tom: NpcProfile = {
   id: TOM,
@@ -24,4 +24,8 @@ export const tom: NpcProfile = {
     { from: "evening", hint: "usually at the tavern with a drink", activity: "having a drink" },
     { from: "night", hint: "usually asleep at home", activity: "sleeping" },
   ],
+  relationships: {
+    [MARA]: { trust: 2, affection: 1, note: "Keeps the chapel keys and keeps to herself." },
+    [ELDA]: { trust: 2, affection: 3, note: "Pours a fair drink and always wants my news." },
+  },
 };

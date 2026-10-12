@@ -1,6 +1,6 @@
 # The Starter Content (the actual village)
 
-Covers: specs 030, 036, 039, 065. Files: [src/content/locations.ts](../../src/content/locations.ts), [src/content/objects.ts](../../src/content/objects.ts), [src/content/npcs/](../../src/content/npcs). Checked by: [starter-locations.test.ts](../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the aliases and routines added in specs 100 and 108. Last updated: 2026-10-10.
+Covers: specs 030, 036, 039, 065. Files: [src/content/locations.ts](../../src/content/locations.ts), [src/content/objects.ts](../../src/content/objects.ts), [src/content/npcs/](../../src/content/npcs). Checked by: [starter-locations.test.ts](../../src/sim/starter-locations.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the aliases and routines added in specs 100 and 108. Last updated: 2026-10-12.
 
 ## What it is
 
@@ -74,6 +74,8 @@ Each has a speech style, a 250–280 character backstory, and three starting goa
 
 Two things worth knowing:
 
+- The relic, the reliquary and the chapel key are tagged `mystery` ([memory](../07-memory/01-memories-and-observations.md)).
+- Each villager has light starting relationships with the other two, drawn from their backstories; the player starts as a stranger to all ([relationships](../07-memory/04-relationships.md)).
 - The **relic** is locked away and not visible to anyone in the chapel until the reliquary is opened. The relic's chapel placement is a starting point; the mystery seed will change it later.
 - The **ring** is `hidden` in the river and nothing in the rules can reveal it (the referee can change properties, but a hidden thing is not "here" for it, so it cannot reveal it either). It is there for the "look for the child's ring" idea.
 

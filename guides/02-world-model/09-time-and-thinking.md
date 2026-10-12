@@ -1,6 +1,6 @@
 # Time, Thinking, and the Invariant Checker
 
-Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107, 112). Last updated: 2026-10-11.
+Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107, 112). Last updated: 2026-10-12.
 
 ## What it is for
 
@@ -23,7 +23,8 @@ Advances the world's clock and returns a new world. Steps:
    - an actor who is busy with nothing recorded (after picking something up, saying something, using something, or waiting) is simply freed and set back to `"idle"`.
 4. **Interruptions**: villagers that those arrivals should interrupt (someone they are watching for) are interrupted ([interruption](../03-actions/06-executor-and-plans.md)).
 5. **Plans**: each villager who is free and has a plan does their next step(s).
-6. In a dev build or test, run `assertInvariants` on the result and throw if anything is wrong. `{ checkInvariants: false }` turns that off (the viewer uses this so a hand-broken world can still be stepped and inspected).
+6. **Reflections**: a nightly reflection job is queued for each villager whose bedtime it is (`queueDueReflections`, see [reflection](../07-memory/03-reflection.md)). This only writes a job into the world; the model work happens elsewhere.
+7. In a dev build or test, run `assertInvariants` on the result and throw if anything is wrong. `{ checkInvariants: false }` turns that off (the viewer uses this so a hand-broken world can still be stepped and inspected).
 
 Walks emit `arrived`; plan steps emit whatever their actions do. See [walking](../03-actions/02-walking.md) and [executor and plans](../03-actions/06-executor-and-plans.md).
 

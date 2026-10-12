@@ -1,6 +1,6 @@
 # Picking Up, Dropping, and Giving
 
-Covers: specs 057, 058, 059. Files: [pick-up.ts](../../src/sim/actions/pick-up.ts), [drop.ts](../../src/sim/actions/drop.ts), [give.ts](../../src/sim/actions/give.ts). Tests: [pick-up.test.ts](../../src/sim/actions/pick-up.test.ts), [drop.test.ts](../../src/sim/actions/drop.test.ts), [give.test.ts](../../src/sim/actions/give.test.ts). Last updated: 2026-10-10.
+Covers: specs 057, 058, 059. Files: [pick-up.ts](../../src/sim/actions/pick-up.ts), [drop.ts](../../src/sim/actions/drop.ts), [give.ts](../../src/sim/actions/give.ts). Tests: [pick-up.test.ts](../../src/sim/actions/pick-up.test.ts), [drop.test.ts](../../src/sim/actions/drop.test.ts), [give.test.ts](../../src/sim/actions/give.test.ts). Last updated: 2026-10-12.
 
 ## What they are for
 
@@ -93,7 +93,7 @@ Notes:
 | 4 | The recipient exists and is at the same place | `not_present` | "That person isn't here." |
 | 5 | The recipient has a free hand | `recipient_hands_full` | "Their hands are full." |
 
-On success the placement moves to `{ heldBy: recipient }` and a `gave` event is emitted. The recipient **always accepts** for now (refusing gifts is an open question in the [tracker](../../context/progress-tracker.md)). The player can give and receive too.
+On success the placement moves to `{ heldBy: recipient }` and a `gave` event is emitted. The recipient **always accepts** for now (refusing gifts is an open question in the [tracker](../../context/progress-tracker.md)). The player can give and receive too. A villager who receives something gains 2 affection for the giver (the `gift` rule, see [relationships](../07-memory/04-relationships.md)).
 
 The "not here" message says "That person" rather than a name, because villager names are content, not part of the world state (see [the world state guide](../02-world-model/06-world-state.md)). A later text layer can add the name.
 

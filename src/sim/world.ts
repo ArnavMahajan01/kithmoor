@@ -16,8 +16,11 @@ import {
   type LocationGraph,
 } from "./locations";
 import type { UseRule } from "./actions/use-rules";
+import type { MemoryStreams } from "./memory/store";
+import type { ReflectionJobs } from "./memory/reflection-jobs";
 import { createNpcState, type NpcState } from "./npc-state";
 import type { RefereeCalls } from "./referee-calls";
+import { createRelationships, relationshipProblems, type Relationships } from "./relationships";
 import type { NpcProfile } from "./npc-profile";
 import type { WorldObject } from "./objects";
 import { missingPlacements, validatePlacements, type Placements } from "./placement";
@@ -43,6 +46,14 @@ export interface WorldState {
   readonly counters: IdCounters;
   /** How many times the referee was asked, per day and villager (referee-calls.ts). Empty until it is used. */
   readonly refereeCalls: RefereeCalls;
+  /** What each villager remembers, oldest first (memory/store.ts). Empty until something is remembered. */
+  readonly memories: MemoryStreams;
+  /** Number of the last event turned into memories (`evt:12` is 12); 0 before any (memory/observe.ts). */
+  readonly observedUpTo: number;
+  /** Each villager's latest nightly reflection job (memory/reflection-jobs.ts). Empty until the first night. */
+  readonly reflections: ReflectionJobs;
+  /** How each villager feels about every other villager and the player (relationships.ts). */
+  readonly relationships: Relationships;
   /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
   readonly rngState: readonly number[];
 }
@@ -97,6 +108,8 @@ export function createWorld(input: CreateWorldInput): WorldState {
     }
   }
 
+  problems.push(...relationshipProblems(input.npcs));
+
   const playerLocation = input.playerStart ?? PLAYER_START;
   if (graph.ok) {
     if (!graph.value.locations[playerLocation]) {
@@ -139,6 +152,10 @@ export function createWorld(input: CreateWorldInput): WorldState {
     events: [],
     counters: { evt: 0, mem: 0, fact: 0, conv: 0 },
     refereeCalls: {},
+    memories: {},
+    observedUpTo: 0,
+    reflections: {},
+    relationships: createRelationships(input.npcs),
     rngState: createRng(input.seed).state(),
   };
   return structuredClone(world);

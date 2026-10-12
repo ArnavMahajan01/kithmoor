@@ -1,6 +1,6 @@
 # Objects, Properties, and Placement
 
-Covers: specs 032, 033, 034, 035, 036, and the `gone` placement from 064. Files: [properties.ts](../../src/sim/properties.ts), [objects.ts](../../src/sim/objects.ts), [placement.ts](../../src/sim/placement.ts); data in [src/content/objects.ts](../../src/content/objects.ts). Tests: [properties.test.ts](../../src/sim/properties.test.ts), [objects.test.ts](../../src/sim/objects.test.ts), [placement.test.ts](../../src/sim/placement.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts). Last updated: 2026-10-10.
+Covers: specs 032, 033, 034, 035, 036, and the `gone` placement from 064. Files: [properties.ts](../../src/sim/properties.ts), [objects.ts](../../src/sim/objects.ts), [placement.ts](../../src/sim/placement.ts); data in [src/content/objects.ts](../../src/content/objects.ts). Tests: [properties.test.ts](../../src/sim/properties.test.ts), [objects.test.ts](../../src/sim/objects.test.ts), [placement.test.ts](../../src/sim/placement.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts). Last updated: 2026-10-12.
 
 ## What it is for
 
@@ -59,7 +59,7 @@ To add a property, add one row to `PROPERTY_VOCABULARY`. The rule is: only when 
 |---|---|
 | `id` | e.g. `obj:rope` |
 | `name`, `description` | Display name and one sentence |
-| `tags` | Free-form labels such as `"tool"`, `"food"`, `"container"` |
+| `tags` | Free-form labels such as `"tool"`, `"food"`, `"container"`. `"mystery"` (`MYSTERY_TAG`) marks a mystery object: memories about it are never merged or pruned and count as more important |
 | `properties` | e.g. `{ tieable: true, length_m: 3 }`; names from the vocabulary only |
 | `capacity` | Optional, containers only: the most things that fit directly inside |
 

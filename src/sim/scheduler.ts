@@ -8,6 +8,7 @@ import { isBusy, type ActorId } from "./actors";
 import { advanceTime, compareTime, type GameTime } from "./clock";
 import { eventsAfter } from "./event-log";
 import { assertInvariants } from "./invariants";
+import { queueDueReflections } from "./memory/reflection-jobs";
 import { applyNeeds } from "./needs";
 import type { NpcState } from "./npc-state";
 import type { WorldState } from "./world";
@@ -46,7 +47,8 @@ function decayNeeds(world: WorldState, time: GameTime): WorldState["npcs"] {
  *    their destination and adds an `arrived` event stamped with the minute the walk ended, so a tick that
  *    jumps several minutes still orders events correctly;
  * 3. villagers who should be interrupted by those arrivals are (see actions/interrupt.ts);
- * 4. each villager with a plan who is now free starts their next step (see actions/plan.ts).
+ * 4. each villager with a plan who is now free starts their next step (see actions/plan.ts);
+ * 5. a reflection is queued for each villager whose bedtime it is (see memory/reflection-jobs.ts).
  * Plan steps start at the tick that notices the previous step finished, so run the clock in small steps if
  * you need them to follow on at the exact minute. Deterministic: the same world and minutes always give the
  * same result.
@@ -59,6 +61,7 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
   for (const id of finishedActors(world, time)) next = completeAction(next, id);
   next = applyInterruptions(next, eventsAfter(next, marker));
   next = advancePlans(next);
+  next = queueDueReflections(next);
   if (options.checkInvariants ?? isDevBuild()) assertInvariants(next);
   return next;
 }

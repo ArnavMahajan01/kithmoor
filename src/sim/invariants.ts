@@ -1,6 +1,8 @@
 import { entriesOf, compareStrings, sortedKeys } from "@shared/records";
 import { PLAYER, type ActorId, type ActorState } from "./actors";
-import { compareTime, formatTime } from "./clock";
+import { compareTime, formatTime, type GameTime } from "./clock";
+import { IMPORTANCE_MAX, IMPORTANCE_MIN } from "./memory/types";
+import { RELATIONSHIP_MAX, RELATIONSHIP_MIN } from "./relationships";
 import { MAX_PLAN_STEPS } from "./actions/plan-state";
 import { GOALS_MAX } from "./npc-profile";
 import { RECENT_INTENTS_MAX } from "./npc-state";
@@ -21,8 +23,14 @@ import type { WorldState } from "./world";
  * - every villager's energy and hunger are within 0–100, and no plan, goal list, or intent history is longer than its limit
  * - a villager is `thinking` exactly when `thinkingSince` is set
  * - referee call counts are whole numbers >= 1, for real villagers, on days that have started
+ * - memories belong to the villager whose stream they are in, have unique ids and importance 1–10, are in time order,
+ *   and none is later than now; the observation cursor is not past the last event handed out
+ * - reflection jobs belong to real villagers and are for days that have started
+ * - relationships are from real villagers to other real villagers or the player, with whole scores within -10–10
+ * - every pinned goal is one of the villager's goals
  * - event times never go backwards
- * Time O(N + P log P + A + M) for N objects, P placements, A actors, and M events. Space O(N + P + A).
+ * Time O(N + P log P + A + M + R) for N objects, P placements, A actors, M events, and R memories and relationships.
+ * Space O(N + P + A + R).
  */
 export function checkInvariants(world: WorldState): string[] {
   const violations: string[] = [];
@@ -80,10 +88,17 @@ export function checkInvariants(world: WorldState): string[] {
     if (!Number.isInteger(npc.fallbacks) || npc.fallbacks < 0) {
       violations.push(`${id} has fallbacks ${npc.fallbacks}; expected a whole number >= 0`);
     }
+    const goals = new Set(npc.goals);
+    for (const goal of npc.pinnedGoals) {
+      if (!goals.has(goal))
+        violations.push(`${id} has pinned goal "${goal}" missing from their goals`);
+    }
   }
 
   violations.push(...carryLimitViolations(world));
   violations.push(...refereeCallViolations(world));
+  violations.push(...memoryViolations(world));
+  violations.push(...relationshipViolations(world));
 
   for (let i = 1; i < world.events.length; i++) {
     const before = world.events[i - 1];
@@ -130,6 +145,86 @@ function refereeCallViolations(world: WorldState): string[] {
         problems.push(
           `${id} has ${count} referee calls on day ${key}; expected a whole number >= 1`,
         );
+      }
+    }
+  }
+  return problems;
+}
+
+/** Problems with memories, the observation cursor, and reflection jobs. Time O(R + N log N) for R memories. */
+function memoryViolations(world: WorldState): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const id of sortedKeys(world.memories)) {
+    if (!world.npcs[id]) problems.push(`memories are kept for unknown villager ${id}`);
+    let previous: GameTime | null = null;
+    for (const memory of world.memories[id] ?? []) {
+      if (memory.npcId !== id)
+        problems.push(`${memory.id} belongs to ${memory.npcId} but is in ${id}'s memories`);
+      if (seen.has(memory.id)) problems.push(`memory id ${memory.id} is used twice`);
+      seen.add(memory.id);
+      if (
+        !Number.isInteger(memory.importance) ||
+        memory.importance < IMPORTANCE_MIN ||
+        memory.importance > IMPORTANCE_MAX
+      ) {
+        problems.push(
+          `${memory.id} has importance ${memory.importance}, outside ${IMPORTANCE_MIN}–${IMPORTANCE_MAX}`,
+        );
+      }
+      if (compareTime(memory.time, world.time) > 0)
+        problems.push(`${memory.id} is from the future`);
+      if (previous && compareTime(previous, memory.time) > 0)
+        problems.push(`${id}'s memories are out of time order at ${memory.id}`);
+      previous = memory.time;
+    }
+  }
+  const handedOut = world.counters.evt ?? 0;
+  if (
+    !Number.isInteger(world.observedUpTo) ||
+    world.observedUpTo < 0 ||
+    world.observedUpTo > handedOut
+  ) {
+    problems.push(
+      `observedUpTo is ${world.observedUpTo}, but the last event handed out is ${handedOut}`,
+    );
+  }
+  for (const id of sortedKeys(world.reflections)) {
+    const job = world.reflections[id];
+    if (!world.npcs[id] || job?.npcId !== id)
+      problems.push(`reflection job for ${id} does not belong to a villager in the world`);
+    if (job && (!Number.isInteger(job.day) || job.day < 1 || job.day > world.time.day)) {
+      problems.push(`${id}'s reflection job is for day ${job.day}, which has not started`);
+    }
+  }
+  return problems;
+}
+
+/** Problems with relationships. Time O(N * T) for N villagers with T targets each. */
+function relationshipViolations(world: WorldState): string[] {
+  const problems: string[] = [];
+  for (const id of sortedKeys(world.relationships)) {
+    if (!world.npcs[id]) problems.push(`relationships are kept for unknown villager ${id}`);
+    const targets = world.relationships[id] ?? {};
+    for (const target of sortedKeys(targets)) {
+      if (target === id) problems.push(`${id} has a relationship with themselves`);
+      else if (target !== PLAYER && !world.npcs[target])
+        problems.push(`${id} has a relationship with unknown ${target}`);
+      const relation = targets[target];
+      for (const [name, value] of [
+        ["trust", relation?.trust],
+        ["affection", relation?.affection],
+      ] as const) {
+        if (
+          value === undefined ||
+          !Number.isInteger(value) ||
+          value < RELATIONSHIP_MIN ||
+          value > RELATIONSHIP_MAX
+        ) {
+          problems.push(
+            `${id}'s ${name} for ${target} is ${value}, outside ${RELATIONSHIP_MIN}–${RELATIONSHIP_MAX}`,
+          );
+        }
       }
     }
   }
