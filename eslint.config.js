@@ -18,7 +18,8 @@ const ELEMENTS = [
 ];
 
 export default defineConfig(
-  globalIgnores(["dist/", "runs/", "saves/"]),
+  // socials/ holds posts, pictures, videos and the scripts that make them, not code the project ships.
+  globalIgnores(["dist/", "runs/", "saves/", "socials/"]),
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {

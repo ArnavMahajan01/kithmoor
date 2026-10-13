@@ -1,7 +1,10 @@
 dist/
 runs/
 assets/
-# Context Markdown is hand-formatted (spec 005 scope limit).
+# Context and guide Markdown is hand-formatted (spec 005 scope limit).
 context/
+guides/
 # Original design notes, kept as written.
 Game Plan.md
+# Articles and social posts are hand-written prose; do not reformat them.
+socials/
