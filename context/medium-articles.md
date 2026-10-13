@@ -1,6 +1,6 @@
 # Medium Articles
 
-The articles live in the top-level `medium-articles/` folder (one Markdown file per article, with the pictures in `medium-articles/images/`). This file holds the decisions about them: what the series is, how an article should read and look, and the rule for keeping it going. Read it before writing or changing an article.
+The articles live in `socials/medium-articles/` (one Markdown file per article, with the pictures in `socials/medium-articles/images/`). This file holds the decisions about them: what the series is, how an article should read and look, and the rule for keeping it going. Read it before writing or changing an article.
 
 ## What the series is
 
@@ -37,11 +37,12 @@ Several small things that belong together may be one article. Two unrelated impo
 
 Do these in the same change as the work that earned the article, right after the progress record and the guide:
 
-1. Pick the next free number and write `medium-articles/NN-short-name.md` using the template below.
+1. Pick the next free number and write `socials/medium-articles/NN-short-name.md` using the template below.
 2. Take every fact and number from `context/progress/*.md`, the guides, or a command you ran. Do not state anything about the project that you did not check.
-3. Add the pictures it needs (see Images) to `medium-articles/images/`.
-4. Add a row to the series table below and to `medium-articles/README.md`.
+3. Add the pictures it needs (see Images) to `socials/medium-articles/images/`.
+4. Add a row to the series table below and to `socials/medium-articles/README.md`.
 5. Add one line to the progress tracker's session notes saying which article was written.
+6. Add the matching social posts (an announcement tweet, and a thread or Reddit post when there is a story) following `context/social-posts.md`.
 
 ## Voice and style
 
@@ -112,8 +113,8 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 - Every article has at least one picture. Prefer one or two good ones over many.
 - Kinds that work: a diagram of an idea, a real screenshot of the tool, a card showing real output (a transcript, a chart of a real result). Do not use stock images, and do not draw anything that implies a finished game: there is no art yet, so show what exists.
-- Files: `medium-articles/images/<name>.png`. Name them by what they show (`referee-flow.png`), not by number. PNG, about 2x size (Medium shrinks large images well and blurs small ones). Medium does not take SVG, so SVG is only the source.
-- Diagrams are SVG files in `medium-articles/images/source/`, rendered to PNG. To render on macOS (needs Brave or Chrome; the width and height are the ones in the SVG):
+- Files: `socials/medium-articles/images/<name>.png`. Name them by what they show (`referee-flow.png`), not by number. PNG, about 2x size (Medium shrinks large images well and blurs small ones). Medium does not take SVG, so SVG is only the source.
+- Diagrams are SVG files in `socials/medium-articles/images/source/`, rendered to PNG. To render on macOS (needs Brave or Chrome; the width and height are the ones in the SVG):
   `"/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" --headless=new --force-device-scale-factor=2 --window-size=<w>,<h> --screenshot=<name>.png file://<path to the svg>`
 - A screenshot of the viewer: run `npx vite --port 5199`, then take the page `http://localhost:5199/tools/viewer/index.html` the same way (add `--virtual-time-budget=8000`), and stop the server afterwards.
 - Look at every image before using it: text must not be cut off, and numbers in a picture must match the article and the project record.
