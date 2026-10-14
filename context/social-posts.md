@@ -45,6 +45,8 @@ Run `python3 socials/check_posts.py` before finishing. It checks the character l
 | Twitter | T02 to T24 | The story so far: what Kithmoor is, the one rule, a real log, same seed, the local model, the referee and its first results, testing, memory, feelings, reflection, where the build is, a question, placeholder villagers |
 | Twitter | T25 to T35 | One announcement per article, 02 to 12 (post each when the article is published) |
 | Twitter | T36 to T38 | Threads: how a villager thinks, the referee on a 986 MB model, memory for NPCs |
+| Twitter | T39 to T42 | The subreddit link, and the knowledge phase: article 13, rumours can't become clues, a thread on checking claims |
+| Reddit | R17 | Checking what an LLM NPC claims against facts in code |
 | Reddit | R02 to R16 | What Kithmoor is, the referee eval, Ollama start and stop, the model proposes and code decides, replayable worlds, testing, the referee pattern, memory, reflection, feelings as words, building with Claude Code, a test that tested nothing, what to forget, a devlog, asking for a starter art pack |
 
 ### Likely next posts
@@ -53,7 +55,6 @@ Not written until the work exists.
 
 | When | Likely subject |
 |------|----------------|
-| `08-knowledge` done | Facts, secrets, and telling a clue from a rumour |
 | `09-npc-conversations` done | Villagers talking to each other (a video of a real log is a good fit) |
 | `12-sim-harness` done | A run of several days on a real model: what it did |
 | A bigger model tried on the referee cases | The same 22 cases, side by side |

@@ -137,6 +137,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 10 | `10-testing-a-game-that-talks-to-an-ai.md` | How Do You Test a Game That Talks to an AI? | Fake models, a fake server, record and replay | `record-and-replay.png` | draft |
 | 11 | `11-first-real-results.md` | A 986 MB Model Judges 22 Odd Ideas: The First Real Results | The referee eval and what it showed | `first-results.png` | draft |
 | 12 | `12-how-a-villager-remembers.md` | How a Villager Remembers: Memory, Reflection and Forgetting | Memories, merging, the cap, recall, nightly reflection, relationships (phase 07) | `how-a-villager-remembers.png` | draft |
+| 13 | `13-telling-a-clue-from-a-rumour.md` | Telling a Clue from a Rumour: Facts, Secrets and Lies | Facts, the knowledge map, secrets, checking claims, rumours, lies (phase 08) | `telling-a-clue-from-a-rumour.png` | draft |
 
 ### Likely next articles
 
@@ -144,7 +145,6 @@ Not written until the work exists. Each is its own article when it happens.
 
 | When | Likely subject |
 |------|----------------|
-| `08-knowledge` done | Facts, secrets, and telling a clue from a rumour |
 | `09-npc-conversations` done | Villagers talking to each other |
 | `11-mystery` done | The stolen relic, and a mystery nobody scripted |
 | `12-sim-harness` done (the phase 0 gate) | Running the village for days on a real model: what it did |

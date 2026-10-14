@@ -58,14 +58,17 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 4. **Validate** (sim): code resolves the names in the plan to ids, then tries each primitive on a copy of the world with the sim's own rules (`resolve-names`, `mapPlan`, `precheckPlan`). The valid prefix is kept; steps that cannot be mapped or are refused are recorded in the transcript. Most intents stop here.
 5. **Referee** (brain, only when needed): `refereeTrigger` asks only for a step that could not be mapped or a `use` with no matching rule, never for a plan the rules settled, and at most `maxRefereeCallsPerNpcPerDay` (default 6) times per villager. The referee's verdict can add up to three ordinary steps, make up to three property changes from the closed vocabulary to things the villager carries or can see (anything else is ignored and logged), and narrate; a "no" or an unavailable referee is recorded as a refusal.
 6. **Execute** (sim): primitives run over game time and emit events.
-7. **Remember** (sim + minds): events become observations in each witness's memory stream (repeats merged, at most 400 per villager). Each night a villager reflects in background calls: questions, then insights stored as reflection memories, then tomorrow's goals (pinned goals kept) and an opinion of the player. Relationships (trust, affection, a note) change through code rules (a gift) and small reflection nudges (at most ±2 a night).
+7. **Check claims** (brain, background): a line of speech that names a subject of any fact (a code keyword prefilter) is sent to a claim-extraction call (`claims@1`), which may only answer with the candidate fact ids it was offered, or null. Code then judges each claim against the knowledge map (valid, hallucinated, lie, mistaken, unverified). Valid claims teach the listeners the fact (believed if they trust the speaker at least 0); lies are logged per listener and cost the liar 3 trust when a listener later learns the truth; everything else becomes a rumor. Each checked claim is a `claim_checked` event.
+8. **Remember** (sim + minds): events become observations in each witness's memory stream (repeats merged, at most 400 per villager). Each night a villager reflects in background calls: questions, then insights stored as reflection memories, then tomorrow's goals (pinned goals kept) and an opinion of the player. Relationships (trust, affection, a note) change through code rules (a gift) and small reflection nudges (at most ±2 a night).
 
 Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, `wait`. They are physics, not a menu: the NPC can intend anything; the primitives are how the world lets it happen.
 
 ## Knowledge and Mystery Model
 
 - **Facts** are code-level records (`id`, statement, subjects, truth value). The mystery seed defines the true facts.
-- **Knowledge** maps each actor to the facts they hold, with source and time learned, and whether they treat it as a secret.
+- **Knowledge** maps each actor to the facts they hold, with source (an actor, `seed`, or `witnessed`), time learned, and whether they believe it. Secrets are kept separately per villager with a secrecy level (`guarded`, `will_lie`, `shame`). A false fact lists the true facts it `contradicts`, which is how a denial is recognised as a lie.
+- A fact may name events that show it (`witnessedBy`); everyone who witnesses a matching event learns it.
+- The decision prompt lists the facts a villager believes (at most 10, secrets marked; a `will_lie` secret may be denied) and always says "Only state things you know or remember. If unsure, say so."
 - After an NPC speaks, a claim-extraction step maps the speech to facts. A claim the speaker does not hold becomes a **rumor** (unverified), never a clue.
 - Listeners gain facts only through validated claims.
 - The **director** (sim, deterministic heuristics) watches mystery progress and schedules a world event that exposes a clue when progress stalls.
@@ -78,6 +81,7 @@ Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, 
 - Adapter is chosen by config: `mock` (tests), `replay` (reproduce a logged run), `ollama` (dev), `cloud` (web release via proxy), `llama-cpp` (desktop), `webllm` (experimental).
 - Every call is logged with prompt version, latency, token counts, and outcome.
 - Each model call has a timeout (20 seconds by default, set per priority). Invalid output gets exactly one retry with the validation error; after that the call returns an error and the caller falls back.
+- Claim extraction runs at `background` priority inside the minds' background work, one line at a time in event order; small talk never reaches the model.
 - Embeddings share the same queue at `background` priority and are cached by a hash of the text.
 - Failures are `BrainError` values, never exceptions. `createBrain` throws only for setup mistakes.
 

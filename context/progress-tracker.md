@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), and `07-memory` (120–139) are complete. Next is `08-knowledge`, starting at 140.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), and `08-knowledge` (140–152) are complete. Next is `09-npc-conversations`, starting at 153.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -161,6 +161,19 @@ Update this file whenever the current phase, active feature, or implementation s
 | 137 | [Relationship Updates from Events](progress/137-relationship-events.md) | Gift +2 affection; reflection nudges kept within ±2. | ✅ Done | 2026-10-12 |
 | 138 | [Relationship Block](progress/138-relationship-block.md) | Feelings about people present, in words only; `decision@3`. | ✅ Done | 2026-10-12 |
 | 139 | [Opinion of the Player](progress/139-player-opinion.md) | The player starts as a stranger; a one-line opinion refreshed each night. | ✅ Done | 2026-10-12 |
+| 140 | [Fact Type](progress/140-fact-type.md) | A statement about the world the game knows is true or false. | ✅ Done | 2026-10-14 |
+| 141 | [Fact Registry](progress/141-fact-registry.md) | All facts in world state. | ✅ Done | 2026-10-14 |
+| 142 | [Knowledge Map](progress/142-knowledge-map.md) | Who knows which fact. | ✅ Done | 2026-10-14 |
+| 143 | [Secrets](progress/143-secret-flag.md) | Some facts an NPC wants to hide. | ✅ Done | 2026-10-14 |
+| 144 | [Facts from Witnessed Events](progress/144-witnessed-facts.md) | Seeing is knowing. | ✅ Done | 2026-10-14 |
+| 145 | [Known Facts Block](progress/145-known-facts-block.md) | Ground the NPC in what it actually knows (`decision@4`). | ✅ Done | 2026-10-14 |
+| 146 | [Claim Extraction Schema](progress/146-claim-schema.md) | Which known facts a line of speech asserts. | ✅ Done | 2026-10-14 |
+| 147 | [Claim Extraction Prompt](progress/147-claim-prompt.md) | Map speech to facts (`claims@1`), small talk skipped by a keyword prefilter. | ✅ Done | 2026-10-14 |
+| 148 | [Validate Claims](progress/148-claim-validate.md) | Is the speaker allowed to say this? | ✅ Done | 2026-10-14 |
+| 149 | [Rumors](progress/149-rumors.md) | Unverified or invented claims become rumors, never facts. | ✅ Done | 2026-10-14 |
+| 150 | [Fact Transfer by Speech](progress/150-fact-transfer.md) | Listeners learn real facts from valid claims. | ✅ Done | 2026-10-14 |
+| 151 | [Intentional Lies](progress/151-lie-support.md) | Guarded NPCs may lie (`decision@5`); the game tracks it. | ✅ Done | 2026-10-14 |
+| 152 | [Claims in the Transcript](progress/152-claims-in-transcript.md) | `✓ fact` / `≈ rumor` / `✗ lie` lines and counts. | ✅ Done | 2026-10-14 |
 
 ## In Progress
 
@@ -170,14 +183,19 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 140 | [Fact Type](feature-specs/08-knowledge/140-fact-type.md) | A statement about the world the game knows is true or false. | ⏳ Next |
-| 141 | [Fact Registry](feature-specs/08-knowledge/141-fact-registry.md) | All facts in world state. | ⬜ Not started |
-| 142 | [Knowledge Map](feature-specs/08-knowledge/142-knowledge-map.md) | Who knows which fact. | ⬜ Not started |
-| 143 | [Secrets](feature-specs/08-knowledge/143-secret-flag.md) | Some facts an NPC wants to hide. | ⬜ Not started |
-| 144 | [Facts from Witnessed Events](feature-specs/08-knowledge/144-witnessed-facts.md) | Seeing is knowing. | ⬜ Not started |
+| 153 | [Encounter Detection](feature-specs/09-npc-conversations/153-encounter-detection.md) | Notice when two NPCs are at the same place and free. | ⏳ Next |
+| 154 | [Conversation Cooldown](feature-specs/09-npc-conversations/154-conversation-cooldown.md) | The same pair shouldn't talk nonstop. | ⬜ Not started |
+| 155 | [Conversation Session](feature-specs/09-npc-conversations/155-conversation-type.md) | State for an ongoing conversation. | ⬜ Not started |
+| 156 | [Starting a Conversation](feature-specs/09-npc-conversations/156-conversation-start.md) | An NPC decides to talk to someone. | ⬜ Not started |
+| 157 | [Conversation Turn Prompt](feature-specs/09-npc-conversations/157-turn-prompt.md) | A lighter prompt for replying in a conversation. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Claim checking runs on scripted answers only, and the starter village has no facts.** Facts arrive with the mystery seed (172–176). Until then the prefilter finds nothing and no `claims@1` call is made. Whether a small model maps lines to the right fact ids is unknown; measure it with the harness (the run report's hallucination rate, 190).
+- `runClaimChecks` runs inside `runBackgroundWork`, which nothing calls on its own yet (harness, worker).
+- The player is not a listener for fact transfer or rumors yet (spec 170 adds it). The knowledge map already accepts `player`.
+- Claim `confidence` is validated but not used; decide whether low-confidence claims should be dropped once real-model results exist.
+- `decision@4` and `@5` (and the new `claims@1`) were made without a harness before/after run; add them to the `prompt-change` comparison once the harness exists.
 - **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@3`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
 - `runMindStep` is not called from any command yet. The harness (`12-sim-harness`) should call it, and the viewer could show thoughts (its event list collapses the new multi-line decision text).
 - A world saved while a villager is `thinking` would load with them stuck as thinking. The save system (`25-save-load`) must clear `thinking` and `thinkingSince` on load.
@@ -188,7 +206,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Memory vectors (`createMemoryVectors`) are kept outside the world and are not in the call log. Saves (`25-save-load`) must save them beside the world, and an exact replay needs the same embedder.
 - Three prompt changes were made without a harness before/after run (`decision@1` → `@3`, plus the new `importance@1`, `reflect-questions@1`, `reflect-insights@2`, `plan-day@2`). Do the `prompt-change` comparison once the harness exists.
 - Mystery objects are marked by the `mystery` tag (relic, reliquary, chapel key). The mystery seed (174) should confirm or extend that list.
-- `lied` and `helped` relationship rules exist but nothing reports a lie or help yet (knowledge phase and later).
+- The `helped` relationship rule exists but nothing reports help yet. (`lied` is now applied by `discoverLies`.)
 - Only a per-villager daily referee limit exists; there is no village-wide cap. Referee calls run one villager at a time inside `runMindStep`, so a round with several odd plans takes several model calls in a row.
 - Plan steps are a union of seven shapes (spec 093). If a real small model has trouble with that in structured output, flatten it (only `map-plan.ts` reads steps).
 - Distance priority does not exist yet: every decision is asked at `far`.
@@ -227,6 +245,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- **Phase `08-knowledge` built in one pass (2026-10-14, 140–152):** facts (with `contradicts` and `witnessedBy`), the fact registry, the knowledge map, secrets, facts learned by witnessing (inside `recordObservations`), the known-facts block and grounding rule (`decision@4`), the claim schema built from candidates, the `claims@1` prompt with a keyword prefilter and `runClaimChecks` in the background work, claim judging (valid / hallucinated / lie / mistaken / unverified), rumors, fact transfer by speech, lies with the deny instruction (`decision@5`) and the −3 trust drop when the truth comes out, and `claim_checked` transcript lines with counts. New world fields: `facts`, `knowledge`, `secrets`, `rumors`, `lies`, `claimCounts`, `claimsCheckedUpTo`; new id prefix `rumor:`; new event `claim_checked`. Guides in `guides/08-knowledge/`. Medium article 13 written. No harness yet, so no before/after run for the prompt changes.
 - **Phase `07-memory` built in one pass (2026-10-12, 120–139):** memory records and streams in the world, observations from events with merging, the importance heuristic, recency, memory vectors and relevance in the minds layer, retrieval and recall, the memory and relationship prompt blocks (`decision@3`), the 400 cap, nightly reflection (questions, insights, goals with pinned goals kept), model importance scoring, relationships with gift and reflection nudges, and the opinion of the player. New world fields: `memories`, `observedUpTo`, `reflections`, `relationships`; new villager fields `pinnedGoals`, `opinionOfPlayer`; profiles may give starting `relationships`; three objects tagged `mystery`. Guides in `guides/07-memory/`. Medium article 12 written.
 
 - **Social posts started (2026-10-12):** `socials/` now holds the Medium articles (moved from the top-level `medium-articles/`), 37 numbered Twitter posts (`socials/twitter/posts.md`, T02 to T38, with hashtags, media and alt text), 15 numbered Reddit posts (`socials/reddit/posts.md`, R02 to R16), 10 picture cards in `socials/images/` and 9 short videos with music and sound effects in `socials/videos/` (made by `socials/videos/source/make_videos.py` and `audiolib.py` from boxes, text, real simulation output and synthesised sound). Each row of the post tables has an `Open` column with a link to the post's text and a link that opens the site's new-post page with the text filled in (`socials/post_links.py`). T01 and R01 were posted by the author before. The rules for keeping them going are in `context/social-posts.md`, and `python3 socials/check_posts.py` checks them. Nothing is posted yet except T01 and R01; the author marks each post in its table.
