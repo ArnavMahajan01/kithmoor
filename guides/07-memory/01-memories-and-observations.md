@@ -1,6 +1,6 @@
 # Memories and Observations
 
-Covers: specs 121–125 and 131. Last updated: 2026-10-12.
+Covers: specs 121–125 and 131. Last updated: 2026-10-14.
 
 ## A memory
 
@@ -26,10 +26,11 @@ A `MemoryRecord` ([types.ts](../../src/sim/memory/types.ts)) is one thing a vill
 
 `recordObservations(world, names)` ([observe.ts](../../src/sim/memory/observe.ts)) handles every event since the cursor `world.observedUpTo`:
 
-1. `think_started`, `think_finished` and `thought` are skipped. A thought is private reasoning, not something that happened, and remembering every thought would split runs of the same observation so they could never merge.
+1. `think_started`, `think_finished`, `thought` and `claim_checked` are skipped. A thought is private reasoning, not something that happened, and remembering every thought would split runs of the same observation so they could never merge.
 2. The **witnesses** are every villager now at the event's place, plus the one who did it (even if they have since left).
 3. Each witness gets the event in words from their own point of view, using `describeEvent`: Mara remembers "You picked up the rope.", Tom remembers "Mara picked up the rope.".
 4. Their own refusal is a `rejection` ("You could not pick something up: The bell isn't here."). This is where the referee phase's `memorable` flag pays off.
+5. The same witnesses also learn any fact the event shows (`learnWitnessedFacts`, [08-knowledge](../08-knowledge/01-facts-and-knowledge.md)): seeing Mara pick up the relic teaches "Mara had the relic."
 
 `runMindStep` calls it at the start and end of every round. Whoever runs the clock should also call it after every tick, because witnesses are worked out from where people are when it runs.
 

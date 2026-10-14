@@ -66,7 +66,7 @@ This follows the [Generative Agents paper](https://arxiv.org/abs/2304.03442), cu
 
 - **Nothing calls the background work on its own yet.** `runBackgroundWork` exists and is tested, but the game loop that calls it after a round of thinking arrives with the harness (phase 12) and the worker (phase 13). The same goes for calling `recordObservations` after every tick; `runMindStep` calls it at the start and end of each round, so memories are made even without that.
 - **Conversation memories** come with the conversation phase (09). Their kind exists and the model already scores them.
-- **Being lied to** (−3 trust) and **being helped** (+1 trust and affection) are rules in code, but nothing reports a lie or help yet (phase 08 and later).
+- **Being helped** (+1 trust and affection) is a rule in code, but nothing reports help yet. **Being lied to** (−3 trust) is reported since phase 08, when a villager learns the truth ([08-knowledge](../08-knowledge/02-checking-claims.md)).
 - **No summarizing.** Old memories are dropped, never summed up.
 - **Real-model quality is untested.** All of this runs on scripted answers. Whether a 1.5B model asks good questions or reaches sensible beliefs is unknown.
 

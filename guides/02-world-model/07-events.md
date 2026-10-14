@@ -1,6 +1,6 @@
 # Events and the Event Log
 
-Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-12.
+Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-14.
 
 ## What it is for
 
@@ -38,6 +38,7 @@ And then fields of its own:
 | `thought` | `text`; for a decision also `intent` and `steps` (each `{ text, ok, reason? }`: how each planned step fared) | A private thought nobody else perceives |
 | `think_started` | — | A model call for this villager has gone out |
 | `think_finished` | `ok` | The call came back (`ok`), or failed and the villager fell back |
+| `claim_checked` | `saidEventId`, `category`, `factId` (or `null`), `rumorId` (or `null`), `statement` | One claim in a line of speech, checked against what the speaker holds ([08-knowledge](../08-knowledge/02-checking-claims.md)). Bookkeeping: nobody perceives or remembers it |
 
 Related exports: `WorldEvent` (the type), `EVENT_TYPES` (the list above), and `NewEvent` (an event **without** its id, which is what you hand to the log).
 

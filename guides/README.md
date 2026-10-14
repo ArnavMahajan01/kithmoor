@@ -89,6 +89,14 @@ Start with the overview, then read whichever topic you need.
 | [03-reflection.md](07-memory/03-reflection.md) | The nightly trigger, questions, insights, tomorrow's goals, pinned goals, background work |
 | [04-relationships.md](07-memory/04-relationships.md) | Trust and affection, gifts and nudges, the relationship block, the opinion of the player |
 
+### [08-knowledge/](08-knowledge/00-overview.md) — facts, who knows them, and checking what villagers claim (specs 140–152, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](08-knowledge/00-overview.md) | **Start here.** The flow, what each spec added, what isn't built, every file |
+| [01-facts-and-knowledge.md](08-knowledge/01-facts-and-knowledge.md) | Facts, the registry, the knowledge map, secrets, seeing facts happen, the known-facts block |
+| [02-checking-claims.md](08-knowledge/02-checking-claims.md) | The prefilter, the claim call, judging claims, rumors, facts moving by speech, lies, the transcript |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

@@ -1,6 +1,6 @@
 # Reflection: Thinking Over the Day
 
-Covers: specs 132–135, plus the relationship part of 137 and the opinion part of 139. Last updated: 2026-10-12.
+Covers: specs 132–135, plus the relationship part of 137 and the opinion part of 139. Last updated: 2026-10-14.
 
 ## When: the trigger
 
@@ -47,7 +47,7 @@ Because reflections are ordinary memories, they come back in later decisions thr
 ## Running it
 
 - `runReflections(world, brain, options)` runs every queued job, one villager at a time in id order, applying each before the next. The same replies always give the same world.
-- `runBackgroundWork(world, brain, { cast, vectors })` is what a game loop calls when it has time: reflections, then one batch of importance scoring per villager, then forgetting vectors of pruned memories.
+- `runBackgroundWork(world, brain, { cast, vectors })` is what a game loop calls when it has time: checking new speech for claims (`runClaimChecks`, [08-knowledge](../08-knowledge/02-checking-claims.md)), reflections, then one batch of importance scoring per villager, then forgetting vectors of pruned memories.
 
 Nothing calls it automatically yet. The tests call it after each half-hour round in which a job is queued.
 

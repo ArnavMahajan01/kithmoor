@@ -1,6 +1,6 @@
 # Shared Helpers (`src/shared/`)
 
-Covers: specs 009–013 (project setup) plus the helpers added during the world model and the brain phase (`hash.ts`). Files in [src/shared/](../../src/shared); each has a `.test.ts` next to it. Last updated: 2026-10-10.
+Covers: specs 009–013 (project setup) plus the helpers added during the world model and the brain phase (`hash.ts`). Files in [src/shared/](../../src/shared); each has a `.test.ts` next to it. Last updated: 2026-10-14.
 
 ## What it is for
 
@@ -8,7 +8,7 @@ Small, general tools used by almost every other folder. `src/shared` imports not
 
 ## Ids ([ids.ts](../../src/shared/ids.ts), [id-schemas.ts](../../src/shared/id-schemas.ts))
 
-Every thing has a text id with a **kind prefix**: `npc:mara`, `obj:rope`, `loc:square`, `evt:12`, plus `fact:`, `mem:`, `conv:` for later phases. After the colon: lowercase letters, digits, `_`, `-`.
+Every thing has a text id with a **kind prefix**: `npc:mara`, `obj:rope`, `loc:square`, `evt:12`, plus `fact:`, `mem:`, `conv:`, and `rumor:` (rumors, `rumorId`) for later phases. After the colon: lowercase letters, digits, `_`, `-`.
 
 | Item | What it does |
 |---|---|

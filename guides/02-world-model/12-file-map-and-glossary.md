@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-12.
+Covers: specs 025–052e. Last updated: 2026-10-14.
 
 ## File map
 
@@ -23,7 +23,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [inventory.ts](../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |
 | [world.ts](../../src/sim/world.ts) | The whole world and how to create one | `WorldState`, `createWorld`, `START_TIME`, `PLAYER_START` |
 | [snapshot.ts](../../src/sim/snapshot.ts) | Safe copies | `snapshotWorld`, `deepFreeze` |
-| [events.ts](../../src/sim/events.ts) | The 14 event types | `WorldEventSchema`, `WorldEvent`, `EVENT_TYPES`, `NewEvent` |
+| [events.ts](../../src/sim/events.ts) | The 16 event types | `WorldEventSchema`, `WorldEvent`, `EVENT_TYPES`, `NewEvent` |
 | [event-log.ts](../../src/sim/event-log.ts) | Adding and querying events | `appendEvent`, `eventsSince`, `eventsAt`, `eventsBy`, `eventsAfter`, `eventNumber`, `EVENT_LOG_CONFIG` |
 | [perception.ts](../../src/sim/perception.ts) | What a villager sees and hears | `perceive`, `markPerceived`, `visibleObjectsAt`, `Perception` |
 | [perception-text.ts](../../src/sim/perception-text.ts) | Perception as prompt text | `renderPerception`, `buildNames`, `NameLookup`, `PLAYER_DISPLAY_NAME` |
@@ -31,6 +31,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [relationships.ts](../../src/sim/relationships.ts) | Trust, affection and notes between villagers and towards the player | `createRelationships`, `adjustRelationship`, `applyRelationshipRule` |
 | [goals.ts](../../src/sim/goals.ts) | Replacing goals with pinned ones kept, the opinion of the player | `setGoals`, `pinGoals`, `setOpinionOfPlayer` |
 | [memory/](../../src/sim/memory/) | Memory records, observations, importance, recency, pruning, reflection jobs | see [07-memory](../07-memory/00-overview.md) |
+| [knowledge/](../../src/sim/knowledge/) | Facts, who knows them, secrets, seeing facts happen, checking claims, rumors, lies | see [08-knowledge](../08-knowledge/00-overview.md) |
 | [invariants.ts](../../src/sim/invariants.ts) | Impossible-state checker | `checkInvariants`, `assertInvariants` |
 | [scheduler.ts](../../src/sim/scheduler.ts) | Time passing, finishing actions, plans, and who's due | `tick`, `dueThinkers` |
 | [needs.ts](../../src/sim/needs.ts) | Energy and hunger over time | `NEEDS`, `applyNeeds`, `SLEEP_ACTIVITY` |

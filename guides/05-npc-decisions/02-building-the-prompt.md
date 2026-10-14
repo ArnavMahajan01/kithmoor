@@ -1,6 +1,6 @@
 # Building the Prompt
 
-Covers: specs 094, 095, 096, 097, 098, 099, 108, and the night line from 109. Files: [prompts/helpers.ts](../../src/minds/prompts/helpers.ts), [prompts/blocks/persona.ts](../../src/minds/prompts/blocks/persona.ts), [world-rules.ts](../../src/minds/prompts/blocks/world-rules.ts), [perception.ts](../../src/minds/prompts/blocks/perception.ts), [goals.ts](../../src/minds/prompts/blocks/goals.ts), [prompts/decision.ts](../../src/minds/prompts/decision.ts); in the sim [routine.ts](../../src/sim/routine.ts). Tests beside each, with snapshots in `__snapshots__/` folders. Last updated: 2026-10-12.
+Covers: specs 094, 095, 096, 097, 098, 099, 108, and the night line from 109. Files: [prompts/helpers.ts](../../src/minds/prompts/helpers.ts), [prompts/blocks/persona.ts](../../src/minds/prompts/blocks/persona.ts), [world-rules.ts](../../src/minds/prompts/blocks/world-rules.ts), [perception.ts](../../src/minds/prompts/blocks/perception.ts), [goals.ts](../../src/minds/prompts/blocks/goals.ts), [prompts/decision.ts](../../src/minds/prompts/decision.ts); in the sim [routine.ts](../../src/sim/routine.ts). Tests beside each, with snapshots in `__snapshots__/` folders. Last updated: 2026-10-14.
 
 ## What it is
 
@@ -26,10 +26,10 @@ A villager's profile can list habits: `{ from: "dawn", hint: "usually fishing by
 
 ## The decision prompt (spec 099)
 
-`buildDecisionPrompt(context)` returns `{ system, messages, tokens, dropped }`. Its version is `PROMPT_VERSION = "decision@3"` (`@2` added recalled memories, `@3` feelings about the people here; see [07-memory](../07-memory/02-recall.md)). **Changing the wording means bumping the version** and comparing harness runs before and after ([prompt-change skill](../../.claude/skills/prompt-change/SKILL.md)).
+`buildDecisionPrompt(context)` returns `{ system, messages, tokens, dropped }`. Its version is `PROMPT_VERSION = "decision@5"` (`@2` added recalled memories, `@3` feelings about the people here, see [07-memory](../07-memory/02-recall.md); `@4` what the villager knows and the grounding rule, `@5` that a `will_lie` secret may be denied, see [08-knowledge](../08-knowledge/01-facts-and-knowledge.md)). **Changing the wording means bumping the version** and comparing harness runs before and after ([prompt-change skill](../../.claude/skills/prompt-change/SKILL.md)).
 
-- **System message:** the role-play ("You are Mara, a villager in a small village. Stay in character. You know only what is written below…"), the world rules, and how to reply (one JSON object with `thought`, `intent`, `say`, and `plan`, with the seven step shapes listed).
-- **User message:** persona, goals, recalled memories (when there are any), perception, how the villager feels about the people here (when there is something to say), any notices, and the question **"What do you do next?"**
+- **System message:** the role-play ("You are Mara, a villager in a small village. Stay in character. You know only what is written below… Only state things you know or remember. If unsure, say so."), the world rules, and how to reply (one JSON object with `thought`, `intent`, `say`, and `plan`, with the seven step shapes listed).
+- **User message:** persona, goals, what the villager knows (when they know anything), recalled memories (when there are any), perception, how the villager feels about the people here (when there is something to say), any notices, and the question **"What do you do next?"**
 
 ### Fitting a budget
 
@@ -43,6 +43,7 @@ The whole prompt must fit `DEFAULT_PROMPT_BUDGET_TOKENS` (2,000), which leaves a
 | persona | 85 |
 | notices (such as the repeat warning) | 70 |
 | goals | 60 |
+| what you know (spec 145) | 55 |
 | memories | 30 |
 | relationships | 50 |
 
