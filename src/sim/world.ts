@@ -16,6 +16,12 @@ import {
   type LocationGraph,
 } from "./locations";
 import type { UseRule } from "./actions/use-rules";
+import { emptyClaimCounts, type ClaimCounts } from "./knowledge/claim-category";
+import type { Knowledge } from "./knowledge/knowledge";
+import type { Lie } from "./knowledge/lies";
+import type { Facts } from "./knowledge/registry";
+import type { Rumor } from "./knowledge/rumors";
+import type { Secrets } from "./knowledge/secrets";
 import type { MemoryStreams } from "./memory/store";
 import type { ReflectionJobs } from "./memory/reflection-jobs";
 import { createNpcState, type NpcState } from "./npc-state";
@@ -54,6 +60,20 @@ export interface WorldState {
   readonly reflections: ReflectionJobs;
   /** How each villager feels about every other villager and the player (relationships.ts). */
   readonly relationships: Relationships;
+  /** Every fact, by id (knowledge/registry.ts). Added once, never removed. */
+  readonly facts: Facts;
+  /** Which facts each actor holds, with when, from whom, and whether they believe it (knowledge/knowledge.ts). */
+  readonly knowledge: Knowledge;
+  /** The facts each villager wants to hide, and how (knowledge/secrets.ts). */
+  readonly secrets: Secrets;
+  /** Things said that the speaker did not hold, oldest first (knowledge/rumors.ts). Never knowledge. */
+  readonly rumors: readonly Rumor[];
+  /** Every lie told, one per listener, oldest first (knowledge/lies.ts). */
+  readonly lies: readonly Lie[];
+  /** How many checked claims fell into each category (knowledge/claims.ts). */
+  readonly claimCounts: ClaimCounts;
+  /** Number of the last event whose speech was checked for claims; 0 before any (minds/claims). */
+  readonly claimsCheckedUpTo: number;
   /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
   readonly rngState: readonly number[];
 }
@@ -150,12 +170,19 @@ export function createWorld(input: CreateWorldInput): WorldState {
     },
     useRules: input.useRules ?? [],
     events: [],
-    counters: { evt: 0, mem: 0, fact: 0, conv: 0 },
+    counters: { evt: 0, mem: 0, fact: 0, conv: 0, rumor: 0 },
     refereeCalls: {},
     memories: {},
     observedUpTo: 0,
     reflections: {},
     relationships: createRelationships(input.npcs),
+    facts: {},
+    knowledge: {},
+    secrets: {},
+    rumors: [],
+    lies: [],
+    claimCounts: emptyClaimCounts(),
+    claimsCheckedUpTo: 0,
     rngState: createRng(input.seed).state(),
   };
   return structuredClone(world);

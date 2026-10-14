@@ -1,3 +1,4 @@
+import type { FactId, NpcId } from "@shared/ids";
 import { entriesOf, compareStrings, sortedKeys } from "@shared/records";
 import { PLAYER, type ActorId, type ActorState } from "./actors";
 import { compareTime, formatTime, type GameTime } from "./clock";
@@ -28,9 +29,13 @@ import type { WorldState } from "./world";
  * - reflection jobs belong to real villagers and are for days that have started
  * - relationships are from real villagers to other real villagers or the player, with whole scores within -10–10
  * - every pinned goal is one of the villager's goals
+ * - facts are stored under their own id, and every fact a fact contradicts exists
+ * - knowledge is held by real actors about real facts, learned no later than now; secrets are real villagers' real
+ *   facts; rumors and lies name real actors and facts; claim counts are whole numbers; the claim cursor is not past the
+ *   last event handed out
  * - event times never go backwards
- * Time O(N + P log P + A + M + R) for N objects, P placements, A actors, M events, and R memories and relationships.
- * Space O(N + P + A + R).
+ * Time O(N + P log P + A + M + R + K) for N objects, P placements, A actors, M events, R memories and relationships,
+ * and K facts, knowledge entries, secrets, rumors, and lies. Space O(N + P + A + R).
  */
 export function checkInvariants(world: WorldState): string[] {
   const violations: string[] = [];
@@ -99,6 +104,7 @@ export function checkInvariants(world: WorldState): string[] {
   violations.push(...refereeCallViolations(world));
   violations.push(...memoryViolations(world));
   violations.push(...relationshipViolations(world));
+  violations.push(...knowledgeViolations(world));
 
   for (let i = 1; i < world.events.length; i++) {
     const before = world.events[i - 1];
@@ -227,6 +233,68 @@ function relationshipViolations(world: WorldState): string[] {
         }
       }
     }
+  }
+  return problems;
+}
+
+/** Problems with facts, knowledge, secrets, rumors, lies, and claim counting. Time O(K log K) for K entries. */
+function knowledgeViolations(world: WorldState): string[] {
+  const problems: string[] = [];
+  const isActor = (id: string) => id === PLAYER || world.npcs[id as NpcId] !== undefined;
+  const isFact = (id: string) => world.facts[id as FactId] !== undefined;
+  for (const id of sortedKeys(world.facts)) {
+    const fact = world.facts[id];
+    if (fact?.id !== id) problems.push(`fact ${id} is stored with id ${fact?.id}`);
+    for (const other of fact?.contradicts ?? []) {
+      if (!isFact(other)) problems.push(`${id} contradicts unknown fact ${other}`);
+    }
+  }
+  for (const actor of sortedKeys(world.knowledge)) {
+    if (!isActor(actor)) problems.push(`knowledge is kept for unknown actor ${actor}`);
+    const own = world.knowledge[actor] ?? {};
+    for (const fact of sortedKeys(own)) {
+      if (!isFact(fact)) problems.push(`${actor} knows unknown fact ${fact}`);
+      const known = own[fact];
+      if (known && compareTime(known.learnedAt, world.time) > 0)
+        problems.push(`${actor} learned ${fact} in the future`);
+    }
+  }
+  for (const npc of sortedKeys(world.secrets)) {
+    if (!world.npcs[npc]) problems.push(`secrets are kept for unknown villager ${npc}`);
+    for (const fact of sortedKeys(world.secrets[npc] ?? {})) {
+      if (!isFact(fact)) problems.push(`${npc} keeps unknown fact ${fact} secret`);
+    }
+  }
+  for (const rumor of world.rumors) {
+    if (!isActor(rumor.origin))
+      problems.push(`${rumor.id} started with unknown actor ${rumor.origin}`);
+    if (rumor.factId !== null && !isFact(rumor.factId))
+      problems.push(`${rumor.id} is about unknown fact ${rumor.factId}`);
+    for (const listener of rumor.heardBy) {
+      if (!isActor(listener)) problems.push(`${rumor.id} was heard by unknown actor ${listener}`);
+    }
+  }
+  for (const lie of world.lies) {
+    if (!isActor(lie.speaker) || !isActor(lie.listener) || lie.speaker === lie.listener)
+      problems.push(
+        `a lie from ${lie.speaker} to ${lie.listener} names unknown or the same actors`,
+      );
+    if (!world.facts[lie.factId] || world.facts[lie.factId]?.truth !== false)
+      problems.push(`a lie from ${lie.speaker} is about ${lie.factId}, which is not a false fact`);
+  }
+  for (const [category, count] of Object.entries(world.claimCounts)) {
+    if (!Number.isInteger(count) || count < 0)
+      problems.push(`claim count for ${category} is ${count}; expected a whole number >= 0`);
+  }
+  const handedOut = world.counters.evt ?? 0;
+  if (
+    !Number.isInteger(world.claimsCheckedUpTo) ||
+    world.claimsCheckedUpTo < 0 ||
+    world.claimsCheckedUpTo > handedOut
+  ) {
+    problems.push(
+      `claimsCheckedUpTo is ${world.claimsCheckedUpTo}, but the last event handed out is ${handedOut}`,
+    );
   }
   return problems;
 }

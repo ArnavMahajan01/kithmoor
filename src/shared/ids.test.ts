@@ -9,6 +9,7 @@ import {
   nextId,
   npcId,
   objectId,
+  rumorId,
   type NpcId,
 } from "./ids";
 
@@ -21,6 +22,7 @@ describe("id constructors", () => {
     expect(memoryId("mem:12")).toBe("mem:12");
     expect(eventId("evt:3")).toBe("evt:3");
     expect(conversationId("conv:1")).toBe("conv:1");
+    expect(rumorId("rumor:1")).toBe("rumor:1");
   });
 
   it("reject a wrong or missing prefix", () => {

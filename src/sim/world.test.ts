@@ -16,9 +16,14 @@ describe("WorldState", () => {
 
   it("has exactly the fields the spec lists, with locations inside the graph", () => {
     expect(sortedKeys(starterWorld())).toEqual([
+      "claimCounts",
+      "claimsCheckedUpTo",
       "counters",
       "events",
+      "facts",
       "graph",
+      "knowledge",
+      "lies",
       "memories",
       "npcs",
       "objects",
@@ -29,6 +34,8 @@ describe("WorldState", () => {
       "reflections",
       "relationships",
       "rngState",
+      "rumors",
+      "secrets",
       "time",
       "useRules",
     ]);
@@ -89,7 +96,7 @@ describe("createWorld", () => {
   });
 
   it("starts the id counters at zero", () => {
-    expect(starterWorld().counters).toEqual({ evt: 0, mem: 0, fact: 0, conv: 0 });
+    expect(starterWorld().counters).toEqual({ evt: 0, mem: 0, fact: 0, conv: 0, rumor: 0 });
   });
 
   it("takes the RNG state from the seed", () => {

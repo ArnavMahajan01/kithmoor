@@ -12,6 +12,7 @@ export type FactId = Branded<"fact", "FactId">;
 export type MemoryId = Branded<"mem", "MemoryId">;
 export type EventId = Branded<"evt", "EventId">;
 export type ConversationId = Branded<"conv", "ConversationId">;
+export type RumorId = Branded<"rumor", "RumorId">;
 
 interface IdByPrefix {
   npc: NpcId;
@@ -21,6 +22,7 @@ interface IdByPrefix {
   mem: MemoryId;
   evt: EventId;
   conv: ConversationId;
+  rumor: RumorId;
 }
 
 export type IdPrefix = keyof IdByPrefix;
@@ -47,6 +49,7 @@ export const factId = (value: string): FactId => makeId("fact", value);
 export const memoryId = (value: string): MemoryId => makeId("mem", value);
 export const eventId = (value: string): EventId => makeId("evt", value);
 export const conversationId = (value: string): ConversationId => makeId("conv", value);
+export const rumorId = (value: string): RumorId => makeId("rumor", value);
 
 /** Last number handed out per prefix. Plain data, saved with the world. */
 export type IdCounters = Readonly<Partial<Record<IdPrefix, number>>>;

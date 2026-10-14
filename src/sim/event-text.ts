@@ -120,6 +120,11 @@ export function describeEvent(
       return `${subject} began to think.`;
     case "think_finished":
       return event.ok ? `${subject} finished thinking.` : `${subject} could not think it through.`;
+    case "claim_checked":
+      // Bookkeeping shown under the speech it checks, the same from every viewpoint (nobody perceives it).
+      if (event.category === "valid") return `  ✓ ${event.factId ?? "fact"}`;
+      if (event.category === "lie") return `  ✗ lie: ${event.factId ?? "unknown fact"}`;
+      return `  ≈ rumor: ${JSON.stringify(event.statement)}`;
     default:
       return assertNever(event);
   }

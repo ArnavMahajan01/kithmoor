@@ -6,6 +6,7 @@ import { toTotalMinutes } from "../clock";
 import { eventNumber, eventsAfter } from "../event-log";
 import { describeEvent } from "../event-text";
 import type { EventType, WorldEvent } from "../events";
+import { learnWitnessedFacts } from "../knowledge/witness";
 import { isMysteryObject } from "../objects";
 import type { NameLookup } from "../perception-text";
 import type { WorldState } from "../world";
@@ -28,6 +29,7 @@ export const UNREMEMBERED_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
   "think_started",
   "think_finished",
   "thought",
+  "claim_checked",
 ]);
 
 /** The villagers who witness an event: everyone now at its location, and the villager who did it. Id order. O(N). */
@@ -100,10 +102,12 @@ export function rememberObservation(world: WorldState, memory: NewMemory): World
 
 /**
  * Turns every event since the last call (`observedUpTo`) into memories for its witnesses, skipping
- * `UNREMEMBERED_EVENTS`, and moves the cursor past them. Call it after every tick and after every round of thinking;
+ * `UNREMEMBERED_EVENTS`, and moves the cursor past them. Witnesses also learn any fact the event shows
+ * (`learnWitnessedFacts`, spec 144). Call it after every tick and after every round of thinking;
  * witnesses are whoever is at the place when it runs, so calling it often keeps that exact. `names` are the display
  * names (with the villagers' names from the cast). Pure and deterministic.
- * Time O(E * W * (K + N)) for E new events, W witnesses each, K memories per villager and N villagers.
+ * Time O(E * (W * (K + N) + F * P)) for E new events, W witnesses each, K memories per villager, N villagers, and F
+ * facts with P witness patterns each.
  */
 export function recordObservations(world: WorldState, names: NameLookup): WorldState {
   const events = eventsAfter(world, world.observedUpTo);
@@ -112,9 +116,11 @@ export function recordObservations(world: WorldState, names: NameLookup): WorldS
   let next = world;
   for (const event of events) {
     if (UNREMEMBERED_EVENTS.has(event.type)) continue;
-    for (const witness of witnessesOf(next, event)) {
+    const witnesses = witnessesOf(next, event);
+    for (const witness of witnesses) {
       next = rememberObservation(next, observationFor(next, event, witness, names));
     }
+    next = learnWitnessedFacts(next, event, witnesses);
   }
   return { ...next, observedUpTo: eventNumber(last.id) };
 }

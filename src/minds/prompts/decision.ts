@@ -7,6 +7,7 @@ import type { Perception } from "@sim/perception";
 import type { NameLookup } from "@sim/perception-text";
 import type { RelationshipsOf } from "@sim/relationships";
 import { goalsBlock } from "./blocks/goals";
+import { GROUNDING_RULE } from "./blocks/known-facts";
 import { memoryBlock } from "./blocks/memories";
 import { perceptionBlock } from "./blocks/perception";
 import { personaBlock } from "./blocks/persona";
@@ -17,8 +18,9 @@ import { block, joinBlocks } from "./helpers";
 // The prompt that asks a villager what to do next. Change the wording and you must bump PROMPT_VERSION, and compare
 // harness runs on the same seed before and after (the `prompt-change` skill).
 
-// decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138).
-export const PROMPT_VERSION = "decision@3";
+// decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138);
+// decision@4 what they know and the grounding rule (spec 145); decision@5 that they may deny a `will_lie` secret (151).
+export const PROMPT_VERSION = "decision@5";
 
 /**
  * The most tokens the whole prompt (system and user message together) may take. A 4k-window model keeps about
@@ -41,6 +43,8 @@ export interface DecisionPromptContext {
   readonly memories?: readonly MemoryRecord[] | undefined;
   /** How the villager feels about each person; only the people they can see are shown. */
   readonly relationships?: RelationshipsOf | undefined;
+  /** The "What you know" block (`knownFactsBlock`), already written; left out when empty. */
+  readonly knownFacts?: string | undefined;
   readonly budgetTokens?: number | undefined;
 }
 
@@ -78,7 +82,7 @@ interface PartBlock extends PromptBlock {
  * Builds the decision prompt. The system message sets the role-play, explains the world's rules, and says what to reply
  * with; the user message gives who the villager is, what they want, what they perceive, and asks what they do next.
  * Blocks that do not fit `budgetTokens` are dropped lowest priority first (memories first, then feelings about the people
- * here, goals, notices, and the persona); the
+ * here, what they know, goals, notices, and the persona); the
  * role-play, reply format, perception, and question are never the first to go.
  *
  * Pure: the same context always gives the same prompt. Time O(size of the prompt), space the same.
@@ -91,12 +95,13 @@ export function buildDecisionPrompt(context: DecisionPromptContext): DecisionPro
       part: "system",
       name: "framing",
       priority: 100,
-      text: `You are ${profile.name}, a villager in a small village. Stay in character. You know only what is written below: you cannot read anyone's mind or see other places.`,
+      text: `You are ${profile.name}, a villager in a small village. Stay in character. You know only what is written below: you cannot read anyone's mind or see other places. ${GROUNDING_RULE}`,
     },
     { part: "system", name: "rules", priority: 90, text: worldRulesBlock(context.placeNames) },
     { part: "system", name: "format", priority: 100, text: REPLY_FORMAT },
     { part: "user", name: "persona", priority: 85, text: personaBlock(profile, state) },
     { part: "user", name: "goals", priority: 60, text: goalsBlock(state, context.habit) },
+    { part: "user", name: "known facts", priority: 55, text: context.knownFacts ?? "" },
     {
       part: "user",
       name: "memories",

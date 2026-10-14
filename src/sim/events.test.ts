@@ -53,6 +53,15 @@ const examples: Record<EventType, Record<string, unknown>> = {
   thought: { type: "thought", ...common, text: "Someone has been in here." },
   think_started: { type: "think_started", ...common },
   think_finished: { type: "think_finished", ...common, ok: true },
+  claim_checked: {
+    type: "claim_checked",
+    ...common,
+    saidEventId: "evt:1",
+    category: "unverified",
+    factId: null,
+    rumorId: "rumor:1",
+    statement: "The well is haunted.",
+  },
 };
 
 /** Exhaustive by construction: adding an event type without handling it here is a compile error. */
@@ -88,6 +97,8 @@ function describeEvent(event: WorldEvent): string {
       return "began to think";
     case "think_finished":
       return event.ok ? "finished thinking" : "failed to think";
+    case "claim_checked":
+      return `checked a claim: ${event.category}`;
     default:
       return assertNever(event);
   }
@@ -102,7 +113,7 @@ describe("WorldEventSchema", () => {
     }
   });
 
-  it("covers the event types the specs list, plus consumed, the two thinking events, and narrated", () => {
+  it("covers the event types the specs list, plus consumed, the thinking events, narrated, and claim checks", () => {
     expect([...EVENT_TYPES]).toEqual([
       "moved",
       "arrived",
@@ -119,6 +130,7 @@ describe("WorldEventSchema", () => {
       "thought",
       "think_started",
       "think_finished",
+      "claim_checked",
     ]);
     expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
   });

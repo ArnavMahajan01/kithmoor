@@ -9,7 +9,11 @@ import { perceive } from "@sim/perception";
 import { buildNames } from "@sim/perception-text";
 import { currentRoutine } from "@sim/routine";
 import { castList, profileOf } from "../cast";
+import { learn } from "@sim/knowledge/knowledge";
+import { addSecret } from "@sim/knowledge/secrets";
+import { HAD_RELIC, LANTERN_AT_WELL, TOM_OWES, withFacts } from "@sim/knowledge/test-support";
 import { cast, CHAPEL, elda, mara, moveNpc, tom, world } from "../test-support";
+import { GROUNDING_RULE, knownFactsBlock } from "./blocks/known-facts";
 import {
   buildDecisionPrompt,
   DEFAULT_PROMPT_BUDGET_TOKENS,
@@ -62,8 +66,31 @@ const whole = (prompt: ReturnType<typeof buildDecisionPrompt>) =>
   `${prompt.system}\n\n--- user ---\n\n${prompt.messages.map((m) => m.content).join("\n")}`;
 
 describe("buildDecisionPrompt", () => {
-  it("is version decision@3", () => {
-    expect(PROMPT_VERSION).toBe("decision@3");
+  it("is version decision@5", () => {
+    expect(PROMPT_VERSION).toBe("decision@5");
+  });
+
+  it("always tells the villager to state only what they know", () => {
+    expect(buildDecisionPrompt(contextFor(tom)).system).toContain(GROUNDING_RULE);
+  });
+
+  it("with known facts and a will_lie secret: shows what Mara knows and that she may deny it (snapshot)", () => {
+    let w = withFacts(world());
+    w = learn(w, mara, HAD_RELIC.id, "witnessed");
+    w = learn(w, mara, TOM_OWES.id, tom);
+    w = learn(w, mara, LANTERN_AT_WELL.id, tom, false);
+    w = addSecret(w, mara, HAD_RELIC.id, "will_lie");
+    const prompt = buildDecisionPrompt({
+      ...contextFor(mara),
+      knownFacts: knownFactsBlock(w, mara),
+    });
+    const content = prompt.messages[0]?.content ?? "";
+    expect(content).toContain(
+      "- Mara had the relic. (you keep this to yourself; if anyone asks, you may deny it or change the subject)",
+    );
+    expect(content).not.toContain(LANTERN_AT_WELL.statement);
+    expect(prompt.dropped).toEqual([]);
+    expect(whole(prompt)).toMatchSnapshot();
   });
 
   for (const profile of STARTER_NPCS) {

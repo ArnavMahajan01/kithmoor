@@ -10,6 +10,7 @@ import { currentRoutine } from "@sim/routine";
 import type { WorldState } from "@sim/world";
 import { castList, profileOf, type Cast } from "../cast";
 import { recall, type RecallOptions } from "../memory/recall";
+import { knownFactsBlock } from "../prompts/blocks/known-facts";
 import { buildDecisionPrompt, PROMPT_VERSION } from "../prompts/decision";
 import { isRepeating, REPEAT_WARNING } from "./repeat-guard";
 import { DecisionSchema, type Decision } from "./schema";
@@ -41,8 +42,8 @@ export interface DecideContext {
 }
 
 /**
- * Recalls the villager's memories that fit the moment (`recall`), builds the decision prompt with them and with how the
- * villager feels about the people here, and asks the brain, validating the reply against `DecisionSchema`.
+ * Recalls the villager's memories that fit the moment (`recall`), builds the decision prompt with them, with how the
+ * villager feels about the people here, and with the facts they know (`knownFactsBlock`), and asks the brain, validating the reply against `DecisionSchema`.
  * Returns the decision, or the brain's error (timeout, invalid output after the retry, a server problem). Throws if the
  * villager is not in the world or the cast, which is a setup bug. Does not change the world.
  * Time O(size of the world's names + prompt + M log M for M memories) plus the model call and any embedding.
@@ -70,6 +71,7 @@ export async function decide(
     names,
     memories,
     relationships: world.relationships[npcId],
+    knownFacts: knownFactsBlock(world, npcId),
     placeNames: entriesOf(world.graph.locations)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([, location]) => location.name),

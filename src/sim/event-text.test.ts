@@ -52,6 +52,14 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
     thought: { type: "thought", text: "Someone has been in here." },
     think_started: { type: "think_started" },
     think_finished: { type: "think_finished", ok: true },
+    claim_checked: {
+      type: "claim_checked",
+      saidEventId: "evt:1",
+      category: "unverified",
+      factId: null,
+      rumorId: "rumor:1",
+      statement: "The well is haunted.",
+    },
   }).map(([type, fields]) => [type, WorldEventSchema.parse({ ...common, ...fields })]),
 ) as Record<EventType, WorldEvent>;
 
@@ -92,6 +100,7 @@ describe("a neutral narrator", () => {
         "Mara thought: "Someone has been in here."",
         "Mara began to think.",
         "Mara finished thinking.",
+        "  ≈ rumor: "The well is haunted."",
       ]
     `);
   });
@@ -116,8 +125,48 @@ describe("the one who did it", () => {
         "You thought: "Someone has been in here."",
         "You began to think.",
         "You finished thinking.",
+        "  ≈ rumor: "The well is haunted."",
       ]
     `);
+  });
+});
+
+describe("claim checks (spec 152)", () => {
+  const checked = (fields: object) =>
+    describeEvent(
+      variant({ type: "claim_checked", saidEventId: "evt:1", rumorId: null, ...fields }),
+      names,
+      null,
+    );
+
+  it("mark a valid claim, a rumor, and a lie on their own indented lines", () => {
+    expect([
+      checked({ category: "valid", factId: "fact:mara-had-relic", statement: "Mara had it." }),
+      checked({ category: "hallucinated", factId: "fact:tom-owes", statement: "Tom owes money." }),
+      checked({ category: "unverified", factId: null, statement: "The well is haunted." }),
+      checked({ category: "lie", factId: "fact:mara-never", statement: "I never touched it." }),
+    ]).toMatchInlineSnapshot(`
+      [
+        "  ✓ fact:mara-had-relic",
+        "  ≈ rumor: "Tom owes money."",
+        "  ≈ rumor: "The well is haunted."",
+        "  ✗ lie: fact:mara-never",
+      ]
+    `);
+  });
+
+  it("read the same from every viewpoint", () => {
+    const event = variant({
+      type: "claim_checked",
+      saidEventId: "evt:1",
+      rumorId: null,
+      category: "valid",
+      factId: "fact:mara-had-relic",
+      statement: "Mara had it.",
+    });
+    for (const viewpoint of [mara, tom, PLAYER] as const) {
+      expect(describeEvent(event, names, viewpoint)).toBe(describeEvent(event, names, null));
+    }
   });
 });
 

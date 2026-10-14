@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildClaimsPrompt (spec 147) > gives the speaker, the line, and the candidate facts (snapshot) 1`] = `
+"You read one line said by someone in a small village and list the claims it makes about what happened or what is so.
+
+## Rules
+A claim is a statement about the world: who did what, where something is, what someone owns or owes.
+Greetings, feelings, questions, plans, and opinions are not claims.
+If a claim says the same as one of the candidate facts, give that fact's id.
+If a claim denies or contradicts a candidate fact but matches another candidate, give the one it matches.
+If no candidate says the same, give null and write the claim in your own short sentence.
+Do not judge whether the claim is true.
+
+## How to reply
+Reply with one JSON object and nothing else: {"claims": [{"factId": "<id or null>", "statement": "<claim>", "confidence": <0 to 1>}]}
+At most 3 claims. If the line makes no claims, reply {"claims": []}.
+
+--- user ---
+
+## Who spoke
+Mara
+
+## What they said
+"I never touched the relic. Ask Tom about his debts."
+
+## Candidate facts
+- fact:mara-had-relic: Mara had the relic.
+- fact:mara-never-touched-relic: Mara never touched the relic.
+- fact:tom-owes-money: Tom owes money to the miller.
+
+Which claims does the line make?"
+`;

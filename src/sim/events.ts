@@ -2,6 +2,7 @@ import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { ActorIdSchema } from "./actors";
 import { GameTimeSchema } from "./clock";
+import { ClaimCategorySchema } from "./knowledge/claim-category";
 import { LocationIdSchema } from "./locations";
 import { ObjectIdSchema } from "./objects";
 import { PlacementSchema } from "./placement";
@@ -119,6 +120,20 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("think_started"), ...base }),
   /** The model call came back (`ok`) or failed, so the villager had to fall back. */
   z.strictObject({ type: z.literal("think_finished"), ...base, ok: z.boolean() }),
+  /**
+   * One claim in a line of speech, checked against what the speaker holds (sim/knowledge/claims.ts). `actorId` is the
+   * speaker and `saidEventId` the speech. `factId` is the fact it matched (null when none did) and `rumorId` the rumor
+   * it started or extended (only for hallucinated, mistaken, and unverified claims). Game bookkeeping: nobody perceives it.
+   */
+  z.strictObject({
+    type: z.literal("claim_checked"),
+    ...base,
+    saidEventId: idSchema("evt"),
+    category: ClaimCategorySchema,
+    factId: idSchema("fact").nullable(),
+    rumorId: idSchema("rumor").nullable(),
+    statement: z.string().min(1),
+  }),
 ]);
 
 export type WorldEvent = z.infer<typeof WorldEventSchema>;
@@ -141,6 +156,7 @@ export const EVENT_TYPES = [
   "thought",
   "think_started",
   "think_finished",
+  "claim_checked",
 ] as const satisfies readonly EventType[];
 
 /** An event before the log gives it an id. Distributes over the union so each variant keeps its fields. */

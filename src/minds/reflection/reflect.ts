@@ -18,6 +18,7 @@ import { addMemory, memoriesOf } from "@sim/memory/store";
 import type { MemoryRecord } from "@sim/memory/types";
 import { adjustRelationship, relationshipOf } from "@sim/relationships";
 import type { WorldState } from "@sim/world";
+import { runClaimChecks } from "../claims/extract";
 import { profileOf, type Cast } from "../cast";
 import { buildNameBook } from "../decide/map-plan";
 import { scoreMemories } from "../memory/retrieve";
@@ -341,15 +342,21 @@ export async function runReflections(
 
 /**
  * The minds' background work, for whoever runs the game loop to call when it has time (it never has to wait for it
- * before a decision): every queued reflection, then one batch of importance scoring per villager, then vectors of
- * memories that were pruned are forgotten. Never throws because of a model failure.
+ * before a decision): checking new speech for claims (`runClaimChecks`), every queued reflection, then one batch of
+ * importance scoring per villager, then vectors of memories that were pruned are forgotten. Never throws because of a
+ * model failure.
  */
 export async function runBackgroundWork(
   world: WorldState,
   brain: Brain,
   options: ReflectionOptions,
 ): Promise<WorldState> {
-  const reflected = await runReflections(world, brain, options);
+  const checked = await runClaimChecks(world, brain, {
+    cast: options.cast,
+    signal: options.signal,
+    logger: options.logger,
+  });
+  const reflected = await runReflections(checked, brain, options);
   const scored = await runImportanceScoring(reflected, brain, {
     cast: options.cast,
     signal: options.signal,

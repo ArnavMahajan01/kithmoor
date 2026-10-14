@@ -32,3 +32,8 @@ export * from "./prompts/importance";
 export * from "./prompts/reflection";
 export * from "./prompts/blocks/memories";
 export * from "./prompts/blocks/relationships";
+export * from "./prompts/blocks/known-facts";
+export * from "./prompts/claims";
+export * from "./claims/schema";
+export * from "./claims/candidates";
+export * from "./claims/extract";
