@@ -85,6 +85,7 @@ The guides explain how the finished code works, in plain language, for a reader 
 - Link to files by path and name functions by name. **Never use line numbers**; they go stale.
 - Explain the *why* and the *method* (the strategy used, its cost), not just what the code does. Keep a worked example where it helps.
 - The dev tools are documented too: `guides/dev-tools/viewer.md` for the browser page (every panel and control, how a click flows through the code) and `demo.md` for the terminal walkthrough. Changing either means updating its guide.
+- **The guide story.** [guide-story.md](guide-story.md) says, for every guide in reading order, what it adds, builds on, changes and leads to. Adding, renaming or removing a guide file means adding, renaming or removing its entry in the same change (`tools/guide-map/story.test.ts` fails otherwise). A change that alters how parts fit together (a new hook into `tick` or `performAction`, a new prompt block, a new world field) also updates the `Changes` and `Leads to` lines of the entries it touches. A new guide also needs a scene in `tools/guide-map/scenes.ts` (what it switches on in the visual village, what it improved, what is not there yet, what to try); a test checks this too.
 - Check before finishing: every link resolves, and every function or constant a guide names still exists in the code.
 
 ## Content (`src/content`)

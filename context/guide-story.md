@@ -1,0 +1,405 @@
+# The Guide Story: How Each Part Builds on the Last
+
+The guides in `guides/` explain each part of the code on its own. This file explains **how the parts build on each other**: for every guide, in reading order, what it **adds**, what it **builds on**, what it **changes** in parts that came before, and what it **leads to**. Read it top to bottom to follow the project growing one step at a time, or jump to one guide to see where it fits.
+
+To read it with each guide open beside it, run `npm run guides` (a browser page, see [guides/dev-tools/guide-map.md](../guides/dev-tools/guide-map.md)).
+
+**Keep it current.** Whenever a guide file is added, renamed or removed, or a change alters how parts fit together, update this file in the same change (the rule is in `code-standards.md` under "Guides"). A test (`tools/guide-map/story.test.ts`, part of `npm test`) fails if a guide file is missing here or an entry points to a file that does not exist.
+
+The format is fixed so the page can read it: a `## ` heading per guide folder with a short paragraph, then a `### ` heading per guide (a link to the file, a colon, a title) with four bullet lines: `Adds`, `Builds on`, `Changes`, `Leads to`. `Builds on` lists links to other guides.
+
+## At a glance
+
+| After phase | The project can… |
+|---|---|
+| 02 World model | Hold a whole village in one value: places, paths, objects, villagers, time, events, what each villager sees. Nothing moves on its own yet. |
+| 03 Actions | Let anyone walk, pick up, drop, give, say, use and wait, with every move checked and refused in plain words when it can't happen. |
+| 04 Brain | Ask a language model a question and always get back checked data or a clear error, in turn, logged, and replayable. |
+| 05 NPC decisions | Let a villager decide what to do: a model proposes a plan in words, code turns it into actions and keeps only what is possible. |
+| 06 Referee | Settle odd ideas the rules have no answer for, with a rare, capped second model call whose answer code still checks. |
+| 07 Memory | Let villagers remember what they saw, recall what matters before deciding, reflect each night, and feel things about each other. |
+| 08 Knowledge | Keep the truth in code, check every claim a villager makes against what they know, and turn inventions into rumours, never clues. |
+| 09 NPC conversations | Let villagers talk to each other in turns, remember a whole conversation once, and be overheard. |
+| 10 Player in sim | Let the player act and talk like anyone else, with their words kept as speech and only real facts reaching their journal. |
+
+## 02-world-model: The board and the pieces
+
+The first real code. It holds the village as plain data with rules around it, and has no language model and no screen. Everything after it takes a world and returns a new one, so this phase decides the shape of the whole project.
+
+### [02-world-model/00-overview.md](../guides/02-world-model/00-overview.md): World model overview
+- Adds: The picture of the phase: content (data) feeds `createWorld`, which makes one `WorldState`, and pure functions read it or return a new one.
+- Builds on: [11-shared-helpers](../guides/02-world-model/11-shared-helpers.md)
+- Changes: Nothing before it. This is where the simulation starts.
+- Leads to: Every later phase, which adds fields to the world and functions around it.
+
+### [02-world-model/01-core-ideas.md](../guides/02-world-model/01-core-ideas.md): The core ideas
+- Adds: The methods used everywhere: pure functions, plain data, determinism (same seed, same result), one source of truth, Zod checks at the door, branded ids, `Result` instead of throwing, closed lists, rules in `src/sim` and data in `src/content`.
+- Builds on: [11-shared-helpers](../guides/02-world-model/11-shared-helpers.md)
+- Changes: Nothing yet; it sets the rules every later file follows.
+- Leads to: Replays and tests later on: because the world is plain data changed only by pure functions, a run can be saved, compared and repeated exactly.
+
+### [02-world-model/02-clock.md](../guides/02-world-model/02-clock.md): The clock
+- Adds: Game time (`GameTime`: day and minute), turning it into one number, moving it forward, and parts of the day (dawn, morning, … night).
+- Builds on: [01-core-ideas](../guides/02-world-model/01-core-ideas.md)
+- Changes: Nothing before it. From here on, everything that happens has a game time, never the computer's clock.
+- Leads to: Walking times, the tick, routines by part of the day, memory recency, the nightly reflection.
+
+### [02-world-model/03-locations-and-pathing.md](../guides/02-world-model/03-locations-and-pathing.md): Places and routes
+- Adds: Places joined by paths that take minutes to walk, the graph, and `findRoute` (the quickest way between two places). No coordinates: only "5 minutes from the square".
+- Builds on: [02-clock](../guides/02-world-model/02-clock.md)
+- Changes: Gives the clock's minutes a meaning in space.
+- Leads to: Walking (`move_to` follows `findRoute`), who is "at the same place" for perception, speech and conversations.
+
+### [02-world-model/04-objects-and-placement.md](../guides/02-world-model/04-objects-and-placement.md): Objects and where they are
+- Adds: Objects as data with tags and a **closed list of properties** (`wet`, `lit`, `locked`…), and placement kept apart: on the ground at a place, held by someone, inside a container, or gone.
+- Builds on: [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md)
+- Changes: Places now have things in them; "where is it?" has exactly one answer.
+- Leads to: Picking up, dropping and giving (one placement entry changes), use rules matched on tags and properties, and the referee only allowed to change listed properties.
+
+### [02-world-model/05-villagers.md](../guides/02-world-model/05-villagers.md): Villagers, the player, inventory
+- Adds: `ActorState` (anyone who acts, including the player), `NpcState` (a villager's changing condition: energy, hunger, mood, thoughts, when to think next) and `NpcProfile` (fixed personality). Inventory is worked out from placements, not stored.
+- Builds on: [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md)
+- Changes: Places now have people; what someone carries comes from placement, so it can never disagree with it.
+- Leads to: Actions (who does them), needs, the persona block of the prompt, and the player acting like anyone else (phase 10).
+
+### [02-world-model/06-world-state.md](../guides/02-world-model/06-world-state.md): The world in one value
+- Adds: `WorldState`, holding the clock, map, objects, placements, villagers, player, events and random-number position; `createWorld` to build one from content; snapshots to save and compare.
+- Builds on: [02-clock](../guides/02-world-model/02-clock.md), [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [05-villagers](../guides/02-world-model/05-villagers.md)
+- Changes: Ties the separate pieces into one value that functions take and return.
+- Leads to: Every later phase adding a field to it: memories (07), facts and knowledge (08), conversations (09), the journal (10).
+
+### [02-world-model/07-events.md](../guides/02-world-model/07-events.md): Events and the log
+- Adds: An event for every change ("Tom said X at the chapel at 06:05"), as a closed list of types, kept in a capped log with numbered ids.
+- Builds on: [06-world-state](../guides/02-world-model/06-world-state.md)
+- Changes: The world now keeps a history; nothing may change without saying so.
+- Leads to: Perception (what was heard), memories (events become observations), transcripts, sentences (`describeEvent`), and later `claim_checked` and `conversation_*` events.
+
+### [02-world-model/08-perception.md](../guides/02-world-model/08-perception.md): What a villager sees and hears
+- Adds: `perceive` (who and what is here, what they carry, what they just heard, as data) and `renderPerception` (the same as short text).
+- Builds on: [07-events](../guides/02-world-model/07-events.md), [05-villagers](../guides/02-world-model/05-villagers.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md)
+- Changes: Turns the world into one villager's limited view. Whatever is not in it, the villager does not know.
+- Leads to: The "What is around you" block of every decision prompt (phase 05).
+
+### [02-world-model/09-time-and-thinking.md](../guides/02-world-model/09-time-and-thinking.md): The tick, who thinks, and the checker
+- Adds: `tick` (move time forward and finish whatever is done), `dueThinkers` and `scheduleNextThink` (who should think now, and when next), and `checkInvariants` (catch impossible states).
+- Builds on: [02-clock](../guides/02-world-model/02-clock.md), [06-world-state](../guides/02-world-model/06-world-state.md)
+- Changes: The world can now move forward in time. It never calls a model: it only says who is due.
+- Leads to: Walks finishing on the tick (03), plans running step by step (03), the mind loop asking the due villagers (05), reflections queued at night (07).
+
+### [02-world-model/10-starter-content.md](../guides/02-world-model/10-starter-content.md): The actual village
+- Adds: The phase 0 village as data: 10 places, 11 paths, 15 objects, 3 villagers (Mara, Tom, Elda), use rules, aliases and daily routines.
+- Builds on: [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [05-villagers](../guides/02-world-model/05-villagers.md)
+- Changes: Gives the empty schemas something to hold; adding content needs no new code.
+- Leads to: Name resolution through aliases (05), routine hints in the prompt (05), starting relationships (07).
+
+### [02-world-model/11-shared-helpers.md](../guides/02-world-model/11-shared-helpers.md): Shared helpers
+- Adds: Ids with kind prefixes, `Result`, sorting helpers, the seeded random generator, text hashing, environment settings, the logger.
+- Builds on: (nothing: `src/shared` imports from no other folder)
+- Changes: Nothing; these tools are under everything else.
+- Leads to: Every folder. New id kinds (`mem:`, `fact:`, `conv:`, `rumor:`) are added here as phases need them.
+
+### [02-world-model/12-file-map-and-glossary.md](../guides/02-world-model/12-file-map-and-glossary.md): File map and glossary
+- Adds: Every file of the phase in one table, and the words used across the guides.
+- Builds on: [00-overview](../guides/02-world-model/00-overview.md)
+- Changes: Nothing; a reference page, updated whenever a file moves.
+- Leads to: Quick lookups while reading any later guide.
+
+## 03-actions: Making things happen
+
+The world model could hold a village but nothing could happen in it. This phase adds the only seven ways anything can change. Each one is checked, then carried out or refused in plain words, and leaves events. No model is involved yet. Later, a model's plan becomes these same actions, under the same rules.
+
+### [03-actions/00-overview.md](../guides/03-actions/00-overview.md): Actions overview
+- Adds: The pattern every action follows: a `check` that changes nothing, an `exec` that carries it out, and events for the result.
+- Builds on: [06-world-state](../guides/02-world-model/06-world-state.md), [07-events](../guides/02-world-model/07-events.md)
+- Changes: The world model's "board" now has legal moves.
+- Leads to: Plans, and later the model's proposals, which are only ever turned into these actions.
+
+### [03-actions/01-actions-and-rejections.md](../guides/03-actions/01-actions-and-rejections.md): The seven actions and refusals
+- Adds: `ActionSchema`, the closed set of seven (walk, pick up, drop, give, say, use, wait), and refusal reasons each with a message ("The rope isn't here.").
+- Builds on: [07-events](../guides/02-world-model/07-events.md)
+- Changes: The world can now say no, and say why.
+- Leads to: Pre-checking a model's plan (05), refusals remembered as memories (06, 07), the referee only asked when the rules can't answer (06).
+
+### [03-actions/02-walking.md](../guides/03-actions/02-walking.md): Walking
+- Adds: `move_to`: set off, be busy for the walking minutes, arrive. The location changes only on arrival.
+- Builds on: [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: The tick now finishes walks and adds `arrived` events; actors can be busy.
+- Leads to: Villagers meeting at places, which starts conversations (09); the player walking away ending one (10).
+
+### [03-actions/03-handling-things.md](../guides/03-actions/03-handling-things.md): Picking up, dropping, giving
+- Adds: Moving objects between the ground, hands and containers, each a one-minute action that changes one placement entry.
+- Builds on: [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [05-villagers](../guides/02-world-model/05-villagers.md)
+- Changes: Inventories update by themselves, because they are worked out from placements.
+- Leads to: Gifts raising affection (07), seeing someone pick something up teaching a fact (08), a villager handing the player something (10).
+
+### [03-actions/04-speaking-and-waiting.md](../guides/03-actions/04-speaking-and-waiting.md): Speaking and waiting
+- Adds: `say` (up to 280 characters, heard by everyone present, optionally to one person) and `wait` with an activity name ("fishing", "sleeping").
+- Builds on: [07-events](../guides/02-world-model/07-events.md), [08-perception](../guides/02-world-model/08-perception.md)
+- Changes: Perception's "what you heard" now has content.
+- Leads to: Sleep (a wait named sleeping restores energy), claim checks on every line (08), conversations starting when someone speaks *to* someone (09).
+
+### [03-actions/05-using-things.md](../guides/03-actions/05-using-things.md): Using things
+- Adds: `use`, driven by rules written as data: when an object like this is used on a target like that, these properties change.
+- Builds on: [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [10-starter-content](../guides/02-world-model/10-starter-content.md)
+- Changes: Objects' properties can now change through play; new outcomes are new rules, not new code.
+- Leads to: Eating (hunger), and the referee being asked when no rule matches a use (06).
+
+### [03-actions/06-executor-and-plans.md](../guides/03-actions/06-executor-and-plans.md): One front door, plans, interruption
+- Adds: `performAction` (the one entry point for any action, recording refusals as `action_rejected`), plans of up to five steps run one after another, and interruption (speech to someone breaks into their wait).
+- Builds on: [01-actions-and-rejections](../guides/03-actions/01-actions-and-rejections.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: The tick now starts the next step of each plan. Later phases hook into `performAction` too: it settles conversations (09).
+- Leads to: A decision setting a plan (05), the player's commands going through the same door (10).
+
+### [03-actions/07-needs-and-event-text.md](../guides/03-actions/07-needs-and-event-text.md): Needs, and events as sentences
+- Adds: Energy and hunger changing with time (sleep restores energy), and `describeEvent`, which tells any event as a sentence.
+- Builds on: [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: The tick now changes needs; every event can be read by people and, later, by models.
+- Leads to: Feelings in the persona block ("a little tired"), sleeping at night (05), memory text (07), transcripts.
+
+## 04-brain: Talking to a language model
+
+A separate layer that asks a model a question and always gets back checked data or a clear error. It never decides what a villager does. It only delivers answers safely, so everything after it can rely on one simple call.
+
+### [04-brain/00-overview.md](../guides/04-brain/00-overview.md): Brain overview
+- Adds: The picture: a queue, a call log and an adapter behind one `think` call; model output is only ever data, never a change to the world.
+- Builds on: [01-core-ideas](../guides/02-world-model/01-core-ideas.md)
+- Changes: Nothing in the simulation; this is a new layer beside it.
+- Leads to: Every model call from phase 05 on.
+
+### [04-brain/01-the-brain-contract.md](../guides/04-brain/01-the-brain-contract.md): The brain contract
+- Adds: `Brain.think(request)`: purpose, system text, messages, a schema and a priority in; a `Result` with checked data or a typed error out.
+- Builds on: [11-shared-helpers](../guides/02-world-model/11-shared-helpers.md)
+- Changes: Fixes one shape for "ask a model", so the game never depends on which model answers.
+- Leads to: Mock, replay and Ollama brains all looking the same to the code that uses them.
+
+### [04-brain/02-asking-a-model.md](../guides/04-brain/02-asking-a-model.md): One call, start to finish
+- Adds: The schema turned into JSON Schema, the Ollama client, finding and checking the JSON in a reply, one retry showing the model its mistake, timeouts and cancelling.
+- Builds on: [01-the-brain-contract](../guides/04-brain/01-the-brain-contract.md)
+- Changes: Small models' format mistakes become a retry or an error value, never a crash.
+- Leads to: Decision, referee, reflection, claim and conversation calls all using this path.
+
+### [04-brain/03-mock-and-replay.md](../guides/04-brain/03-mock-and-replay.md): Brains that aren't a model
+- Adds: The mock brain (scripted replies for tests), the replay brain (answers from a recorded log) and a pretend Ollama server.
+- Builds on: [01-the-brain-contract](../guides/04-brain/01-the-brain-contract.md)
+- Changes: Tests never need a real model.
+- Leads to: Every later test, and replaying a whole run exactly.
+
+### [04-brain/04-queue-and-logs.md](../guides/04-brain/04-queue-and-logs.md): The queue and the call log
+- Adds: A priority queue (player, then near, then far, then background) and a log of every exchange.
+- Builds on: [01-the-brain-contract](../guides/04-brain/01-the-brain-contract.md)
+- Changes: Many callers can share one model without the player waiting behind villagers.
+- Leads to: Background work (reflection, claim checks) at the lowest priority, and the player's replies at the highest (10).
+
+### [04-brain/05-starting-up.md](../guides/04-brain/05-starting-up.md): Factory, health, warm-up, token budget
+- Adds: `createBrain` from settings, a health check, warming up the model, and a token estimate.
+- Builds on: [02-asking-a-model](../guides/04-brain/02-asking-a-model.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
+- Changes: One place builds the whole stack.
+- Leads to: Prompt budgets that drop the least important blocks when a prompt is too long (05, 07, 09).
+
+### [04-brain/06-embeddings.md](../guides/04-brain/06-embeddings.md): Embeddings
+- Adds: Turning text into vectors that stand for meaning, comparing them, a mock embedder for tests, the Ollama embedder and a cache.
+- Builds on: [01-the-brain-contract](../guides/04-brain/01-the-brain-contract.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
+- Changes: Nothing yet; the tools wait for memory.
+- Leads to: Choosing the memories most relevant to a moment (07).
+
+### [04-brain/07-trying-it-out.md](../guides/04-brain/07-trying-it-out.md): Trying it with Ollama
+- Adds: Ollama that runs only while you use it, and `npm run brain:ping` / `embed:ping` to check a real model answers.
+- Builds on: [05-starting-up](../guides/04-brain/05-starting-up.md), [06-embeddings](../guides/04-brain/06-embeddings.md)
+- Changes: The first real model answers on this machine.
+- Leads to: The referee eval (06) and the real-model runs of later phases.
+
+## 05-npc-decisions: A villager decides
+
+The world could act and the brain could ask. This phase joins them: a due villager gets a prompt built from what they can see and want, the model proposes a plan in words, and code turns the words into actions, keeping only what can really happen.
+
+### [05-npc-decisions/00-overview.md](../guides/05-npc-decisions/00-overview.md): NPC decisions overview
+- Adds: The flow for one villager, from "due to think" to a plan set in the world.
+- Builds on: [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [01-the-brain-contract](../guides/04-brain/01-the-brain-contract.md)
+- Changes: The scheduler's "who is due" now gets an answer from a model.
+- Leads to: The referee (06), memory in the prompt (07), knowledge in the prompt (08).
+
+### [05-npc-decisions/01-the-decision.md](../guides/05-npc-decisions/01-the-decision.md): The decision format
+- Adds: `DecisionSchema`: a thought, an intent, something to say, and up to five plan steps that name things in words, never ids.
+- Builds on: [01-actions-and-rejections](../guides/03-actions/01-actions-and-rejections.md), [02-asking-a-model](../guides/04-brain/02-asking-a-model.md)
+- Changes: The seven actions get a twin made of names, for the model to write.
+- Leads to: Turning names into actions (03), and the same step shapes in the referee's answer (06).
+
+### [05-npc-decisions/02-building-the-prompt.md](../guides/05-npc-decisions/02-building-the-prompt.md): Building the prompt
+- Adds: The prompt as blocks (who you are, how the world works, what is around you, your goals and habit), a token budget, and `quotePlayerText` for anything the player typed.
+- Builds on: [08-perception](../guides/02-world-model/08-perception.md), [07-needs-and-event-text](../guides/03-actions/07-needs-and-event-text.md), [10-starter-content](../guides/02-world-model/10-starter-content.md), [05-starting-up](../guides/04-brain/05-starting-up.md)
+- Changes: Perception and needs now become words a model reads.
+- Leads to: Later blocks slotting in: memories (07), feelings (07), what you know (08), and the turn and reply prompts (09, 10).
+
+### [05-npc-decisions/03-names-to-actions.md](../guides/05-npc-decisions/03-names-to-actions.md): From names to actions
+- Adds: Resolving names (exact, forgiving, aliases), mapping a plan to real actions, and pre-checking it on a throwaway copy of the world.
+- Builds on: [10-starter-content](../guides/02-world-model/10-starter-content.md), [01-actions-and-rejections](../guides/03-actions/01-actions-and-rejections.md)
+- Changes: The actions' `check` functions now also guard a model's plan before anything happens.
+- Leads to: The referee being asked only about steps this cannot settle (06).
+
+### [05-npc-decisions/04-deciding-and-applying.md](../guides/05-npc-decisions/04-deciding-and-applying.md): Deciding and applying
+- Adds: `decide` (ask, changes nothing), `applyDecision` (keep the possible part of the plan, remember the thought and intent), a fallback when the model fails, sleep at night, and a repeat guard.
+- Builds on: [03-names-to-actions](../guides/05-npc-decisions/03-names-to-actions.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md)
+- Changes: A villager's plan can now come from a model, and a failed call never stops the world.
+- Leads to: The referee's verdict being applied in the same step (06).
+
+### [05-npc-decisions/05-the-mind-loop.md](../guides/05-npc-decisions/05-the-mind-loop.md): The mind loop and transcripts
+- Adds: `runMindStep`: everyone due is asked together, answers are applied in a fixed order (so runs repeat exactly), the thinking state, and readable decision transcripts.
+- Builds on: [04-deciding-and-applying](../guides/05-npc-decisions/04-deciding-and-applying.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
+- Changes: The village now runs with minds in it.
+- Leads to: Memories recorded every round (07), and villagers in a conversation skipped (09).
+
+## 06-referee: Judging odd ideas
+
+Most plans are settled by the rules. This phase handles the rest: a step the code can't understand, or a `use` with no rule. A rare, capped second model call judges it, and code still checks the answer before anything changes.
+
+### [06-referee/00-overview.md](../guides/06-referee/00-overview.md): Referee overview
+- Adds: The flow: when the rules can't settle a step, ask; check the verdict; apply only what is allowed.
+- Builds on: [03-names-to-actions](../guides/05-npc-decisions/03-names-to-actions.md), [05-using-things](../guides/03-actions/05-using-things.md)
+- Changes: Plans the rules couldn't judge no longer just stop.
+- Leads to: The eval measuring a small model's judgement (04).
+
+### [06-referee/01-when-to-ask.md](../guides/06-referee/01-when-to-ask.md): When to ask, and how often
+- Adds: `refereeTrigger` (ask only for a step not understood or a use with no rule) and a daily limit of six calls per villager.
+- Builds on: [03-names-to-actions](../guides/05-npc-decisions/03-names-to-actions.md)
+- Changes: The world starts counting model calls per villager per day.
+- Leads to: The referee call itself (02).
+
+### [06-referee/02-asking-the-referee.md](../guides/06-referee/02-asking-the-referee.md): Asking the referee
+- Adds: The verdict format (possible, reason, steps, property changes limited to the closed list, narration), the `referee@1` prompt, and the call.
+- Builds on: [01-when-to-ask](../guides/06-referee/01-when-to-ask.md), [02-asking-a-model](../guides/04-brain/02-asking-a-model.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md)
+- Changes: The closed property list now also limits what a model can propose.
+- Leads to: Applying the verdict (03).
+
+### [06-referee/03-applying-the-verdict.md](../guides/06-referee/03-applying-the-verdict.md): Applying the verdict
+- Adds: Mapping and pre-checking the verdict's steps, a `narrated` event, property changes only on things within reach, and refusals remembered.
+- Builds on: [02-asking-the-referee](../guides/06-referee/02-asking-the-referee.md), [04-deciding-and-applying](../guides/05-npc-decisions/04-deciding-and-applying.md)
+- Changes: New events (`narrated`, `property_changed` from the referee); `applyDecision` takes the verdict.
+- Leads to: Refused actions becoming memories (07).
+
+### [06-referee/04-trying-it-out.md](../guides/06-referee/04-trying-it-out.md): The referee eval
+- Adds: `npm run eval:referee`, 22 odd cases scored against a real model, and the first result (16 of 22 agreed).
+- Builds on: [02-asking-the-referee](../guides/06-referee/02-asking-the-referee.md), [07-trying-it-out](../guides/04-brain/07-trying-it-out.md)
+- Changes: The first measured result from a real model.
+- Leads to: The run reports of the harness phase.
+
+## 07-memory: Remembering, reflecting, and feelings
+
+Until now a villager decided from what was in front of them. Now they remember what they saw, recall what matters before each decision, think over the day each night, and have feelings about each other and the player.
+
+### [07-memory/00-overview.md](../guides/07-memory/00-overview.md): Memory overview
+- Adds: The flow: events become memories, the best eight are recalled before a decision, and each night three background calls reflect.
+- Builds on: [07-events](../guides/02-world-model/07-events.md), [05-the-mind-loop](../guides/05-npc-decisions/05-the-mind-loop.md), [06-embeddings](../guides/04-brain/06-embeddings.md)
+- Changes: The world gains memories, reflection jobs and relationships.
+- Leads to: Knowledge learned beside memories (08), conversation memories (09).
+
+### [07-memory/01-memories-and-observations.md](../guides/07-memory/01-memories-and-observations.md): Memories and observations
+- Adds: A memory record, events turned into memories in each witness's own words, repeats merged ("4 times"), a cheap importance score, and a cap of 400.
+- Builds on: [07-events](../guides/02-world-model/07-events.md), [07-needs-and-event-text](../guides/03-actions/07-needs-and-event-text.md), [08-perception](../guides/02-world-model/08-perception.md)
+- Changes: `WorldState` gains `memories`; the mind loop records observations every round.
+- Leads to: Recall (02), and later facts learned by witnesses at the same moment (08).
+
+### [07-memory/02-recall.md](../guides/07-memory/02-recall.md): Recall
+- Adds: Scoring each memory by recency, importance and relevance, memory vectors kept outside the world, picking eight, and the "What you remember" block; the model can score importance too.
+- Builds on: [01-memories-and-observations](../guides/07-memory/01-memories-and-observations.md), [06-embeddings](../guides/04-brain/06-embeddings.md), [02-building-the-prompt](../guides/05-npc-decisions/02-building-the-prompt.md)
+- Changes: The decision prompt gains memories.
+- Leads to: Reflection choosing memories per question (03), the turn prompt's memories about the others (09).
+
+### [07-memory/03-reflection.md](../guides/07-memory/03-reflection.md): Reflection
+- Adds: A nightly trigger, three background calls (questions, insights, tomorrow's plan), insights kept as memories, goals for the next day, pinned goals, and `runBackgroundWork`.
+- Builds on: [02-recall](../guides/07-memory/02-recall.md), [07-needs-and-event-text](../guides/03-actions/07-needs-and-event-text.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
+- Changes: The tick now queues reflections; the goals block is now fed by reflection.
+- Leads to: Claim checks joining the background work (08).
+
+### [07-memory/04-relationships.md](../guides/07-memory/04-relationships.md): Relationships and the opinion of the player
+- Adds: Trust and affection (−10 to 10) with a short note, fixed rules (a gift +2 affection, a lie found out −3 trust), nudges from reflection, the feelings block, and a one-line opinion of the player.
+- Builds on: [03-reflection](../guides/07-memory/03-reflection.md), [03-handling-things](../guides/03-actions/03-handling-things.md)
+- Changes: Giving now raises affection; the decision prompt gains feelings.
+- Leads to: Lies costing trust when found out (08), whether a listener believes a claim (08).
+
+## 08-knowledge: Facts, rumours and lies
+
+A mystery needs a truth a model can't change. This phase keeps facts in code, records who knows what, and checks each line a villager says against what they really know, so anything invented becomes a rumour, never a clue.
+
+### [08-knowledge/00-overview.md](../guides/08-knowledge/00-overview.md): Knowledge overview
+- Adds: The flow from facts and witnesses, through checking claims, to rumours, lies and trust.
+- Builds on: [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [01-memories-and-observations](../guides/07-memory/01-memories-and-observations.md), [04-relationships](../guides/07-memory/04-relationships.md)
+- Changes: The world gains facts, knowledge, secrets, rumours, lies and claim counts.
+- Leads to: Conversations whose lines are checked the same way (09), the player's journal (10), the mystery seed (11).
+
+### [08-knowledge/01-facts-and-knowledge.md](../guides/08-knowledge/01-facts-and-knowledge.md): Facts and what a villager knows
+- Adds: Facts (true or false sentences), the registry, the knowledge map (`learn`, `knows`), secrets, learning by seeing an event, and the "What you know" block with the grounding rule.
+- Builds on: [07-events](../guides/02-world-model/07-events.md), [01-memories-and-observations](../guides/07-memory/01-memories-and-observations.md), [02-building-the-prompt](../guides/05-npc-decisions/02-building-the-prompt.md)
+- Changes: `recordObservations` now also teaches facts to witnesses; the decision prompt gains what they know (`decision@5`).
+- Leads to: Checking claims against the knowledge map (02).
+
+### [08-knowledge/02-checking-claims.md](../guides/08-knowledge/02-checking-claims.md): Checking claims
+- Adds: A keyword prefilter, up to 15 candidate facts, the `claims@1` background call, judging each claim (valid, invented, lie, mistaken, unverified), rumours, facts passing to listeners, lies logged and found out, and claim marks in the transcript.
+- Builds on: [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [03-reflection](../guides/07-memory/03-reflection.md), [04-relationships](../guides/07-memory/04-relationships.md)
+- Changes: Background work now starts with claim checks; the "lie found out" trust rule is now reported.
+- Leads to: Every conversation line checked (09), the player learning facts and hearing rumours (10).
+
+## 09-npc-conversations: Villagers talk to each other
+
+Until now a villager said one line and moved on. This phase adds a real back-and-forth: a conversation starts when someone speaks to a free villager, turns are small model calls, every line is checked like any speech, and each person keeps one memory of the whole thing.
+
+### [09-npc-conversations/00-overview.md](../guides/09-npc-conversations/00-overview.md): Conversations overview
+- Adds: The flow from a line spoken *to* someone, through turns, to the end and one memory each.
+- Builds on: [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md), [01-memories-and-observations](../guides/07-memory/01-memories-and-observations.md)
+- Changes: The world gains conversations; villagers in one don't think or run plans.
+- Leads to: The player talking to villagers through the same machinery (10).
+
+### [09-npc-conversations/01-starting-and-ending.md](../guides/09-npc-conversations/01-starting-and-ending.md): Starting and ending
+- Adds: A conversation as plain data, who could talk (encounters, a 3-hour cooldown per pair), how one starts or is joined, and every way one ends.
+- Builds on: [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [02-walking](../guides/03-actions/02-walking.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: `performAction` and `tick` now settle conversations; `dueThinkers` skips anyone talking; villagers gain `inConversation`.
+- Leads to: Turns (02), and the player's conversations (10).
+
+### [09-npc-conversations/02-turns-and-memories.md](../guides/09-npc-conversations/02-turns-and-memories.md): Turns, gossip, memories, overhearing
+- Adds: The `turn@1` prompt, `runConversationStep`, something on each villager's mind to talk about, one memory per conversation, and one "Overheard …" memory for bystanders.
+- Builds on: [01-starting-and-ending](../guides/09-npc-conversations/01-starting-and-ending.md), [02-recall](../guides/07-memory/02-recall.md), [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md)
+- Changes: Memory no longer keeps every line for people in a conversation, only one summary; new lines are checked for claims straight away.
+- Leads to: The reply prompt for the player (10).
+
+## 10-player-in-sim: The player as an actor
+
+The player gets no special powers. They act through the same seven actions, talk through the same conversations, and learn through the same knowledge map. Their words only ever reach a model as quoted speech, and only real facts can become clues in their journal.
+
+### [10-player-in-sim/00-overview.md](../guides/10-player-in-sim/00-overview.md): Player overview
+- Adds: The flow from a player command, through talking and the villager's reply, to what the player learns.
+- Builds on: [05-villagers](../guides/02-world-model/05-villagers.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [00-overview](../guides/09-npc-conversations/00-overview.md)
+- Changes: The player, who existed since the world model, can now act, talk and learn.
+- Leads to: The mystery (11) and, much later, the screen.
+
+### [10-player-in-sim/01-commands-and-conversations.md](../guides/10-player-in-sim/01-commands-and-conversations.md): Commands and talking
+- Adds: Player commands (the seven actions plus talk and accuse), starting a conversation, the player's line, the `reply@1` prompt at the highest priority, and offers (a villager handing something over).
+- Builds on: [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [01-starting-and-ending](../guides/09-npc-conversations/01-starting-and-ending.md), [02-building-the-prompt](../guides/05-npc-decisions/02-building-the-prompt.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
+- Changes: The player's actions go through `performAction` like anyone's; `quotePlayerText` is now used for real.
+- Leads to: What villagers remember and the player learns (02).
+
+### [10-player-in-sim/02-what-the-player-learns.md](../guides/10-player-in-sim/02-what-the-player-learns.md): What the player learns
+- Adds: Conversations with the player remembered as important (at least 6) with up to two quoted lines, the player as a listener who learns facts and hears rumours, and the journal.
+- Builds on: [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md), [02-turns-and-memories](../guides/09-npc-conversations/02-turns-and-memories.md)
+- Changes: `listenersAt` now includes the player; the model can't score a player conversation below 6.
+- Leads to: Clues for the mystery (11) and the journal panel (24).
+
+## dev-tools: Tools for seeing it
+
+Temporary developer tools, not the game. They help you watch the simulation, and read the guides, while there is no screen.
+
+### [dev-tools/viewer.md](../guides/dev-tools/viewer.md): The dev viewer
+- Adds: A browser page that draws the world and has buttons for time, actions and thinking (`npm run viewer`).
+- Builds on: [06-world-state](../guides/02-world-model/06-world-state.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md)
+- Changes: Nothing in the game; it imports the sim directly and will be thrown away.
+- Leads to: The real game screen, much later.
+
+### [dev-tools/demo.md](../guides/dev-tools/demo.md): The demo script
+- Adds: A terminal walkthrough of one scripted scenario in fifteen sections (`npm run demo`).
+- Builds on: [06-world-state](../guides/02-world-model/06-world-state.md), [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md)
+- Changes: Nothing in the game.
+- Leads to: The sim harness (12), which replaces it.
+
+### [dev-tools/guide-map.md](../guides/dev-tools/guide-map.md): The guide map
+- Adds: A browser page (`npm run guides`) that shows this story beside every guide, with links to jump between them, and for each guide a basic visual village that runs the real code as it stood after that step.
+- Builds on: [viewer](../guides/dev-tools/viewer.md)
+- Changes: Nothing in the game.
+- Leads to: Easier reading as more phases are added.

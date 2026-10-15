@@ -1,0 +1,517 @@
+// What the visual page shows for each guide: which parts of the village UI it switches on (`unlocks`), what that
+// step improved (`helped`), what was still missing or limited after it (`notYet`), and what to click (`tryThis`).
+// Parts unlock in story order, so stepping through the guides builds the UI up the way the code was built up.
+
+/** One part of the visual village. Each is switched on by the guide that introduced it. */
+export const FEATURES = [
+  "clock",
+  "map",
+  "route",
+  "objects",
+  "villagers",
+  "world",
+  "events",
+  "perception",
+  "tick",
+  "content",
+  "ids",
+  "actions",
+  "walk",
+  "handle",
+  "speak",
+  "use",
+  "plans",
+  "needs",
+  "brainlog",
+  "retry",
+  "queue",
+  "budget",
+  "embed",
+  "think",
+  "prompt",
+  "mapping",
+  "fallback",
+  "mindloop",
+  "referee",
+  "memories",
+  "recall",
+  "reflect",
+  "relations",
+  "facts",
+  "claims",
+  "talk",
+  "turns",
+  "player",
+  "journal",
+] as const;
+
+export type Feature = (typeof FEATURES)[number];
+
+export interface Scene {
+  readonly unlocks: readonly Feature[];
+  readonly helped: readonly string[];
+  readonly notYet: readonly string[];
+  readonly tryThis: readonly string[];
+}
+
+const overview = (helped: string, notYet: string): Scene => ({
+  unlocks: [],
+  helped: [helped],
+  notYet: [notYet],
+  tryThis: [
+    "The parts this phase adds are outlined in blue below. Step through its guides to switch them on one by one.",
+  ],
+});
+
+/** Keyed by guide path relative to guides/. A test checks every guide in the story has one. */
+export const SCENES: Readonly<Record<string, Scene>> = {
+  // --- 02 world model ---------------------------------------------------------------------------------------------
+  "02-world-model/00-overview.md": overview(
+    "A village that can be held, saved and replayed as one plain value.",
+    "Nothing moves: there are no actions, no minds and no screen.",
+  ),
+  "02-world-model/01-core-ideas.md": {
+    unlocks: [],
+    helped: [
+      "Every later file follows the same few rules, so the code reads the same everywhere.",
+      "Same seed and same inputs always give the same village, which is what makes the tests and replays possible.",
+    ],
+    notYet: ["Ideas only: there is nothing to see yet."],
+    tryThis: ["Press Reset twice: the village always starts exactly the same (seed 42)."],
+  },
+  "02-world-model/02-clock.md": {
+    unlocks: ["clock"],
+    helped: [
+      "Everything gets a game time, never the computer's clock, so runs repeat exactly.",
+      "Parts of the day (dawn, morning, … night) give later code something to plan around.",
+    ],
+    notYet: ["Time can't move on its own yet: that is the tick, a few guides on."],
+    tryThis: ["Look at the clock at the top: Day 1, 06:00, dawn."],
+  },
+  "02-world-model/03-locations-and-pathing.md": {
+    unlocks: ["map", "route"],
+    helped: [
+      "The village has places joined by paths with walking minutes.",
+      "findRoute gives the quickest way between any two places.",
+    ],
+    notYet: [
+      "No coordinates: this map is a sketch drawn by the page; the sim only knows minutes.",
+      "Nobody can walk yet.",
+    ],
+    tryThis: [
+      "Click a place on the map, then another: the quickest route lights up with its minutes.",
+    ],
+  },
+  "02-world-model/04-objects-and-placement.md": {
+    unlocks: ["objects"],
+    helped: [
+      "Things exist, described by a closed list of properties, so a model can never invent one later.",
+      "Where each thing is has exactly one answer: on the ground, held, inside a container, or gone.",
+    ],
+    notYet: ["Nobody can pick anything up yet."],
+    tryThis: ["Click The Chapel: the relic is inside the reliquary, which is locked."],
+  },
+  "02-world-model/05-villagers.md": {
+    unlocks: ["villagers"],
+    helped: [
+      "Villagers (and the player) exist, with a fixed personality kept apart from their changing condition.",
+      "What someone carries is worked out from where things are, so it can't disagree.",
+    ],
+    notYet: ["They can't do anything, and the player can't act until phase 10."],
+    tryThis: ["Click Mara's dot (M) to see her state on the right."],
+  },
+  "02-world-model/06-world-state.md": {
+    unlocks: ["world"],
+    helped: [
+      "The whole village is one value: hand it to a function, get a new one back, save it, compare it.",
+    ],
+    notYet: [
+      "Later phases keep adding fields to it (memories, facts, conversations, the journal).",
+    ],
+    tryThis: ["Look at the World state panel: every field and how much is in it."],
+  },
+  "02-world-model/07-events.md": {
+    unlocks: ["events"],
+    helped: ["Every change leaves an event, so what happened can be told, remembered and checked."],
+    notYet: ["Nothing makes events yet, apart from the setup."],
+    tryThis: ["Keep the Event log in view: it fills up as soon as actions exist."],
+  },
+  "02-world-model/08-perception.md": {
+    unlocks: ["perception"],
+    helped: [
+      "Each villager sees only their own place: who is there, what is there, what they carry and what they heard.",
+    ],
+    notYet: ["No mind reads it yet: that is phase 05, where it becomes part of the prompt."],
+    tryThis: ["Select a villager and read What they perceive."],
+  },
+  "02-world-model/09-time-and-thinking.md": {
+    unlocks: ["tick"],
+    helped: [
+      "Time can move forward, and the world says who is due to think.",
+      "A checker catches impossible states (two places at once, a missing object).",
+    ],
+    notYet: ["Being due does nothing yet: no mind answers until phase 05."],
+    tryThis: ["Press +30 min and watch the clock and the Due list."],
+  },
+  "02-world-model/10-starter-content.md": {
+    unlocks: ["content"],
+    helped: [
+      "A real village to work with, written as data: adding a place or object needs no code.",
+    ],
+    notYet: ["Routines are only hints; nobody follows them until a mind reads them."],
+    tryThis: ["Select Tom: his habit for this part of the day shows under his state."],
+  },
+  "02-world-model/11-shared-helpers.md": {
+    unlocks: ["ids"],
+    helped: [
+      "Typed ids mean a villager id can never be used as an object id by mistake.",
+      "Results instead of exceptions make every refusal a value the code must handle.",
+    ],
+    notYet: ["Small tools, nothing new to see in the village."],
+    tryThis: ["Select a villager: their ids now show beside the names."],
+  },
+  "02-world-model/12-file-map-and-glossary.md": {
+    unlocks: [],
+    helped: ["One table of every file and every term, for looking things up."],
+    notYet: ["A reference page; nothing new to see."],
+    tryThis: ["Use it alongside the Guide text tab whenever a name is unfamiliar."],
+  },
+  // --- 03 actions -------------------------------------------------------------------------------------------------
+  "03-actions/00-overview.md": overview(
+    "The village gets legal moves: seven actions, each checked and refused in plain words.",
+    "Actions only happen when someone (a button here) asks; no mind chooses them yet.",
+  ),
+  "03-actions/01-actions-and-rejections.md": {
+    unlocks: ["actions"],
+    helped: [
+      "A closed list of seven actions: anything else (fly, teleport) is impossible.",
+      "When the world says no, it says why, in words a villager can remember.",
+    ],
+    notYet: ["Each action type switches on in its own guide next."],
+    tryThis: ["The Do something panel appears; its actions switch on over the next guides."],
+  },
+  "03-actions/02-walking.md": {
+    unlocks: ["walk"],
+    helped: [
+      "Walking takes real game minutes along the route; you arrive only when the walk is done.",
+    ],
+    notYet: ['Nobody is "half way": the dot stays at the start until arrival.'],
+    tryThis: [
+      "Select Mara, walk to The Chapel, then press +30 min: she set off at 06:00 and arrived at 06:05.",
+    ],
+  },
+  "03-actions/03-handling-things.md": {
+    unlocks: ["handle"],
+    helped: [
+      "Things move between the ground, hands and containers; inventories update by themselves.",
+    ],
+    notYet: ["Locked containers stay locked until using things (next guides)."],
+    tryThis: [
+      "Walk Mara to The Chapel, then Pick up the candle. Try the relic: it's inside a locked chest.",
+    ],
+  },
+  "03-actions/04-speaking-and-waiting.md": {
+    unlocks: ["speak"],
+    helped: [
+      "Speech is heard by everyone at the place, and only there.",
+      'Waiting with a name ("fishing", "sleeping") says what someone is doing.',
+    ],
+    notYet: ["Nobody checks what is said yet (phase 08), and nobody answers (phase 09)."],
+    tryThis: ["Say something as Mara, then read another villager's perception at the same place."],
+  },
+  "03-actions/05-using-things.md": {
+    unlocks: ["use"],
+    helped: ["Using things follows rules written as data: lighting, unlocking, eating."],
+    notYet: [
+      'A use with no matching rule just does nothing ("Nothing happens") until the referee (phase 06).',
+    ],
+    tryThis: ["At the chapel with the candle in hand, Use the candle."],
+  },
+  "03-actions/06-executor-and-plans.md": {
+    unlocks: ["plans"],
+    helped: [
+      "One front door for every action, which also records refusals as events.",
+      "Plans of up to five steps run one after another as time passes.",
+    ],
+    notYet: ["Plans come from buttons here; minds make them in phase 05."],
+    tryThis: [
+      "Try an action that will be refused and see the action_rejected line in the Event log.",
+    ],
+  },
+  "03-actions/07-needs-and-event-text.md": {
+    unlocks: ["needs"],
+    helped: [
+      "Energy falls and hunger rises with time; sleep restores energy.",
+      "Every event can be read as a sentence.",
+    ],
+    notYet: ["Nothing bad happens at 0 or 100 yet."],
+    tryThis: ["Press +60 min a few times and watch the energy and hunger bars."],
+  },
+  // --- 04 brain ---------------------------------------------------------------------------------------------------
+  "04-brain/00-overview.md": overview(
+    "A safe way to ask a language model anything: checked data or a clear error, never a crash.",
+    "The brain decides nothing about villagers; it only delivers answers.",
+  ),
+  "04-brain/01-the-brain-contract.md": {
+    unlocks: ["brainlog"],
+    helped: [
+      "One shape for every model question, so the game never depends on which model answers.",
+    ],
+    notYet: ["Here every answer is scripted (the mock brain), never a real model."],
+    tryThis: ["The Brain calls panel will list every question asked from now on."],
+  },
+  "04-brain/02-asking-a-model.md": {
+    unlocks: ["retry"],
+    helped: [
+      "A bad reply is shown back to the model once, with what was wrong; a second bad reply is an error value.",
+    ],
+    notYet: ["Small real models still get things wrong; checking only stops bad data getting in."],
+    tryThis: [
+      "Press Ask with a bad first reply and open the call: two replies, the second accepted.",
+    ],
+  },
+  "04-brain/03-mock-and-replay.md": {
+    unlocks: [],
+    helped: [
+      "Tests and this page run without any model: scripted replies go through the same checking.",
+    ],
+    notYet: ["Scripted answers show the rules, not how a real model behaves."],
+    tryThis: ["Every call in the Brain calls panel is the mock brain."],
+  },
+  "04-brain/04-queue-and-logs.md": {
+    unlocks: ["queue"],
+    helped: [
+      "One model, many callers: the player's questions go first, background work last.",
+      "Every exchange is logged, so a run can be inspected or replayed.",
+    ],
+    notYet: ["Nothing is slow here, so the queue only matters with a real model."],
+    tryThis: ["Press Run the queue demo: the player's call jumps ahead of the waiting villagers."],
+  },
+  "04-brain/05-starting-up.md": {
+    unlocks: ["budget"],
+    helped: [
+      "One factory builds the brain from settings; prompts get a token estimate so they fit.",
+    ],
+    notYet: ["The estimate is rough (characters ÷ 4)."],
+    tryThis: ["Once villagers think (phase 05), each call shows its prompt size."],
+  },
+  "04-brain/06-embeddings.md": {
+    unlocks: ["embed"],
+    helped: ['Text becomes vectors, so "how alike are these?" is a number.'],
+    notYet: ["Here the mock embedder only matches shared words; a real one matches meaning."],
+    tryThis: ["Type two sentences in Similarity and compare."],
+  },
+  "04-brain/07-trying-it-out.md": {
+    unlocks: [],
+    helped: ["A real model (Ollama) answered on this machine for the first time."],
+    notYet: ["This page never uses a real model."],
+    tryThis: ["Run npm run brain:ping in a terminal to ask the real one."],
+  },
+  // --- 05 decisions -----------------------------------------------------------------------------------------------
+  "05-npc-decisions/00-overview.md": overview(
+    "Villagers decide for themselves: a model proposes, code keeps only what can happen.",
+    "They don't remember anything between decisions until phase 07.",
+  ),
+  "05-npc-decisions/01-the-decision.md": {
+    unlocks: ["think"],
+    helped: ["A decision is a thought, an intent, something to say and a short plan, in words."],
+    notYet: ["Decisions here are scripted, taken in turn from a short list."],
+    tryThis: ["Press Everyone due thinks, then open a decision call to see the JSON."],
+  },
+  "05-npc-decisions/02-building-the-prompt.md": {
+    unlocks: ["prompt"],
+    helped: [
+      "The prompt is built from small blocks: who you are, the rules, what's around you, your goals.",
+    ],
+    notYet: ["No memories or knowledge in it yet (phases 07 and 08 add them)."],
+    tryThis: ["Open a decision call and read the prompt the villager was given."],
+  },
+  "05-npc-decisions/03-names-to-actions.md": {
+    unlocks: ["mapping"],
+    helped: [
+      'Words become things ("the pub" is The Tavern), and each step is tried on a copy of the world first.',
+    ],
+    notYet: ["A step the rules can't judge just stops the plan until the referee (phase 06)."],
+    tryThis: [
+      'Think a few times: "pick up rope" is refused when the rope isn\'t there (✗ in the log).',
+    ],
+  },
+  "05-npc-decisions/04-deciding-and-applying.md": {
+    unlocks: ["fallback"],
+    helped: ["When the model fails, the villager does something simple and the world carries on."],
+    notYet: ["The fallback is plain: wait, or sleep at night."],
+    tryThis: ["Press Think with a broken model: two bad replies, then the fallback."],
+  },
+  "05-npc-decisions/05-the-mind-loop.md": {
+    unlocks: ["mindloop"],
+    helped: [
+      "Everyone due is asked together, but answers apply in a fixed order, so runs repeat exactly.",
+    ],
+    notYet: ["Thinking happens when you press the button here; the game loop comes later."],
+    tryThis: ["Press +30 min, then Everyone due thinks, a few times: the village starts to move."],
+  },
+  // --- 06 referee -------------------------------------------------------------------------------------------------
+  "06-referee/00-overview.md": overview(
+    "Odd ideas the rules can't judge get a rare, capped second opinion, still checked by code.",
+    "A small model's judgement is often wrong (16 of 22 in the first eval).",
+  ),
+  "06-referee/01-when-to-ask.md": {
+    unlocks: ["referee"],
+    helped: [
+      "The referee is asked only when the rules have no answer, and at most six times a day each.",
+    ],
+    notYet: ["Its judgement depends on the model; here it is scripted to say yes."],
+    tryThis: [
+      'Press Try an odd idea: "use rope on the river bed" isn\'t something the code knows.',
+    ],
+  },
+  "06-referee/02-asking-the-referee.md": {
+    unlocks: [],
+    helped: [
+      "The verdict can only change properties from the closed list, on things within reach.",
+    ],
+    notYet: ["It can't create or remove anything."],
+    tryThis: ["Open the referee call to read its verdict JSON."],
+  },
+  "06-referee/03-applying-the-verdict.md": {
+    unlocks: [],
+    helped: [
+      "The verdict's steps are checked like a plan before they are added; a narration line tells what happened.",
+    ],
+    notYet: ["A refused idea is remembered, but nothing else changes."],
+    tryThis: ["After the odd idea, look for the narrated line in the Event log."],
+  },
+  "06-referee/04-trying-it-out.md": {
+    unlocks: [],
+    helped: ["A first real measurement: 16 of 22 odd cases judged as expected."],
+    notYet: ["The real model never proposed property changes."],
+    tryThis: ["Run npm run eval:referee in a terminal (needs Ollama)."],
+  },
+  // --- 07 memory --------------------------------------------------------------------------------------------------
+  "07-memory/00-overview.md": overview(
+    "Villagers remember, recall what matters, reflect at night, and have feelings.",
+    "Recall here uses no vectors (relevance counts as 0.5), so recency and importance decide.",
+  ),
+  "07-memory/01-memories-and-observations.md": {
+    unlocks: ["memories"],
+    helped: ["What a villager sees becomes a memory in their own words; dull repeats merge."],
+    notYet: ["Memories only matter once they're recalled into a prompt (next guide)."],
+    tryThis: ["Let time pass and minds think, then read the selected villager's Memories."],
+  },
+  "07-memory/02-recall.md": {
+    unlocks: ["recall"],
+    helped: ["Before deciding, the eight memories that fit best go into the prompt."],
+    notYet: ["Without real embeddings, relevance can't tell meaning apart."],
+    tryThis: ['After a few rounds, open a decision call: find "What you remember" in the prompt.'],
+  },
+  "07-memory/03-reflection.md": {
+    unlocks: ["reflect"],
+    helped: ["Each night, three background calls turn the day into beliefs and tomorrow's goals."],
+    notYet: ["Here the reflections are scripted and the same for everyone."],
+    tryThis: ["Press Night: reflect. Then select a villager: their goals changed."],
+  },
+  "07-memory/04-relationships.md": {
+    unlocks: ["relations"],
+    helped: [
+      "Trust and affection change with gifts, lies and reflection, and appear in the prompt.",
+    ],
+    notYet: ["Feelings don't change behaviour by themselves; a mind has to read them."],
+    tryThis: ["Give someone an object and watch affection go up in Relationships."],
+  },
+  // --- 08 knowledge -----------------------------------------------------------------------------------------------
+  "08-knowledge/00-overview.md": overview(
+    "The truth lives in code; every claim is checked, and inventions become rumours, never clues.",
+    "The real mystery's facts come in phase 11; this page uses four sample facts.",
+  ),
+  "08-knowledge/01-facts-and-knowledge.md": {
+    unlocks: ["facts"],
+    helped: [
+      "Facts are fixed sentences, and the game knows who holds each one.",
+      "Seeing something happen teaches the fact behind it.",
+    ],
+    notYet: ["Nothing checks speech yet (next guide)."],
+    tryThis: ["Look at Knowledge: Mara saw the relic and the lantern; Tom knows his own debt."],
+  },
+  "08-knowledge/02-checking-claims.md": {
+    unlocks: ["claims"],
+    helped: [
+      "Every line naming something a fact is about is checked: real facts spread, guesses become rumours, denials are logged as lies.",
+    ],
+    notYet: ["Here the claim matching is scripted by keyword; a real model does it in the game."],
+    tryThis: [
+      "Press Gather at the well, then Elda guesses, then Mara says what she saw. Watch who knows what.",
+    ],
+  },
+  // --- 09 conversations -------------------------------------------------------------------------------------------
+  "09-npc-conversations/00-overview.md": overview(
+    "Villagers talk to each other in turns and remember the whole conversation once.",
+    "Lines here are scripted, and conversations start only when someone speaks to someone free.",
+  ),
+  "09-npc-conversations/01-starting-and-ending.md": {
+    unlocks: ["talk"],
+    helped: [
+      "Speaking to a free villager starts a conversation; it ends when someone stops, leaves, or it goes quiet.",
+    ],
+    notYet: ["Turns come in the next guide; until then the conversation just waits."],
+    tryThis: ["Press Gather at the well, then Mara talks to Tom."],
+  },
+  "09-npc-conversations/02-turns-and-memories.md": {
+    unlocks: ["turns"],
+    helped: [
+      "Each turn is one small call; every line is checked for claims; each person keeps one memory.",
+    ],
+    notYet: ["No more than 8 lines between villagers."],
+    tryThis: ["Press Next turn until it ends, then read Tom's Memories."],
+  },
+  // --- 10 player --------------------------------------------------------------------------------------------------
+  "10-player-in-sim/00-overview.md": overview(
+    "The player acts and talks like anyone else, with no special powers.",
+    "There is no game screen yet: this page stands in for it.",
+  ),
+  "10-player-in-sim/01-commands-and-conversations.md": {
+    unlocks: ["player"],
+    helped: [
+      "You can walk, take, give and talk; your words reach a model only as quoted speech.",
+      "Villagers answer you first (highest priority), and may hand you things they really hold.",
+    ],
+    notYet: ["No safety filter on what you type yet (a later phase)."],
+    tryThis: [
+      'Gather at the river, select You, Talk to Tom, then type "Could I borrow your rod?".',
+    ],
+  },
+  "10-player-in-sim/02-what-the-player-learns.md": {
+    unlocks: ["journal"],
+    helped: [
+      "You learn facts and hear rumours like anyone; only real facts become clues in your journal.",
+    ],
+    notYet: ["The journal has no screen panel yet (phase 24)."],
+    tryThis: ["Ask Mara what she saw: her answer becomes a clue in your Journal."],
+  },
+  // --- dev tools --------------------------------------------------------------------------------------------------
+  "dev-tools/viewer.md": {
+    unlocks: [],
+    helped: ["The first way to see the world: npm run viewer."],
+    notYet: ["Temporary; the real game screen replaces it."],
+    tryThis: ["Run npm run viewer for the older, bigger debugging page."],
+  },
+  "dev-tools/demo.md": {
+    unlocks: [],
+    helped: ["A terminal walkthrough of one scripted morning: npm run demo."],
+    notYet: ["Replaced by the sim harness in phase 12."],
+    tryThis: ["Run npm run demo in a terminal."],
+  },
+  "dev-tools/guide-map.md": {
+    unlocks: [],
+    helped: ["This page: the story of the guides, and this visual village."],
+    notYet: ["It uses scripted answers only; it is a teaching aid, not the game."],
+    tryThis: ["Pick any earlier guide on the left to see the village as it was then."],
+  },
+};
+
+/** The features switched on after reading up to and including the step at `index` (in story order). O(steps). */
+export function featuresUpTo(paths: readonly string[], index: number): Set<Feature> {
+  const on = new Set<Feature>();
+  for (const path of paths.slice(0, index + 1))
+    for (const f of SCENES[path]?.unlocks ?? []) on.add(f);
+  return on;
+}

@@ -119,7 +119,12 @@ Start with the overview, then read whichever topic you need.
 |---|---|
 | [viewer.md](dev-tools/viewer.md) | The browser page (`npm run viewer`): every panel and button, and how it works inside |
 | [demo.md](dev-tools/demo.md) | The terminal walkthrough (`npm run demo`) |
+| [guide-map.md](dev-tools/guide-map.md) | The guide map (`npm run guides`): every guide beside how it builds on the others |
+
+## How the guides build on each other
+
+[context/guide-story.md](../context/guide-story.md) goes through every guide in reading order and says what it **adds**, what it **builds on**, what it **changes** in earlier parts, and what it **leads to**. Run `npm run guides` to read it in the browser with each guide beside it ([guide-map.md](dev-tools/guide-map.md)).
 
 ## Keeping guides current
 
-The rule is in [code-standards.md](../context/code-standards.md) under "Guides". In short: **a change to the code is not finished until the matching guide is updated.** Each guide starts with a `Covers` line and a `Last updated` date, and links to files by name (never by line number, which goes stale). When a new phase finishes, add a folder `NN-phase-name/` with its own `00-overview.md`, and list it above.
+The rule is in [code-standards.md](../context/code-standards.md) under "Guides". In short: **a change to the code is not finished until the matching guide is updated.** Each guide starts with a `Covers` line and a `Last updated` date, and links to files by name (never by line number, which goes stale). When a new phase finishes, add a folder `NN-phase-name/` with its own `00-overview.md`, and list it above. Every guide file also needs an entry in [context/guide-story.md](../context/guide-story.md); a test fails without one.
