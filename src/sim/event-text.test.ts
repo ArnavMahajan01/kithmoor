@@ -52,6 +52,22 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
     thought: { type: "thought", text: "Someone has been in here." },
     think_started: { type: "think_started" },
     think_finished: { type: "think_finished", ok: true },
+    conversation_started: {
+      type: "conversation_started",
+      conversationId: "conv:1",
+      participants: ["npc:mara", "npc:tom"],
+    },
+    conversation_ended: {
+      type: "conversation_ended",
+      conversationId: "conv:1",
+      participants: ["npc:mara", "npc:tom"],
+      reason: "max_turns",
+      lineCount: 8,
+      lineEventIds: ["evt:1"],
+      playerLines: [],
+      claims: { valid: 0, hallucinated: 0, lie: 0, mistaken: 0, unverified: 0 },
+    },
+    accused: { type: "accused", npcId: "npc:tom", factIds: ["fact:tom-owes-money"] },
     claim_checked: {
       type: "claim_checked",
       saidEventId: "evt:1",
@@ -101,6 +117,9 @@ describe("a neutral narrator", () => {
         "Mara began to think.",
         "Mara finished thinking.",
         "  ≈ rumor: "The well is haunted."",
+        "Mara and Tom started talking.",
+        "Mara and Tom stopped talking after 8 lines (it had gone on long enough).",
+        "Mara accused Tom.",
       ]
     `);
   });
@@ -126,6 +145,9 @@ describe("the one who did it", () => {
         "You began to think.",
         "You finished thinking.",
         "  ≈ rumor: "The well is haunted."",
+        "You and Tom started talking.",
+        "You and Tom stopped talking after 8 lines (it had gone on long enough).",
+        "You accused Tom.",
       ]
     `);
   });

@@ -1,6 +1,7 @@
 import { assertNever } from "@shared/assert-never";
 import { objectPhrase } from "./actions/rejection";
 import type { ActorId } from "./actors";
+import type { EndReason } from "./conversation/types";
 import type { WorldEvent } from "./events";
 import type { NameLookup } from "./perception-text";
 
@@ -20,6 +21,22 @@ const ACTION_VERBS: Readonly<Record<string, string>> = {
 };
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Why a conversation ended, as the end of a sentence. */
+const END_REASON_WORDS: Readonly<Record<EndReason, string>> = {
+  finished: "",
+  max_turns: " (it had gone on long enough)",
+  left: " (someone left)",
+  interrupted: " (they were interrupted)",
+  idle: " (nobody had anything more to say)",
+  no_reply: " (someone could not think what to say)",
+};
+
+/** "Mara and Tom", "Mara, Tom and Elda". O(N). */
+export function joinNames(names: readonly string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
+}
 
 /**
  * One sentence describing an event (a thought also lists its intent and plan on indented lines), from the point of
@@ -120,6 +137,21 @@ export function describeEvent(
       return `${subject} began to think.`;
     case "think_finished":
       return event.ok ? `${subject} finished thinking.` : `${subject} could not think it through.`;
+    case "conversation_started":
+    case "conversation_ended": {
+      // The viewpoint comes first when they were in it: "You and Tom started talking."
+      const ordered = [...event.participants].sort(
+        (a, b) => Number(b === viewpoint) - Number(a === viewpoint),
+      );
+      const people = capitalize(joinNames(ordered.map(who)));
+      if (event.type === "conversation_started") return `${people} started talking.`;
+      const lines = event.lineCount === 1 ? "1 line" : `${event.lineCount} lines`;
+      return `${people} stopped talking after ${lines}${END_REASON_WORDS[event.reason]}.`;
+    }
+    case "accused":
+      return event.npcId === viewpoint
+        ? `${subject} accused you.`
+        : `${subject} accused ${who(event.npcId)}.`;
     case "claim_checked":
       // Bookkeeping shown under the speech it checks, the same from every viewpoint (nobody perceives it).
       if (event.category === "valid") return `  ✓ ${event.factId ?? "fact"}`;

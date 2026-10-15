@@ -20,6 +20,13 @@ export const RumorCategorySchema = z.enum(RUMOR_CATEGORIES);
 export type RumorCategory = z.infer<typeof RumorCategorySchema>;
 
 /** How many claims of each category have been checked so far (spec 152). */
+export const ClaimCountsSchema = z.strictObject({
+  valid: z.number().int().nonnegative(),
+  hallucinated: z.number().int().nonnegative(),
+  lie: z.number().int().nonnegative(),
+  mistaken: z.number().int().nonnegative(),
+  unverified: z.number().int().nonnegative(),
+});
 export type ClaimCounts = Readonly<Record<ClaimCategory, number>>;
 
 export function emptyClaimCounts(): ClaimCounts {

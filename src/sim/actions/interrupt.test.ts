@@ -142,6 +142,16 @@ describe("being spoken to interrupts a long wait", () => {
     const spoken = performAction(waiting, mara, { type: "say", text: "Tom, wake up.", to: tom });
     expect(spoken.rejection).toBeNull();
     expect(spoken.world.npcs[tom]).toMatchObject({ busyUntil: null, activity: "idle" });
+    // Being spoken to while free starts a conversation (spec 156): its turns speak for Tom, so he doesn't think.
+    expect(spoken.world.npcs[tom]?.inConversation).not.toBeNull();
+    expect(dueThinkers(spoken.world)).not.toContain(tom);
+  });
+
+  it("with no conversation (the pair talked recently), Tom is due to think straight away", () => {
+    const waiting = good(execWait(together, tom, 120, "fishing")).world;
+    const recent = { ...waiting, conversationCooldowns: { "npc:mara|npc:tom": waiting.time } };
+    const spoken = performAction(recent, mara, { type: "say", text: "Tom, wake up.", to: tom });
+    expect(spoken.world.npcs[tom]).toMatchObject({ busyUntil: null, inConversation: null });
     expect(dueThinkers(spoken.world)).toContain(tom);
   });
 

@@ -1,6 +1,6 @@
 # Medium Articles
 
-The articles live in `socials/medium-articles/` (one Markdown file per article, with the pictures in `socials/medium-articles/images/`). This file holds the decisions about them: what the series is, how an article should read and look, and the rule for keeping it going. Read it before writing or changing an article.
+The articles live in `socials/`, in the folder of the phase each one is about (`socials/08-knowledge/13-telling-a-clue-from-a-rumour.md`), with their pictures in that folder's `images/` (see `socials/README.md`). This file holds the decisions about them: what the series is, how an article should read and look, and the rule for keeping it going. Read it before writing or changing an article.
 
 ## What the series is
 
@@ -13,7 +13,7 @@ The first eleven articles were written together on 2026-10-11 and cover everythi
 **Every important step of the project gets its own new article. An article that has been written is never reworked to include something new.**
 
 - When something important happens, add a new file with the next number. Do not extend an older article to cover it, even if the topic is close. If the new piece builds on an older article, say so in the new one and link back to it.
-- An old article may be edited only to fix a factual mistake, a typo, or a broken link. A correction is made in place and marked in the metadata block (`corrected:`). It is never a reason to add new material.
+- An old article may be edited only to fix a factual mistake, a typo, or a broken link. The one exception is a change the author asks for (such as the cover pictures added to articles 13 to 15 on 2026-10-14); it is marked in the metadata block (`updated:`). A correction is made in place and marked in the metadata block (`corrected:`). It is never a reason to add new material.
 - Numbers in an article (test counts, sizes, scores) are true on the day it was written. Say "at the time of writing" where it matters. Do not update them later; the next article gives the newer numbers.
 - If an earlier article turns out to be wrong in a way that matters (a decision was reversed, a result did not hold), write a new article saying so, and add a one-line correction note to the old one.
 
@@ -37,10 +37,10 @@ Several small things that belong together may be one article. Two unrelated impo
 
 Do these in the same change as the work that earned the article, right after the progress record and the guide:
 
-1. Pick the next free number and write `socials/medium-articles/NN-short-name.md` using the template below.
+1. Pick the next free number and write `socials/<phase folder>/NN-short-name.md` using the template below (a new phase gets a new folder named like its spec folder, with a `README.md` like the others).
 2. Take every fact and number from `context/progress/*.md`, the guides, or a command you ran. Do not state anything about the project that you did not check.
-3. Add the pictures it needs (see Images) to `socials/medium-articles/images/`.
-4. Add a row to the series table below and to `socials/medium-articles/README.md`.
+3. Add the pictures it needs (see Images) to the folder's `images/`.
+4. Add a row to the series table below and to the folder's `README.md`.
 5. Add one line to the progress tracker's session notes saying which article was written.
 6. Add the matching social posts (an announcement tweet, and a thread or Reddit post when there is a story) following `context/social-posts.md`.
 
@@ -113,8 +113,8 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 - Every article has at least one picture. Prefer one or two good ones over many.
 - Kinds that work: a diagram of an idea, a real screenshot of the tool, a card showing real output (a transcript, a chart of a real result). Do not use stock images, and do not draw anything that implies a finished game: there is no art yet, so show what exists.
-- Files: `socials/medium-articles/images/<name>.png`. Name them by what they show (`referee-flow.png`), not by number. PNG, about 2x size (Medium shrinks large images well and blurs small ones). Medium does not take SVG, so SVG is only the source.
-- Diagrams are SVG files in `socials/medium-articles/images/source/`, rendered to PNG. To render on macOS (needs Brave or Chrome; the width and height are the ones in the SVG):
+- Files: `socials/<phase folder>/images/<name>.png`. Name them by what they show (`referee-flow.png`), not by number. PNG, about 2x size (Medium shrinks large images well and blurs small ones). Medium does not take SVG, so SVG is only the source.
+- Diagrams are SVG files in the folder's `images/source/`, rendered to PNG. To render on macOS (needs Brave or Chrome; the width and height are the ones in the SVG):
   `"/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" --headless=new --force-device-scale-factor=2 --window-size=<w>,<h> --screenshot=<name>.png file://<path to the svg>`
 - A screenshot of the viewer: run `npx vite --port 5199`, then take the page `http://localhost:5199/tools/viewer/index.html` the same way (add `--virtual-time-budget=8000`), and stop the server afterwards.
 - Look at every image before using it: text must not be cut off, and numbers in a picture must match the article and the project record.
@@ -123,21 +123,23 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 ## The series
 
-| # | File | Title | What it covers | Images | Status |
+| # | File (in `socials/`) | Title | What it covers | Images | Status |
 |---|------|-------|----------------|--------|--------|
-| 01 | `01-meet-kithmoor.md` | A Village Where Every Villager Thinks for Themselves | What the game is, and why the AI part is built last in the picture | `viewer-village.png` | draft |
-| 02 | `02-building-with-an-ai-assistant.md` | Building a Game with an AI Coding Assistant, Without Losing Control | Specs in order, notes, guides, tests; what I do and what it does | `spec-loop.png` | draft |
-| 03 | `03-the-model-proposes-the-code-decides.md` | The Model Proposes, the Code Decides | The one rule: a model's words are only a proposal | `turn-of-a-villager.png` | draft |
-| 04 | `04-the-world-before-the-ai.md` | Building the World Before the AI | Places, objects, time, events and actions | `event-log.png` | draft |
-| 05 | `05-same-seed-same-story.md` | Same Seed, Same Story | Repeatable simulations | `same-seed.png` | draft |
-| 06 | `06-one-door-to-the-model.md` | One Door to the Model | The layer between the game and any language model | `brain-layers.png` | draft |
-| 07 | `07-a-local-model-under-5gb.md` | Running an AI Model on My Own Computer for Under 5 GB | Installing Ollama, the small models, starting and stopping with the app | `disk-budget.png` | draft |
-| 08 | `08-giving-a-villager-a-mind.md` | Giving a Villager a Mind: A Thought, an Intent, and a Plan | The decision, the prompt, names to actions, the fallback | none (a short JSON example) | draft |
-| 09 | `09-when-the-ai-wants-to-fly.md` | When the AI Wants to Fly: Building the Referee | The rare second question, its budget, its limits | `referee-flow.png`, `decision-transcript.png` | draft |
-| 10 | `10-testing-a-game-that-talks-to-an-ai.md` | How Do You Test a Game That Talks to an AI? | Fake models, a fake server, record and replay | `record-and-replay.png` | draft |
-| 11 | `11-first-real-results.md` | A 986 MB Model Judges 22 Odd Ideas: The First Real Results | The referee eval and what it showed | `first-results.png` | draft |
-| 12 | `12-how-a-villager-remembers.md` | How a Villager Remembers: Memory, Reflection and Forgetting | Memories, merging, the cap, recall, nightly reflection, relationships (phase 07) | `how-a-villager-remembers.png` | draft |
-| 13 | `13-telling-a-clue-from-a-rumour.md` | Telling a Clue from a Rumour: Facts, Secrets and Lies | Facts, the knowledge map, secrets, checking claims, rumours, lies (phase 08) | `telling-a-clue-from-a-rumour.png` | draft |
+| 01 | `00-01-project-and-setup/01-meet-kithmoor.md` | A Village Where Every Villager Thinks for Themselves | What the game is, and why the AI part is built last in the picture | `viewer-village.png` | draft |
+| 02 | `00-01-project-and-setup/02-building-with-an-ai-assistant.md` | Building a Game with an AI Coding Assistant, Without Losing Control | Specs in order, notes, guides, tests; what I do and what it does | `spec-loop.png` | draft |
+| 03 | `00-01-project-and-setup/03-the-model-proposes-the-code-decides.md` | The Model Proposes, the Code Decides | The one rule: a model's words are only a proposal | `turn-of-a-villager.png` | draft |
+| 04 | `02-03-world-model-and-actions/04-the-world-before-the-ai.md` | Building the World Before the AI | Places, objects, time, events and actions | `event-log.png` | draft |
+| 05 | `02-03-world-model-and-actions/05-same-seed-same-story.md` | Same Seed, Same Story | Repeatable simulations | `same-seed.png` | draft |
+| 06 | `04-brain/06-one-door-to-the-model.md` | One Door to the Model | The layer between the game and any language model | `brain-layers.png` | draft |
+| 07 | `04-brain/07-a-local-model-under-5gb.md` | Running an AI Model on My Own Computer for Under 5 GB | Installing Ollama, the small models, starting and stopping with the app | `disk-budget.png` | draft |
+| 08 | `05-npc-decisions/08-giving-a-villager-a-mind.md` | Giving a Villager a Mind: A Thought, an Intent, and a Plan | The decision, the prompt, names to actions, the fallback | none (a short JSON example) | draft |
+| 09 | `06-referee/09-when-the-ai-wants-to-fly.md` | When the AI Wants to Fly: Building the Referee | The rare second question, its budget, its limits | `referee-flow.png`, `decision-transcript.png` | draft |
+| 10 | `04-brain/10-testing-a-game-that-talks-to-an-ai.md` | How Do You Test a Game That Talks to an AI? | Fake models, a fake server, record and replay | `record-and-replay.png` | draft |
+| 11 | `06-referee/11-first-real-results.md` | A 986 MB Model Judges 22 Odd Ideas: The First Real Results | The referee eval and what it showed | `first-results.png` | draft |
+| 12 | `07-memory/12-how-a-villager-remembers.md` | How a Villager Remembers: Memory, Reflection and Forgetting | Memories, merging, the cap, recall, nightly reflection, relationships (phase 07) | `how-a-villager-remembers.png` | draft |
+| 13 | `08-knowledge/13-telling-a-clue-from-a-rumour.md` | Telling a Clue from a Rumour: Facts, Secrets and Lies | Facts, the knowledge map, secrets, checking claims, rumours, lies (phase 08) | `card-clue-or-rumour.png`, `telling-a-clue-from-a-rumour.png` | draft |
+| 14 | `09-npc-conversations/14-villagers-talking-to-each-other.md` | Villagers Talking to Each Other: Turns, Gossip and Overhearing | Conversations, turns, gossip topics, how they end, one memory each, overhearing (phase 09) | `card-one-memory-not-one-per-line.png`, `how-two-villagers-talk.png` | draft |
+| 15 | `10-player-in-sim/15-talking-to-the-villagers-yourself.md` | Talking to the Villagers Yourself: The Player Joins the Simulation | Player commands, quoting the player, replies and offers, memories of the player, the journal (phase 10) | `card-your-words-are-speech.png`, `talking-to-a-villager.png` | draft |
 
 ### Likely next articles
 
@@ -145,7 +147,6 @@ Not written until the work exists. Each is its own article when it happens.
 
 | When | Likely subject |
 |------|----------------|
-| `09-npc-conversations` done | Villagers talking to each other |
 | `11-mystery` done | The stolen relic, and a mystery nobody scripted |
 | `12-sim-harness` done (the phase 0 gate) | Running the village for days on a real model: what it did |
 | A bigger model tried | Qwen against Llama on the same 22 cases |

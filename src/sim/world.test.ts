@@ -18,10 +18,13 @@ describe("WorldState", () => {
     expect(sortedKeys(starterWorld())).toEqual([
       "claimCounts",
       "claimsCheckedUpTo",
+      "conversationCooldowns",
+      "conversations",
       "counters",
       "events",
       "facts",
       "graph",
+      "journal",
       "knowledge",
       "lies",
       "memories",

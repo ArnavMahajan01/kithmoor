@@ -1,6 +1,6 @@
 # Time, Thinking, and the Invariant Checker
 
-Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107, 112). Last updated: 2026-10-12.
+Covers: specs 050, 051, 052, and what `tick` does since 056, 067, 068, and 070. Files: [scheduler.ts](../../src/sim/scheduler.ts), [think-schedule.ts](../../src/sim/think-schedule.ts), [invariants.ts](../../src/sim/invariants.ts). Tests: [scheduler.test.ts](../../src/sim/scheduler.test.ts), [think-schedule.test.ts](../../src/sim/think-schedule.test.ts), [invariants.test.ts](../../src/sim/invariants.test.ts). Also the `thinking` rule in `dueThinkers` and the new invariants (107, 112). Last updated: 2026-10-14.
 
 ## What it is for
 
@@ -21,7 +21,7 @@ Advances the world's clock and returns a new world. Steps:
 3. **Actions finish**: find every villager and the player whose `busyUntil` is now or earlier. They are handled **in the order they finished** (earliest first, ties by id) by `completeAction`:
    - a **walk** puts them at the destination, frees them, and emits an `arrived` event stamped with the minute the walk ended (not the tick's end time);
    - an actor who is busy with nothing recorded (after picking something up, saying something, using something, or waiting) is simply freed and set back to `"idle"`.
-4. **Interruptions**: villagers that those arrivals should interrupt (someone they are watching for) are interrupted ([interruption](../03-actions/06-executor-and-plans.md)).
+4. **Interruptions**: villagers that those arrivals should interrupt (someone they are watching for) are interrupted ([interruption](../03-actions/06-executor-and-plans.md)). Then conversations are kept in step (`settleConversations`): one ends if someone in it left or it has gone quiet for 30 minutes ([09-npc-conversations](../09-npc-conversations/01-starting-and-ending.md)).
 5. **Plans**: each villager who is free and has a plan does their next step(s).
 6. **Reflections**: a nightly reflection job is queued for each villager whose bedtime it is (`queueDueReflections`, see [reflection](../07-memory/03-reflection.md)). This only writes a job into the world; the model work happens elsewhere.
 7. In a dev build or test, run `assertInvariants` on the result and throw if anything is wrong. `{ checkInvariants: false }` turns that off (the viewer uses this so a hand-broken world can still be stepped and inspected).
@@ -37,7 +37,8 @@ Returns the ids of villagers who are **due**, **free**, and not in the middle of
 - due: `nextThinkAt` is now or earlier, and
 - free: not busy (`busyUntil` is `null` or already passed), and
 - not running a plan: a villager carrying out their own plan does not think until it is over, and
-- not `thinking`: a villager whose model call is still pending is not asked again ([the mind loop](../05-npc-decisions/05-the-mind-loop.md)).
+- not `thinking`: a villager whose model call is still pending is not asked again ([the mind loop](../05-npc-decisions/05-the-mind-loop.md)), and
+- not in a conversation (`inConversation` is null): the conversation's turns speak for them ([09-npc-conversations](../09-npc-conversations/00-overview.md)).
 
 The result is **sorted by id**, so ties always come out in the same order (determinism). This matters: with three villagers due at once, "who goes first" must never depend on the order they were stored.
 
@@ -51,6 +52,7 @@ Sets when a villager is next due. The reason decides the gap, and **all gaps liv
 | `plan_finished` | 0 (now) | Their plan is done: think again right away |
 | `spoken_to` | 0 (now) | Someone spoke to them: respond right away |
 | `interrupted` | 0 (now) | Something important broke into what they were doing ([interruption](../03-actions/06-executor-and-plans.md)) |
+| `conversation_ended` | 0 (now) | Their conversation ended: decide what to do next right away |
 
 So a villager who was spoken to is due immediately, and on the next tick too (unless they're busy). Changing the pace means editing three numbers in one place. It throws a `RangeError` for an unknown villager.
 

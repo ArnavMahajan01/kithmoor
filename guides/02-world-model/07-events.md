@@ -28,7 +28,7 @@ And then fields of its own:
 | `picked_up` | `objectId`, `from` (a placement) | Took an object |
 | `dropped` | `objectId`, `to` (a placement) | Put an object down; `to` is where it ended up (on the ground here, or inside a container) |
 | `gave` | `objectId`, `recipientId` | Handed something over |
-| `said` | `text`, `toId` | Speech anyone at the place can hear; `toId` is `null` when addressed to everyone |
+| `said` | `text`, `toId`, optional `conversationId` | Speech anyone at the place can hear; `toId` is `null` when addressed to everyone. `conversationId` marks a line said inside a conversation |
 | `used` | `objectId`, `targetId` (or `null`), `result` | Used an object, maybe on something; `result` is what happened, in the user's words |
 | `consumed` | `objectId` | The object was used up and is no longer anywhere in the world |
 | `property_changed` | `objectId`, `property`, `from`, `to`, optional `source` | A property changed; `property` must be from the closed vocabulary. `source` is `referee` when the referee's judgement did it; use rules leave it out |
@@ -38,6 +38,9 @@ And then fields of its own:
 | `thought` | `text`; for a decision also `intent` and `steps` (each `{ text, ok, reason? }`: how each planned step fared) | A private thought nobody else perceives |
 | `think_started` | — | A model call for this villager has gone out |
 | `think_finished` | `ok` | The call came back (`ok`), or failed and the villager fell back |
+| `conversation_started` | `conversationId`, `participants` | A conversation began; `actorId` started it ([09-npc-conversations](../09-npc-conversations/01-starting-and-ending.md)). Not remembered on its own |
+| `conversation_ended` | `conversationId`, `participants`, `reason`, `lineCount`, `lineEventIds`, `playerLines`, `claims` | A conversation ended. Each villager in it gets one memory from this event |
+| `accused` | `npcId`, `factIds` | The player accused a villager ([10-player-in-sim](../10-player-in-sim/01-commands-and-conversations.md)). Only recorded until the mystery phase judges it |
 | `claim_checked` | `saidEventId`, `category`, `factId` (or `null`), `rumorId` (or `null`), `statement` | One claim in a line of speech, checked against what the speaker holds ([08-knowledge](../08-knowledge/02-checking-claims.md)). Bookkeeping: nobody perceives or remembers it |
 
 Related exports: `WorldEvent` (the type), `EVENT_TYPES` (the list above), and `NewEvent` (an event **without** its id, which is what you hand to the log).

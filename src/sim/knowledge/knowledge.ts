@@ -1,23 +1,19 @@
 import { z } from "zod";
 import type { FactId } from "@shared/ids";
 import { compareStrings, sortedKeys } from "@shared/records";
-import { ActorIdSchema, type ActorId } from "../actors";
+import { PLAYER, type ActorId } from "../actors";
 import { GameTimeSchema } from "../clock";
 import type { WorldState } from "../world";
 import type { Fact } from "./facts";
+import { addClue } from "../player/journal";
 import { discoverLies } from "./lies";
+import { KnowledgeSourceSchema, type KnowledgeSource } from "./source";
 
 // Who knows which fact (spec 142): for each actor, the facts they hold, when they learned each, from whom, and whether
 // they believe it. Only code adds to it: the mystery seed (`seed`), seeing it happen (`witnessed`, spec 144), or being
 // told by someone whose claim checked out (spec 150). Rumors never enter it.
 
-/** Where a fact was learned: from someone (their actor id), from the mystery seed, or by seeing it happen. */
-export const KnowledgeSourceSchema = z.union([
-  ActorIdSchema,
-  z.literal("seed"),
-  z.literal("witnessed"),
-]);
-export type KnowledgeSource = z.infer<typeof KnowledgeSourceSchema>;
+export { KnowledgeSourceSchema, type KnowledgeSource } from "./source";
 
 export const KnownFactSchema = z.strictObject({
   learnedAt: GameTimeSchema,
@@ -59,8 +55,9 @@ export function believes(
 /**
  * Returns a new world where `actor` holds `fact`, learned now from `source`. Learning a fact twice keeps the first
  * entry (its time, source, and belief) and changes nothing. Learning something new may expose a lie they were told
- * (`discoverLies`). Throws if the fact does not exist, which is a bug in the caller. O(A + K + X) for A actors with
- * knowledge, K facts the actor holds, and X lies (records are copied).
+ * (`discoverLies`), and a clue the player learns goes into their journal (`addClue`, spec 171). Throws if the fact does
+ * not exist, which is a bug in the caller. O(A + K + X + C) for A actors with knowledge, K facts the actor holds, X lies,
+ * and C clues (records are copied).
  */
 export function learn(
   world: WorldState,
@@ -76,7 +73,8 @@ export function learn(
     ...world,
     knowledge: { ...world.knowledge, [actor]: { ...world.knowledge[actor], [fact]: entry } },
   };
-  return discoverLies(next, actor, fact);
+  const found = discoverLies(next, actor, fact);
+  return actor === PLAYER ? addClue(found, fact, source) : found;
 }
 
 /**

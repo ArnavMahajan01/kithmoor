@@ -1,6 +1,6 @@
 # The Executor, Plans, and Interruption
 
-Covers: specs 066, 067, 068. Files: [executor.ts](../../src/sim/actions/executor.ts), [plan-state.ts](../../src/sim/actions/plan-state.ts), [plan.ts](../../src/sim/actions/plan.ts), [interrupt.ts](../../src/sim/actions/interrupt.ts); the tick that drives them is in [scheduler.ts](../../src/sim/scheduler.ts). Tests: [executor.test.ts](../../src/sim/actions/executor.test.ts), [plan.test.ts](../../src/sim/actions/plan.test.ts), [interrupt.test.ts](../../src/sim/actions/interrupt.test.ts). Last updated: 2026-10-10.
+Covers: specs 066, 067, 068. Files: [executor.ts](../../src/sim/actions/executor.ts), [plan-state.ts](../../src/sim/actions/plan-state.ts), [plan.ts](../../src/sim/actions/plan.ts), [interrupt.ts](../../src/sim/actions/interrupt.ts); the tick that drives them is in [scheduler.ts](../../src/sim/scheduler.ts). Tests: [executor.test.ts](../../src/sim/actions/executor.test.ts), [plan.test.ts](../../src/sim/actions/plan.test.ts), [interrupt.test.ts](../../src/sim/actions/interrupt.test.ts). Last updated: 2026-10-14.
 
 ## The executor: one front door
 
@@ -17,6 +17,7 @@ What it adds on top of the `exec…` functions:
 
 - **A refusal is recorded.** If the world says no, an **`action_rejected`** event is added (with the action type and the rejection's message), so the villager can remember being refused. The world is otherwise unchanged, and the rejection is returned for code that wants to react.
 - **Interruption.** After a successful action, villagers it should interrupt are interrupted (see below).
+- **Conversations.** Then `settleConversations` starts, joins, or ends conversations to match: a villager saying something *to* another free villager starts one ([09-npc-conversations](../09-npc-conversations/01-starting-and-ending.md)).
 - An actor that doesn't exist throws (a bug in the caller).
 
 Plans use it for every step; the viewer's buttons do too.

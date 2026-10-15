@@ -11,6 +11,7 @@ import { isMysteryObject } from "../objects";
 import type { NameLookup } from "../perception-text";
 import type { WorldState } from "../world";
 import { MEMORY_CONFIG } from "./config";
+import { isInConversation, rememberConversation, rememberOverheard } from "./conversations";
 import { eventSubjects, heuristicImportance } from "./importance";
 import { addMemory, memoriesOf, withMemories } from "./store";
 import { MEMORY_TEXT_MAX_CHARS, type MemoryRecord, type NewMemory } from "./types";
@@ -30,6 +31,7 @@ export const UNREMEMBERED_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
   "think_finished",
   "thought",
   "claim_checked",
+  "conversation_started",
 ]);
 
 /** The villagers who witness an event: everyone now at its location, and the villager who did it. Id order. O(N). */
@@ -103,7 +105,9 @@ export function rememberObservation(world: WorldState, memory: NewMemory): World
 /**
  * Turns every event since the last call (`observedUpTo`) into memories for its witnesses, skipping
  * `UNREMEMBERED_EVENTS`, and moves the cursor past them. Witnesses also learn any fact the event shows
- * (`learnWitnessedFacts`, spec 144). Call it after every tick and after every round of thinking;
+ * (`learnWitnessedFacts`, spec 144). Conversations are different (memory/conversations.ts): a line said in one is not
+ * remembered by those in it, who get one memory of the whole conversation when it ends (`conversation_ended`), while
+ * anyone else there keeps one "Overheard …" memory of it. Call it after every tick and after every round of thinking;
  * witnesses are whoever is at the place when it runs, so calling it often keeps that exact. `names` are the display
  * names (with the villagers' names from the cast). Pure and deterministic.
  * Time O(E * (W * (K + N) + F * P)) for E new events, W witnesses each, K memories per villager, N villagers, and F
@@ -115,9 +119,25 @@ export function recordObservations(world: WorldState, names: NameLookup): WorldS
   if (!last) return world;
   let next = world;
   for (const event of events) {
+    if (event.type === "conversation_ended") {
+      next = rememberConversation(next, event, names);
+      continue;
+    }
     if (UNREMEMBERED_EVENTS.has(event.type)) continue;
     const witnesses = witnessesOf(next, event);
     for (const witness of witnesses) {
+      if (event.type === "said" && event.conversationId !== undefined) {
+        // A line of a conversation: those in it remember the whole conversation once it ends; others overhear it.
+        if (!isInConversation(next, event, witness)) {
+          next = rememberOverheard(
+            next,
+            { ...event, conversationId: event.conversationId },
+            witness,
+            names,
+          );
+        }
+        continue;
+      }
       next = rememberObservation(next, observationFor(next, event, witness, names));
     }
     next = learnWitnessedFacts(next, event, witnesses);

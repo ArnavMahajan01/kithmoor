@@ -290,7 +290,7 @@ export function runDemo(seed: number): string[] {
   });
   world = interruption.world;
   print(
-    `Mara speaks to him. Tom is now ${world.npcs[TOM]?.activity}, due to think: ${dueThinkers(world).includes(TOM) ? "yes" : "no"}`,
+    `Mara speaks to him. Tom is now ${world.npcs[TOM]?.activity}, in a conversation: ${world.npcs[TOM]?.inConversation === null ? "no" : "yes"}`,
   );
 
   section("15. Needs: tiredness, hunger, and sleep");

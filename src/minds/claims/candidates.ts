@@ -47,26 +47,55 @@ function mentions(text: string, keyword: string): boolean {
   );
 }
 
+/** Who said a line and who it was said to, so "I" and "you" in it can count as naming them. */
+export interface SpeechParties {
+  readonly speaker?: ActorId | undefined;
+  readonly addressee?: ActorId | null | undefined;
+}
+
+/** Words that mean the speaker ("I owe…", "my rod") or the one spoken to ("you took it"). */
+const FIRST_PERSON = /(^|[^\p{L}])(i|i'm|i've|i'd|i'll|me|my|mine|myself)($|[^\p{L}])/iu;
+const SECOND_PERSON = /(^|[^\p{L}])(you|you're|you've|your|yours|yourself)($|[^\p{L}])/iu;
+
 /**
  * The subjects of any fact that `text` names: a villager's or object's or place's display name, an alias, or the name
- * in its id, as whole words, ignoring case and a leading "the". Sorted. Time O(S * W * length) for S fact subjects with
+ * in its id, as whole words, ignoring case and a leading "the". "I" (and "me", "my", …) names the speaker and "you" names
+ * the one spoken to, if `speech` says who they are. Sorted. Time O(S * W * length) for S fact subjects with
  * W keywords each.
  */
-export function mentionedSubjects(world: WorldState, text: string, names: NameLookup): string[] {
+export function mentionedSubjects(
+  world: WorldState,
+  text: string,
+  names: NameLookup,
+  speech: SpeechParties = {},
+): string[] {
   const subjects = new Set<string>();
   for (const fact of allFacts(world)) for (const subject of fact.subjects) subjects.add(subject);
-  const found: string[] = [];
+  const found = new Set<string>();
   for (const subject of subjects) {
     if (keywordsFor(subject, world, names).some((keyword) => mentions(text, keyword))) {
-      found.push(subject);
+      found.add(subject);
     }
   }
-  return found.sort(compareStrings);
+  // Someone talking about themselves or to someone never says their own name ("I owe the miller", "you took it"), so
+  // "I" stands for the speaker and "you" for the one spoken to, when they are a subject of some fact.
+  if (speech.speaker !== undefined && subjects.has(speech.speaker) && FIRST_PERSON.test(text)) {
+    found.add(speech.speaker);
+  }
+  if (speech.addressee != null && subjects.has(speech.addressee) && SECOND_PERSON.test(text)) {
+    found.add(speech.addressee);
+  }
+  return [...found].sort(compareStrings);
 }
 
 /** The prefilter: true if the line names a subject of any fact, so it is worth asking the model about. */
-export function worthChecking(world: WorldState, text: string, names: NameLookup): boolean {
-  return mentionedSubjects(world, text, names).length > 0;
+export function worthChecking(
+  world: WorldState,
+  text: string,
+  names: NameLookup,
+  speech: SpeechParties = {},
+): boolean {
+  return mentionedSubjects(world, text, names, speech).length > 0;
 }
 
 /** Who and what is present at a place: the actors there, the place itself, and objects there or carried there. O(A + P). */
@@ -96,8 +125,9 @@ export function claimCandidates(
   text: string,
   locationId: LocationId,
   names: NameLookup,
+  speech: SpeechParties = {},
 ): Fact[] {
-  const named = new Set(mentionedSubjects(world, text, names));
+  const named = new Set(mentionedSubjects(world, text, names, speech));
   const present = presentSubjects(world, locationId);
   const isNamed = (fact: Fact) => fact.subjects.some((subject) => named.has(subject));
   return allFacts(world)

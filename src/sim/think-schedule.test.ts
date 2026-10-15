@@ -19,6 +19,7 @@ describe("THINK_SCHEDULE", () => {
   it("keeps every gap in one config object", () => {
     expect(THINK_SCHEDULE.gapMinutes).toEqual({
       thought: 30,
+      conversation_ended: 0,
       plan_finished: 0,
       spoken_to: 0,
       interrupted: 0,

@@ -13,7 +13,7 @@ Keeping them apart means a confused model can at worst mislabel a line; it canno
 
 ## Step 1: is the line worth checking? (spec 147)
 
-Most speech is small talk, and a model call per line would be wasteful. `worthChecking(world, text, names)` ([candidates.ts](../../src/minds/claims/candidates.ts)) is a keyword prefilter: it collects every **subject** of every fact, and for each the words that name it: the display name without a leading "the" ("chapel"), the object's or place's aliases ("charm", "lamp"), and the name in the id ("relic"). The line passes if any of them appears as a whole word, ignoring case. "Good morning, lovely weather." names nothing and costs nothing; "Have you seen Mara today?" names a subject and is checked.
+Most speech is small talk, and a model call per line would be wasteful. `worthChecking(world, text, names)` ([candidates.ts](../../src/minds/claims/candidates.ts)) is a keyword prefilter: it collects every **subject** of every fact, and for each the words that name it: the display name without a leading "the" ("chapel"), the object's or place's aliases ("charm", "lamp"), and the name in the id ("relic"). The line passes if any of them appears as a whole word, ignoring case. People rarely say their own name, so **"I"** (and "me", "my", "mine", …) counts as naming the **speaker**, and **"you"** ("your", …) as naming the one **spoken to**, when they are a subject of some fact (`SpeechParties`): "I owe the miller money" from Tom is checked, "Lovely weather" is not. "Good morning, lovely weather." names nothing and costs nothing; "Have you seen Mara today?" names a subject and is checked.
 
 It errs on the side of checking: naming Mara in passing triggers a call that may well find no claims. That is cheap compared to missing a real claim.
 
@@ -56,7 +56,7 @@ Two choices the spec left open:
 
 ## Step 5: what follows (specs 149–152)
 
-`applyClaims(world, saidEvent, claims)` takes each claim in order (a fact claimed twice in one line counts once). The **listeners** are the villagers at the place when this runs, except the speaker (`listenersAt`), the same rule memories use.
+`applyClaims(world, saidEvent, claims)` takes each claim in order (a fact claimed twice in one line counts once). The **listeners** are the villagers at the place when this runs, except the speaker, and the player if they are there (spec 170) (`listenersAt`), the same rule memories use.
 
 - **`valid` → the fact moves** (spec 150, [transfer.ts](../../src/sim/knowledge/transfer.ts)). Every listener learns it with the speaker as the source. They **believe** it if their trust in the speaker is at least 0 (`BELIEF_TRUST_THRESHOLD`); otherwise they hold it without believing it. Someone who already holds it keeps what they had.
 - **`hallucinated`, `mistaken`, `unverified` → a rumor** (spec 149, [rumors.ts](../../src/sim/knowledge/rumors.ts)). `spreadRumor` starts one (`rumor:N`) with the statement, who said it first (`origin`), who heard it, its category and fact (if any). If the same rumor exists (the same fact, or for a claim with no fact the same statement ignoring case, spacing and end punctuation), its `heardBy` grows instead. **Rumors never enter the knowledge map**: hearing one teaches nothing you can claim, so it can never become a clue.

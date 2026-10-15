@@ -1,4 +1,6 @@
 import { nextId, type MemoryId, type NpcId } from "@shared/ids";
+import { PLAYER } from "../actors";
+import { CONVERSATION_CONFIG } from "../conversation/config";
 import { isMysteryObject } from "../objects";
 import type { WorldState } from "../world";
 import { pruneMemories } from "./prune";
@@ -62,7 +64,7 @@ export function updateMemory(
 
 /**
  * Returns a new world with the model's importance score on one memory, marked `scoredBy: "model"` so it is not scored
- * again. Throws for a score that is not a whole number 1–10 (the caller validates model output first). A memory that no
+ * again. A conversation with the player keeps at least `playerMemoryMinImportance` (spec 169). Throws for a score that is not a whole number 1–10 (the caller validates model output first). A memory that no
  * longer exists is skipped. Time O(K + N).
  */
 export function setModelImportance(
@@ -78,7 +80,11 @@ export function setModelImportance(
   }
   return updateMemory(world, npcId, memoryId, (memory) => ({
     ...memory,
-    importance,
+    // A conversation with the player never drops below its floor (spec 169), whatever the model says.
+    importance:
+      memory.kind === "conversation" && memory.subjects.includes(PLAYER)
+        ? Math.max(importance, CONVERSATION_CONFIG.playerMemoryMinImportance)
+        : importance,
     scoredBy: "model",
   }));
 }

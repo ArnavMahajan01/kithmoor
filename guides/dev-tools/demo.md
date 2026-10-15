@@ -1,6 +1,6 @@
 # The Demo Script (the terminal walkthrough)
 
-Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-10.
+Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-14.
 
 ## What it is for
 
@@ -36,7 +36,7 @@ The same seed always prints exactly the same output.
 | 11 | Picking up, dropping, and giving, with Tom at the chapel: the reliquary is too heavy, the rope isn't here, a candle is picked up (and he is busy for a minute), dropped into the open reliquary, the relic is picked up and given to the newcomer, and two gifts and drops are refused in words | `execPickUp`, `execDrop`, `execGive` |
 | 12 | Speaking and waiting: Mara walks to the chapel, Tom says a line that she hears and Elda doesn't, a 400-character line is cut to 280, Tom waits 30 minutes "fishing" (a second wait is refused), and a 1-minute wait becomes 5 | `execSay`, `execWait`, `perceive` |
 | 13 | Using things: a use with no matching rule is refused, a candle is snuffed out, Tom closes the reliquary and Mara locks it with the key, and Tom can't open it again | `execUse` |
-| 14 | A plan, an interruption, and the story so far: Elda plans to walk to the tavern, pick up the bread, and eat it; the plan runs over several ticks, ends with her due to think, and is told as sentences. Then Tom waits two hours fishing and Mara speaks to him, which cuts the wait short | `setPlan`, `tick`, `describeEvent`, `performAction` |
+| 14 | A plan, an interruption, and the story so far: Elda plans to walk to the tavern, pick up the bread, and eat it; the plan runs over several ticks, ends with her due to think, and is told as sentences. Then Tom waits two hours fishing and Mara speaks to him, which cuts the wait short and starts a conversation between them | `setPlan`, `tick`, `describeEvent`, `performAction` |
 | 15 | Needs: a villager who never sleeps goes from 80 energy to 5 after 15 hours and 0 after 16; Tom, tired, sleeps four hours and wakes with 68 | `tick`, `execWait` |
 
 Section 4 moves the villagers by editing the world directly, to keep the scene short. Sections 6 and 10 to 15 use the real actions.

@@ -18,3 +18,4 @@
 ## Notes
 
 - The model's `confidence` is validated but not used to filter claims yet.
+- **Fixed 2026-10-14:** the prefilter only looked for names, so a villager talking about themselves ("I owe the miller money") or to the listener ("you took it") was skipped as small talk and never checked. Found while making the phase 09 video from real output: Elda did not learn Tom's debt by overhearing. Now "I" (and "me", "my", …) counts as naming the speaker and "you" as naming the one spoken to, when they are a subject of some fact (`SpeechParties` in `minds/claims/candidates.ts`). Small talk still costs no call. Test: `candidates.test.ts`.

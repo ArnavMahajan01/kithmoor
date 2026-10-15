@@ -1,6 +1,6 @@
 # Villagers, Actors, and Inventory
 
-Covers: specs 037, 038, 039, 040, 041, and parts of 052b, 056, 067, and 068. Files: [actors.ts](../../src/sim/actors.ts), [npc-profile.ts](../../src/sim/npc-profile.ts), [npc-state.ts](../../src/sim/npc-state.ts), [inventory.ts](../../src/sim/inventory.ts); data in [src/content/npcs/](../../src/content/npcs). Tests: [actors.test.ts](../../src/sim/actors.test.ts), [npc-profile.test.ts](../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../src/sim/npc-state.test.ts), [inventory.test.ts](../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the goals, routine, and thinking fields added in `05-npc-decisions` (098, 107, 108, 110). Last updated: 2026-10-12.
+Covers: specs 037, 038, 039, 040, 041, and parts of 052b, 056, 067, and 068. Files: [actors.ts](../../src/sim/actors.ts), [npc-profile.ts](../../src/sim/npc-profile.ts), [npc-state.ts](../../src/sim/npc-state.ts), [inventory.ts](../../src/sim/inventory.ts); data in [src/content/npcs/](../../src/content/npcs). Tests: [actors.test.ts](../../src/sim/actors.test.ts), [npc-profile.test.ts](../../src/sim/npc-profile.test.ts), [npc-state.test.ts](../../src/sim/npc-state.test.ts), [inventory.test.ts](../../src/sim/inventory.test.ts), [starter-npcs.test.ts](../../src/sim/starter-npcs.test.ts). Also the goals, routine, and thinking fields added in `05-npc-decisions` (098, 107, 108, 110). Last updated: 2026-10-14.
 
 ## What it is for
 
@@ -72,6 +72,7 @@ The three starter profiles are in [src/content/npcs/](../../src/content/npcs): M
 | `pinnedGoals` | goals reflection can never remove (the mystery's); always first in `goals`. Empty at the start |
 | `opinionOfPlayer` | one line on what they make of the newcomer, refreshed each night by reflection. Empty at the start |
 | `recentIntents` | their last three intents, oldest first, so a villager stuck repeating one can be told ([decisions guide](../05-npc-decisions/04-deciding-and-applying.md)) |
+| `inConversation` | the conversation they are in, or `null`. While set they don't think or run a plan ([09-npc-conversations](../09-npc-conversations/00-overview.md)) |
 | `thinking`, `thinkingSince` | true (and since when) while a model call for them is pending; see [thinking](../05-npc-decisions/05-the-mind-loop.md) |
 | `fallbacks` | how many times a failed model call was covered by a fallback |
 | `plan` | up to 5 queued actions, run one after another ([plans](../03-actions/06-executor-and-plans.md)); empty when they have none |

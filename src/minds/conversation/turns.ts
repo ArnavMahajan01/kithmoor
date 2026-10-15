@@ -1,0 +1,255 @@
+import type { BrainError } from "@brain/errors";
+import type { Brain, Priority } from "@brain/types";
+import type { ConversationId, NpcId } from "@shared/ids";
+import { createLogger, type Logger } from "@shared/logger";
+import { ok, type Result } from "@shared/result";
+import { isBusy, PLAYER, type ActorId } from "@sim/actors";
+import { toTotalMinutes } from "@sim/clock";
+import { CONVERSATION_CONFIG } from "@sim/conversation/config";
+import {
+  activeConversations,
+  endConversation,
+  maxTurnsFor,
+  speakInConversation,
+} from "@sim/conversation/session";
+import type { Conversation, EndReason } from "@sim/conversation/types";
+import { appendEvent } from "@sim/event-log";
+import { buildNames, type NameLookup } from "@sim/perception-text";
+import type { WorldState } from "@sim/world";
+import { castList, profileOf, type Cast } from "../cast";
+import { runClaimChecks } from "../claims/extract";
+import { retrieveMemories } from "../memory/retrieve";
+import { knownFactsBlock } from "../prompts/blocks/known-facts";
+import {
+  buildReplyPrompt,
+  buildTurnPrompt,
+  REPLY_PROMPT_VERSION,
+  TURN_PROMPT_VERSION,
+  type TurnPromptContext,
+} from "../prompts/turn";
+import { PlayerReplySchema, TurnReplySchema, type PlayerReply, type TurnReply } from "./schema";
+
+// Running conversations between villagers (specs 157–159): whose turn it is, asking them for a line, putting the line
+// into the world, and ending conversations that are done. The model calls for different conversations go out together;
+// the answers are applied one conversation at a time in id order, so the same answers always give the same world.
+
+/** What the model calls are called in the call log and in mock scripts. */
+export const TURN_PURPOSE = "turn";
+export const REPLY_PURPOSE = "reply";
+
+/** Room for a short line and a short thought (and an offer). */
+export const TURN_MAX_TOKENS = 160;
+
+/** How many memories about the others go into a turn prompt (spec 157). */
+export const TURN_MEMORIES = 5;
+
+const isNpc = (id: ActorId): id is NpcId => id !== PLAYER;
+
+/**
+ * Whose line is next: the villager after the last speaker, in the order they joined, skipping the player (who speaks
+ * for themselves). With no lines yet, the one after whoever started it. Null if no villager can speak. O(P).
+ */
+export function nextSpeaker(conversation: Conversation): NpcId | null {
+  const { participants } = conversation;
+  const last = conversation.turns.at(-1)?.speaker ?? participants[0];
+  const start = last === undefined ? 0 : participants.indexOf(last) + 1;
+  for (let step = 0; step < participants.length; step++) {
+    const candidate = participants[(start + step) % participants.length];
+    if (candidate !== undefined && isNpc(candidate) && candidate !== last) return candidate;
+  }
+  return null;
+}
+
+/**
+ * The turn prompt's context for `speaker` (spec 157): their persona, how they feel about the others, what they know,
+ * the memories about the others that score best by recency and importance (no embedding call, to keep a turn cheap),
+ * what is on their mind, and the lines so far. Time O(K log K + size of the prompt).
+ */
+export function turnContext(
+  world: WorldState,
+  conversation: Conversation,
+  speaker: NpcId,
+  cast: Cast,
+  names: NameLookup,
+): TurnPromptContext {
+  const state = world.npcs[speaker];
+  if (!state) throw new RangeError(`Unknown villager ${speaker}`);
+  const partners = conversation.participants.filter((id) => id !== speaker);
+  const about = new Set<string>(partners);
+  return {
+    profile: profileOf(cast, speaker),
+    state,
+    names,
+    placeName: names.locations[conversation.locationId] ?? "somewhere",
+    partners,
+    relationships: world.relationships[speaker],
+    knownFacts: knownFactsBlock(world, speaker),
+    memories: retrieveMemories(world, speaker, { now: world.time, vector: null }, TURN_MEMORIES, {
+      filter: (memory) => memory.subjects.some((id) => about.has(id)),
+    }),
+    now: world.time,
+    turns: conversation.turns,
+    onYourMind: conversation.onYourMind[speaker] ?? [],
+  };
+}
+
+export interface TurnOptions {
+  readonly cast: Cast;
+  /** Who is waiting on the answers. Defaults to `far` until distance priority exists (spec 158). */
+  readonly priority?: Priority | undefined;
+  readonly signal?: AbortSignal | undefined;
+  /** Where failures are reported. Defaults to a `conversation` logger. */
+  readonly logger?: Logger | undefined;
+}
+
+/** Asks `speaker` for their next line (`turn@1`). Does not change the world. */
+export async function askTurn(
+  world: WorldState,
+  conversation: Conversation,
+  speaker: NpcId,
+  brain: Brain,
+  options: TurnOptions & { readonly names?: NameLookup | undefined },
+): Promise<Result<TurnReply, BrainError>> {
+  const names = options.names ?? buildNames(world, castList(options.cast));
+  const prompt = buildTurnPrompt(turnContext(world, conversation, speaker, options.cast, names));
+  const result = await brain.think({
+    purpose: TURN_PURPOSE,
+    promptVersion: TURN_PROMPT_VERSION,
+    system: prompt.system,
+    messages: prompt.messages,
+    schema: TurnReplySchema,
+    priority: options.priority ?? "far",
+    signal: options.signal,
+    maxTokens: TURN_MAX_TOKENS,
+  });
+  return result.ok ? ok(result.value.value) : result;
+}
+
+/** Asks the villager in a conversation with the player for their reply (`reply@1`). Does not change the world. */
+export async function askReply(
+  world: WorldState,
+  conversation: Conversation,
+  speaker: NpcId,
+  brain: Brain,
+  options: Omit<TurnOptions, "priority"> & { readonly names?: NameLookup | undefined },
+): Promise<Result<PlayerReply, BrainError>> {
+  const names = options.names ?? buildNames(world, castList(options.cast));
+  const prompt = buildReplyPrompt(turnContext(world, conversation, speaker, options.cast, names));
+  const result = await brain.think({
+    purpose: REPLY_PURPOSE,
+    promptVersion: REPLY_PROMPT_VERSION,
+    system: prompt.system,
+    messages: prompt.messages,
+    schema: PlayerReplySchema,
+    priority: "player",
+    signal: options.signal,
+    maxTokens: TURN_MAX_TOKENS,
+  });
+  return result.ok ? ok(result.value.value) : result;
+}
+
+/** The villager's private thought, kept as their last thought and as a `thought` event nobody else perceives. O(N). */
+export function recordThought(world: WorldState, speaker: NpcId, thought: string): WorldState {
+  const npc = world.npcs[speaker];
+  if (!npc) return world;
+  const next = { ...world, npcs: { ...world.npcs, [speaker]: { ...npc, lastThought: thought } } };
+  return appendEvent(next, {
+    type: "thought",
+    time: world.time,
+    actorId: speaker,
+    locationId: npc.location,
+    text: thought,
+  });
+}
+
+/**
+ * Puts a line into the conversation (`speakInConversation`) with the speaker's thought, and says whether the
+ * conversation should now end: `finished` if they chose to, `max_turns` at the limit, `no_reply` if the line was
+ * refused. Does not end it: ending waits until the round's claims are checked, so the memories can mention them.
+ */
+export function applyLine(
+  world: WorldState,
+  conversationId: ConversationId,
+  speaker: NpcId,
+  reply: TurnReply,
+): { world: WorldState; end: EndReason | null } {
+  const spoken = speakInConversation(world, conversationId, speaker, reply.say);
+  if (!spoken.ok) return { world, end: "no_reply" };
+  const next = recordThought(spoken.value.world, speaker, reply.thought);
+  const conversation = next.conversations[conversationId];
+  if (reply.endConversation) return { world: next, end: "finished" };
+  if (conversation && conversation.lineCount >= maxTurnsFor(conversation)) {
+    return { world: next, end: "max_turns" };
+  }
+  return { world: next, end: null };
+}
+
+/** True if a conversation between villagers is ready for its next line: a minute has passed since the last one. */
+function isDue(world: WorldState, conversation: Conversation): boolean {
+  if (conversation.participants.includes(PLAYER)) return false;
+  const last = conversation.turns.at(-1)?.time;
+  return (
+    last === undefined ||
+    toTotalMinutes(world.time) - toTotalMinutes(last) >= CONVERSATION_CONFIG.turnMinutes
+  );
+}
+
+/**
+ * One round of conversation between villagers (specs 158, 159). For every active conversation without the player whose
+ * next line is due (a game minute after the last, spec 158), the next speaker (`nextSpeaker`) is asked for a line, all
+ * together. Then, in conversation id order: the line is said (a `said` event in the conversation) or, if the model gave
+ * nothing usable, the conversation will end with `no_reply`. New lines are checked for claims as usual
+ * (`runClaimChecks`, so listeners and overhearers learn valid facts), and last, conversations that are done end:
+ * someone chose to, or the line limit was reached. Never throws because of a model failure.
+ * Time O(C * cost of a turn) plus one model call per conversation due, plus the claim checks.
+ */
+export async function runConversationStep(
+  world: WorldState,
+  brain: Brain,
+  options: TurnOptions,
+): Promise<WorldState> {
+  const logger = options.logger ?? createLogger("conversation");
+  const names = buildNames(world, castList(options.cast));
+  const due: { conversation: Conversation; speaker: NpcId }[] = [];
+  for (const conversation of activeConversations(world)) {
+    const speaker = nextSpeaker(conversation);
+    const state = speaker === null ? undefined : world.npcs[speaker];
+    if (speaker === null || !state || !isDue(world, conversation) || isBusy(state, world.time)) {
+      continue;
+    }
+    due.push({ conversation, speaker });
+  }
+  if (due.length === 0) return world;
+
+  const answers = await Promise.all(
+    due.map(({ conversation, speaker }) =>
+      askTurn(world, conversation, speaker, brain, { ...options, names }),
+    ),
+  );
+
+  let current = world;
+  const toEnd: { id: ConversationId; reason: EndReason }[] = [];
+  for (const [index, { conversation, speaker }] of due.entries()) {
+    const answer = answers[index];
+    if (!answer) continue;
+    if (current.conversations[conversation.id]?.status !== "active") continue;
+    if (!answer.ok) {
+      logger.warn(
+        `${conversation.id}: ${speaker} could not reply (${answer.error.kind}): ${answer.error.message}`,
+      );
+      toEnd.push({ id: conversation.id, reason: "no_reply" });
+      continue;
+    }
+    const applied = applyLine(current, conversation.id, speaker, answer.value);
+    current = applied.world;
+    if (applied.end !== null) toEnd.push({ id: conversation.id, reason: applied.end });
+  }
+
+  current = await runClaimChecks(current, brain, {
+    cast: options.cast,
+    signal: options.signal,
+    logger,
+  });
+  for (const { id, reason } of toEnd) current = endConversation(current, id, reason);
+  return current;
+}

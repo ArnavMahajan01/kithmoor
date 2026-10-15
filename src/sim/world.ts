@@ -16,6 +16,9 @@ import {
   type LocationGraph,
 } from "./locations";
 import type { UseRule } from "./actions/use-rules";
+import type { ConversationCooldowns } from "./conversation/cooldown";
+import type { Conversations } from "./conversation/types";
+import { emptyJournal, type Journal } from "./player/journal";
 import { emptyClaimCounts, type ClaimCounts } from "./knowledge/claim-category";
 import type { Knowledge } from "./knowledge/knowledge";
 import type { Lie } from "./knowledge/lies";
@@ -74,6 +77,12 @@ export interface WorldState {
   readonly claimCounts: ClaimCounts;
   /** Number of the last event whose speech was checked for claims; 0 before any (minds/claims). */
   readonly claimsCheckedUpTo: number;
+  /** Every conversation, active and ended, by id (conversation/types.ts). */
+  readonly conversations: Conversations;
+  /** When each pair of villagers last finished a conversation (conversation/cooldown.ts). */
+  readonly conversationCooldowns: ConversationCooldowns;
+  /** The player's clues, heard rumors, and notes (player/journal.ts). */
+  readonly journal: Journal;
   /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
   readonly rngState: readonly number[];
 }
@@ -183,6 +192,9 @@ export function createWorld(input: CreateWorldInput): WorldState {
     lies: [],
     claimCounts: emptyClaimCounts(),
     claimsCheckedUpTo: 0,
+    conversations: {},
+    conversationCooldowns: {},
+    journal: emptyJournal(),
     rngState: createRng(input.seed).state(),
   };
   return structuredClone(world);

@@ -42,6 +42,11 @@ export const MemoryRecordSchema = z.strictObject({
   count: z.number().int().min(2).optional(),
   /** Set once the model has scored the importance (spec 126); absent while the score is code's own. */
   scoredBy: z.literal("model").optional(),
+  /**
+   * The conversation it is about: a participant's memory of the whole conversation (spec 160), or an overhearer's one
+   * memory of it (spec 162). Absent otherwise.
+   */
+  conversationId: idSchema("conv").optional(),
 });
 
 export type MemoryRecord = z.infer<typeof MemoryRecordSchema>;

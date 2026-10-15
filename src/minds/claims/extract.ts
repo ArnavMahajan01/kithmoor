@@ -43,8 +43,9 @@ export async function extractClaims(
   context: ClaimsContext & { readonly names?: NameLookup | undefined },
 ): Promise<Result<ClaimInput[] | null, BrainError>> {
   const names = context.names ?? buildNames(world, castList(context.cast));
-  if (!worthChecking(world, said.text, names)) return ok(null);
-  const candidates = claimCandidates(world, said.text, said.locationId, names);
+  const speech = { speaker: said.actorId, addressee: said.toId };
+  if (!worthChecking(world, said.text, names, speech)) return ok(null);
+  const candidates = claimCandidates(world, said.text, said.locationId, names, speech);
   const prompt = buildClaimsPrompt({
     speakerName: names.actors[said.actorId] ?? "someone",
     line: said.text,

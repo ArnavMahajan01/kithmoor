@@ -61,7 +61,7 @@ The game now keeps **ground truth in code**. A **fact** is a sentence the game k
 ## What is not built
 
 - **No facts in the starter village yet.** The world starts with none; the mystery seed (`11-mystery`, specs 172–176) adds them with `applyMysterySeed`. Until then the whole layer is quiet in a real run: the prefilter finds nothing, so no claim call is ever made. The tests use four sample facts from [knowledge/test-support.ts](../../src/sim/knowledge/test-support.ts).
-- **The player is not a listener yet.** Only villagers learn facts from speech or hear rumors. The player joins in phase 10 (spec 170). The knowledge map already accepts the player as an actor.
+- **The player is a listener since phase 10** (spec 170): they learn facts from valid claims (always believed) and hear rumors, and both go into their journal ([10-player-in-sim](../10-player-in-sim/02-what-the-player-learns.md)).
 - **Nothing calls the background work on its own yet.** `runClaimChecks` runs inside `runBackgroundWork`, which the harness (phase 12) and the worker (phase 13) will call.
 - **Real-model quality is untested.** All of this runs on scripted answers. Whether a small model matches lines to the right fact ids, and how often villagers hallucinate, are measured later (the run report's hallucination rate, spec 190).
 - **Low confidence is not filtered.** The model's `confidence` is validated but not used yet.

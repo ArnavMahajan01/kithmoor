@@ -2,7 +2,8 @@ import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { nextId, type FactId, type RumorId } from "@shared/ids";
 import { compareStrings } from "@shared/records";
-import { ActorIdSchema, type ActorId } from "../actors";
+import { ActorIdSchema, PLAYER, type ActorId } from "../actors";
+import { addHeardRumor } from "../player/journal";
 import { GameTimeSchema } from "../clock";
 import type { WorldState } from "../world";
 import { RumorCategorySchema, type RumorCategory } from "./claim-category";
@@ -72,7 +73,10 @@ export function spreadRumor(
     const heardBy = [...new Set([...existing.heardBy, ...listeners])].sort(compareStrings);
     const rumors = world.rumors.slice();
     rumors[index] = { ...existing, heardBy };
-    return { world: { ...world, rumors }, rumorId: existing.id };
+    return {
+      world: journalIfHeard({ ...world, rumors }, existing.id, input),
+      rumorId: existing.id,
+    };
   }
   const { id, counters } = nextId("rumor", world.counters);
   const rumor: Rumor = {
@@ -84,5 +88,15 @@ export function spreadRumor(
     factId: input.factId,
     time: world.time,
   };
-  return { world: { ...world, rumors: [...world.rumors, rumor], counters }, rumorId: id };
+  return {
+    world: journalIfHeard({ ...world, rumors: [...world.rumors, rumor], counters }, id, input),
+    rumorId: id,
+  };
+}
+
+/** If the player heard it, it goes into their journal (spec 171). */
+function journalIfHeard(world: WorldState, rumorId: RumorId, input: RumorInput): WorldState {
+  return input.listeners.includes(PLAYER) && input.speaker !== PLAYER
+    ? addHeardRumor(world, rumorId, input.speaker)
+    : world;
 }

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { ActorIdSchema } from "./actors";
 import { GameTimeSchema } from "./clock";
-import { ClaimCategorySchema } from "./knowledge/claim-category";
+import { EndReasonSchema } from "./conversation/types";
+import { ClaimCategorySchema, ClaimCountsSchema } from "./knowledge/claim-category";
 import { LocationIdSchema } from "./locations";
 import { ObjectIdSchema } from "./objects";
 import { PlacementSchema } from "./placement";
@@ -60,12 +61,16 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
     objectId: ObjectIdSchema,
     recipientId: ActorIdSchema,
   }),
-  /** Speech anyone at `locationId` can hear. `toId` is null when addressed to everyone present. */
+  /**
+   * Speech anyone at `locationId` can hear. `toId` is null when addressed to everyone present. `conversationId` is set
+   * for a line said inside a conversation (not for the line that started one).
+   */
   z.strictObject({
     type: z.literal("said"),
     ...base,
     text: z.string().min(1),
     toId: ActorIdSchema.nullable(),
+    conversationId: idSchema("conv").optional(),
   }),
   /** `result` is what the use did, in the user's words (\"You light the lantern.\"). */
   z.strictObject({
@@ -121,6 +126,39 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
   /** The model call came back (`ok`) or failed, so the villager had to fall back. */
   z.strictObject({ type: z.literal("think_finished"), ...base, ok: z.boolean() }),
   /**
+   * The player accused a villager (spec 164), naming the facts they rest it on. Judged against the mystery's solution
+   * later (spec 181); for now it is only recorded.
+   */
+  z.strictObject({
+    type: z.literal("accused"),
+    ...base,
+    npcId: idSchema("npc"),
+    factIds: z.array(idSchema("fact")),
+  }),
+  /** A conversation began (spec 156). `actorId` is whoever started it; `participants` everyone in it. */
+  z.strictObject({
+    type: z.literal("conversation_started"),
+    ...base,
+    conversationId: idSchema("conv"),
+    participants: z.array(ActorIdSchema).min(2),
+  }),
+  /**
+   * A conversation ended (spec 159), with what its memories need (spec 160): who was in it, how many lines, the `said`
+   * events of its lines, up to two of the player's lines, and how its checked claims turned out. `actorId` is its first
+   * participant. Memories are made from this event, once per participant.
+   */
+  z.strictObject({
+    type: z.literal("conversation_ended"),
+    ...base,
+    conversationId: idSchema("conv"),
+    participants: z.array(ActorIdSchema).min(2),
+    reason: EndReasonSchema,
+    lineCount: z.number().int().nonnegative(),
+    lineEventIds: z.array(idSchema("evt")),
+    playerLines: z.array(z.string().min(1)),
+    claims: ClaimCountsSchema,
+  }),
+  /**
    * One claim in a line of speech, checked against what the speaker holds (sim/knowledge/claims.ts). `actorId` is the
    * speaker and `saidEventId` the speech. `factId` is the fact it matched (null when none did) and `rumorId` the rumor
    * it started or extended (only for hallucinated, mistaken, and unverified claims). Game bookkeeping: nobody perceives it.
@@ -157,6 +195,9 @@ export const EVENT_TYPES = [
   "think_started",
   "think_finished",
   "claim_checked",
+  "conversation_started",
+  "conversation_ended",
+  "accused",
 ] as const satisfies readonly EventType[];
 
 /** An event before the log gives it an id. Distributes over the union so each variant keeps its fields. */

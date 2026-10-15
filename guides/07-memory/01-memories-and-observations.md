@@ -30,7 +30,8 @@ A `MemoryRecord` ([types.ts](../../src/sim/memory/types.ts)) is one thing a vill
 2. The **witnesses** are every villager now at the event's place, plus the one who did it (even if they have since left).
 3. Each witness gets the event in words from their own point of view, using `describeEvent`: Mara remembers "You picked up the rope.", Tom remembers "Mara picked up the rope.".
 4. Their own refusal is a `rejection` ("You could not pick something up: The bell isn't here."). This is where the referee phase's `memorable` flag pays off.
-5. The same witnesses also learn any fact the event shows (`learnWitnessedFacts`, [08-knowledge](../08-knowledge/01-facts-and-knowledge.md)): seeing Mara pick up the relic teaches "Mara had the relic."
+5. **Conversations are different** ([memory/conversations.ts](../../src/sim/memory/conversations.ts), [09-npc-conversations](../09-npc-conversations/02-turns-and-memories.md)): a line said inside a conversation is not remembered by those in it. Each of them gets **one** `conversation` memory when it ends (from the `conversation_ended` event). Anyone else there keeps one "Overheard Tom telling Elda: …" memory for the whole conversation.
+6. The same witnesses also learn any fact the event shows (`learnWitnessedFacts`, [08-knowledge](../08-knowledge/01-facts-and-knowledge.md)): seeing Mara pick up the relic teaches "Mara had the relic."
 
 `runMindStep` calls it at the start and end of every round. Whoever runs the clock should also call it after every tick, because witnesses are worked out from where people are when it runs.
 

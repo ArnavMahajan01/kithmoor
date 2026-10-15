@@ -31,6 +31,9 @@ interface WorldState {
   lies:       Lie[];                          // every lie told, one per listener
   claimCounts: ClaimCounts;                   // checked claims per category (valid, hallucinated, lie, …)
   claimsCheckedUpTo: number;                  // last event number whose speech was checked for claims
+  conversations: Conversations;               // every conversation, active and ended (09-npc-conversations)
+  conversationCooldowns: ConversationCooldowns; // when each pair of villagers last finished talking
+  journal:    Journal;                        // the player's clues, heard rumors, and notes (10-player-in-sim)
   rngState:   number[];                       // where the seeded random generator is up to
 }
 ```
@@ -56,7 +59,7 @@ The inputs are the content lists. What it does:
 3. Indexes the objects by id; creates each villager's state at their **home** (`createNpcState`), idle and due to think straight away.
 4. Checks every placement with `validatePlacements` (with targets, so `at` and `heldBy` must be real) and `missingPlacements`.
 5. Puts the player at `loc:square` (or `playerStart`), and copies in the use rules (none by default; a duplicate rule id is an error).
-6. Sets the start time to **Day 1, 06:00** (`START_TIME`), event list empty, counters `{ evt: 0, mem: 0, fact: 0, conv: 0, rumor: 0 }`, no referee calls (`{}`), no facts, knowledge, secrets, rumors or lies, every claim count at 0, and `rngState` from the seed (`createRng(seed).state()`).
+6. Sets the start time to **Day 1, 06:00** (`START_TIME`), event list empty, counters `{ evt: 0, mem: 0, fact: 0, conv: 0, rumor: 0 }`, no referee calls (`{}`), no facts, knowledge, secrets, rumors or lies, every claim count at 0, no conversations or cooldowns, an empty journal, and `rngState` from the seed (`createRng(seed).state()`).
 7. Returns a **deep copy** (`structuredClone`) so the world shares no objects with the content constants.
 
 **If anything is inconsistent it throws one error listing every problem**, for example:

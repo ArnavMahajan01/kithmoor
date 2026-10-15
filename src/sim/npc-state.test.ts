@@ -77,6 +77,7 @@ describe("createNpcState", () => {
       plan: [],
       watchFor: [],
       heardUpTo: 0,
+      inConversation: null,
       nextThinkAt: start,
     });
   });

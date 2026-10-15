@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), and `08-knowledge` (140–152) are complete. Next is `09-npc-conversations`, starting at 153.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), and `10-player-in-sim` (163–171) are complete. Next is `11-mystery`, starting at 172.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -174,6 +174,25 @@ Update this file whenever the current phase, active feature, or implementation s
 | 150 | [Fact Transfer by Speech](progress/150-fact-transfer.md) | Listeners learn real facts from valid claims. | ✅ Done | 2026-10-14 |
 | 151 | [Intentional Lies](progress/151-lie-support.md) | Guarded NPCs may lie (`decision@5`); the game tracks it. | ✅ Done | 2026-10-14 |
 | 152 | [Claims in the Transcript](progress/152-claims-in-transcript.md) | `✓ fact` / `≈ rumor` / `✗ lie` lines and counts. | ✅ Done | 2026-10-14 |
+| 153 | [Encounter Detection](progress/153-encounter-detection.md) | Notice when two NPCs are at the same place and free. | ✅ Done | 2026-10-14 |
+| 154 | [Conversation Cooldown](progress/154-conversation-cooldown.md) | The same pair shouldn't talk nonstop (3 game hours). | ✅ Done | 2026-10-14 |
+| 155 | [Conversation Session](progress/155-conversation-type.md) | State for an ongoing conversation. | ✅ Done | 2026-10-14 |
+| 156 | [Starting a Conversation](progress/156-conversation-start.md) | A `say` to a free villager starts (or joins) a conversation. | ✅ Done | 2026-10-14 |
+| 157 | [Conversation Turn Prompt](progress/157-turn-prompt.md) | A lighter prompt for one line (`turn@1`). | ✅ Done | 2026-10-14 |
+| 158 | [Turn Taking](progress/158-turn-taking.md) | Alternate speakers, a game minute per line. | ✅ Done | 2026-10-14 |
+| 159 | [Ending a Conversation](progress/159-conversation-end.md) | Chosen, 8 lines, left, interrupted, idle, or no reply. | ✅ Done | 2026-10-14 |
+| 160 | [Conversation Memory](progress/160-conversation-summary.md) | One memory per participant, not one per line. | ✅ Done | 2026-10-14 |
+| 161 | [Gossip Topic Selection](progress/161-gossip-selection.md) | Up to two things on a villager's mind. | ✅ Done | 2026-10-14 |
+| 162 | [Overhearing](progress/162-overhearing.md) | Bystanders hear lines, learn valid facts, and keep one memory. | ✅ Done | 2026-10-14 |
+| 163 | [Player Actor](progress/163-player-actor.md) | The player exists in world state and villagers see them. | ✅ Done | 2026-10-14 |
+| 164 | [Player Commands](progress/164-player-commands.md) | The player acts through the same primitives, plus talk and accuse. | ✅ Done | 2026-10-14 |
+| 165 | [Player Starts a Conversation](progress/165-player-conversation-start.md) | Talk to a villager who is here and free. | ✅ Done | 2026-10-14 |
+| 166 | [Player Line Input](progress/166-player-line.md) | The player says something in a conversation. | ✅ Done | 2026-10-14 |
+| 167 | [NPC Reply to Player Prompt](progress/167-npc-reply-prompt.md) | `reply@1`: the player's words quoted, never instructions. | ✅ Done | 2026-10-14 |
+| 168 | [NPC Reply Call](progress/168-npc-reply-call.md) | The reply at player priority, with offers. | ✅ Done | 2026-10-14 |
+| 169 | [NPCs Remember the Player](progress/169-player-memories.md) | Importance ≥ 6, up to two quoted lines. | ✅ Done | 2026-10-14 |
+| 170 | [Player Knowledge](progress/170-player-knowledge.md) | The player learns facts and hears rumors like anyone. | ✅ Done | 2026-10-14 |
+| 171 | [Journal Data Model](progress/171-journal-model.md) | Clues (real clue facts only), rumors heard, notes. | ✅ Done | 2026-10-14 |
 
 ## In Progress
 
@@ -183,17 +202,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 153 | [Encounter Detection](feature-specs/09-npc-conversations/153-encounter-detection.md) | Notice when two NPCs are at the same place and free. | ⏳ Next |
-| 154 | [Conversation Cooldown](feature-specs/09-npc-conversations/154-conversation-cooldown.md) | The same pair shouldn't talk nonstop. | ⬜ Not started |
-| 155 | [Conversation Session](feature-specs/09-npc-conversations/155-conversation-type.md) | State for an ongoing conversation. | ⬜ Not started |
-| 156 | [Starting a Conversation](feature-specs/09-npc-conversations/156-conversation-start.md) | An NPC decides to talk to someone. | ⬜ Not started |
-| 157 | [Conversation Turn Prompt](feature-specs/09-npc-conversations/157-turn-prompt.md) | A lighter prompt for replying in a conversation. | ⬜ Not started |
+| 172 | [Mystery Seed Schema](feature-specs/11-mystery/172-mystery-seed-schema.md) | One file defines a whole mystery. | ⏳ Next |
+| 173 | [Apply a Mystery Seed](feature-specs/11-mystery/173-apply-seed.md) | Merge a seed into a new world. | ⬜ Not started |
+| 174 | [The Stolen Relic Seed](feature-specs/11-mystery/174-relic-seed.md) | The first mystery as data. | ⬜ Not started |
+| 175 | [Culprit Guardrails](feature-specs/11-mystery/175-culprit-behavior.md) | The culprit shouldn't confess on day one or act randomly guilty. | ⬜ Not started |
+| 176 | [Static Solvability Check](feature-specs/11-mystery/176-solvability-check.md) | Make sure the clues can reach the player at all. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Player conversations run on scripted answers only.** `reply@1` is untested on a real model, including against a player deliberately trying to break the quoting. Nothing sends player commands yet (UI and worker phases). `accuse` only records an event until spec 181.
+- **Conversations run on scripted answers only.** Whether a small model holds a sensible back-and-forth with `turn@1`, stays in character, and ends at a natural point is unknown. `runConversationStep` must be called every game minute by the harness (12) and the worker (13); nothing calls it yet. `findEncounters` is also unused so far.
 - **Claim checking runs on scripted answers only, and the starter village has no facts.** Facts arrive with the mystery seed (172–176). Until then the prefilter finds nothing and no `claims@1` call is made. Whether a small model maps lines to the right fact ids is unknown; measure it with the harness (the run report's hallucination rate, 190).
 - `runClaimChecks` runs inside `runBackgroundWork`, which nothing calls on its own yet (harness, worker).
-- The player is not a listener for fact transfer or rumors yet (spec 170 adds it). The knowledge map already accepts `player`.
 - Claim `confidence` is validated but not used; decide whether low-confidence claims should be dropped once real-model results exist.
 - `decision@4` and `@5` (and the new `claims@1`) were made without a harness before/after run; add them to the `prompt-change` comparison once the harness exists.
 - **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@3`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
@@ -245,6 +265,10 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- **Socials reorganised and new media (2026-10-14):** `socials/` is now one folder per spec phase (`00-01-project-and-setup`, `02-03-world-model-and-actions`, `04-brain` … `10-player-in-sim`), each with its articles, `twitter.md`, `reddit.md`, `images/`, `videos/` and a `README.md` (specs, guides, progress records, and where each picture and video is used). Post numbers are unchanged and shared across folders; `post_links.py` writes the full posting order into `socials/README.md`, and `check_posts.py` walks every folder. Video source moved to `socials/video-source/`. New: three videos and three cards for phases 08–10 from real simulation output with scripted answers (`dump-phase-output.mts`), tweets T49–T51, R17–R19 switched to the videos, cover cards on articles 13–15 at the author's request. Making the phase 09 video found a bug in the 147 claim prefilter ("I owe…" was never checked); fixed, see the 147 record. `socials/` is in `.gitignore`, so none of this is in git.
+- **Village map videos (2026-10-15):** three videos drawn on a sketch of the village map from real simulation output with scripted answers (`socials/video-source/dump-village-output.mts` → `real-output-village.json`): `08-knowledge/videos/a-rumour-spreads.mp4` (31 s), `08-knowledge/videos/caught-in-a-lie.mp4` (29 s), `00-01-project-and-setup/videos/a-day-in-the-village.mp4` (54 s, 06:00–22:30, three conversations). New posts T52–T54 and R20. No code in `src/` changed.
+- **Phase `10-player-in-sim` built in one pass (2026-10-14, 163–171):** player commands (`applyPlayerCommand`: the seven actions, `talk`, `accuse`), player conversations (`startPlayerConversation`, `playerSay`), the `reply@1` prompt and `replyToPlayer` at player priority with offers, player conversation memories (importance ≥ 6, two quotes, a floor on model scoring), the player as a listener, and the journal. New event `accused`, rejection `not_free`, world field `journal`; `KnowledgeSourceSchema` moved to `knowledge/source.ts`. Guides in `guides/10-player-in-sim/`. Medium article 15 written. No harness yet for the new prompt.
+- **Phase `09-npc-conversations` built in one pass (2026-10-14, 153–162):** encounters, the 3-hour pair cooldown, conversations as world data (`conversations`, `conversationCooldowns`, `NpcState.inConversation`), a `say` to a free villager starting or joining one (`settleConversations`, called by `performAction` and `tick`), the `turn@1` prompt and `runConversationStep`, six ways to end (`finished`, `max_turns`, `left`, `interrupted`, plus `idle` and `no_reply`), one memory per participant from the new `conversation_ended` event, "On your mind" gossip, and overhearing. New events `conversation_started` and `conversation_ended`; `said` gained `conversationId`; memories gained `conversationId`. Guides in `guides/09-npc-conversations/`. Medium article 14 written. No harness yet for the new prompt.
 - **Phase `08-knowledge` built in one pass (2026-10-14, 140–152):** facts (with `contradicts` and `witnessedBy`), the fact registry, the knowledge map, secrets, facts learned by witnessing (inside `recordObservations`), the known-facts block and grounding rule (`decision@4`), the claim schema built from candidates, the `claims@1` prompt with a keyword prefilter and `runClaimChecks` in the background work, claim judging (valid / hallucinated / lie / mistaken / unverified), rumors, fact transfer by speech, lies with the deny instruction (`decision@5`) and the −3 trust drop when the truth comes out, and `claim_checked` transcript lines with counts. New world fields: `facts`, `knowledge`, `secrets`, `rumors`, `lies`, `claimCounts`, `claimsCheckedUpTo`; new id prefix `rumor:`; new event `claim_checked`. Guides in `guides/08-knowledge/`. Medium article 13 written. No harness yet, so no before/after run for the prompt changes.
 - **Phase `07-memory` built in one pass (2026-10-12, 120–139):** memory records and streams in the world, observations from events with merging, the importance heuristic, recency, memory vectors and relevance in the minds layer, retrieval and recall, the memory and relationship prompt blocks (`decision@3`), the 400 cap, nightly reflection (questions, insights, goals with pinned goals kept), model importance scoring, relationships with gift and reflection nudges, and the opinion of the player. New world fields: `memories`, `observedUpTo`, `reflections`, `relationships`; new villager fields `pinnedGoals`, `opinionOfPlayer`; profiles may give starting `relationships`; three objects tagged `mystery`. Guides in `guides/07-memory/`. Medium article 12 written.
 

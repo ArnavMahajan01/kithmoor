@@ -1,3 +1,4 @@
+import type { ConversationId } from "@shared/ids";
 import { err, ok } from "@shared/result";
 import type { ActorId } from "../actors";
 import type { WorldState } from "../world";
@@ -14,6 +15,8 @@ export const SAY_MAX_CHARS = 280;
  * no check function. The line is trimmed and cut to `SAY_MAX_CHARS`. A line that is blank after trimming is the
  * only refusal. No filtering happens here (that is the safety phase).
  *
+ * `conversationId` marks a line said inside a conversation (sim/conversation/session.ts).
+ *
  * An actor who is not busy is busy for a minute while they talk. One who is already busy (say, walking) talks
  * without changing what they are doing, so speaking can never undo a walk in progress.
  */
@@ -22,6 +25,7 @@ export function execSay(
   actorId: ActorId,
   text: string,
   to?: ActorId,
+  conversationId?: ConversationId,
 ): ActionResult {
   const line = clipText(text, SAY_MAX_CHARS);
   if (line === "") return err(reject("nothing_happens", {}));
@@ -37,6 +41,7 @@ export function execSay(
       locationId: actor.location,
       text: line,
       toId: to ?? null,
+      ...(conversationId === undefined ? {} : { conversationId }),
     }),
   );
 }

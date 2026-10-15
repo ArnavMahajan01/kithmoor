@@ -50,16 +50,16 @@ Do not modify these unless a spec explicitly requires it:
 
 ## Articles
 
-- `socials/medium-articles/` holds a series about building the game. The rules (voice, depth, images, what counts as important) are in `context/medium-articles.md`; read that file before writing one.
+- `socials/` holds a series about building the game, one folder per phase of the specs (`socials/NN-phase-name/`), each with its articles, posts, pictures and videos. The rules (voice, depth, images, what counts as important) are in `context/medium-articles.md`; read that file before writing one.
 - Write a **new** article, with the next number, after every important step: a finished phase, a decision that changes how the project works, the first real-model result or a result that taught something, a setup milestone, a mistake with a lesson. Do it in the same change as the work, after the progress record and the guide.
 - Never edit an existing article to add new material, even on a close topic. Write a new one and link back. An old article may only get a correction of a mistake, a typo, or a broken link.
 - Facts and numbers in an article come from the progress records, the guides, or a command that was run. Do not state anything about the project that was not checked, and do not write down something the author did or judged unless the record or the author says so.
-- Add the new article to the series table in `context/medium-articles.md` and to `socials/medium-articles/README.md`. Look at every image before using it.
+- Put the new article in the folder of the phase it is about, add it to the series table in `context/medium-articles.md` and to that folder's `README.md`. Look at every image before using it.
 
 ## Social posts
 
-- `socials/` also holds the Twitter and Reddit posts (`socials/twitter/posts.md`, `socials/reddit/posts.md`), picture cards (`socials/images/`) and videos (`socials/videos/`). The rules are in `context/social-posts.md`; read that file before writing a post.
-- After every important step, and whenever a new article is written, add new numbered posts to the end of both post files (continue the numbering, add a status row, and never renumber). Add a card or a video when there is something worth showing.
+- Each `socials/` folder also holds that phase's Twitter and Reddit posts (`twitter.md`, `reddit.md`), picture cards (`images/`) and videos (`videos/`); `socials/README.md` is the index. The rules are in `context/social-posts.md`; read that file before writing a post.
+- After every important step, and whenever a new article is written, add new numbered posts to the phase's folder (continue the shared numbering, add a status row, never renumber), update the folder's `README.md`, and run `python3 socials/post_links.py`. Add a card or a video when there is something worth showing.
 - Never rework a post the author has marked `posted`. Say when a result comes from scripted answers and not a real model, call the pixel-art pictures placeholder concept sketches, and keep the AI-assistant disclosure.
 - Run `python3 socials/check_posts.py` before finishing.
 

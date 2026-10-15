@@ -53,6 +53,30 @@ const examples: Record<EventType, Record<string, unknown>> = {
   thought: { type: "thought", ...common, text: "Someone has been in here." },
   think_started: { type: "think_started", ...common },
   think_finished: { type: "think_finished", ...common, ok: true },
+  conversation_started: {
+    type: "conversation_started",
+    ...common,
+    conversationId: "conv:1",
+    participants: ["npc:mara", "npc:tom"],
+  },
+  conversation_ended: {
+    type: "conversation_ended",
+    ...common,
+    conversationId: "conv:1",
+    participants: ["npc:mara", "npc:tom"],
+    reason: "finished",
+    lineCount: 2,
+    lineEventIds: ["evt:1", "evt:2"],
+    playerLines: [],
+    claims: { valid: 0, hallucinated: 0, lie: 0, mistaken: 0, unverified: 0 },
+  },
+  accused: {
+    type: "accused",
+    ...common,
+    actorId: "player",
+    npcId: "npc:mara",
+    factIds: ["fact:a"],
+  },
   claim_checked: {
     type: "claim_checked",
     ...common,
@@ -99,6 +123,12 @@ function describeEvent(event: WorldEvent): string {
       return event.ok ? "finished thinking" : "failed to think";
     case "claim_checked":
       return `checked a claim: ${event.category}`;
+    case "conversation_started":
+      return `started ${event.conversationId}`;
+    case "conversation_ended":
+      return `ended ${event.conversationId}: ${event.reason}`;
+    case "accused":
+      return `accused ${event.npcId}`;
     default:
       return assertNever(event);
   }
@@ -131,6 +161,9 @@ describe("WorldEventSchema", () => {
       "think_started",
       "think_finished",
       "claim_checked",
+      "conversation_started",
+      "conversation_ended",
+      "accused",
     ]);
     expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
   });

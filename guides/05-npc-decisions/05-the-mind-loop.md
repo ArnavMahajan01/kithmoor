@@ -1,12 +1,12 @@
 # The Mind Loop, Thinking, and Transcripts
 
-Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-12.
+Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-14.
 
 ## One round: `runMindStep`
 
 `runMindStep(world, brain, { cast, priority?, signal?, onThinking? })` gives every villager who is due one decision. Before anything else, everything that happened since the last round becomes memories for whoever saw it (`recordObservations`, see [memory](../07-memory/01-memories-and-observations.md)). Then, in order:
 
-1. **Who is due?** `dueThinkers(world)`: due, free, not in the middle of a plan, and not already thinking. They come in id order.
+1. **Who is due?** `dueThinkers(world)`: due, free, not in the middle of a plan, not already thinking, and not in a conversation (`runConversationStep` speaks for them, see [09-npc-conversations](../09-npc-conversations/02-turns-and-memories.md)). They come in id order.
 2. **Look and mark.** Each perceives their surroundings, the speech they heard is marked as heard, and they are marked as **thinking** (a `think_started` event).
 3. **Ask, all together.** Every `decide` call goes out at once. The brain's queue decides the order the model serves them in (player first, then near, then far).
 4. **Apply, one at a time, in id order.** Each villager stops thinking (a `think_finished` event with `ok`), and then their decision is applied, or, if the model gave no usable answer, the fallback is.

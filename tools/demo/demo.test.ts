@@ -143,7 +143,7 @@ describe("runDemo", () => {
   it("shows being spoken to cutting a long wait short", () => {
     const out = text();
     expect(out).toContain("Tom is fishing, busy until");
-    expect(out).toContain("Mara speaks to him. Tom is now idle, due to think: yes");
+    expect(out).toContain("Mara speaks to him. Tom is now idle, in a conversation: yes");
   });
 
   it("shows needs: a villager who never sleeps runs out of energy, and sleep restores it", () => {

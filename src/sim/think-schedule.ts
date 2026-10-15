@@ -14,7 +14,9 @@ export type ThinkReason =
   /** Someone spoke to them: think again right away. */
   | "spoken_to"
   /** Something important happened (they were spoken to, handed something, or a watched person arrived). */
-  | "interrupted";
+  | "interrupted"
+  /** Their conversation ended: think again right away. */
+  | "conversation_ended";
 
 export const THINK_SCHEDULE = {
   /** In-game minutes until the next think, by reason. */
@@ -23,6 +25,7 @@ export const THINK_SCHEDULE = {
     plan_finished: 0,
     spoken_to: 0,
     interrupted: 0,
+    conversation_ended: 0,
   },
 } as const satisfies { gapMinutes: Record<ThinkReason, number> };
 

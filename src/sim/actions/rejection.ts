@@ -18,6 +18,7 @@ export const REJECTION_CODES = [
   "full",
   "not_a_container",
   "recipient_hands_full",
+  "not_free",
 ] as const;
 
 export type RejectionCode = (typeof REJECTION_CODES)[number];
@@ -48,6 +49,7 @@ export interface RejectionDetails {
   full: { thing: string };
   not_a_container: { thing: string };
   recipient_hands_full: Record<string, never>;
+  not_free: { who: string };
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -76,6 +78,7 @@ export const REJECTION_MESSAGES: {
   full: ({ thing }) => `${capitalize(thing)} is full.`,
   not_a_container: ({ thing }) => `You can't put things inside ${thing}.`,
   recipient_hands_full: () => "Their hands are full.",
+  not_free: ({ who }) => `${capitalize(who)} is busy right now.`,
 };
 
 /** Builds a rejection with its message. O(1). */

@@ -32,7 +32,10 @@ import type { WorldState } from "./world";
  * - facts are stored under their own id, and every fact a fact contradicts exists
  * - knowledge is held by real actors about real facts, learned no later than now; secrets are real villagers' real
  *   facts; rumors and lies name real actors and facts; claim counts are whole numbers; the claim cursor is not past the
- *   last event handed out
+ *   last event handed out; the journal's clues are clue facts the player holds, and its rumors exist
+ * - conversations have two or more different, real people; an active one has its lines and nothing ended about it, an
+ *   ended one has no lines left and says why; nobody is in two active conversations; a villager's `inConversation` is
+ *   exactly the active conversation they are in
  * - event times never go backwards
  * Time O(N + P log P + A + M + R + K) for N objects, P placements, A actors, M events, R memories and relationships,
  * and K facts, knowledge entries, secrets, rumors, and lies. Space O(N + P + A + R).
@@ -105,6 +108,7 @@ export function checkInvariants(world: WorldState): string[] {
   violations.push(...memoryViolations(world));
   violations.push(...relationshipViolations(world));
   violations.push(...knowledgeViolations(world));
+  violations.push(...conversationViolations(world));
 
   for (let i = 1; i < world.events.length; i++) {
     const before = world.events[i - 1];
@@ -286,6 +290,17 @@ function knowledgeViolations(world: WorldState): string[] {
     if (!Number.isInteger(count) || count < 0)
       problems.push(`claim count for ${category} is ${count}; expected a whole number >= 0`);
   }
+  for (const clue of world.journal.clues) {
+    if (!world.facts[clue.factId]?.clue)
+      problems.push(`the journal lists ${clue.factId}, which is not a clue`);
+    if (!world.knowledge[PLAYER]?.[clue.factId])
+      problems.push(`the journal lists ${clue.factId}, which the player does not hold`);
+  }
+  const rumorIds = new Set<string>(world.rumors.map((rumor) => rumor.id));
+  for (const heard of world.journal.rumors) {
+    if (!rumorIds.has(heard.rumorId))
+      problems.push(`the journal lists unknown rumor ${heard.rumorId}`);
+  }
   const handedOut = world.counters.evt ?? 0;
   if (
     !Number.isInteger(world.claimsCheckedUpTo) ||
@@ -295,6 +310,47 @@ function knowledgeViolations(world: WorldState): string[] {
     problems.push(
       `claimsCheckedUpTo is ${world.claimsCheckedUpTo}, but the last event handed out is ${handedOut}`,
     );
+  }
+  return problems;
+}
+
+/** Problems with conversations and who is in them. Time O(C * P + N) for C conversations of P people. */
+function conversationViolations(world: WorldState): string[] {
+  const problems: string[] = [];
+  const activeOf = new Map<string, string>();
+  for (const id of sortedKeys(world.conversations)) {
+    const conversation = world.conversations[id];
+    if (!conversation) continue;
+    if (conversation.id !== id)
+      problems.push(`conversation ${id} is stored with id ${conversation.id}`);
+    const people = new Set(conversation.participants);
+    if (people.size < 2 || people.size !== conversation.participants.length)
+      problems.push(`${id} needs two or more different people`);
+    for (const actor of conversation.participants) {
+      if (actor !== PLAYER && !world.npcs[actor])
+        problems.push(`${id} has unknown participant ${actor}`);
+      if (conversation.status !== "active") continue;
+      const other = activeOf.get(actor);
+      if (other !== undefined)
+        problems.push(`${actor} is in two active conversations: ${other} and ${id}`);
+      activeOf.set(actor, id);
+    }
+    if (!world.graph.locations[conversation.locationId])
+      problems.push(`${id} is at unknown location ${conversation.locationId}`);
+    if (conversation.status === "active") {
+      if (conversation.endReason !== undefined || conversation.endedAt !== undefined)
+        problems.push(`${id} is active but has an end`);
+      if (conversation.turns.length > conversation.lineCount)
+        problems.push(`${id} has more lines than its line count`);
+    } else if (conversation.turns.length > 0 || conversation.endReason === undefined) {
+      problems.push(`${id} has ended but still holds lines or has no reason`);
+    }
+  }
+  for (const id of sortedKeys(world.npcs)) {
+    const marked = world.npcs[id]?.inConversation ?? null;
+    const actual = activeOf.get(id) ?? null;
+    if (marked !== actual)
+      problems.push(`${id} is marked in conversation ${marked} but is in ${actual}`);
   }
   return problems;
 }

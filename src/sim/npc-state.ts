@@ -1,3 +1,4 @@
+import type { ConversationId } from "@shared/ids";
 import type { Action } from "./actions/types";
 import { IDLE_ACTIVITY, type ActorId, type ActorState } from "./actors";
 import type { GameTime } from "./clock";
@@ -37,6 +38,11 @@ export interface NpcState extends ActorState {
   readonly opinionOfPlayer: string;
   /** Their last few intents, oldest first, at most `RECENT_INTENTS_MAX`. Used to notice a loop. */
   readonly recentIntents: readonly string[];
+  /**
+   * The conversation they are in, or null. While in one they don't think or run a plan: the conversation's turns speak
+   * for them (sim/conversation).
+   */
+  readonly inConversation: ConversationId | null;
   /** True while a model call for this villager is pending, so they are not asked twice. */
   readonly thinking: boolean;
   /** When the pending call started; null exactly when `thinking` is false. */
@@ -88,6 +94,7 @@ export function createNpcState(
     pinnedGoals: [],
     opinionOfPlayer: "",
     recentIntents: [],
+    inConversation: null,
     thinking: false,
     thinkingSince: null,
     fallbacks: 0,

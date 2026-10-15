@@ -1,5 +1,6 @@
 import { assertNever } from "@shared/assert-never";
 import type { ActorId } from "../actors";
+import { settleConversations } from "../conversation/settle";
 import type { WorldEvent } from "../events";
 import type { WorldState } from "../world";
 import { emit, requireActor } from "./common";
@@ -49,15 +50,18 @@ function route(world: WorldState, actorId: ActorId, action: Action): ActionResul
 
 /**
  * Performs an action for an actor. If it works, returns the new world and the events it added; villagers it
- * should interrupt (see interrupt.ts) are interrupted. If the world refuses it, adds an `action_rejected` event (so the actor can remember being refused) and returns the
+ * should interrupt (see interrupt.ts) are interrupted, and conversations are started, joined, or ended to match
+ * (conversation/settle.ts). If the world refuses it, adds an `action_rejected` event (so the actor can remember being refused) and returns the
  * rejection too. Throws only for an actor who doesn't exist, which would be a bug in the caller.
  */
 export function performAction(world: WorldState, actorId: ActorId, action: Action): PerformOutcome {
   const actor = requireActor(world, actorId);
   const result = route(world, actorId, action);
   if (result.ok) {
-    // Whatever the action did may break into what other villagers are doing (speech to them, a gift).
-    const settled = applyInterruptions(result.value.world, result.value.events);
+    // Whatever the action did may break into what other villagers are doing (speech to them, a gift), and may start,
+    // join, or end a conversation.
+    const interrupted = applyInterruptions(result.value.world, result.value.events);
+    const settled = settleConversations(interrupted, result.value.events);
     return { world: settled, events: result.value.events, rejection: null };
   }
 

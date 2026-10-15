@@ -2,6 +2,7 @@ import { isDevBuild } from "@shared/env";
 import type { NpcId } from "@shared/ids";
 import { compareStrings, entriesOf } from "@shared/records";
 import { completeAction } from "./actions/complete";
+import { settleConversations } from "./conversation/settle";
 import { applyInterruptions } from "./actions/interrupt";
 import { advancePlans } from "./actions/plan";
 import { isBusy, type ActorId } from "./actors";
@@ -46,7 +47,8 @@ function decayNeeds(world: WorldState, time: GameTime): WorldState["npcs"] {
  * 2. every action whose time is up finishes, in the order they finished. A finished walk puts the actor at
  *    their destination and adds an `arrived` event stamped with the minute the walk ended, so a tick that
  *    jumps several minutes still orders events correctly;
- * 3. villagers who should be interrupted by those arrivals are (see actions/interrupt.ts);
+ * 3. villagers who should be interrupted by those arrivals are (see actions/interrupt.ts), and conversations that
+ *    must end (someone left, it went quiet) do (see conversation/settle.ts);
  * 4. each villager with a plan who is now free starts their next step (see actions/plan.ts);
  * 5. a reflection is queued for each villager whose bedtime it is (see memory/reflection-jobs.ts).
  * Plan steps start at the tick that notices the previous step finished, so run the clock in small steps if
@@ -60,6 +62,7 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
   let next: WorldState = { ...world, time, npcs: decayNeeds(world, time) };
   for (const id of finishedActors(world, time)) next = completeAction(next, id);
   next = applyInterruptions(next, eventsAfter(next, marker));
+  next = settleConversations(next, eventsAfter(next, marker));
   next = advancePlans(next);
   next = queueDueReflections(next);
   if (options.checkInvariants ?? isDevBuild()) assertInvariants(next);
@@ -68,15 +71,17 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
 
 /**
  * Villagers whose think time has come, who are not busy, who have no plan still running (a villager
- * carrying out a plan does not think until it is over), and who are not already waiting on a model call, in id
- * order so ties always break the same way.
+ * carrying out a plan does not think until it is over), who are not already waiting on a model call, and who are not
+ * in a conversation (its turns speak for them), in id order so ties always break the same way.
  * Time O(A + K log K) for A villagers and K due, space O(K).
  */
 export function dueThinkers(world: WorldState): NpcId[] {
   const due: NpcId[] = [];
   for (const [id, npc] of entriesOf(world.npcs)) {
     const ready = compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time);
-    if (ready && npc.plan.length === 0 && !npc.thinking) due.push(id);
+    if (ready && npc.plan.length === 0 && !npc.thinking && npc.inConversation === null) {
+      due.push(id);
+    }
   }
   return due.sort(compareStrings);
 }

@@ -97,6 +97,22 @@ Start with the overview, then read whichever topic you need.
 | [01-facts-and-knowledge.md](08-knowledge/01-facts-and-knowledge.md) | Facts, the registry, the knowledge map, secrets, seeing facts happen, the known-facts block |
 | [02-checking-claims.md](08-knowledge/02-checking-claims.md) | The prefilter, the claim call, judging claims, rumors, facts moving by speech, lies, the transcript |
 
+### [09-npc-conversations/](09-npc-conversations/00-overview.md) — villagers talking to each other (specs 153–162, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](09-npc-conversations/00-overview.md) | **Start here.** The flow, what each spec added, what isn't built, every file |
+| [01-starting-and-ending.md](09-npc-conversations/01-starting-and-ending.md) | Conversations as data, encounters and cooldowns, how one starts, every way one ends |
+| [02-turns-and-memories.md](09-npc-conversations/02-turns-and-memories.md) | The turn prompt, taking turns, gossip topics, one memory per conversation, overhearing |
+
+### [10-player-in-sim/](10-player-in-sim/00-overview.md) — the player as an actor (specs 163–171, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](10-player-in-sim/00-overview.md) | **Start here.** The flow, what each spec added, what isn't built, every file |
+| [01-commands-and-conversations.md](10-player-in-sim/01-commands-and-conversations.md) | Player commands, talking, the player's line, the reply prompt and call, offers |
+| [02-what-the-player-learns.md](10-player-in-sim/02-what-the-player-learns.md) | How villagers remember the player, the player learning facts, the journal |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |
