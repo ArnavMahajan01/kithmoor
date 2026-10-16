@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), and `11-mystery` (172–183) are complete. Next is `12-sim-harness`, starting at 184.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) is in progress: it needs the 30-day batch on the dev model.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -205,40 +205,53 @@ Update this file whenever the current phase, active feature, or implementation s
 | 181 | [Accusation](progress/181-accusation.md) | Solved, suspected or wrong, judged by code; `settled` after. | ✅ Done | 2026-10-16 |
 | 182 | [NPC Reactions to Accusations](progress/182-npc-accusation-reaction.md) | Importance-9 memories and gossip; −4 trust if wrong. | ✅ Done | 2026-10-16 |
 | 183 | [Ending State](progress/183-ending-state.md) | `world.outcome`, a code-built summary, no more thinking. | ✅ Done | 2026-10-16 |
+| 184 | [Skill: Harness Evaluation](progress/184-skill-harness-eval.md) | The `harness-eval` skill: brains, runs, before/after, replays, the gate. | ✅ Done | 2026-10-16 |
+| 185 | [Harness Entry Point](progress/185-cli-entry.md) | `runSim`: world + mystery, any brain, 10-minute ticks; offline villagers. | ✅ Done | 2026-10-16 |
+| 186 | [Harness Arguments](progress/186-cli-args.md) | `--days --seed --brain --mystery --out --quiet`, checked with Zod. | ✅ Done | 2026-10-16 |
+| 187 | [Run Directory](progress/187-run-directory.md) | `runs/<date>-<seed>-<id>/` with config, calls, events, transcript, player, report. | ✅ Done | 2026-10-16 |
+| 188 | [Transcript Printer](progress/188-transcript-printer.md) | Events by minute, coloured, mirrored to `transcript.txt`. | ✅ Done | 2026-10-16 |
+| 189 | [Day Summary](progress/189-day-summary.md) | Calls, latency, fallbacks, facts, rumours, lies, progress, nudges per day. | ✅ Done | 2026-10-16 |
+| 190 | [Run Report](progress/190-run-report.md) | `report.json` with totals, leak day, solved day, hallucination rate. | ✅ Done | 2026-10-16 |
+| 191 | [Scripted Player](progress/191-player-script.md) | Timed commands (`Daily`, `visit`), the ask-everyone fixture. | ✅ Done | 2026-10-16 |
+| 192 | [Interactive Mode](progress/192-interactive-mode.md) | Type commands on each game hour. | ✅ Done | 2026-10-16 |
+| 193 | [Replay Mode](progress/193-replay-mode.md) | `--replay <runDir>`, checked by world hash. | ✅ Done | 2026-10-16 |
+| 194 | [World Hash](progress/194-world-hash.md) | `hashWorld` in `src/sim/hash.ts`. | ✅ Done | 2026-10-16 |
+| 195 | [Batch Runs](progress/195-batch-runs.md) | `sim:batch` over seeds: one table and the gate lines. | ✅ Done | 2026-10-16 |
+| 196 | [Compare Reports](progress/196-report-compare.md) | `sim:compare` for runs or batches. | ✅ Done | 2026-10-16 |
 
 ## In Progress
 
-- None.
+- **197 — Phase 0 gate.** The harness is built and the gate passes on the offline brain (10 seeds × 30 days: 0 crashes, median leak day 3, 10/10 solved, hallucinations 100% caught). It only counts on the dev model: run `npm run sim:batch -- --seeds 1..10 --days 30 --brain ollama` (about 15 hours on `qwen2.5:1.5b`) and record the results in the 197 record. First real-model numbers are in [197](progress/197-phase0-gate.md).
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 184 | [Skill: Harness Evaluation](feature-specs/12-sim-harness/184-skill-harness-eval.md) | The `harness-eval` skill for running and comparing runs. | ⏳ Next |
-| 185 | [Harness Entry Point](feature-specs/12-sim-harness/185-cli-entry.md) | Replace the stub with a real runner. | ⬜ Not started |
-| 186 | [Harness Arguments](feature-specs/12-sim-harness/186-cli-args.md) | Control runs from the command line. | ⬜ Not started |
-| 187 | [Run Directory](feature-specs/12-sim-harness/187-run-directory.md) | Each run writes its own folder. | ⬜ Not started |
-| 188 | [Transcript Printer](feature-specs/12-sim-harness/188-transcript-printer.md) | Readable live output. | ⬜ Not started |
+| 197 | [Phase 0 Evaluation Gate](feature-specs/12-sim-harness/197-phase0-gate.md) | The 10-seed, 30-day batch on the dev model; fix what misses. | ⏳ In progress |
+| 198 | [Skill: Web Workers](feature-specs/13-worker-bridge/198-skill-web-workers.md) | The skill for the worker phase (only once 197 has passed). | ⬜ Not started |
+| 199 | [Worker Protocol Types](feature-specs/13-worker-bridge/199-protocol-types.md) | The messages between the game and the sim worker. | ⬜ Not started |
+| 200 | [Sim Worker Bootstrap](feature-specs/13-worker-bridge/200-worker-bootstrap.md) | The worker starts and builds the world. | ⬜ Not started |
+| 201 | [Worker Sim Loop](feature-specs/13-worker-bridge/201-worker-loop.md) | The harness's loop, inside the worker. | ⬜ Not started |
 
 ## Follow-ups
 
-- **The mystery runs on scripted answers only.** Whether Mara denies and deflects without confessing on day 1 (175), whether the clues actually flow to the player, and whether the director's nudges are enough, are for the harness and the phase 0 gate (197). `applyMysterySeed` isn't called by any command yet: the harness (185) should apply `STOLEN_RELIC` to every run, and report `mysteryProgress`, nudges and the outcome.
+- **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
 - `decision@6`, `turn@2` and `reply@2` (the persona note, 175) were bumped without a harness before/after run; add them to the `prompt-change` comparison.
-- A timeline scene happens at the tick's time, not exactly at its `at`, so a long tick makes it late (177 record). The harness should tick in small steps.
+- A timeline scene happens at the tick's time, not exactly at its `at`, so a long tick makes it late (177 record). The harness ticks every 10 minutes, so a scene is at most 9 minutes late.
 - The stolen relic isn't marked final in the tracker yet, so its facts aren't protected; mark it once real-model runs show it plays.
-- **Player conversations run on scripted answers only.** `reply@1` is untested on a real model, including against a player deliberately trying to break the quoting. Nothing sends player commands yet (UI and worker phases).
-- **Conversations run on scripted answers only.** Whether a small model holds a sensible back-and-forth with `turn@1`, stays in character, and ends at a natural point is unknown. `runConversationStep` must be called every game minute by the harness (12) and the worker (13); nothing calls it yet. `findEncounters` is also unused so far.
+- **Player conversations:** the harness sends player commands (scripted or typed). `reply@2` has run on a real model only in harness runs so far, never against a player deliberately trying to break the quoting.
+- **Conversations:** the harness calls `runConversationStep` at every stop (every 10 game minutes, not every minute, so a conversation's lines are 10 minutes apart there). Whether a small model holds a sensible back-and-forth with `turn@2` is still to be read from real runs. `findEncounters` is still unused.
 - **Claim checking runs on scripted answers only.** The stolen relic seed (174) now gives the village facts, so the prefilter has subjects to find once a run applies it. Whether a small model maps lines to the right fact ids is unknown; measure it with the harness (the run report's hallucination rate, 190).
-- `runClaimChecks` runs inside `runBackgroundWork`, which nothing calls on its own yet (harness, worker).
+- `runClaimChecks` runs inside `runBackgroundWork`, which the harness calls at every stop (the worker will too). In the first real run the claim check turned the player's own questions into rumours ("The newcomer said the relic is hidden under the loose stone…"); see the 197 record.
 - Claim `confidence` is validated but not used; decide whether low-confidence claims should be dropped once real-model results exist.
 - `decision@4` and `@5` (and the new `claims@1`) were made without a harness before/after run; add them to the `prompt-change` comparison once the harness exists.
 - **Nothing has run the minds against a real model.** `runMindStep` and the prompts are tested with scripted brains only. Whether a small model writes good decisions from `decision@3`, and whether most villagers sleep most of the night (109), need a real model and the harness (phase 12).
-- `runMindStep` is not called from any command yet. The harness (`12-sim-harness`) should call it, and the viewer could show thoughts (its event list collapses the new multi-line decision text).
+- `runMindStep` is called by the harness at every stop. The viewer could show thoughts (its event list collapses the new multi-line decision text).
 - A world saved while a villager is `thinking` would load with them stuck as thinking. The save system (`25-save-load`) must clear `thinking` and `thinkingSince` on load.
 - **Referee quality is unproven.** `npm run eval:referee` on `qwen2.5:1.5b` agreed with 16 of 22 cases (73%) and made 0 of 4 expected property changes (118 record). Try a 3–8B model and a `referee@2` prompt revision, comparing with the eval; the model also needs to actually fill in `propertyChanges` for the referee to be worth its cost.
 - The referee judges the situation as it is when asked (what is here or carried now), not at the place a later step would reach, so a change to something at a place not yet reached is ignored and logged. Verdict steps are pre-checked before its property changes are applied (116 record).
 - **Memory runs on scripted answers only.** Whether a small model asks useful reflection questions, reaches sensible beliefs, scores importance sensibly, or uses recalled memories in decisions is unknown. Check with a real model once the harness exists.
-- **Nothing calls the memory background work yet.** `runBackgroundWork` (reflections, importance scoring, forgetting pruned vectors) and `recordObservations` after every tick must be called by the game loop; the harness (phase 12) and worker (13) should. `runMindStep` already records observations at the start and end of each round.
+- The harness calls `runBackgroundWork` at every stop; the worker (13) must too. The harness runs without memory vectors (recall by recency and importance only), so relevance isn't in harness runs yet.
 - Memory vectors (`createMemoryVectors`) are kept outside the world and are not in the call log. Saves (`25-save-load`) must save them beside the world, and an exact replay needs the same embedder.
 - Three prompt changes were made without a harness before/after run (`decision@1` → `@3`, plus the new `importance@1`, `reflect-questions@1`, `reflect-insights@2`, `plan-day@2`). Do the `prompt-change` comparison once the harness exists.
 - Mystery objects are marked by the `mystery` tag (relic, reliquary, chapel key). The mystery seed (174) should confirm or extend that list.
@@ -246,7 +259,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Only a per-villager daily referee limit exists; there is no village-wide cap. Referee calls run one villager at a time inside `runMindStep`, so a round with several odd plans takes several model calls in a row.
 - Plan steps are a union of seven shapes (spec 093). If a real small model has trouble with that in structured output, flatten it (only `map-plan.ts` reads steps).
 - Distance priority does not exist yet: every decision is asked at `far`.
-- **Real Ollama (done 2026-10-11, see 092b):** `brain:ping` (078) and `embed:ping` (091) pass on `qwen2.5:1.5b` and `nomic-embed-text`. Still open: the 088 check (the first real decision is not the slowest call), which needs the harness. Ollama stops by itself when a wrapped command ends; after a `kill -9`, run `npm run ollama:stop`.
+- **Real Ollama (done 2026-10-11, see 092b):** `brain:ping` (078) and `embed:ping` (091) pass on `qwen2.5:1.5b` and `nomic-embed-text`. Still open: the 088 check (the first real decision is not the slowest call); the harness's `calls.jsonl` now has the numbers. Ollama stops by itself when a wrapped command ends; after a `kill -9`, run `npm run ollama:stop`.
 - A server started by `with-ollama` already has `OLLAMA_KEEP_ALIVE=30m`. If you run `ollama serve` by hand for a long session, set it yourself: `/v1` requests can't set `keep_alive`, so the model unloads after the default 5 quiet minutes.
 - When spec 093 adds the real decision schema, check that `toJsonSchema` converts it (077's check used a decision-shaped test schema).
 - `src/brain/fake-ollama.ts` and `tools/brain/toy-mind.ts` are test and tool helpers added during this phase. The toy mind is replaced by `src/minds` in phase 05+.
@@ -254,13 +267,16 @@ Update this file whenever the current phase, active feature, or implementation s
 - `NpcState.watchFor` is always empty. Something in the minds phase needs to decide who a villager watches for.
 - Villagers don't yet eat, sleep, or look for rest on their own, so needs decay with no consequences until the minds phase gives them reasons to act.
 - The dev viewer (`npm run viewer`): its first screen was looked at on 2026-10-11 through a headless-browser screenshot (used in the first article) and the layout is fine: the map, the villager panel, due-to-think, events, and invariants all show. Clicking through it (selecting a villager, using things, queueing plans) has still not been checked in a browser; say what looks wrong. `tools/viewer/` is temporary; the only hand edit left is Teleport, and the viewer is replaced by the game UI later.
-- `src/sim/test-world.ts` builds the starter village for tests and is the only non-test sim file that imports `src/content`. The harness (`12-sim-harness`) should use `tools/shared/starter-world.ts`, which the demo already uses.
+- `src/sim/test-world.ts` builds the starter village for tests and is the only non-test sim file that imports `src/content`. The harness uses `tools/shared/starter-world.ts`, as the demo does.
 - A villager who walks to a place still hears speech said there before they arrived (see 052b). The `arrived` event now exists (056), so this can be fixed: when a villager arrives, set their `heardUpTo` to the latest event number at that moment. Do it as a small spec before the minds phase.
 - The 030 cottages were moved to match the cast (see the 030 and 039 records). If you want different travel times, they are plain numbers in `src/content/locations.ts`.
-- `npm run sim` does not load `.env` (tsx doesn't read it automatically). When the harness starts reading env (`12-sim-harness`), use Node's `--env-file-if-exists=.env` or similar.
 - `.gitignore` contains `.claude/`, which keeps the project skills in `.claude/skills/` out of git. Confirm whether that's intended (ignoring only `.claude/settings.local.json` would keep the skills tracked).
 
 ## Open Questions
+
+- **The claim check accepts invented claims from anyone who holds the fact (found by the harness, 197; blocks the gate).** On `qwen2.5:1.5b`, `claims@1` matches almost any line that mentions the relic to one of the candidate facts, including questions ("Did you see anything the night it went missing?") and denials ("The relic? What relic?"). When the speaker holds that fact, `judgeClaim` says `valid` and the listeners learn it. So Mara "leaks" her secret by mentioning the topic, anyone who has learned a fact spreads it by asking about it, and the scripted player held all four facts and solved the mystery on day 1 at 20:00 (batch seed 1). Options: skip questions and denials, drop claims below a `confidence`, require the claim's words to be close to the fact's statement (embeddings or overlap), a stricter `claims@2`, or a bigger model for this call. Which?
+
+- **Talking to a busy villager (found by the harness, 197):** the player can only start a conversation with a villager who is free (`isFreeToTalk`, spec 165), so not while they are in a wait, a walk or another conversation. With a real model villagers are nearly always in a wait, and the scripted player's tries were refused 6 times out of 6 on the first real day. Should the player be able to interrupt a wait (as an arrival interrupts it for villagers), or should the talk wait until the villager is free? Until decided, the fixture just tries every 10 minutes.
 
 - **Web model hosting:** web players can't be expected to run Ollama. The plan is a cloud proxy (`32-cloud-brain`). Which provider, and what cost per player-hour is acceptable?
 - **Phase 0 dev model:** which 3–8B instruction model gives the best JSON reliability and latency on the dev machine? Decide with `bench:models` once it exists; until then pick one Qwen/Llama/Gemma/Mistral instruct model in Ollama and record it here. Current stand-in: `qwen2.5:1.5b` (986 MB, chosen for size; decisions unmeasured, referee eval 16/22).
@@ -281,6 +297,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- **Phase 12 built (2026-10-16, 184–196; 197 in progress):** the harness in `tools/sim-cli/` (`npm run sim`, `sim:ollama`, `sim:batch`, `sim:compare`; scripted and interactive players; replays checked by `hashWorld`), the `harness-eval` skill, guides in `guides/12-sim-harness/`. Fixed a memory-order bug a 30-day batch found (`rememberOverheard`). First real-model runs found that the claim check lets anyone who holds a fact "say" it by mentioning the topic, which leaks Mara's secret and solves the mystery on day 1 (open question). Article 17 (`socials/12-sim-harness/17-running-the-village-for-days.md`), posts T60–T62 and R22, card `card-a-confession-read-in.png`.
 - **Socials reorganised and new media (2026-10-14):** `socials/` is now one folder per spec phase (`00-01-project-and-setup`, `02-03-world-model-and-actions`, `04-brain` … `10-player-in-sim`), each with its articles, `twitter.md`, `reddit.md`, `images/`, `videos/` and a `README.md` (specs, guides, progress records, and where each picture and video is used). Post numbers are unchanged and shared across folders; `post_links.py` writes the full posting order into `socials/README.md`, and `check_posts.py` walks every folder. Video source moved to `socials/video-source/`. New: three videos and three cards for phases 08–10 from real simulation output with scripted answers (`dump-phase-output.mts`), tweets T49–T51, R17–R19 switched to the videos, cover cards on articles 13–15 at the author's request. Making the phase 09 video found a bug in the 147 claim prefilter ("I owe…" was never checked); fixed, see the 147 record. `socials/` is in `.gitignore`, so none of this is in git.
 - **Phase 11 done (2026-10-16):** specs 172–183 on branch `feature/11-mystery`. Article 16 (`socials/11-mystery/16-the-stolen-relic.md`), posts T55–T57 and R21, the card `card-the-relic-solved.png`, and the videos `the-stolen-relic.mp4` (41 s) and `three-ways-to-accuse.mp4` (27 s, T58–T59), all from a scripted playthrough (`dump-mystery-output.mts`). The guide map's visual village now runs the stolen relic, with a mystery panel (progress, timeline, director, accuse) for the four new guides.
 - **Guide story and guide map (2026-10-15):** `context/guide-story.md` goes through every guide in reading order with what it adds, builds on, changes and leads to; `npm run guides` (`tools/guide-map/`) shows it as a timeline beside every guide and context file. `tools/guide-map/story.test.ts` fails if a guide file has no entry. Each guide also has a Visual tab: a basic village UI built up step by step (`scenes.ts`), running the real sim and minds with scripted answers (`lab.ts`, `stage.ts`). Rule added to `code-standards.md` (Guides), `AGENTS.md` and the `next-spec` skill; guide in `guides/dev-tools/guide-map.md`.

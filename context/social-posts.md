@@ -56,6 +56,7 @@ The full list, in posting order with each post's folder and status, is generated
 | `09-npc-conversations` | T43–T45, T50, R18: conversations, article 14, the two-villagers video |
 | `10-player-in-sim` | T46–T48, T51, R19: the player, article 15, the talking-to-a-villager video |
 | `11-mystery` | T55–T59, R21: the stolen relic, article 16, the director, the accusation, the stolen-relic and three-ways-to-accuse videos |
+| `12-sim-harness` | T60–T62, R22: article 17, the confession nobody made, the day-four memory bug |
 
 ### Likely next posts
 

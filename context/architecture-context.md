@@ -33,7 +33,7 @@
 - `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`.
 - `src/game` — Phaser scenes, map loading, sprites, pathfinding on tiles, bubbles, camera, input. Reads sim snapshots; sends player commands.
 - `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
-- `tools/sim-cli` — Headless harness: runs the sim in Node, prints transcripts, writes run logs, reports metrics.
+- `tools/sim-cli` — Headless harness (phase 12): runs the starter village with the mystery in 10-minute ticks with any brain (`mock` is its own offline villagers, `ollama`, or `replay` of a past run), and a scripted, typing, or absent player; prints a transcript and a summary per day; writes `runs/<date>-<seed>-<id>/` (config, calls, events, transcript, player commands, report). Replays must reproduce the final `hashWorld` (`src/sim/hash.ts`). Batches and comparisons read the reports.
 - `assets` — Maps, tilesets, sprites, fonts, audio. `assets/third-party` holds unmodified asset packs.
 - `server` — Cloud model proxy (later phase).
 - `desktop` — Electron shell and local model sidecar (later phase).
@@ -48,6 +48,7 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 - **UI state** (`src/ui`): panel open/closed, input drafts, selection. Never holds game truth.
 - **Saves**: a versioned, Zod-validated serialization of world state plus the RNG state.
 - **Call logs**: every model request and response as JSONL, keyed by run and call id, used for debugging and replay.
+- **Run folders** (`runs/`, gitignored): one per harness run, with the config, call log, events, transcript, player commands and `report.json`. A replay feeds a run's call log back and must end with the same world hash (`hashWorld`).
 - **Memory vectors** (`src/minds`): one embedding per memory id, kept outside world state because they can be rebuilt from memory text. Saved beside the world, tied to the embedding model, and never mixed across models.
 
 ## The NPC Decision Loop
@@ -91,7 +92,7 @@ Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, 
 
 ## Invariants
 
-1. `src/sim` is pure and deterministic: same seed + same model responses → same world. No Phaser, DOM, network, `Math.random`, or `Date.now` in `src/sim`.
+1. `src/sim` is pure and deterministic: same seed + same model responses → same world. No Phaser, DOM, network, `Math.random`, or `Date.now` in `src/sim`. The harness checks it: a replay must reproduce the run's `hashWorld`.
 2. Model output never mutates world state directly. It becomes proposed primitives that code validates and executes.
 3. Every model response is parsed and validated with Zod before use. Invalid output means fallback, never a crash.
 4. The game never blocks on a model call. A slow or failed call leaves the NPC idle or muttering.

@@ -1,10 +1,10 @@
 # The Demo Script (the terminal walkthrough)
 
-Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-14.
+Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-16.
 
 ## What it is for
 
-A quick way to **see the world model work without a browser**. It builds the starter village and walks through one scripted scenario, printing what happens in fifteen labelled sections. It uses only real sim functions. It is the stand-in until the real harness (`npm run sim`, phase 12) exists.
+A quick way to **see the world model work without a browser**. It builds the starter village and walks through one scripted scenario, printing what happens in fifteen labelled sections. It uses only real sim functions. It was the stand-in until the real harness existed; for running the village over days, use `npm run sim` ([12-sim-harness](../12-sim-harness/00-overview.md)). The demo stays as a short scripted tour of the world model's parts.
 
 ## Running it
 

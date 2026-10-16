@@ -122,6 +122,15 @@ Start with the overview, then read whichever topic you need.
 | [02-timeline-and-director.md](11-mystery/02-timeline-and-director.md) | Scenes, the timeline, progress, stalls, and the director's nudges |
 | [03-accusation-and-ending.md](11-mystery/03-accusation-and-ending.md) | Judging the accusation, the village's reaction, the outcome and the ending summary |
 
+### [12-sim-harness/](12-sim-harness/00-overview.md) — the headless harness: running the village for days, reports, replays, batches and the phase 0 gate (specs 184–197)
+
+| Guide | What it covers |
+|---|---|
+| [00-overview.md](12-sim-harness/00-overview.md) | **Start here.** The commands, the loop, what each spec added, what the first batch found, every file |
+| [01-running-and-reading.md](12-sim-harness/01-running-and-reading.md) | The options, the loop in 10-minute ticks, the brains (and the offline villagers), the transcript, the day summary, the run folder and the report |
+| [02-the-player.md](12-sim-harness/02-the-player.md) | Scripted players, the ask-everyone fixture, and interactive mode |
+| [03-replay-batch-compare.md](12-sim-harness/03-replay-batch-compare.md) | The world hash, replays, batches, the phase 0 gate, and comparing runs |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

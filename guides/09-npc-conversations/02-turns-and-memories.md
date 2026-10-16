@@ -57,4 +57,4 @@ Everyone at the place hears every line: villagers perceive it as usual, and the 
 Overheard Tom telling Mara: "Morning, Mara."
 ```
 
-Later lines only add to that memory's sources and time (`rememberOverheard`, keyed by the memory's `conversationId`).
+Later lines only add to that memory's sources and time (`rememberOverheard`, keyed by the memory's `conversationId`), and move it to the end of the stream, so a villager who remembered something else between two lines still has their memories in time order (the harness found this: [12-sim-harness](../12-sim-harness/00-overview.md#what-the-harness-found)).

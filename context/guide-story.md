@@ -411,6 +411,34 @@ Everything so far was machinery. This phase gives it something to do: one data f
 - Changes: `accuse` is now judged and can end the run; `dueThinkers` returns nobody once there is an outcome; a new refusal, `settled`.
 - Leads to: The run report (12) and, later, the ending screen.
 
+## 12-sim-harness: Running it for days
+
+Until now each part was tried a step at a time. The harness runs the whole village in a terminal for as many days as you like, with any brain and any player, and measures what happens. It is how the project decides whether the villagers are good enough to build the game on.
+
+### [12-sim-harness/00-overview.md](../guides/12-sim-harness/00-overview.md): Sim harness overview
+- Adds: `npm run sim`, `sim:batch` and `sim:compare`, the loop that runs every part of the sim and the minds together, and what its first long batch found.
+- Builds on: [00-overview](../guides/11-mystery/00-overview.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: The demo is replaced; an overheard memory now moves to the end of the stream when a later line is heard, so memories stay in time order.
+- Leads to: The phase 0 gate, then the worker bridge (13), which runs the same loop for the game.
+
+### [12-sim-harness/01-running-and-reading.md](../guides/12-sim-harness/01-running-and-reading.md): Running and reading a run
+- Adds: The runner in 10-minute ticks, the options, the offline villagers, the coloured transcript, the day summary, the run folder and the report.
+- Builds on: [00-overview](../guides/12-sim-harness/00-overview.md), [03-mock-and-replay](../guides/04-brain/03-mock-and-replay.md), [05-the-mind-loop](../guides/05-npc-decisions/05-the-mind-loop.md), [02-turns-and-memories](../guides/09-npc-conversations/02-turns-and-memories.md)
+- Changes: Nothing in the game; every number is counted from the run's calls and events.
+- Leads to: Replays and batches built on the run folder and the report (03).
+
+### [12-sim-harness/02-the-player.md](../guides/12-sim-harness/02-the-player.md): The player in the harness
+- Adds: Scripted players (timed commands, `visit`, the ask-everyone fixture) and interactive mode.
+- Builds on: [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [03-accusation-and-ending](../guides/11-mystery/03-accusation-and-ending.md), [01-running-and-reading](../guides/12-sim-harness/01-running-and-reading.md)
+- Changes: Nothing in the game; the player's commands go through the same front door as before.
+- Leads to: `solvedByScriptDay` in the gate (03), and replaying a game someone played by hand.
+
+### [12-sim-harness/03-replay-batch-compare.md](../guides/12-sim-harness/03-replay-batch-compare.md): Replays, batches and the gate
+- Adds: `hashWorld`, replays checked by hash, batches over seeds, the phase 0 gate lines, comparisons, and the `harness-eval` skill.
+- Builds on: [01-running-and-reading](../guides/12-sim-harness/01-running-and-reading.md), [02-the-player](../guides/12-sim-harness/02-the-player.md), [03-mock-and-replay](../guides/04-brain/03-mock-and-replay.md)
+- Changes: The sim gains `src/sim/hash.ts`; the prompt-change routine now ends with a before/after comparison.
+- Leads to: Every later prompt or mind change being measured, and the decision to start the game phases.
+
 ## dev-tools: Tools for seeing it
 
 Temporary developer tools, not the game. They help you watch the simulation, and read the guides, while there is no screen.

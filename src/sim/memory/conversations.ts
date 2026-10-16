@@ -9,7 +9,7 @@ import type { NameLookup } from "../perception-text";
 import type { WorldState } from "../world";
 import { MEMORY_CONFIG } from "./config";
 import { eventSubjects, heuristicImportance } from "./importance";
-import { addMemory, memoriesOf, updateMemory } from "./store";
+import { addMemory, memoriesOf, withMemories } from "./store";
 import { MEMORY_TEXT_MAX_CHARS } from "./types";
 
 // Conversations are remembered as one memory each, not one per line (spec 160). Each villager in a conversation gets a
@@ -109,7 +109,8 @@ export function isInConversation(world: WorldState, said: Said, npcId: NpcId): b
 /**
  * `npcId`, who is near a conversation but not in it, overhears a line of it (spec 162). The first line they hear makes
  * one memory, "Overheard Tom telling Elda: "…""; later lines of the same conversation only add to its sources and time,
- * so the whole conversation is one memory. O(K + N).
+ * so the whole conversation is one memory. Taking a later time moves the memory to the end of the stream, so the
+ * stream stays in time order when the villager remembered something else between two lines. O(K + N).
  */
 export function rememberOverheard(
   world: WorldState,
@@ -121,11 +122,13 @@ export function rememberOverheard(
     (memory) => memory.conversationId === said.conversationId,
   );
   if (existing) {
-    return updateMemory(world, npcId, existing.id, (memory) => ({
-      ...memory,
+    const updated = {
+      ...existing,
       time: said.time,
-      sourceEventIds: [...memory.sourceEventIds, said.id].slice(-MEMORY_CONFIG.maxSourceEvents),
-    }));
+      sourceEventIds: [...existing.sourceEventIds, said.id].slice(-MEMORY_CONFIG.maxSourceEvents),
+    };
+    const others = memoriesOf(world, npcId).filter((memory) => memory.id !== existing.id);
+    return withMemories(world, npcId, [...others, updated]);
   }
   const speaker = capitalize(names.actors[said.actorId] ?? "someone");
   const to = said.toId === null ? null : (names.actors[said.toId] ?? "someone");

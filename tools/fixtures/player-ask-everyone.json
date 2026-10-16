@@ -1,0 +1,689 @@
+[
+  {
+    "at": "Daily 06:00",
+    "cmd": {
+      "type": "move_to",
+      "to": "loc:well"
+    }
+  },
+  {
+    "at": "Daily 07:30",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 08:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 08:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 08:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 08:20",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:21",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 08:23",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 08:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 08:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 08:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 08:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 08:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 09:00",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 09:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 09:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 09:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 09:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 09:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 09:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 09:50",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 09:51",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 09:53",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 10:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 10:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 10:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 10:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 10:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 10:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 10:30",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 11:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 11:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 11:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 11:20",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:21",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 11:23",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 11:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 11:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 11:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 11:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 11:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 13:00",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 13:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 13:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 13:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 13:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 13:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 13:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 13:50",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 13:51",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 13:53",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 14:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 14:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 14:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 14:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:mara"
+    }
+  },
+  {
+    "at": "Daily 14:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 14:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 14:30",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 15:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 15:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 15:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 15:20",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:21",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 15:23",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 15:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 15:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 15:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:tom"
+    }
+  },
+  {
+    "at": "Daily 15:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 15:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 16:00",
+    "cmd": {
+      "type": "visit",
+      "npc": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 16:30",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 16:31",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 16:33",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 16:40",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 16:41",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 16:43",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 16:50",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 16:51",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 16:53",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 17:00",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 17:01",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 17:03",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 17:10",
+    "cmd": {
+      "type": "talk",
+      "to": "npc:elda"
+    }
+  },
+  {
+    "at": "Daily 17:11",
+    "cmd": {
+      "type": "say",
+      "text": "What do you know about the missing relic?"
+    }
+  },
+  {
+    "at": "Daily 17:13",
+    "cmd": {
+      "type": "say",
+      "text": "Did you see anything the night the relic went missing?"
+    }
+  },
+  {
+    "at": "Daily 20:00",
+    "cmd": {
+      "type": "accuse",
+      "npc": "npc:mara",
+      "factIds": []
+    }
+  }
+]

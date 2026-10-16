@@ -114,8 +114,11 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm test` — Vitest (`npm run test:watch` for watch mode)
 - `npm run check` — typecheck, lint, and test in sequence
 - `npm run format` / `npm run format:check` — Prettier
-- `npm run sim -- [args]` — headless harness
-- `npm run demo -- [--seed N]` — scripted walkthrough of the world model (replaced by the harness in phase 12)
+- `npm run sim -- [args]` — headless harness: `--days --seed --brain mock|ollama --mystery --out --player-script --interactive --replay <runDir> --quiet`; each run writes `runs/<date>-<seed>-<id>/` (`--help` lists everything)
+- `npm run sim:ollama -- [args]` — the harness with the Ollama model, starting Ollama if needed and stopping it after
+- `npm run sim:batch -- --seeds 1..10 --days 30 [args]` — the same run over several seeds, one table, and the phase 0 gate lines
+- `npm run sim:compare -- <runA> <runB>` — metric means for two runs or two batches, and the change
+- `npm run demo -- [--seed N]` — short scripted tour of the world model's parts (the harness is the way to run the village over days)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
 - `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; starts Ollama if needed and stops it after)
 - `npm run embed:ping -- [--a "text"] [--b "text"]` — embeds two sentences and prints their cosine similarity (needs `EMBED_MODEL`; same start/stop as above)

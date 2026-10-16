@@ -43,6 +43,9 @@ export const FEATURES = [
   "turns",
   "player",
   "journal",
+  "mystery",
+  "director",
+  "accuse",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -421,7 +424,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   // --- 08 knowledge -----------------------------------------------------------------------------------------------
   "08-knowledge/00-overview.md": overview(
     "The truth lives in code; every claim is checked, and inventions become rumours, never clues.",
-    "The real mystery's facts come in phase 11; this page uses four sample facts.",
+    "This page already uses the stolen relic's facts from phase 11.",
   ),
   "08-knowledge/01-facts-and-knowledge.md": {
     unlocks: ["facts"],
@@ -430,7 +433,9 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "Seeing something happen teaches the fact behind it.",
     ],
     notYet: ["Nothing checks speech yet (next guide)."],
-    tryThis: ["Look at Knowledge: Mara saw the relic and the lantern; Tom knows his own debt."],
+    tryThis: [
+      "Look at Knowledge: Mara knows she took the relic, Tom saw a lantern, Elda knows about the argument.",
+    ],
   },
   "08-knowledge/02-checking-claims.md": {
     unlocks: ["claims"],
@@ -439,7 +444,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     ],
     notYet: ["Here the claim matching is scripted by keyword; a real model does it in the game."],
     tryThis: [
-      "Press Gather at the well, then Elda guesses, then Mara says what she saw. Watch who knows what.",
+      "Press Gather at the well, then Elda guesses, then Tom says what he saw, then Mara denies the relic. Watch who knows what, and the lie.",
     ],
   },
   // --- 09 conversations -------------------------------------------------------------------------------------------
@@ -485,7 +490,90 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "You learn facts and hear rumours like anyone; only real facts become clues in your journal.",
     ],
     notYet: ["The journal has no screen panel yet (phase 24)."],
-    tryThis: ["Ask Mara what she saw: her answer becomes a clue in your Journal."],
+    tryThis: [
+      "Ask Tom what he saw: a clue in your Journal. Ask Mara: she denies it, and the lie is logged.",
+    ],
+  },
+  // --- 11 mystery ----------------------------------------------------------------------------------------------
+  "11-mystery/00-overview.md": overview(
+    "A real mystery to solve: the truth in code, clues that can reach the player, and an ending.",
+    "It runs on scripted answers: whether Mara holds out against a real model is for the harness to measure.",
+  ),
+  "11-mystery/01-the-seed.md": {
+    unlocks: ["mystery"],
+    helped: [
+      "The whole mystery is one data file: facts, who knows and hides what, where the relic is, and the solution.",
+      "A seed whose clues could never reach the player is refused before the game starts.",
+    ],
+    notYet: [
+      "Nothing happens on its own yet: no timeline, no director, no way to end it (next guides).",
+    ],
+    tryThis: [
+      "Read the mystery panel: you hold 0 of 4 needed facts. Click The Well: the relic is there, hidden.",
+      "Gather at the well, select You, talk to Tom and ask what he saw: a needed clue.",
+    ],
+  },
+  "11-mystery/02-timeline-and-director.md": {
+    unlocks: ["director"],
+    helped: [
+      "Fixed events happen on their day: the bishop's agent arrives on day 3.",
+      "When the player is stuck for two days, the director exposes one clue a day through the world, never through anyone's words.",
+    ],
+    notYet: ["Scenes happen at the tick's time, so a long time skip makes them late."],
+    tryThis: [
+      "Skip to day 3, 10:10: the timeline ticks off the agent's arrival. Only whoever was at the tavern saw it.",
+      "Reset, then Let 2 days pass: the director nudges (a goal, or the stone at the well shifts).",
+    ],
+  },
+  "11-mystery/03-accusation-and-ending.md": {
+    unlocks: ["accuse"],
+    helped: [
+      "Code judges the accusation against the solution: solved, suspected or wrong.",
+      "The run ends cleanly: nobody thinks any more, and a summary tells the truth and what you found.",
+    ],
+    notYet: ["No ending screen yet: the summary is text."],
+    tryThis: [
+      "Accuse Mara now: suspected (no evidence). Then accuse Tom: wrong, and read the ending.",
+    ],
+  },
+  "12-sim-harness/00-overview.md": overview(
+    "The whole village runs in a terminal, day after day, with a transcript, a summary each midnight, and a report of numbers.",
+    "No screen: the harness is for measuring the villagers. The game's own loop comes with the worker bridge (13).",
+  ),
+  "12-sim-harness/01-running-and-reading.md": {
+    unlocks: [],
+    helped: [
+      "One command runs any number of days with any brain: npm run sim.",
+      "Every run leaves a folder: each model call, each event, the transcript and a report.",
+    ],
+    notYet: [
+      "The offline villagers only check the loop and the numbers; quality needs a real model.",
+    ],
+    tryThis: [
+      "In a terminal: npm run sim -- --brain mock --days 2. Then open the run folder it names.",
+    ],
+  },
+  "12-sim-harness/02-the-player.md": {
+    unlocks: [],
+    helped: [
+      "The player can be a script of timed commands, so the same run can be repeated.",
+      "Or you, typing commands on each game hour: npm run sim -- --interactive.",
+    ],
+    notYet: ["Scripts have no branching: a command runs at its time whatever happened."],
+    tryThis: [
+      "npm run sim -- --brain mock --days 5 --quiet --player-script tools/fixtures/player-ask-everyone.json",
+    ],
+  },
+  "12-sim-harness/03-replay-batch-compare.md": {
+    unlocks: [],
+    helped: [
+      "A replay runs a past run again from its own model replies and must end with the same world hash.",
+      "Batches run many seeds and end with the phase 0 gate; compare shows what a change did.",
+    ],
+    notYet: ["The gate only counts on the dev model, and a 30-day batch takes hours."],
+    tryThis: [
+      "npm run sim:batch -- --seeds 1..10 --days 30 --brain mock, then npm run sim -- --replay <a run folder>.",
+    ],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {
@@ -497,7 +585,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   "dev-tools/demo.md": {
     unlocks: [],
     helped: ["A terminal walkthrough of one scripted morning: npm run demo."],
-    notYet: ["Replaced by the sim harness in phase 12."],
+    notYet: ["Replaced by the sim harness (npm run sim) in phase 12."],
     tryThis: ["Run npm run demo in a terminal."],
   },
   "dev-tools/guide-map.md": {

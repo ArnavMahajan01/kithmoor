@@ -212,4 +212,24 @@ describe("conversation memory (spec 160) and overhearing (spec 162)", () => {
     expect(overheard[0]?.text).toBe('Overheard Tom telling Mara: "Morning, Mara."');
     expect(overheard[0]?.sourceEventIds).toHaveLength(3);
   });
+
+  it("keeps the overhearer's memories in time order when they do something between two lines", () => {
+    // Found by a harness run: the overheard memory took the later line's time but stayed where it was in the stream.
+    let world = say(atChapel(MARA, TOM, ELDA), MARA, "Morning, Tom.", TOM);
+    const id = activeConversationOf(world, MARA)?.id;
+    if (!id) throw new Error("no conversation");
+    world = good(speakInConversation(tick(world, 1), id, TOM, "Morning, Mara.")).world;
+    world = recordObservations(world, names);
+    world = performAction(tick(world, 1), ELDA, {
+      type: "pick_up",
+      objectId: objectId("obj:candle"),
+    }).world;
+    world = recordObservations(tick(world, 1), names);
+    world = good(speakInConversation(tick(world, 1), id, MARA, "Have you seen the relic?")).world;
+    world = recordObservations(world, names);
+    expect(checkInvariants(world)).toEqual([]);
+    const elda = memoriesOf(world, ELDA);
+    expect(elda.at(-1)?.conversationId).toBe(id);
+    expect(elda.filter((memory) => memory.conversationId === id)).toHaveLength(1);
+  });
 });
