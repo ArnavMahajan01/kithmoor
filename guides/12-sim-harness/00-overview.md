@@ -79,10 +79,11 @@ The first 30-day batch crashed on 4 of 10 seeds: a villager's memories went out 
 | [transcript.ts](../../tools/sim-cli/transcript.ts) | Events as lines, colours, the day summary block |
 | [report.ts](../../tools/sim-cli/report.ts) | Day summaries, totals, the report schema |
 | [run-dir.ts](../../tools/sim-cli/run-dir.ts) | The run folder: names, writers, readers |
-| [player-script.ts](../../tools/sim-cli/player-script.ts) | Player scripts and their schedule |
+| [player-script.ts](../../tools/sim-cli/player-script.ts), [player-script-file.ts](../../tools/sim-cli/player-script-file.ts) | Player scripts and their schedule; reading one from a file |
 | [interactive.ts](../../tools/sim-cli/interactive.ts) | Typed commands, `look`, `journal` |
-| [batch.ts](../../tools/sim-cli/batch.ts), [batch-main.ts](../../tools/sim-cli/batch-main.ts) | `npm run sim:batch`, the table and the gate |
-| [compare.ts](../../tools/sim-cli/compare.ts), [compare-main.ts](../../tools/sim-cli/compare-main.ts) | `npm run sim:compare` |
+| [batch.ts](../../tools/sim-cli/batch.ts), [batch-main.ts](../../tools/sim-cli/batch-main.ts) | `npm run sim:batch`: runs the seeds and writes the batch folder |
+| [compare.ts](../../tools/sim-cli/compare.ts), [compare-main.ts](../../tools/sim-cli/compare-main.ts) | `npm run sim:compare`: reads run or batch folders |
+| [table.ts](../../tools/sim-cli/table.ts) | The pure parts (no files, so the guide map can use them): rows, the batch table, the gate lines, the comparison |
 | [keep-awake.ts](../../tools/sim-cli/keep-awake.ts) | Keeps a Mac awake (`caffeinate`) while a run uses Ollama |
 | [hash.ts](../../src/sim/hash.ts) | `stableJson`, `hashWorld` |
 | [player-ask-everyone.json](../../tools/fixtures/player-ask-everyone.json) | The scripted player the batch uses |

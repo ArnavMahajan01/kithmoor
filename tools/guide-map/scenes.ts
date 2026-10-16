@@ -590,9 +590,13 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   },
   "dev-tools/guide-map.md": {
     unlocks: [],
-    helped: ["This page: the story of the guides, and this visual village."],
+    helped: [
+      "This page: the story of the guides, this visual village, a code graph built from the source, an animation, and a walkthrough and quiz per guide.",
+    ],
     notYet: ["It uses scripted answers only; it is a teaching aid, not the game."],
-    tryThis: ["Pick any earlier guide on the left to see the village as it was then."],
+    tryThis: [
+      "Pick any earlier guide on the left to see the village as it was then, or open its Code graph and Walkthrough tabs.",
+    ],
   },
 };
 

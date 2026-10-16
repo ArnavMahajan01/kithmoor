@@ -456,7 +456,7 @@ Temporary developer tools, not the game. They help you watch the simulation, and
 - Leads to: The sim harness (12), which replaces it.
 
 ### [dev-tools/guide-map.md](../guides/dev-tools/guide-map.md): The guide map
-- Adds: A browser page (`npm run guides`) that shows this story beside every guide, with links to jump between them, and for each guide a basic visual village that runs the real code as it stood after that step.
+- Adds: A browser page (`npm run guides`) that shows this story beside every guide, with links to jump between them, and for each guide a basic visual village that runs the real code as it stood after that step, a code graph built from the source (files, functions, who calls whom), the types its files define beside real example values, an animation of the example (the village map beside the parts of the code), and a walkthrough with a short quiz.
 - Builds on: [viewer](../guides/dev-tools/viewer.md)
-- Changes: Nothing in the game.
-- Leads to: Easier reading as more phases are added.
+- Changes: Nothing in the game; source links in the guides now open in VS Code.
+- Leads to: Easier reading as more phases are added; every new guide gets a walkthrough and questions (a test checks).

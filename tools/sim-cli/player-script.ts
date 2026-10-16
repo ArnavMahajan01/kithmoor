@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { err, ok, type Result } from "@shared/result";
@@ -90,18 +89,4 @@ export function parsePlayerScript(text: string): Result<PlayerScript, string> {
   }
   const parsed = PlayerScriptSchema.safeParse(json);
   return parsed.success ? ok(parsed.data) : err(z.prettifyError(parsed.error));
-}
-
-/** Reads and parses a script file. */
-export function readPlayerScript(path: string): Result<PlayerScript, string> {
-  let text: string;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch (thrown) {
-    return err(
-      `could not read ${path}: ${thrown instanceof Error ? thrown.message : String(thrown)}`,
-    );
-  }
-  const parsed = parsePlayerScript(text);
-  return parsed.ok ? parsed : err(`${path}: ${parsed.error}`);
 }

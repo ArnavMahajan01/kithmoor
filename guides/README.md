@@ -137,7 +137,7 @@ Start with the overview, then read whichever topic you need.
 |---|---|
 | [viewer.md](dev-tools/viewer.md) | The browser page (`npm run viewer`): every panel and button, and how it works inside |
 | [demo.md](dev-tools/demo.md) | The terminal walkthrough (`npm run demo`) |
-| [guide-map.md](dev-tools/guide-map.md) | The guide map (`npm run guides`): every guide beside how it builds on the others |
+| [guide-map.md](dev-tools/guide-map.md) | The guide map (`npm run guides`): every guide beside how it builds on the others, with its visual village, code graph, and walkthrough and quiz |
 
 ## How the guides build on each other
 
