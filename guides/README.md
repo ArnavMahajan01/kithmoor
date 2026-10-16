@@ -113,6 +113,15 @@ Start with the overview, then read whichever topic you need.
 | [01-commands-and-conversations.md](10-player-in-sim/01-commands-and-conversations.md) | Player commands, talking, the player's line, the reply prompt and call, offers |
 | [02-what-the-player-learns.md](10-player-in-sim/02-what-the-player-learns.md) | How villagers remember the player, the player learning facts, the journal |
 
+### [11-mystery/](11-mystery/00-overview.md) — the mystery as data, the timeline, the director, and the ending (specs 172–183, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](11-mystery/00-overview.md) | **Start here.** The stolen relic, the flow, what each spec added, what isn't built, every file |
+| [01-the-seed.md](11-mystery/01-the-seed.md) | The seed schema, applying it, the stolen relic's facts, the culprit's guardrails, the solvability check |
+| [02-timeline-and-director.md](11-mystery/02-timeline-and-director.md) | Scenes, the timeline, progress, stalls, and the director's nudges |
+| [03-accusation-and-ending.md](11-mystery/03-accusation-and-ending.md) | Judging the accusation, the village's reaction, the outcome and the ending summary |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

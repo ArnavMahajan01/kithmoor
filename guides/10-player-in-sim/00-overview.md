@@ -1,6 +1,6 @@
 # The Player in the Simulation: Overview
 
-Covers: specs 163–171 (the whole `10-player-in-sim` phase). Last updated: 2026-10-14.
+Covers: specs 163–171 (the whole `10-player-in-sim` phase). Last updated: 2026-10-16.
 
 ## In one paragraph
 
@@ -15,7 +15,7 @@ The player is now an actor with **no special powers**. They act through the same
  playerSay(world, conversationId, "Could I borrow your rod?")           [01]
         │   a said event from the player, raw text kept, cut to 280 characters
         ▼
- replyToPlayer: reply@1 at player priority                              [01]
+ replyToPlayer: reply@2 at player priority                              [01]
         │   { say, thought, endConversation, offer: "fishing pole" }
         │   offer → Tom gives the rod (only if he holds it), then says his line
         ▼
@@ -43,7 +43,7 @@ The player is now an actor with **no special powers**. They act through the same
 ## What is not built
 
 - **No screen or input.** Commands are function calls; the UI phases (19 onward) and the worker (13) will send them.
-- **Accusing only records an event.** Whether it is right is decided in the mystery phase (spec 181).
+- **Accusing is judged since phase 11** ([11-mystery](../11-mystery/03-accusation-and-ending.md)).
 - **No safety filter on the player's words yet** (phase 27). They are quoted, so they can't act as instructions, but nothing checks what they say.
 - **No streaming.** The reply comes back whole (a later spec decides the streaming format).
 - **Scripted answers only.** How a small model answers a real player, and whether the quoting holds up against a player trying to break it, needs real runs.
@@ -55,7 +55,7 @@ The player is now an actor with **no special powers**. They act through the same
 | [sim/player/commands.ts](../../src/sim/player/commands.ts) | `PlayerCommandSchema`, `applyPlayerCommand`, `startPlayerConversation`, `playerSay` |
 | [sim/player/journal.ts](../../src/sim/player/journal.ts) | `JournalSchema`, `addClue`, `addHeardRumor`, `addNote` |
 | [sim/knowledge/source.ts](../../src/sim/knowledge/source.ts) | `KnowledgeSourceSchema` (moved here so the journal and knowledge map share it) |
-| [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts) | `buildReplyPrompt` (`reply@1`), `PLAYER_WORDS_RULE` |
+| [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts) | `buildReplyPrompt` (`reply@2`), `PLAYER_WORDS_RULE` |
 | [minds/conversation/schema.ts](../../src/minds/conversation/schema.ts) | `PlayerReplySchema` |
 | [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts) | `askReply` |
 | [minds/conversation/player.ts](../../src/minds/conversation/player.ts) | `replyToPlayer`, `carryOutOffer` |

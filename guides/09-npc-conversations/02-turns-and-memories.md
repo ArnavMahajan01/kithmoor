@@ -1,10 +1,10 @@
 # Turns, Gossip, Memories, and Overhearing
 
-Covers: specs 157, 158, 160, 161, 162. Files: [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts), [minds/prompts/blocks/conversation.ts](../../src/minds/prompts/blocks/conversation.ts), [sim/conversation/gossip.ts](../../src/sim/conversation/gossip.ts), [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts). Last updated: 2026-10-14.
+Covers: specs 157, 158, 160, 161, 162. Files: [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts), [minds/prompts/blocks/conversation.ts](../../src/minds/prompts/blocks/conversation.ts), [sim/conversation/gossip.ts](../../src/sim/conversation/gossip.ts), [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts). Last updated: 2026-10-16.
 
 ## The turn prompt (spec 157)
 
-A turn needs much less than a decision: nobody moves, so there is no plan, no world rules, and no list of places. `buildTurnPrompt` (`turn@1`) has:
+A turn needs much less than a decision: nobody moves, so there is no plan, no world rules, and no list of places. `buildTurnPrompt` (`turn@2`; `@2` added the mystery's persona note, [11-mystery](../11-mystery/01-the-seed.md)) has:
 
 - **System:** "You are Mara, a villager in a small village, talking with Tom at The Chapel. Stay in character. You know only what is written below… Only state things you know or remember. If unsure, say so." and the reply format.
 - **User:** who they are, how they feel about the others, what they know (the known-facts block, secrets marked), up to **5 memories about the others**, what is **on their mind**, the **last 6 lines**, and "What do you say next?".

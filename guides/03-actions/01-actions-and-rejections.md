@@ -1,6 +1,6 @@
 # Action Types and Rejections
 
-Covers: specs 053, 054, and the additions from 058, 061, and 066. Files: [types.ts](../../src/sim/actions/types.ts), [rejection.ts](../../src/sim/actions/rejection.ts). Tests: [types.test.ts](../../src/sim/actions/types.test.ts), [rejection.test.ts](../../src/sim/actions/rejection.test.ts). Last updated: 2026-10-14.
+Covers: specs 053, 054, and the additions from 058, 061, and 066. Files: [types.ts](../../src/sim/actions/types.ts), [rejection.ts](../../src/sim/actions/rejection.ts). Tests: [types.test.ts](../../src/sim/actions/types.test.ts), [rejection.test.ts](../../src/sim/actions/rejection.test.ts). Last updated: 2026-10-16.
 
 ## The seven actions
 
@@ -54,8 +54,9 @@ interface ActionOutcome { world: WorldState; events: WorldEvent[] }
 | `not_a_container` | "You can't put things inside the candle." | drop |
 | `recipient_hands_full` | "Their hands are full." | give |
 | `not_free` | "That person is busy right now." | the player's `talk` ([10-player-in-sim](../10-player-in-sim/01-commands-and-conversations.md)) |
+| `settled` | "The matter is already settled." | the player's `accuse` once the run has an outcome ([11-mystery](../11-mystery/03-accusation-and-ending.md)) |
 
-The first seven are the spec's list. The others were added as actions needed them: `unknown_place`, `already_there`, and `busy` for walking; `already_holding`, `closed`, `full`, `not_a_container`, and `recipient_hands_full` for handling things; `not_free` for the player starting a conversation.
+The first seven are the spec's list. The others were added as actions needed them: `unknown_place`, `already_there`, and `busy` for walking; `already_holding`, `closed`, `full`, `not_a_container`, and `recipient_hands_full` for handling things; `not_free` for the player starting a conversation; `settled` for an accusation after the run is over.
 
 ### How a message is built
 

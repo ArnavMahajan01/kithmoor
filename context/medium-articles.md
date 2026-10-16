@@ -140,6 +140,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 13 | `08-knowledge/13-telling-a-clue-from-a-rumour.md` | Telling a Clue from a Rumour: Facts, Secrets and Lies | Facts, the knowledge map, secrets, checking claims, rumours, lies (phase 08) | `card-clue-or-rumour.png`, `telling-a-clue-from-a-rumour.png` | draft |
 | 14 | `09-npc-conversations/14-villagers-talking-to-each-other.md` | Villagers Talking to Each Other: Turns, Gossip and Overhearing | Conversations, turns, gossip topics, how they end, one memory each, overhearing (phase 09) | `card-one-memory-not-one-per-line.png`, `how-two-villagers-talk.png` | draft |
 | 15 | `10-player-in-sim/15-talking-to-the-villagers-yourself.md` | Talking to the Villagers Yourself: The Player Joins the Simulation | Player commands, quoting the player, replies and offers, memories of the player, the journal (phase 10) | `card-your-words-are-speech.png`, `talking-to-a-villager.png` | draft |
+| 16 | `11-mystery/16-the-stolen-relic.md` | The Stolen Relic: A Mystery Written as Data, Judged by Code | The seed, the culprit's guardrails, the timeline, the director, the accusation and the ending (phase 11) | `card-the-relic-solved.png` | draft |
 
 ### Likely next articles
 
@@ -147,7 +148,6 @@ Not written until the work exists. Each is its own article when it happens.
 
 | When | Likely subject |
 |------|----------------|
-| `11-mystery` done | The stolen relic, and a mystery nobody scripted |
 | `12-sim-harness` done (the phase 0 gate) | Running the village for days on a real model: what it did |
 | A bigger model tried | Qwen against Llama on the same 22 cases |
 | First graphics | Putting a picture on the world |

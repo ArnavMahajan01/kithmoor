@@ -1,6 +1,6 @@
 # Memories and Observations
 
-Covers: specs 121–125 and 131. Last updated: 2026-10-14.
+Covers: specs 121–125 and 131. Last updated: 2026-10-16.
 
 ## A memory
 
@@ -58,8 +58,9 @@ The merged memory takes the newer time, counts one more, keeps the higher import
 | Said to this villager directly | +2 |
 | A gift this villager gave or got | +2 |
 | A refusal | +1 |
+| A scene: something from outside the village happened here ([11-mystery](../11-mystery/02-timeline-and-director.md)) | +4 |
 
-It is kept within 1–10. Observations keep this score. Only conversations and reflections are scored again by the model ([02](02-recall.md)).
+An accusation is the exception: it is **9** for everyone who saw it, whatever else applies ([11-mystery](../11-mystery/03-accusation-and-ending.md)). It is kept within 1–10. Observations keep this score. Only conversations and reflections are scored again by the model ([02](02-recall.md)).
 
 **Mystery objects** are marked with the `mystery` tag in content (`MYSTERY_TAG`, `isMysteryObject` in [objects.ts](../../src/sim/objects.ts)). The relic, the reliquary and the chapel key carry it now. The mystery seed (phase 11) may tag more.
 

@@ -1,6 +1,6 @@
 # Reflection: Thinking Over the Day
 
-Covers: specs 132–135, plus the relationship part of 137 and the opinion part of 139. Last updated: 2026-10-14.
+Covers: specs 132–135, plus the relationship part of 137 and the opinion part of 139. Last updated: 2026-10-16.
 
 ## When: the trigger
 
@@ -42,7 +42,7 @@ Because reflections are ordinary memories, they come back in later decisions thr
 
 ## Pinned goals
 
-`NpcState.pinnedGoals` holds goals that reflection can't remove, such as the mystery's (phase 11 sets them with `pinGoals`). `mergeGoals` puts pinned goals first, then the new ones, drops blanks and repeats (ignoring case and spacing), cuts each to 120 characters and keeps at most 5 ([goals.ts](../../src/sim/goals.ts)). The checker rejects a pinned goal missing from the goals.
+`NpcState.pinnedGoals` holds goals that reflection can't remove, such as the mystery's (the mystery seed sets them with `pinGoals`, and the director pins one for a day, [11-mystery](../11-mystery/02-timeline-and-director.md)). `mergeGoals` puts pinned goals first, then the new ones, drops blanks and repeats (ignoring case and spacing), cuts each to 120 characters and keeps at most 5 ([goals.ts](../../src/sim/goals.ts)). The checker rejects a pinned goal missing from the goals.
 
 ## Running it
 

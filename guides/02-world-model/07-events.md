@@ -1,6 +1,6 @@
 # Events and the Event Log
 
-Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-14.
+Covers: specs 045, 046, and 052b (event numbers), plus the `consumed` event, `used.result`, `dropped.to`, and `waited.activity` added with the actions. Files: [events.ts](../../src/sim/events.ts), [event-log.ts](../../src/sim/event-log.ts). Tests: [events.test.ts](../../src/sim/events.test.ts), [event-log.test.ts](../../src/sim/event-log.test.ts). Also `think_started`, `think_finished`, and the extra `thought` fields (spec 107, 111), and `narrated`, `source`, and `memorable` (116, 119). Last updated: 2026-10-16.
 
 ## What it is for
 
@@ -40,7 +40,8 @@ And then fields of its own:
 | `think_finished` | `ok` | The call came back (`ok`), or failed and the villager fell back |
 | `conversation_started` | `conversationId`, `participants` | A conversation began; `actorId` started it ([09-npc-conversations](../09-npc-conversations/01-starting-and-ending.md)). Not remembered on its own |
 | `conversation_ended` | `conversationId`, `participants`, `reason`, `lineCount`, `lineEventIds`, `playerLines`, `claims` | A conversation ended. Each villager in it gets one memory from this event |
-| `accused` | `npcId`, `factIds` | The player accused a villager ([10-player-in-sim](../10-player-in-sim/01-commands-and-conversations.md)). Only recorded until the mystery phase judges it |
+| `accused` | `npcId`, `factIds`, `result` | The player accused a villager ([10-player-in-sim](../10-player-in-sim/01-commands-and-conversations.md)); `result` is how code judged it: `solved`, `suspected` or `wrong` ([11-mystery](../11-mystery/03-accusation-and-ending.md)), absent without a mystery. Everyone there remembers it at importance 9 |
+| `scene` | `kind` (`arrive`, `say`, `reveal`), `text`, `speaker`, `source` (`timeline`, `director`) | Something that happens at a place **with no villager as its actor** (a timeline event or a director's nudge, [11-mystery](../11-mystery/02-timeline-and-director.md)). It has no `actorId` at all; everyone there sees it |
 | `claim_checked` | `saidEventId`, `category`, `factId` (or `null`), `rumorId` (or `null`), `statement` | One claim in a line of speech, checked against what the speaker holds ([08-knowledge](../08-knowledge/02-checking-claims.md)). Bookkeeping: nobody perceives or remembers it |
 
 Related exports: `WorldEvent` (the type), `EVENT_TYPES` (the list above), and `NewEvent` (an event **without** its id, which is what you hand to the log).

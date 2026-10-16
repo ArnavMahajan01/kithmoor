@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), and `10-player-in-sim` (163–171) are complete. Next is `11-mystery`, starting at 172.
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), and `11-mystery` (172–183) are complete. Next is `12-sim-harness`, starting at 184.
 - **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
 
 ## Completed
@@ -193,6 +193,18 @@ Update this file whenever the current phase, active feature, or implementation s
 | 169 | [NPCs Remember the Player](progress/169-player-memories.md) | Importance ≥ 6, up to two quoted lines. | ✅ Done | 2026-10-14 |
 | 170 | [Player Knowledge](progress/170-player-knowledge.md) | The player learns facts and hears rumors like anyone. | ✅ Done | 2026-10-14 |
 | 171 | [Journal Data Model](progress/171-journal-model.md) | Clues (real clue facts only), rumors heard, notes. | ✅ Done | 2026-10-14 |
+| 172 | [Mystery Seed Schema](progress/172-mystery-seed-schema.md) | One file defines a whole mystery; checked inside and out. | ✅ Done | 2026-10-16 |
+| 173 | [Apply a Mystery Seed](progress/173-apply-seed.md) | `applyMysterySeed`: facts, knowledge, secrets, places, goals; invariants after. | ✅ Done | 2026-10-16 |
+| 174 | [The Stolen Relic Seed](progress/174-relic-seed.md) | Mara took it; it's under the well; 6 clues, 4 required. | ✅ Done | 2026-10-16 |
+| 175 | [Culprit Guardrails](progress/175-culprit-behavior.md) | `will_lie`, a pinned goal, and guilt in Mara's persona (`decision@6`, `turn@2`, `reply@2`). | ✅ Done | 2026-10-16 |
+| 176 | [Static Solvability Check](progress/176-solvability-check.md) | Every required fact can reach the player, or the seed is refused. | ✅ Done | 2026-10-16 |
+| 177 | [Timeline Events](progress/177-timeline-events.md) | `scene` events at set times; the bishop's agent on day 3. | ✅ Done | 2026-10-16 |
+| 178 | [Mystery Progress Metric](progress/178-progress-metric.md) | Required facts the player holds, recorded daily. | ✅ Done | 2026-10-16 |
+| 179 | [Director: Stall Detection](progress/179-director-stall.md) | No progress for 2 days, after day 2. | ✅ Done | 2026-10-16 |
+| 180 | [Director: Nudge](progress/180-director-nudge.md) | One nudge a day through the world: reveal, approach, scene. | ✅ Done | 2026-10-16 |
+| 181 | [Accusation](progress/181-accusation.md) | Solved, suspected or wrong, judged by code; `settled` after. | ✅ Done | 2026-10-16 |
+| 182 | [NPC Reactions to Accusations](progress/182-npc-accusation-reaction.md) | Importance-9 memories and gossip; −4 trust if wrong. | ✅ Done | 2026-10-16 |
+| 183 | [Ending State](progress/183-ending-state.md) | `world.outcome`, a code-built summary, no more thinking. | ✅ Done | 2026-10-16 |
 
 ## In Progress
 
@@ -202,17 +214,21 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 172 | [Mystery Seed Schema](feature-specs/11-mystery/172-mystery-seed-schema.md) | One file defines a whole mystery. | ⏳ Next |
-| 173 | [Apply a Mystery Seed](feature-specs/11-mystery/173-apply-seed.md) | Merge a seed into a new world. | ⬜ Not started |
-| 174 | [The Stolen Relic Seed](feature-specs/11-mystery/174-relic-seed.md) | The first mystery as data. | ⬜ Not started |
-| 175 | [Culprit Guardrails](feature-specs/11-mystery/175-culprit-behavior.md) | The culprit shouldn't confess on day one or act randomly guilty. | ⬜ Not started |
-| 176 | [Static Solvability Check](feature-specs/11-mystery/176-solvability-check.md) | Make sure the clues can reach the player at all. | ⬜ Not started |
+| 184 | [Skill: Harness Evaluation](feature-specs/12-sim-harness/184-skill-harness-eval.md) | The `harness-eval` skill for running and comparing runs. | ⏳ Next |
+| 185 | [Harness Entry Point](feature-specs/12-sim-harness/185-cli-entry.md) | Replace the stub with a real runner. | ⬜ Not started |
+| 186 | [Harness Arguments](feature-specs/12-sim-harness/186-cli-args.md) | Control runs from the command line. | ⬜ Not started |
+| 187 | [Run Directory](feature-specs/12-sim-harness/187-run-directory.md) | Each run writes its own folder. | ⬜ Not started |
+| 188 | [Transcript Printer](feature-specs/12-sim-harness/188-transcript-printer.md) | Readable live output. | ⬜ Not started |
 
 ## Follow-ups
 
-- **Player conversations run on scripted answers only.** `reply@1` is untested on a real model, including against a player deliberately trying to break the quoting. Nothing sends player commands yet (UI and worker phases). `accuse` only records an event until spec 181.
+- **The mystery runs on scripted answers only.** Whether Mara denies and deflects without confessing on day 1 (175), whether the clues actually flow to the player, and whether the director's nudges are enough, are for the harness and the phase 0 gate (197). `applyMysterySeed` isn't called by any command yet: the harness (185) should apply `STOLEN_RELIC` to every run, and report `mysteryProgress`, nudges and the outcome.
+- `decision@6`, `turn@2` and `reply@2` (the persona note, 175) were bumped without a harness before/after run; add them to the `prompt-change` comparison.
+- A timeline scene happens at the tick's time, not exactly at its `at`, so a long tick makes it late (177 record). The harness should tick in small steps.
+- The stolen relic isn't marked final in the tracker yet, so its facts aren't protected; mark it once real-model runs show it plays.
+- **Player conversations run on scripted answers only.** `reply@1` is untested on a real model, including against a player deliberately trying to break the quoting. Nothing sends player commands yet (UI and worker phases).
 - **Conversations run on scripted answers only.** Whether a small model holds a sensible back-and-forth with `turn@1`, stays in character, and ends at a natural point is unknown. `runConversationStep` must be called every game minute by the harness (12) and the worker (13); nothing calls it yet. `findEncounters` is also unused so far.
-- **Claim checking runs on scripted answers only, and the starter village has no facts.** Facts arrive with the mystery seed (172–176). Until then the prefilter finds nothing and no `claims@1` call is made. Whether a small model maps lines to the right fact ids is unknown; measure it with the harness (the run report's hallucination rate, 190).
+- **Claim checking runs on scripted answers only.** The stolen relic seed (174) now gives the village facts, so the prefilter has subjects to find once a run applies it. Whether a small model maps lines to the right fact ids is unknown; measure it with the harness (the run report's hallucination rate, 190).
 - `runClaimChecks` runs inside `runBackgroundWork`, which nothing calls on its own yet (harness, worker).
 - Claim `confidence` is validated but not used; decide whether low-confidence claims should be dropped once real-model results exist.
 - `decision@4` and `@5` (and the new `claims@1`) were made without a harness before/after run; add them to the `prompt-change` comparison once the harness exists.
@@ -266,6 +282,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Session Notes
 
 - **Socials reorganised and new media (2026-10-14):** `socials/` is now one folder per spec phase (`00-01-project-and-setup`, `02-03-world-model-and-actions`, `04-brain` … `10-player-in-sim`), each with its articles, `twitter.md`, `reddit.md`, `images/`, `videos/` and a `README.md` (specs, guides, progress records, and where each picture and video is used). Post numbers are unchanged and shared across folders; `post_links.py` writes the full posting order into `socials/README.md`, and `check_posts.py` walks every folder. Video source moved to `socials/video-source/`. New: three videos and three cards for phases 08–10 from real simulation output with scripted answers (`dump-phase-output.mts`), tweets T49–T51, R17–R19 switched to the videos, cover cards on articles 13–15 at the author's request. Making the phase 09 video found a bug in the 147 claim prefilter ("I owe…" was never checked); fixed, see the 147 record. `socials/` is in `.gitignore`, so none of this is in git.
+- **Phase 11 done (2026-10-16):** specs 172–183 on branch `feature/11-mystery`. Article 16 (`socials/11-mystery/16-the-stolen-relic.md`), posts T55–T57 and R21, the card `card-the-relic-solved.png`, and the videos `the-stolen-relic.mp4` (41 s) and `three-ways-to-accuse.mp4` (27 s, T58–T59), all from a scripted playthrough (`dump-mystery-output.mts`). The guide map's visual village now runs the stolen relic, with a mystery panel (progress, timeline, director, accuse) for the four new guides.
 - **Guide story and guide map (2026-10-15):** `context/guide-story.md` goes through every guide in reading order with what it adds, builds on, changes and leads to; `npm run guides` (`tools/guide-map/`) shows it as a timeline beside every guide and context file. `tools/guide-map/story.test.ts` fails if a guide file has no entry. Each guide also has a Visual tab: a basic village UI built up step by step (`scenes.ts`), running the real sim and minds with scripted answers (`lab.ts`, `stage.ts`). Rule added to `code-standards.md` (Guides), `AGENTS.md` and the `next-spec` skill; guide in `guides/dev-tools/guide-map.md`.
 - **Village map videos (2026-10-15):** three videos drawn on a sketch of the village map from real simulation output with scripted answers (`socials/video-source/dump-village-output.mts` → `real-output-village.json`): `08-knowledge/videos/a-rumour-spreads.mp4` (31 s), `08-knowledge/videos/caught-in-a-lie.mp4` (29 s), `00-01-project-and-setup/videos/a-day-in-the-village.mp4` (54 s, 06:00–22:30, three conversations). New posts T52–T54 and R20. No code in `src/` changed.
 - **Phase `10-player-in-sim` built in one pass (2026-10-14, 163–171):** player commands (`applyPlayerCommand`: the seven actions, `talk`, `accuse`), player conversations (`startPlayerConversation`, `playerSay`), the `reply@1` prompt and `replyToPlayer` at player priority with offers, player conversation memories (importance ≥ 6, two quotes, a floor on model scoring), the player as a listener, and the journal. New event `accused`, rejection `not_free`, world field `journal`; `KnowledgeSourceSchema` moved to `knowledge/source.ts`. Guides in `guides/10-player-in-sim/`. Medium article 15 written. No harness yet for the new prompt.

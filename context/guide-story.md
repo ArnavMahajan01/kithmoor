@@ -21,6 +21,7 @@ The format is fixed so the page can read it: a `## ` heading per guide folder wi
 | 08 Knowledge | Keep the truth in code, check every claim a villager makes against what they know, and turn inventions into rumours, never clues. |
 | 09 NPC conversations | Let villagers talk to each other in turns, remember a whole conversation once, and be overheard. |
 | 10 Player in sim | Let the player act and talk like anyone else, with their words kept as speech and only real facts reaching their journal. |
+| 11 Mystery | Play a real mystery, written as data: fixed events on set days, a director that helps a stuck player through the world, an accusation judged by code, and an ending. |
 
 ## 02-world-model: The board and the pieces
 
@@ -381,6 +382,34 @@ The player gets no special powers. They act through the same seven actions, talk
 - Builds on: [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md), [02-turns-and-memories](../guides/09-npc-conversations/02-turns-and-memories.md)
 - Changes: `listenersAt` now includes the player; the model can't score a player conversation below 6.
 - Leads to: Clues for the mystery (11) and the journal panel (24).
+
+## 11-mystery: A mystery to solve
+
+Everything so far was machinery. This phase gives it something to do: one data file defines the stolen relic, with a truth no model can change. Fixed events happen on their day, a director quietly helps a stuck player through the world, code judges the accusation, and the run ends with a summary.
+
+### [11-mystery/00-overview.md](../guides/11-mystery/00-overview.md): Mystery overview
+- Adds: The stolen relic, and the flow from applying the seed, through the timeline and the director, to the accusation and the ending.
+- Builds on: [00-overview](../guides/08-knowledge/00-overview.md), [00-overview](../guides/10-player-in-sim/00-overview.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
+- Changes: The world gains `mystery` and `outcome`; the tick runs the mystery each time it moves the clock.
+- Leads to: The harness (12), which applies the seed to every run and reports progress and the outcome.
+
+### [11-mystery/01-the-seed.md](../guides/11-mystery/01-the-seed.md): The seed
+- Adds: The seed schema, `applyMysterySeed`, the stolen relic's facts, secrets, placements and pinned goals, the culprit's guilt note, and `checkSolvable`.
+- Builds on: [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [06-world-state](../guides/02-world-model/06-world-state.md), [03-reflection](../guides/07-memory/03-reflection.md), [02-building-the-prompt](../guides/05-npc-decisions/02-building-the-prompt.md)
+- Changes: Facts, secrets and starting knowledge now come from content; the persona block takes the mystery's note (`decision@6`, `turn@2`, `reply@2`); the invariant checker checks the mystery.
+- Leads to: The timeline and director acting on the seed (02), and the accusation judged against its solution (03).
+
+### [11-mystery/02-timeline-and-director.md](../guides/11-mystery/02-timeline-and-director.md): The timeline and the director
+- Adds: The `scene` event (something nobody in the village did), timeline events on set days, the player's progress recorded daily, stall detection, and one nudge a day through the world.
+- Builds on: [01-the-seed](../guides/11-mystery/01-the-seed.md), [07-events](../guides/02-world-model/07-events.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md), [03-reflection](../guides/07-memory/03-reflection.md)
+- Changes: The tick now runs the timeline, records progress and runs the director; events gain `scene`, the only one with no actor; memory scores scenes higher.
+- Leads to: The harness reporting nudges and progress per day (12).
+
+### [11-mystery/03-accusation-and-ending.md](../guides/11-mystery/03-accusation-and-ending.md): The accusation and the ending
+- Adds: Judging the accusation (solved, suspected, wrong), importance-9 memories and gossip, −4 trust for a wrong accusation, `world.outcome`, and the ending summary.
+- Builds on: [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [01-the-seed](../guides/11-mystery/01-the-seed.md), [04-relationships](../guides/07-memory/04-relationships.md), [01-memories-and-observations](../guides/07-memory/01-memories-and-observations.md)
+- Changes: `accuse` is now judged and can end the run; `dueThinkers` returns nobody once there is an outcome; a new refusal, `settled`.
+- Leads to: The run report (12) and, later, the ending screen.
 
 ## dev-tools: Tools for seeing it
 

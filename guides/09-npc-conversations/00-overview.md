@@ -1,6 +1,6 @@
 # NPC Conversations: Overview
 
-Covers: specs 153–162 (the whole `09-npc-conversations` phase). Last updated: 2026-10-14.
+Covers: specs 153–162 (the whole `09-npc-conversations` phase). Last updated: 2026-10-16.
 
 ## In one paragraph
 
@@ -17,7 +17,7 @@ Villagers can now **talk to each other** in a real back-and-forth. A conversatio
         │   "On your mind" picked for each (up to 2 memories about others)   [02]
         ▼
  runConversationStep (once a game minute):                                  [02]
-        │   next speaker → turn@1 → { say, endConversation, thought }
+        │   next speaker → turn@2 → { say, endConversation, thought }
         │   say → a said event marked with the conversation
         │   new lines → runClaimChecks (listeners and overhearers learn facts)
         ▼
@@ -63,6 +63,6 @@ Villagers can now **talk to each other** in a real back-and-forth. A conversatio
 | [sim/conversation/settle.ts](../../src/sim/conversation/settle.ts) | `settleConversations` |
 | [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts) | `rememberConversation`, `rememberOverheard`, `conversationMemoryText` |
 | [minds/conversation/schema.ts](../../src/minds/conversation/schema.ts) | `TurnReplySchema` (and `PlayerReplySchema`, phase 10) |
-| [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts) | `turn@1`: `buildTurnPrompt` (and `reply@1`, phase 10) |
+| [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts) | `turn@2`: `buildTurnPrompt` (and `reply@2`, phase 10) |
 | [minds/prompts/blocks/conversation.ts](../../src/minds/prompts/blocks/conversation.ts) | `onYourMindBlock`, `conversationSoFarBlock` |
 | [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts) | `nextSpeaker`, `turnContext`, `askTurn`, `applyLine`, `runConversationStep` |

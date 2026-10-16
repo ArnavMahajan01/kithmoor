@@ -1,6 +1,6 @@
 # Relationships and the Opinion of the Player
 
-Covers: specs 136–139. Last updated: 2026-10-14.
+Covers: specs 136–139. Last updated: 2026-10-16.
 
 ## The scores
 
@@ -22,6 +22,7 @@ They start from content. A profile may list `relationships` by actor id. Anyone 
 |---|---|---|
 | `gift` | +2 affection for the giver | `execGive`, whenever a villager is given something |
 | `lied` | −3 trust | `discoverLies`, when a villager learns the truth after being lied to ([08-knowledge](../08-knowledge/02-checking-claims.md)) |
+| `falsely_accused` | −4 trust | the player's `accuse`, when it is wrong: the accused trusts the player less ([11-mystery](../11-mystery/03-accusation-and-ending.md)) |
 | `helped` | +1 trust, +1 affection | later phases (nothing reports it yet) |
 
 The other way is **reflection**. The insights step may return up to 3 nudges, such as `{ "person": "Tom", "trust": -1, "note": "Watches the chapel too closely." }`. `applyReflection` resolves the name, adds up nudges for the same person ("Tom" and "the fisherman" count together), keeps each total within **±2**, so one model call can't swing a feeling far, and drops names it can't find with a warning.
