@@ -12,6 +12,9 @@ import { describeEvent } from "@sim/event-text";
 import { inventoryOf } from "@sim/inventory";
 import { checkInvariants } from "@sim/invariants";
 import { memoriesOf } from "@sim/memory/store";
+import { knows } from "@sim/knowledge/knowledge";
+import { endingSummary } from "@sim/mystery/ending";
+import { mysteryProgress } from "@sim/mystery/progress";
 import { findRoute } from "@sim/pathing";
 import { perceive } from "@sim/perception";
 import { renderPerception } from "@sim/perception-text";
@@ -557,7 +560,7 @@ function knowledgePanel(lab: Lab, on: On, focus: On): string {
     claims = `<div class="buttons">
         ${button("gather", "Gather everyone at the well (dev shortcut)", "loc:well")}
         ${button("claim", "Elda guesses about a lantern", "elda-guess")}
-        ${button("claim", "Mara says what she saw", "mara-saw")}
+        ${button("claim", "Tom says what he saw", "tom-saw")}
         ${button("claim", "Mara denies the relic", "mara-lie")}
       </div>
       <div class="cols"><div><b>Rumours</b><ul>${rumours || "<li class=muted>none</li>"}</ul></div><div><b>Lies</b><ul>${lies || "<li class=muted>none</li>"}</ul></div></div>
@@ -621,9 +624,55 @@ function playerPanel(lab: Lab, on: On, focus: On): string {
   return panel(on, focus, "player", "You, the player", body, ["journal"]);
 }
 
+function mysteryPanel(lab: Lab, on: On, focus: On): string {
+  const world = lab.world;
+  const mystery = world.mystery;
+  if (!on.has("mystery") || mystery === null) return "";
+  const progress = mysteryProgress(world);
+  const required = mystery.solution.requiredFactIds
+    .map(
+      (id) =>
+        `<li>${knows(world, PLAYER, id) ? "✓" : "·"} ${esc(world.facts[id]?.statement ?? id)}</li>`,
+    )
+    .join("");
+  const culprit = cast.profiles[mystery.solution.culprit]?.name ?? "";
+  let body = `<p><b>${esc(mystery.title)}.</b> ${esc(mystery.premise)}</p>
+    <p class="muted">The truth (only code knows it): ${esc(culprit)} did it. Mara's prompt says she may deny it, and that the guilt weighs on her.</p>
+    <div>You hold <b>${progress.known} of ${progress.total}</b> facts the solution needs:</div><ul class="checks">${required}</ul>`;
+  if (on.has("director")) {
+    const timeline = mystery.timeline
+      .map(
+        (t) =>
+          `<li>${mystery.timelineDone.includes(t.id) ? "✓" : "·"} day ${t.at.day}, ${formatTime(t.at).replace(/Day \d+, /, "")}: ${esc(t.speaker ? `${t.speaker}: "${t.text}"` : t.text)}</li>`,
+      )
+      .join("");
+    const nudges = mystery.nudgeLog
+      .map(
+        (n) =>
+          `<li>day ${n.day}: ${esc(n.nudge.kind)} for “${esc(world.facts[n.nudge.factId]?.statement ?? "")}”</li>`,
+      )
+      .join("");
+    const days = mystery.progress.map((p) => `day ${p.day}: ${p.known}/${p.total}`).join(" · ");
+    body += `<div class="buttons">${button("skip3", "Skip to day 3, 10:10 (the agent arrives)")}${button("wait2", "Let 2 days pass with no progress")}</div>
+      <div class="cols"><div><b>Timeline</b><ul class="checks">${timeline}</ul></div><div><b>Director's nudges</b><ul>${nudges || "<li class=muted>none yet</li>"}</ul></div></div>
+      <div class="muted">Progress by day: ${esc(days || "nothing recorded yet")}. Stuck = no change for 2 days, after day 2.</div>`;
+  }
+  if (on.has("accuse")) {
+    if (world.outcome === null) {
+      const who = VILLAGERS.map((v) => [v, cast.profiles[v]?.name ?? v] as [string, string]);
+      body += `<div class="form"><label>Accuse <select id="accuse-who">${optionList(who)}</select></label>${button("accuse", "Accuse")}${button("giveup", "Give up")}</div>
+        <p class="muted">The right person with all ${progress.total} facts held is solved; the right person without them is only suspected; anyone else is wrong and ends the run.</p>`;
+    } else {
+      body += `<pre class="soft">${esc(endingSummary(world, namesOf(lab)))}</pre>`;
+    }
+  }
+  return panel(on, focus, "mystery", "The mystery", body, ["director", "accuse"]);
+}
+
 /** The whole visual village for the features switched on so far, with the step's new ones outlined. */
 export function renderStage(lab: Lab, on: On, focus: On, ui: StageUi): string {
   const right = [
+    mysteryPanel(lab, on, focus),
     selectedPanel(lab, on, focus),
     placePanel(lab, on, focus, ui),
     actionPanel(lab, on, focus),

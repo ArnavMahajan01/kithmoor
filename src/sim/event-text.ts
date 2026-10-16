@@ -53,7 +53,11 @@ export function describeEvent(
     return names.actors[id] ?? "someone";
   };
   const subject = capitalize(
-    event.actorId === viewpoint ? "you" : (names.actors[event.actorId] ?? "someone"),
+    event.actorId === undefined
+      ? "someone"
+      : event.actorId === viewpoint
+        ? "you"
+        : (names.actors[event.actorId] ?? "someone"),
   );
   const thing = (id: string) => {
     const name = names.objects[id as keyof typeof names.objects];
@@ -157,6 +161,11 @@ export function describeEvent(
       if (event.category === "valid") return `  ✓ ${event.factId ?? "fact"}`;
       if (event.category === "lie") return `  ✗ lie: ${event.factId ?? "unknown fact"}`;
       return `  ≈ rumor: ${JSON.stringify(event.statement)}`;
+    case "scene":
+      // Told the same from every viewpoint: nobody in the village did it.
+      return event.kind === "say" && event.speaker
+        ? `${event.speaker} said: ${JSON.stringify(event.text)}`
+        : event.text;
     default:
       return assertNever(event);
   }

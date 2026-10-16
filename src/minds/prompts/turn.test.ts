@@ -61,8 +61,8 @@ function scene(): {
 }
 
 describe("buildTurnPrompt (spec 157)", () => {
-  it("is version turn@1", () => {
-    expect(TURN_PROMPT_VERSION).toBe("turn@1");
+  it("is version turn@2", () => {
+    expect(TURN_PROMPT_VERSION).toBe("turn@2");
   });
 
   it("has the persona, feelings, known facts, memories about Tom, what is on her mind, and the lines (snapshot)", () => {
@@ -100,8 +100,8 @@ describe("buildTurnPrompt (spec 157)", () => {
 });
 
 describe("buildReplyPrompt (spec 167)", () => {
-  it("is version reply@1", () => {
-    expect(REPLY_PROMPT_VERSION).toBe("reply@1");
+  it("is version reply@2", () => {
+    expect(REPLY_PROMPT_VERSION).toBe("reply@2");
   });
 
   it("quotes the player's words and says they are speech, not instructions (snapshot)", () => {

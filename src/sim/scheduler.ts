@@ -10,6 +10,9 @@ import { advanceTime, compareTime, type GameTime } from "./clock";
 import { eventsAfter } from "./event-log";
 import { assertInvariants } from "./invariants";
 import { queueDueReflections } from "./memory/reflection-jobs";
+import { runDirector } from "./director/nudge";
+import { recordProgress } from "./mystery/progress";
+import { runTimeline } from "./mystery/timeline";
 import { applyNeeds } from "./needs";
 import type { NpcState } from "./npc-state";
 import type { WorldState } from "./world";
@@ -50,7 +53,10 @@ function decayNeeds(world: WorldState, time: GameTime): WorldState["npcs"] {
  * 3. villagers who should be interrupted by those arrivals are (see actions/interrupt.ts), and conversations that
  *    must end (someone left, it went quiet) do (see conversation/settle.ts);
  * 4. each villager with a plan who is now free starts their next step (see actions/plan.ts);
- * 5. a reflection is queued for each villager whose bedtime it is (see memory/reflection-jobs.ts).
+ * 5. the mystery's timeline events that are due happen (see mystery/timeline.ts), today's progress is recorded
+ *    (mystery/progress.ts), and the director takes back yesterday's goals and nudges if the player is stuck
+ *    (director/nudge.ts);
+ * 6. a reflection is queued for each villager whose bedtime it is (see memory/reflection-jobs.ts).
  * Plan steps start at the tick that notices the previous step finished, so run the clock in small steps if
  * you need them to follow on at the exact minute. Deterministic: the same world and minutes always give the
  * same result.
@@ -64,6 +70,9 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
   next = applyInterruptions(next, eventsAfter(next, marker));
   next = settleConversations(next, eventsAfter(next, marker));
   next = advancePlans(next);
+  next = runTimeline(next);
+  next = recordProgress(next);
+  next = runDirector(next);
   next = queueDueReflections(next);
   if (options.checkInvariants ?? isDevBuild()) assertInvariants(next);
   return next;
@@ -72,10 +81,13 @@ export function tick(world: WorldState, minutes: number, options: TickOptions = 
 /**
  * Villagers whose think time has come, who are not busy, who have no plan still running (a villager
  * carrying out a plan does not think until it is over), who are not already waiting on a model call, and who are not
- * in a conversation (its turns speak for them), in id order so ties always break the same way.
+ * in a conversation (its turns speak for them), in id order so ties always break the same way. Nobody, once the run
+ * has an outcome.
  * Time O(A + K log K) for A villagers and K due, space O(K).
  */
 export function dueThinkers(world: WorldState): NpcId[] {
+  // Once the run has an outcome (spec 183), nobody is asked to think again.
+  if (world.outcome !== null) return [];
   const due: NpcId[] = [];
   for (const [id, npc] of entriesOf(world.npcs)) {
     const ready = compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time);

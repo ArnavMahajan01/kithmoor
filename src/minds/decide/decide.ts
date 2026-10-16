@@ -10,6 +10,7 @@ import { currentRoutine } from "@sim/routine";
 import type { WorldState } from "@sim/world";
 import { castList, profileOf, type Cast } from "../cast";
 import { recall, type RecallOptions } from "../memory/recall";
+import { personaNoteOf } from "@sim/mystery/persona";
 import { knownFactsBlock } from "../prompts/blocks/known-facts";
 import { buildDecisionPrompt, PROMPT_VERSION } from "../prompts/decision";
 import { isRepeating, REPEAT_WARNING } from "./repeat-guard";
@@ -72,6 +73,7 @@ export async function decide(
     memories,
     relationships: world.relationships[npcId],
     knownFacts: knownFactsBlock(world, npcId),
+    personaNote: personaNoteOf(world, npcId),
     placeNames: entriesOf(world.graph.locations)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([, location]) => location.name),

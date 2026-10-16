@@ -94,10 +94,11 @@ describe("adjustRelationship", () => {
 });
 
 describe("relationship rules", () => {
-  it("gift +2 affection, lied -3 trust, helped +1 both", () => {
+  it("gift +2 affection, lied -3 trust, falsely accused -4 trust, helped +1 both", () => {
     expect(RELATIONSHIP_RULES).toEqual({
       gift: { affection: 2 },
       lied: { trust: -3 },
+      falsely_accused: { trust: -4 },
       helped: { trust: 1, affection: 1 },
     });
     const before = relationshipOf(starterWorld(), mara, tom);

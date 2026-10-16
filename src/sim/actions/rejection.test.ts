@@ -26,6 +26,7 @@ const examples: { [C in RejectionCode]: RejectionDetails[C] } = {
   not_a_container: { thing: "the rope" },
   recipient_hands_full: {},
   not_free: { who: "Tom" },
+  settled: {},
 };
 
 describe("rejection codes", () => {

@@ -19,8 +19,9 @@ import { block, joinBlocks } from "./helpers";
 // harness runs on the same seed before and after (the `prompt-change` skill).
 
 // decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138);
-// decision@4 what they know and the grounding rule (spec 145); decision@5 that they may deny a `will_lie` secret (151).
-export const PROMPT_VERSION = "decision@5";
+// decision@4 what they know and the grounding rule (spec 145); decision@5 that they may deny a `will_lie` secret (151);
+// decision@6 the mystery's note on the villager in the persona, such as the culprit's guilt (spec 175).
+export const PROMPT_VERSION = "decision@6";
 
 /**
  * The most tokens the whole prompt (system and user message together) may take. A 4k-window model keeps about
@@ -45,6 +46,8 @@ export interface DecisionPromptContext {
   readonly relationships?: RelationshipsOf | undefined;
   /** The "What you know" block (`knownFactsBlock`), already written; left out when empty. */
   readonly knownFacts?: string | undefined;
+  /** The running mystery's line on this villager (`personaNoteOf`, spec 175); left out when empty. */
+  readonly personaNote?: string | undefined;
   readonly budgetTokens?: number | undefined;
 }
 
@@ -99,7 +102,12 @@ export function buildDecisionPrompt(context: DecisionPromptContext): DecisionPro
     },
     { part: "system", name: "rules", priority: 90, text: worldRulesBlock(context.placeNames) },
     { part: "system", name: "format", priority: 100, text: REPLY_FORMAT },
-    { part: "user", name: "persona", priority: 85, text: personaBlock(profile, state) },
+    {
+      part: "user",
+      name: "persona",
+      priority: 85,
+      text: personaBlock(profile, state, context.personaNote),
+    },
     { part: "user", name: "goals", priority: 60, text: goalsBlock(state, context.habit) },
     { part: "user", name: "known facts", priority: 55, text: context.knownFacts ?? "" },
     {

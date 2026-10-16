@@ -19,7 +19,7 @@ const common = {
   locationId: "loc:chapel",
 };
 
-/** One valid event of each type, all done by Mara at the chapel. Parsed, so a bad sample fails the test. */
+/** One valid event of each type, all done by Mara at the chapel (a scene by nobody). Parsed, so a bad sample fails the test. */
 const samples: Record<EventType, WorldEvent> = Object.fromEntries(
   Object.entries({
     moved: { type: "moved", to: "loc:square", minutes: 8 },
@@ -68,6 +68,13 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
       claims: { valid: 0, hallucinated: 0, lie: 0, mistaken: 0, unverified: 0 },
     },
     accused: { type: "accused", npcId: "npc:tom", factIds: ["fact:tom-owes-money"] },
+    scene: {
+      type: "scene",
+      kind: "say",
+      speaker: "The bishop's agent",
+      text: "I've come about the relic.",
+      source: "timeline",
+    },
     claim_checked: {
       type: "claim_checked",
       saidEventId: "evt:1",
@@ -76,7 +83,16 @@ const samples: Record<EventType, WorldEvent> = Object.fromEntries(
       rumorId: "rumor:1",
       statement: "The well is haunted.",
     },
-  }).map(([type, fields]) => [type, WorldEventSchema.parse({ ...common, ...fields })]),
+  }).map(([type, fields]) => {
+    // A scene has no actor: nobody in the village did it.
+    const { actorId, ...rest } = common;
+    return [
+      type,
+      WorldEventSchema.parse(
+        type === "scene" ? { ...rest, ...fields } : { actorId, ...rest, ...fields },
+      ),
+    ];
+  }),
 ) as Record<EventType, WorldEvent>;
 
 const describe_ = (type: EventType, viewpoint: ActorId | null) =>
@@ -120,6 +136,7 @@ describe("a neutral narrator", () => {
         "Mara and Tom started talking.",
         "Mara and Tom stopped talking after 8 lines (it had gone on long enough).",
         "Mara accused Tom.",
+        "The bishop's agent said: "I've come about the relic."",
       ]
     `);
   });
@@ -148,6 +165,7 @@ describe("the one who did it", () => {
         "You and Tom started talking.",
         "You and Tom stopped talking after 8 lines (it had gone on long enough).",
         "You accused Tom.",
+        "The bishop's agent said: "I've come about the relic."",
       ]
     `);
   });

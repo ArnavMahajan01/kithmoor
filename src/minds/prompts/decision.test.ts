@@ -66,8 +66,8 @@ const whole = (prompt: ReturnType<typeof buildDecisionPrompt>) =>
   `${prompt.system}\n\n--- user ---\n\n${prompt.messages.map((m) => m.content).join("\n")}`;
 
 describe("buildDecisionPrompt", () => {
-  it("is version decision@5", () => {
-    expect(PROMPT_VERSION).toBe("decision@5");
+  it("is version decision@6", () => {
+    expect(PROMPT_VERSION).toBe("decision@6");
   });
 
   it("always tells the villager to state only what they know", () => {

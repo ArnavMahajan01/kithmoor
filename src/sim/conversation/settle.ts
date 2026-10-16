@@ -38,6 +38,7 @@ function endReasonFor(
     isNpc(speaker) && (world.npcs[speaker]?.inConversation ?? null) === null;
   const brokenInto = newEvents.some(
     (event) =>
+      event.actorId !== undefined &&
       !inIt.has(event.actorId) &&
       ((event.type === "said" &&
         event.toId !== null &&

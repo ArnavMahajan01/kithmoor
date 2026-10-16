@@ -20,6 +20,10 @@ import {
   thinkAll,
   thinkBroken,
   thinkOdd,
+  skipTo,
+  waitTwoDays,
+  accuseVillager,
+  giveUp,
 } from "./lab";
 
 const MARA = npcId("npc:mara");
@@ -27,10 +31,11 @@ const TOM = npcId("npc:tom");
 const WELL = locationId("loc:well");
 
 describe("the guide map lab", () => {
-  it("starts at 06:00 with everyone at home and the sample facts", () => {
+  it("starts at 06:00 with everyone at home and the stolen relic applied", () => {
     const lab = createLab();
     expect(lab.world.npcs[MARA]?.location).toBe("loc:cottage-mara");
-    expect(Object.keys(lab.world.facts)).toHaveLength(4);
+    expect(Object.keys(lab.world.facts)).toHaveLength(11);
+    expect(lab.world.mystery?.seedId).toBe("stolen-relic");
   });
 
   it("walks through the one front door, and reports refusals in words", () => {
@@ -83,8 +88,8 @@ describe("the guide map lab", () => {
       "Someone had a lantern by the well last night, I'd bet.",
     );
     expect(lab.world.rumors).toHaveLength(1);
-    lab = await sayAndCheck(advance(lab, 1), MARA, "I saw a lantern by the well near midnight.");
-    expect(lab.world.knowledge[TOM]?.["fact:lantern-at-well" as never]).toBeDefined();
+    lab = await sayAndCheck(advance(lab, 1), TOM, "I saw a lantern by the old well at midnight.");
+    expect(lab.world.knowledge[MARA]?.["fact:lantern-at-well" as never]).toBeDefined();
     expect(lab.world.journal.clues).toHaveLength(1);
   });
 
@@ -107,5 +112,21 @@ describe("the guide map lab", () => {
   it("reflects at night", async () => {
     const lab = await night(await thinkAll(createLab()));
     expect(lab.world.npcs[MARA]?.goals).toContain("Start early tomorrow");
+  });
+
+  it("plays the mystery: the agent on day 3, a nudge when stuck, an accusation that ends it", () => {
+    let lab = skipTo(createLab(), 3, 10 * 60 + 10);
+    expect(lab.world.mystery?.timelineDone).toEqual(["agent-arrives", "agent-asks"]);
+    expect(lab.world.mystery?.nudgeLog).toHaveLength(1);
+    lab = accuseVillager(lab, MARA);
+    expect(lab.note).toBe("You accused Mara: suspected.");
+    lab = accuseVillager(lab, TOM);
+    expect(lab.world.outcome).toBe("wrong");
+    expect(giveUp(createLab()).world.outcome).toBe("abandoned");
+  });
+
+  it("lets the player get stuck for two days so the director nudges", () => {
+    const lab = waitTwoDays(skipTo(createLab(), 2, 9 * 60));
+    expect(lab.world.mystery?.nudgeLog.length).toBeGreaterThan(0);
   });
 });

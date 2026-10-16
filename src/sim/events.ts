@@ -126,14 +126,34 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
   /** The model call came back (`ok`) or failed, so the villager had to fall back. */
   z.strictObject({ type: z.literal("think_finished"), ...base, ok: z.boolean() }),
   /**
-   * The player accused a villager (spec 164), naming the facts they rest it on. Judged against the mystery's solution
-   * later (spec 181); for now it is only recorded.
+   * The player accused a villager (spec 164), naming the facts they rest it on, and how code judged it against the
+   * mystery's solution (spec 181).
    */
   z.strictObject({
     type: z.literal("accused"),
     ...base,
     npcId: idSchema("npc"),
     factIds: z.array(idSchema("fact")),
+    /** How it was judged (spec 181); absent when there was no mystery to judge it against. */
+    result: z.enum(["solved", "suspected", "wrong"]).optional(),
+  }),
+  /**
+   * Something that happens at a place without any villager doing it (spec 177): a timeline event from the mystery seed
+   * (someone from outside the village arriving or speaking, something changing) or a director's nudge (spec 180).
+   * Everyone there sees it. `actorId` is always left out: nobody in the village did it (the field exists, optional,
+   * only so code that reads any event's actor sees "nobody" rather than a missing field).
+   */
+  z.strictObject({
+    type: z.literal("scene"),
+    id: base.id,
+    time: base.time,
+    actorId: z.undefined().optional(),
+    locationId: base.locationId,
+    kind: z.enum(["arrive", "say", "reveal"]),
+    text: z.string().min(1),
+    /** Who speaks, for `say`: someone from outside the village, named in the seed. */
+    speaker: z.string().min(1).optional(),
+    source: z.enum(["timeline", "director"]),
   }),
   /** A conversation began (spec 156). `actorId` is whoever started it; `participants` everyone in it. */
   z.strictObject({
@@ -198,6 +218,7 @@ export const EVENT_TYPES = [
   "conversation_started",
   "conversation_ended",
   "accused",
+  "scene",
 ] as const satisfies readonly EventType[];
 
 /** An event before the log gives it an id. Distributes over the union so each variant keeps its fields. */

@@ -12,7 +12,7 @@ import { resolveObject } from "../resolve-names";
 import { applyLine, askReply } from "./turns";
 
 // A villager answering the player (spec 168). After each line the player says (`playerSay`), the villager in the
-// conversation replies with `reply@1` at `player` priority, the highest: the player is the one waiting. The reply is an
+// conversation replies with `reply@2` at `player` priority, the highest: the player is the one waiting. The reply is an
 // ordinary line of the conversation, so its claims are checked as usual. An offer is carried out only if the villager
 // really holds the thing they name.
 
@@ -55,7 +55,7 @@ export function carryOutOffer(
 }
 
 /**
- * The villager in the player's conversation replies to what the player just said (spec 168): `reply@1` at `player`
+ * The villager in the player's conversation replies to what the player just said (spec 168): `reply@2` at `player`
  * priority; any `offer` is carried out (`carryOutOffer`), then the line is said into the conversation with the
  * villager's thought. If the villager chose to end it, or it reached its line limit, the conversation's claims are checked
  * (`runClaimChecks`, so the memories can mention them) and it ends; otherwise claim checks are left to the background

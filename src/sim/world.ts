@@ -26,6 +26,7 @@ import type { Facts } from "./knowledge/registry";
 import type { Rumor } from "./knowledge/rumors";
 import type { Secrets } from "./knowledge/secrets";
 import type { MemoryStreams } from "./memory/store";
+import type { MysteryState, Outcome } from "./mystery/types";
 import type { ReflectionJobs } from "./memory/reflection-jobs";
 import { createNpcState, type NpcState } from "./npc-state";
 import type { RefereeCalls } from "./referee-calls";
@@ -83,6 +84,10 @@ export interface WorldState {
   readonly conversationCooldowns: ConversationCooldowns;
   /** The player's clues, heard rumors, and notes (player/journal.ts). */
   readonly journal: Journal;
+  /** The mystery being played (mystery/types.ts), or null before a seed is applied (`applyMysterySeed`). */
+  readonly mystery: MysteryState | null;
+  /** How the run ended (spec 183), or null while it goes on. Once set, nobody is asked to think again. */
+  readonly outcome: Outcome | null;
   /** Internal state of the seeded RNG; `restoreRng` continues the same sequence from it. */
   readonly rngState: readonly number[];
 }
@@ -195,6 +200,8 @@ export function createWorld(input: CreateWorldInput): WorldState {
     conversations: {},
     conversationCooldowns: {},
     journal: emptyJournal(),
+    mystery: null,
+    outcome: null,
     rngState: createRng(input.seed).state(),
   };
   return structuredClone(world);

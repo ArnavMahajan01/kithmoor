@@ -24,6 +24,10 @@ import {
   thinkAll,
   thinkBroken,
   thinkOdd,
+  skipTo,
+  waitTwoDays,
+  accuseVillager,
+  giveUp,
   type Lab,
 } from "./lab";
 import { featuresUpTo, SCENES, type Feature } from "./scenes";
@@ -255,7 +259,7 @@ const LINES: Record<string, [string, string]> = {
     "npc:elda",
     "Someone was out by the well with a lantern last night, I'd bet on it.",
   ],
-  "mara-saw": ["npc:mara", "I saw a lantern by the well myself, near midnight."],
+  "tom-saw": ["npc:tom", "I saw a lantern by the old well at midnight, but not who carried it."],
   "mara-lie": ["npc:mara", "The relic? I never touched it."],
 };
 
@@ -331,6 +335,18 @@ async function runOp(op: string, arg: string): Promise<void> {
     }
     case "psay":
       lab = await playerLine(lab, value("talk-text"));
+      break;
+    case "skip3":
+      lab = skipTo(lab, 3, 10 * 60 + 10);
+      break;
+    case "wait2":
+      lab = waitTwoDays(lab);
+      break;
+    case "accuse":
+      lab = accuseVillager(lab, npcId(value("accuse-who") || arg));
+      break;
+    case "giveup":
+      lab = giveUp(lab);
       break;
     case "call":
       ui = { ...ui, openCall: ui.openCall === Number(arg) ? null : Number(arg) };

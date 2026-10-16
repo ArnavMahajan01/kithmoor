@@ -19,6 +19,7 @@ import type { WorldState } from "@sim/world";
 import { castList, profileOf, type Cast } from "../cast";
 import { runClaimChecks } from "../claims/extract";
 import { retrieveMemories } from "../memory/retrieve";
+import { personaNoteOf } from "@sim/mystery/persona";
 import { knownFactsBlock } from "../prompts/blocks/known-facts";
 import {
   buildReplyPrompt,
@@ -84,6 +85,7 @@ export function turnContext(
     partners,
     relationships: world.relationships[speaker],
     knownFacts: knownFactsBlock(world, speaker),
+    personaNote: personaNoteOf(world, speaker),
     memories: retrieveMemories(world, speaker, { now: world.time, vector: null }, TURN_MEMORIES, {
       filter: (memory) => memory.subjects.some((id) => about.has(id)),
     }),
@@ -102,7 +104,7 @@ export interface TurnOptions {
   readonly logger?: Logger | undefined;
 }
 
-/** Asks `speaker` for their next line (`turn@1`). Does not change the world. */
+/** Asks `speaker` for their next line (`turn@2`). Does not change the world. */
 export async function askTurn(
   world: WorldState,
   conversation: Conversation,
@@ -125,7 +127,7 @@ export async function askTurn(
   return result.ok ? ok(result.value.value) : result;
 }
 
-/** Asks the villager in a conversation with the player for their reply (`reply@1`). Does not change the world. */
+/** Asks the villager in a conversation with the player for their reply (`reply@2`). Does not change the world. */
 export async function askReply(
   world: WorldState,
   conversation: Conversation,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { assertNever } from "@shared/assert-never";
-import type { ConversationId } from "@shared/ids";
+import type { ConversationId, FactId, NpcId } from "@shared/ids";
 import { err, ok, type Result } from "@shared/result";
 import { PLAYER } from "../actors";
 import { emit } from "../actions/common";
@@ -15,6 +15,8 @@ import {
   startConversation,
 } from "../conversation/session";
 import type { WorldEvent } from "../events";
+import { judgeAccusation } from "../mystery/accusation";
+import { applyRelationshipRule } from "../relationships";
 import type { WorldState } from "../world";
 
 // What the player can do (spec 164): the same seven actions villagers have, plus talking to someone and accusing
@@ -96,21 +98,8 @@ export function applyPlayerCommand(world: WorldState, command: PlayerCommand): P
         ? { world: started.value.world, events: started.value.events, rejection: null }
         : refuse(world, "talk", started.error);
     }
-    case "accuse": {
-      if (!world.npcs[command.npc]) return refuse(world, "accuse", reject("nothing_happens", {}));
-      if (command.factIds.some((id) => !world.facts[id])) {
-        return refuse(world, "accuse", reject("nothing_happens", {}));
-      }
-      const accused = emit(world, {
-        type: "accused",
-        time: world.time,
-        actorId: PLAYER,
-        locationId: world.player.location,
-        npcId: command.npc,
-        factIds: command.factIds,
-      });
-      return { world: accused.world, events: accused.events, rejection: null };
-    }
+    case "accuse":
+      return accuse(world, command.npc, command.factIds);
     case "move_to":
     case "pick_up":
     case "drop":
@@ -122,4 +111,32 @@ export function applyPlayerCommand(world: WorldState, command: PlayerCommand): P
     default:
       return assertNever(command);
   }
+}
+
+/**
+ * The player accuses a villager (specs 164, 181, 182). Refused if the run is already over (`settled`), or the villager
+ * or a cited fact doesn't exist. Otherwise it is judged by code (`judgeAccusation`) and recorded as an `accused` event
+ * with its result, which everyone there remembers at importance 9 (memory/importance.ts). A wrong accusation costs the
+ * player 4 trust with the accused and ends the run as `wrong`; a solved one ends it as `solved`; `suspected` (the right
+ * person without the evidence) ends nothing. O(R + N).
+ */
+function accuse(world: WorldState, npc: NpcId, factIds: readonly FactId[]): PerformOutcome {
+  if (world.outcome !== null) return refuse(world, "accuse", reject("settled", {}));
+  if (!world.npcs[npc]) return refuse(world, "accuse", reject("nothing_happens", {}));
+  if (factIds.some((id) => !world.facts[id]))
+    return refuse(world, "accuse", reject("nothing_happens", {}));
+  const result = judgeAccusation(world, npc);
+  const accused = emit(world, {
+    type: "accused",
+    time: world.time,
+    actorId: PLAYER,
+    locationId: world.player.location,
+    npcId: npc,
+    factIds: [...factIds],
+    ...(result === null ? {} : { result }),
+  });
+  let next = accused.world;
+  if (result === "wrong") next = applyRelationshipRule(next, npc, PLAYER, "falsely_accused");
+  if (result === "solved" || result === "wrong") next = { ...next, outcome: result };
+  return { world: next, events: accused.events, rejection: null };
 }

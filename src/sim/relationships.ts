@@ -55,6 +55,8 @@ export const RELATIONSHIP_RULES = {
   gift: { affection: 2 },
   /** This villager found out they lied (the knowledge phase reports this). */
   lied: { trust: -3 },
+  /** They accused this villager of the crime, wrongly (spec 182). */
+  falsely_accused: { trust: -4 },
   /** They helped this villager (reported by whatever recognises help). */
   helped: { trust: 1, affection: 1 },
 } as const satisfies Record<string, RelationshipChange>;

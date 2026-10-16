@@ -24,8 +24,14 @@ import { placeActor } from "@sim/actions/test-support";
 import type { Action } from "@sim/actions/types";
 import { advanceTime, toTotalMinutes } from "@sim/clock";
 import { activeConversationOf } from "@sim/conversation/session";
-import { learn } from "@sim/knowledge/knowledge";
-import { HAD_RELIC, LANTERN_AT_WELL, TOM_OWES, withFacts } from "@sim/knowledge/test-support";
+import {
+  LANTERN_AT_MIDNIGHT,
+  MARA_ARGUED_AGENT,
+  MARA_TOOK_RELIC,
+  STOLEN_RELIC,
+} from "@content/mysteries/stolen-relic";
+import { abandonMystery } from "@sim/mystery/ending";
+import { applyMysterySeed } from "@sim/mystery/apply";
 import { recordObservations } from "@sim/memory/observe";
 import { buildNames, type NameLookup } from "@sim/perception-text";
 import { applyPlayerCommand, playerSay } from "@sim/player/commands";
@@ -65,14 +71,12 @@ export interface Lab {
 export const SEED = 42;
 
 /**
- * A new lab: the starter village with the four sample facts from the knowledge tests, where Mara saw the relic and
- * the lantern, and Tom knows his own debt. Nothing else is set up; everyone starts at home at 06:00.
+ * A new lab: the starter village with the stolen relic mystery applied (phase 11): Mara took the relic and hid it
+ * under the well, Tom saw a lantern there, Elda knows Mara argued with the bishop's agent. Everyone starts at home at
+ * 06:00 on day 1. (Guides from before phase 11 just don't show the mystery's panels.)
  */
 export function createLab(): Lab {
-  let world = withFacts(createStarterWorld(SEED));
-  world = learn(world, npc("npc:mara"), HAD_RELIC.id, "witnessed");
-  world = learn(world, npc("npc:mara"), LANTERN_AT_WELL.id, "witnessed");
-  world = learn(world, npc("npc:tom"), TOM_OWES.id, "seed");
+  const world = applyMysterySeed(createStarterWorld(SEED), STOLEN_RELIC);
   return {
     world,
     calls: [],
@@ -194,10 +198,13 @@ function decisionFor(world: WorldState, who: string): unknown {
 }
 
 const CLAIM_WORDS: [RegExp, string][] = [
-  [/never touched/i, "fact:mara-never-touched-relic"],
-  [/relic/i, "fact:mara-had-relic"],
+  [/never touched/i, "fact:mara-never-touched"],
+  [/tom took/i, "fact:tom-took-relic"],
+  [/took the relic/i, "fact:mara-took-relic"],
   [/lantern/i, "fact:lantern-at-well"],
-  [/\bowe/i, "fact:tom-owes-money"],
+  [/argued/i, "fact:mara-argued-agent"],
+  [/key/i, "fact:key-on-maras-belt"],
+  [/\bowe/i, "fact:tom-owes-miller"],
 ];
 
 /** Claim matching: names the fact whose keyword is in the line, if that fact was offered. */
@@ -219,12 +226,12 @@ function claimsFor(text: string): unknown {
 const TURN_LINES: Record<string, string[]> = {
   Mara: [
     "Morning, Tom. The water's cold today.",
-    "I saw a lantern by the well last night, near midnight.",
+    "Tom, did you see anyone about last night?",
     "I should get back to the chapel.",
   ],
   Tom: [
     "Not today. I owe the miller money and he wants it by Sunday.",
-    "A lantern? Strange hour for it.",
+    "Only a lantern by the old well at midnight. Couldn't see who.",
     "Good day, then.",
   ],
   Elda: ["You two are up early.", "Tell me more over a drink.", "Back to work for me."],
@@ -437,9 +444,9 @@ export async function playerLine(lab: Lab, text: string): Promise<Lab> {
   const said = playerSay(lab.world, conversation.id, text);
   if (!said.ok) return { ...lab, note: `✗ ${said.error.message}` };
   const villager = conversation.participants.find((p) => p !== PLAYER);
-  const knowsRelic = villager
-    ? said.value.world.knowledge[villager]?.[HAD_RELIC.id] !== undefined
-    : false;
+  const holds = (fact: string) =>
+    villager !== undefined && said.value.world.knowledge[villager]?.[fact as never] !== undefined;
+  const culprit = holds(MARA_TOOK_RELIC);
   const { brain, calls } = scriptedBrain((purpose, _who, prompt) => {
     if (purpose === REPLY_PURPOSE) {
       if (/rod|borrow/i.test(text))
@@ -449,20 +456,36 @@ export async function playerLine(lab: Lab, text: string): Promise<Lab> {
           thought: "Seems harmless.",
           offer: "fishing rod",
         };
-      if (/relic|chapel|saw|see/i.test(text))
-        return knowsRelic
-          ? {
-              say: "I saw Mara carry the relic out of the chapel.",
-              endConversation: false,
-              thought: "Should I have said that?",
-              offer: null,
-            }
-          : {
-              say: "Someone had a lantern by the well last night, I'd bet on it.",
-              endConversation: false,
-              thought: "Just a guess.",
-              offer: null,
-            };
+      if (/relic|chapel|saw|see|know/i.test(text)) {
+        // Each villager answers from what they hold: the culprit denies, the others say what they really know.
+        if (culprit)
+          return {
+            say: "The relic? I never touched it.",
+            endConversation: false,
+            thought: "Keep calm.",
+            offer: null,
+          };
+        if (holds(LANTERN_AT_MIDNIGHT))
+          return {
+            say: "I saw a lantern by the old well at midnight, but not who carried it.",
+            endConversation: false,
+            thought: "Strange hour.",
+            offer: null,
+          };
+        if (holds(MARA_ARGUED_AGENT))
+          return {
+            say: "Mara argued with the bishop's agent last week. Loudly.",
+            endConversation: false,
+            thought: "Let's see.",
+            offer: null,
+          };
+        return {
+          say: "Someone had a lantern by the well last night, I'd bet on it.",
+          endConversation: false,
+          thought: "Just a guess.",
+          offer: null,
+        };
+      }
       return {
         say: "Welcome to the village. What brings you here?",
         endConversation: false,
@@ -554,4 +577,54 @@ export function minuteOfDay(world: WorldState): number {
 
 export function later(world: WorldState, minutes: number) {
   return advanceTime(world.time, minutes);
+}
+
+// --- the mystery (phase 11) ----------------------------------------------------------------------------------------
+
+/** Moves time on to `day` at `minute`, an hour at a time so timeline scenes and the director happen when they should. */
+export function skipTo(lab: Lab, day: number, minute: number): Lab {
+  let world = lab.world;
+  const target = toTotalMinutes({ day, minute });
+  for (let now = toTotalMinutes(world.time); now < target; now = toTotalMinutes(world.time)) {
+    world = observe(tick(world, Math.min(60, target - now)));
+  }
+  return {
+    ...lab,
+    world,
+    note: `Time moved on to day ${day}, ${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}.`,
+  };
+}
+
+/** Lets two whole days pass from now, so a player who found nothing gets stuck and the director steps in. */
+export function waitTwoDays(lab: Lab): Lab {
+  const day = lab.world.time.day + 2;
+  const next = skipTo(lab, day, 8 * 60);
+  const nudges = next.world.mystery?.nudgeLog.length ?? 0;
+  return {
+    ...next,
+    note: `${next.note} ${nudges > (lab.world.mystery?.nudgeLog.length ?? 0) ? "The player was stuck, so the director nudged." : "No nudge: the player wasn't stuck, or it's too early."}`,
+  };
+}
+
+/** The player accuses a villager (judged by code against the solution). */
+export function accuseVillager(lab: Lab, npcId: NpcId): Lab {
+  const outcome = applyPlayerCommand(lab.world, { type: "accuse", npc: npcId, factIds: [] });
+  const event = outcome.events[0];
+  const result = event?.type === "accused" ? event.result : undefined;
+  return {
+    ...lab,
+    world: observe(outcome.world),
+    note: outcome.rejection
+      ? `✗ Refused: ${outcome.rejection.message}`
+      : `You accused ${NAME_OF.get(npcId) ?? npcId}: ${result ?? "recorded"}.`,
+  };
+}
+
+/** The player gives up: the run ends as abandoned. */
+export function giveUp(lab: Lab): Lab {
+  return {
+    ...lab,
+    world: abandonMystery(lab.world),
+    note: "You gave up. The run is over: nobody thinks any more.",
+  };
 }

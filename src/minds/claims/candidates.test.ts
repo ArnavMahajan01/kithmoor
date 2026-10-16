@@ -47,9 +47,13 @@ describe("the keyword prefilter (spec 147)", () => {
     expect(worthChecking(w, "I owe the miller money.", names)).toBe(false);
     expect(worthChecking(w, "I owe the miller money.", names, { speaker: tom })).toBe(true);
     expect(mentionedSubjects(w, "My debts are my own.", names, { speaker: tom })).toEqual([tom]);
-    expect(mentionedSubjects(w, "You took it, didn't you?", names, { speaker: tom, addressee: mara })).toEqual([mara]);
+    expect(
+      mentionedSubjects(w, "You took it, didn't you?", names, { speaker: tom, addressee: mara }),
+    ).toEqual([mara]);
     // Small talk from someone who is a fact's subject still costs nothing.
-    expect(worthChecking(w, "Lovely weather.", names, { speaker: tom, addressee: mara })).toBe(false);
+    expect(worthChecking(w, "Lovely weather.", names, { speaker: tom, addressee: mara })).toBe(
+      false,
+    );
     // "I" only names someone a fact is about.
     expect(worthChecking(world(), "I owe the miller money.", names, { speaker: tom })).toBe(false);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { locationId, npcId } from "@shared/ids";
-import { PLAYER } from "./actors";
+import { PLAYER, type ActorId } from "./actors";
 import {
   appendEvent,
   EVENT_LOG_CONFIG,
@@ -20,7 +20,7 @@ const tom = npcId("npc:tom");
 const at = (minute: number, day = 1) => ({ day, minute });
 
 const said = (
-  actorId: NewEvent["actorId"],
+  actorId: ActorId,
   locationId: typeof chapel,
   minute: number,
   text = "Hi.",

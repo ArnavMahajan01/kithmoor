@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FARM } from "@content/locations";
 import { BREAD, RELIC, RELIQUARY, ROPE } from "@content/objects";
 import { eventId } from "@shared/ids";
-import { PLAYER } from "../actors";
+import { PLAYER, type ActorId } from "../actors";
 import type { WorldEvent } from "../events";
 import { starterWorld } from "../test-world";
 import { eventSubjects, heuristicImportance, IMPORTANCE_HEURISTIC } from "./importance";
@@ -12,7 +12,7 @@ const world = starterWorld();
 const base = { id: eventId("evt:1"), time: world.time, locationId: FARM };
 const score = (event: WorldEvent, witness = tom) => heuristicImportance(event, witness, world);
 
-const pickUp = (actorId: WorldEvent["actorId"], objectId = ROPE): WorldEvent => ({
+const pickUp = (actorId: ActorId, objectId = ROPE): WorldEvent => ({
   ...base,
   type: "picked_up",
   actorId,

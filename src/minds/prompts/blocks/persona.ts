@@ -54,17 +54,20 @@ export function shortBackstory(
 }
 
 /**
- * The villager in a few lines: name, age, role, traits, how they speak, a short backstory, and their mood, energy,
- * and hunger in words. Time O(length of the profile text).
+ * The villager in a few lines: name, age, role, traits, how they speak, a short backstory, the running mystery's note
+ * on them if any (`note`, spec 175, such as what weighs on them), and their mood, energy, and hunger in words. Time
+ * O(length of the profile text).
  */
 export function personaBlock(
   profile: NpcProfile,
   state: Pick<NpcState, "mood" | "energy" | "hunger">,
+  note = "",
 ): string {
   return block("Who you are", [
     `You are ${profile.name}, ${profile.age}, the ${profile.role.toLowerCase()}. Your traits: ${profile.traits.join(", ")}.`,
     `How you speak: ${profile.speechStyle}`,
     `Your story: ${shortBackstory(profile.backstory)}`,
+    note,
     `Right now you feel ${state.mood}, you are ${energyWord(state.energy)}, and you are ${hungerWord(state.hunger)}.`,
   ]);
 }

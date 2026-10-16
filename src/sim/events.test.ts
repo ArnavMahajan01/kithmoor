@@ -77,6 +77,16 @@ const examples: Record<EventType, Record<string, unknown>> = {
     npcId: "npc:mara",
     factIds: ["fact:a"],
   },
+  scene: {
+    type: "scene",
+    id: "evt:2",
+    time: { day: 3, minute: 600 },
+    locationId: "loc:tavern",
+    kind: "say",
+    text: "I've come about the relic.",
+    speaker: "The bishop's agent",
+    source: "timeline",
+  },
   claim_checked: {
     type: "claim_checked",
     ...common,
@@ -129,6 +139,8 @@ function describeEvent(event: WorldEvent): string {
       return `ended ${event.conversationId}: ${event.reason}`;
     case "accused":
       return `accused ${event.npcId}`;
+    case "scene":
+      return `scene: ${event.kind}`;
     default:
       return assertNever(event);
   }
@@ -143,7 +155,7 @@ describe("WorldEventSchema", () => {
     }
   });
 
-  it("covers the event types the specs list, plus consumed, the thinking events, narrated, and claim checks", () => {
+  it("covers the event types the specs list, plus consumed, the thinking events, narrated, claim checks and scenes", () => {
     expect([...EVENT_TYPES]).toEqual([
       "moved",
       "arrived",
@@ -164,13 +176,15 @@ describe("WorldEventSchema", () => {
       "conversation_started",
       "conversation_ended",
       "accused",
+      "scene",
     ]);
     expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
   });
 
-  it("gives every event an id, time, actor, and location", () => {
+  it("gives every event an id, time, actor, and location (a scene has no actor: nobody in the village did it)", () => {
     for (const type of EVENT_TYPES) {
       for (const field of ["id", "time", "actorId", "locationId"]) {
+        if (type === "scene" && field === "actorId") continue;
         const incomplete = { ...examples[type] };
         delete incomplete[field];
         expect(WorldEventSchema.safeParse(incomplete).success, `${type} without ${field}`).toBe(
@@ -178,6 +192,12 @@ describe("WorldEventSchema", () => {
         );
       }
     }
+  });
+
+  it("never gives a scene an actor", () => {
+    expect(WorldEventSchema.safeParse({ ...examples.scene, actorId: "npc:mara" }).success).toBe(
+      false,
+    );
   });
 
   it("rejects unknown types, bad ids and times, and extra fields", () => {

@@ -36,6 +36,9 @@ import type { WorldState } from "./world";
  * - conversations have two or more different, real people; an active one has its lines and nothing ended about it, an
  *   ended one has no lines left and says why; nobody is in two active conversations; a villager's `inConversation` is
  *   exactly the active conversation they are in
+ * - the mystery's culprit is a real villager and its required facts, timeline lessons and nudges name real facts; the
+ *   timeline events marked done exist; director pins are pinned goals of real villagers; a run with an outcome has a
+ *   mystery
  * - event times never go backwards
  * Time O(N + P log P + A + M + R + K) for N objects, P placements, A actors, M events, R memories and relationships,
  * and K facts, knowledge entries, secrets, rumors, and lies. Space O(N + P + A + R).
@@ -296,6 +299,7 @@ function knowledgeViolations(world: WorldState): string[] {
     if (!world.knowledge[PLAYER]?.[clue.factId])
       problems.push(`the journal lists ${clue.factId}, which the player does not hold`);
   }
+  problems.push(...mysteryProblems(world));
   const rumorIds = new Set<string>(world.rumors.map((rumor) => rumor.id));
   for (const heard of world.journal.rumors) {
     if (!rumorIds.has(heard.rumorId))
@@ -377,4 +381,36 @@ export function assertInvariants(world: WorldState): void {
       `World invariants violated:\n${violations.map((violation) => `  - ${violation}`).join("\n")}`,
     );
   }
+}
+
+/** The mystery's part of the checks (spec 173). O(F + T + N + P) for its facts, timeline, nudges and pins. */
+function mysteryProblems(world: WorldState): string[] {
+  const mystery = world.mystery;
+  if (mystery === null) {
+    return world.outcome === null ? [] : [`the run has outcome ${world.outcome} but no mystery`];
+  }
+  const problems: string[] = [];
+  const fact = (id: string, where: string) => {
+    if (!world.facts[id as FactId])
+      problems.push(`the mystery's ${where} names unknown fact ${id}`);
+  };
+  if (!world.npcs[mystery.solution.culprit]) {
+    problems.push(`the mystery's culprit ${mystery.solution.culprit} is not a villager`);
+  }
+  mystery.solution.requiredFactIds.forEach((id) => fact(id, "solution"));
+  mystery.timeline.forEach((event) =>
+    (event.teaches ?? []).forEach((id) => fact(id, `timeline ${event.id}`)),
+  );
+  mystery.nudges.forEach((nudge) => fact(nudge.factId, "nudges"));
+  const timelineIds = new Set(mystery.timeline.map((event) => event.id));
+  for (const done of mystery.timelineDone) {
+    if (!timelineIds.has(done))
+      problems.push(`timeline event ${done} is marked done but isn't in the timeline`);
+  }
+  for (const pin of mystery.directorPins) {
+    if (!world.npcs[pin.npc]?.pinnedGoals.includes(pin.goal)) {
+      problems.push(`the director's goal for ${pin.npc} is not one of their pinned goals`);
+    }
+  }
+  return problems;
 }

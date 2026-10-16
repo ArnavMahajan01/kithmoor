@@ -18,13 +18,17 @@ export const IMPORTANCE_HEURISTIC = {
   spokenTo: 2,
   /** This villager gave or was given something. */
   gift: 2,
+  /** Something from outside the village happened here (a mystery's timeline or the director, spec 177). */
+  scene: 4,
+  /** An accusation is always news to everyone who saw it (spec 182): this is its importance, not an addition. */
+  accusation: 9,
   /** Something was refused. */
   rejection: 1,
 } as const;
 
 /** Who and what an event is about: its actor and every actor or object it names, sorted, each once. O(1). */
 export function eventSubjects(event: WorldEvent): string[] {
-  const subjects = new Set<string>([event.actorId]);
+  const subjects = new Set<string>(event.actorId === undefined ? [] : [event.actorId]);
   switch (event.type) {
     case "picked_up":
       subjects.add(event.objectId);
@@ -65,6 +69,7 @@ export function heuristicImportance(
   world: Pick<WorldState, "objects">,
 ): number {
   const rules = IMPORTANCE_HEURISTIC;
+  if (event.type === "accused") return rules.accusation;
   const subjects = eventSubjects(event);
   let score = rules.base;
   if (subjects.includes(PLAYER)) score += rules.player;
@@ -74,5 +79,6 @@ export function heuristicImportance(
     score += rules.gift;
   }
   if (event.type === "action_rejected") score += rules.rejection;
+  if (event.type === "scene") score += rules.scene;
   return Math.min(IMPORTANCE_MAX, Math.max(IMPORTANCE_MIN, score));
 }

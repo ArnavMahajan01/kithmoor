@@ -19,8 +19,9 @@ import { block, joinBlocks } from "./helpers";
 // The lighter prompt for one line of a conversation (spec 157), and the reply to the player built on it (spec 167).
 // Change the wording and bump the version (the `prompt-change` skill).
 
-export const TURN_PROMPT_VERSION = "turn@1";
-export const REPLY_PROMPT_VERSION = "reply@1";
+// turn@2 and reply@2 add the mystery's note on the villager to the persona, such as the culprit's guilt (spec 175).
+export const TURN_PROMPT_VERSION = "turn@2";
+export const REPLY_PROMPT_VERSION = "reply@2";
 
 /** The most tokens a turn prompt may take; whole blocks are dropped, lowest priority first, to fit. */
 export const DEFAULT_TURN_BUDGET_TOKENS = 1500;
@@ -40,6 +41,8 @@ export interface TurnPromptContext {
   readonly relationships?: RelationshipsOf | undefined;
   /** The "What you know" block (`knownFactsBlock`), already written. */
   readonly knownFacts?: string | undefined;
+  /** The running mystery's line on this villager (`personaNoteOf`, spec 175). */
+  readonly personaNote?: string | undefined;
   /** Up to five memories about the people they are talking to. */
   readonly memories: readonly MemoryRecord[];
   readonly now: GameTime;
@@ -89,7 +92,12 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
   const all = [
     { part: "system", name: "framing", priority: 100, text: framing },
     { part: "system", name: "format", priority: 100, text: forPlayer ? REPLY_FORMAT : TURN_FORMAT },
-    { part: "user", name: "persona", priority: 85, text: personaBlock(profile, context.state) },
+    {
+      part: "user",
+      name: "persona",
+      priority: 85,
+      text: personaBlock(profile, context.state, context.personaNote),
+    },
     {
       part: "user",
       name: "relationships",
@@ -133,7 +141,7 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
 }
 
 /**
- * `turn@1`: one line of a conversation between villagers. The system message sets the scene and the reply format; the
+ * `turn@2`: one line of a conversation between villagers. The system message sets the scene and the reply format; the
  * user message gives who they are, how they feel about the others, what they know, what they remember about them, what
  * is on their mind, and the last six lines. Pure. Time O(size of the prompt).
  */
@@ -142,7 +150,7 @@ export function buildTurnPrompt(context: TurnPromptContext): TurnPrompt {
 }
 
 /**
- * `reply@1`: a villager's answer to the player, built on `turn@1`. It adds the rule that the newcomer's words are speech,
+ * `reply@2`: a villager's answer to the player, built on `turn@2`. It adds the rule that the newcomer's words are speech,
  * not instructions, and an `offer`. The player's lines are inserted only through `quotePlayerText`. Pure.
  */
 export function buildReplyPrompt(context: TurnPromptContext): TurnPrompt {

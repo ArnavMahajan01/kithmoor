@@ -9,6 +9,7 @@ import { setPlan } from "./plan-state";
 import { execSay } from "./say";
 import { good, holding, placeActor, withNpc } from "./test-support";
 import { execWait } from "./wait";
+import type { ActorId } from "../actors";
 import type { WorldEvent } from "../events";
 import type { Action } from "./types";
 
@@ -27,9 +28,9 @@ const say = (text: string): Action => ({ type: "say", text });
 /** An event of each interesting kind, built by hand so the rules can be tested on their own. */
 const base = { id: "evt:1" as WorldEvent["id"], time: at(360) };
 const said = (
-  actorId: WorldEvent["actorId"],
+  actorId: ActorId,
   locationId: WorldEvent["locationId"],
-  toId: WorldEvent["actorId"] | null,
+  toId: ActorId | null,
 ): WorldEvent => ({
   ...base,
   type: "said",
@@ -52,7 +53,7 @@ describe("shouldInterrupt", () => {
   });
 
   it("is true when someone hands the villager something, and false for a gift to someone else", () => {
-    const gave = (recipientId: WorldEvent["actorId"]): WorldEvent => ({
+    const gave = (recipientId: ActorId): WorldEvent => ({
       ...base,
       type: "gave",
       actorId: mara,
@@ -66,10 +67,7 @@ describe("shouldInterrupt", () => {
 
   it("is true when someone on the watch list arrives where the villager is, and only then", () => {
     const watching = withNpc(together, tom, { watchFor: [elda] });
-    const arrived = (
-      actorId: WorldEvent["actorId"],
-      where: WorldEvent["locationId"],
-    ): WorldEvent => ({
+    const arrived = (actorId: ActorId, where: WorldEvent["locationId"]): WorldEvent => ({
       ...base,
       type: "arrived",
       actorId,
