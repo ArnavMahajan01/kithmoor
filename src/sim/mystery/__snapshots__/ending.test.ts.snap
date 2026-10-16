@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the ending (spec 183) > summarises a solved run from the world 1`] = `
+"The Stolen Relic: Solved.
+The night before the newcomer arrives, the saint's relic vanishes from the chapel's locked reliquary. The lock is unbroken, and the only key is the chapel keeper's.
+You accused Mara (solved).
+The truth: it was Mara.
+Clues:
+  ✓ Mara took the relic from the chapel.
+  ✓ The relic is hidden under the loose stone of the old well. (needed)
+  · Mara believes the chapel means to sell the relic to pay its debts.
+  ✓ Someone carried a lantern near the old well at midnight. (needed)
+  ✓ Mara argued with the bishop's agent last week. (needed)
+  ✓ The chapel key is always on Mara's belt. (needed)
+Lies that came out:
+  Mara lied to you: "Mara never touched the relic."
+Where you stand:
+  Elda: trust 0, affection 0
+  Mara: trust 0, affection 0
+  Tom: trust 0, affection 0"
+`;
+
+exports[`the ending (spec 183) > summarises an abandoned run 1`] = `
+"The Stolen Relic: Left unsolved.
+The night before the newcomer arrives, the saint's relic vanishes from the chapel's locked reliquary. The lock is unbroken, and the only key is the chapel keeper's.
+The truth: it was Mara.
+Clues:
+  · Mara took the relic from the chapel.
+  · The relic is hidden under the loose stone of the old well. (needed)
+  · Mara believes the chapel means to sell the relic to pay its debts.
+  · Someone carried a lantern near the old well at midnight. (needed)
+  · Mara argued with the bishop's agent last week. (needed)
+  ✓ The chapel key is always on Mara's belt. (needed)
+Lies that came out: none.
+Where you stand:
+  Elda: trust 0, affection 0
+  Mara: trust 0, affection 0
+  Tom: trust 0, affection 0"
+`;
