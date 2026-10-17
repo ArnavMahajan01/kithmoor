@@ -1,6 +1,6 @@
 # The Sim Harness: Overview
 
-Covers: specs 184–197 (the whole `12-sim-harness` phase). Folder: [tools/sim-cli/](../../tools/sim-cli). Last updated: 2026-10-16.
+Covers: specs 184–197 (the whole `12-sim-harness` phase). Folder: [tools/sim-cli/](../../tools/sim-cli). Last updated: 2026-10-17.
 
 ## In one paragraph
 
@@ -31,7 +31,7 @@ Every option: `npm run sim -- --help`.
         │
         ▼
  runSim (runner.ts)
-        │   startingWorld(seed, mystery): the starter village + applyMysterySeed
+        │   startingWorld(seed, mystery) (src/bridge/starting-world.ts): the starter village + applyMysterySeed
         │   loop until Day N+1 00:00, or the mystery has an outcome:
         │     stop = next 10 minutes, or the next player command, or the next pause
         │     tick ─▶ (midnight? day summary) ─▶ player commands due ─▶ pause (interactive)
@@ -73,7 +73,7 @@ The first 30-day batch crashed on 4 of 10 seeds: a villager's memories went out 
 | [main.ts](../../tools/sim-cli/main.ts) | `npm run sim`: reads the options, Ctrl-C stops at the next stop |
 | [args.ts](../../tools/sim-cli/args.ts) | The options and the usage text |
 | [cli.ts](../../tools/sim-cli/cli.ts) | One run from options: the folder, the brain, the hooks, a replay's hash check |
-| [runner.ts](../../tools/sim-cli/runner.ts) | `runSim`, the loop; `applyCommand` for the player's commands |
+| [runner.ts](../../tools/sim-cli/runner.ts) | `runSim`, the loop; `applyCommand` for the player's commands. The game's worker runs the same steps on a real-time clock ([13-worker-bridge](../13-worker-bridge/00-overview.md)) |
 | [brains.ts](../../tools/sim-cli/brains.ts) | The brain for `mock`, `ollama` or `replay`, one call at a time |
 | [mock-brain.ts](../../tools/sim-cli/mock-brain.ts) | The offline villagers |
 | [transcript.ts](../../tools/sim-cli/transcript.ts) | Events as lines, colours, the day summary block |

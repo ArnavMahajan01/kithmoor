@@ -1,7 +1,7 @@
 import type { CallLogEntry, CallLogger } from "@brain/call-log";
 import type { Brain } from "@brain/types";
+import { startingWorld } from "@bridge/starting-world";
 import { STARTER_NPCS } from "@content/npcs";
-import { MYSTERIES } from "@content/mysteries";
 import { castList, createCast } from "@minds/cast";
 import { replyToPlayer } from "@minds/conversation/player";
 import { runConversationStep } from "@minds/conversation/turns";
@@ -15,12 +15,10 @@ import { eventsAfter } from "@sim/event-log";
 import type { WorldEvent } from "@sim/events";
 import { hashWorld } from "@sim/hash";
 import { endingSummary } from "@sim/mystery/ending";
-import { applyMysterySeed } from "@sim/mystery/apply";
 import { buildNames, type NameLookup } from "@sim/perception-text";
 import { applyPlayerCommand, playerSay } from "@sim/player/commands";
 import { tick } from "@sim/scheduler";
 import type { WorldState } from "@sim/world";
-import { createStarterWorld } from "../shared/starter-world";
 import { formatAt, scheduleScript, type PlayerScript, type ScriptCommand } from "./player-script";
 import {
   firstLeak,
@@ -95,13 +93,7 @@ export interface RunResult {
 }
 
 /** The world a run starts from: the starter village, with the mystery applied if there is one. */
-export function startingWorld(seed: number, mystery: string | null): WorldState {
-  const world = createStarterWorld(seed);
-  if (mystery === null) return world;
-  const seedData = MYSTERIES[mystery];
-  if (!seedData) throw new Error(`Unknown mystery "${mystery}"`);
-  return applyMysterySeed(world, seedData);
-}
+export { startingWorld };
 
 /** Runs the village. Never throws: a crash ends the run with status `crashed` and the error in the report. */
 export async function runSim(

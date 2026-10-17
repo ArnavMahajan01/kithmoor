@@ -82,3 +82,13 @@ Progress state must reflect the actual state of the implementation, not the inte
 3. `npm run typecheck`, `npm run lint`, and `npm test` pass.
 4. `progress-tracker.md` reflects the completed work.
 5. The matching guide in `guides/` is updated to describe the code as it now stands (see "Guides" in `code-standards.md`).
+
+## Branches
+
+Each phase of the feature specs (each numbered folder in `context/feature-specs/`) is built on its own git branch, named `feature/<phase folder>`: `feature/13-worker-bridge`, `feature/14-phaser-bootstrap`, and so on. Work between phases that isn't a spec (tooling, the guide map, a gate fix) gets its own `feature/<short-topic>` branch.
+
+- Before the first spec of a new phase, check the current branch (`git branch --show-current`). If it isn't the phase's branch, stop and tell the author, with the commands to commit what is there and make the branch, before writing any code.
+- A new phase branch starts from the branch the previous phase finished on, because each phase builds on the one before and `master` is not kept up to date between phases. Merging into `master` is the author's call.
+- When giving the author commit commands, use `git checkout -b <branch>` to make a branch, never `git switch -c`. Never use `git add -A` or `git add .`. Stage only the work of the phase being finished: whole folders where every change in them belongs to that phase (`src/bridge/`, `guides/13-worker-bridge/`, `context/feature-specs/13-worker-bridge/`), and single file paths only for files changed inside shared folders. Leave out other phases' spec folders and anything unrelated, and mention what was left out.
+- Commit and push only when the author asks. Commit messages are one short line saying what the change does, like the existing ones. Never add `Co-Authored-By` or other AI attribution lines to commits or pull requests.
+- `.claude/`, `socials/`, `runs/`, `saves/` and `notes/` are gitignored, so skills, articles and run folders are not in git. Say so if the author expects them to be pushed.

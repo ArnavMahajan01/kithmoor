@@ -7,9 +7,10 @@ import { endConversation } from "@sim/conversation/session";
 import { inventoryOf } from "@sim/inventory";
 import type { WorldState } from "@sim/world";
 import type { Cast } from "../cast";
-import { runClaimChecks } from "../claims/extract";
+import { runClaimChecksOn } from "../claims/extract";
 import { resolveObject } from "../resolve-names";
 import { applyLine, askReply } from "./turns";
+import { worldRef, type WorldRef } from "../world-ref";
 
 // A villager answering the player (spec 168). After each line the player says (`playerSay`), the villager in the
 // conversation replies with `reply@2` at `player` priority, the highest: the player is the one waiting. The reply is an
@@ -68,24 +69,43 @@ export async function replyToPlayer(
   brain: Brain,
   options: ReplyOptions,
 ): Promise<{ world: WorldState; offer: OfferOutcome }> {
+  const ref = worldRef(world);
+  const offer = await replyToPlayerOn(ref, conversationId, brain, options);
+  return { world: ref.get(), offer };
+}
+
+/**
+ * `replyToPlayer` on the live world (spec 201): the reply is asked for from the world as it was, and the offer and
+ * the line go into the world as it is when it comes back. If the conversation ended meanwhile, nothing is said.
+ * Returns what came of the offer. Same cost as `replyToPlayer`.
+ */
+export async function replyToPlayerOn(
+  ref: WorldRef,
+  conversationId: ConversationId,
+  brain: Brain,
+  options: ReplyOptions,
+): Promise<OfferOutcome> {
   const logger = options.logger ?? createLogger("conversation");
+  const world = ref.get();
   const conversation = world.conversations[conversationId];
   const npcId = conversation?.participants.find((id): id is NpcId => id !== PLAYER);
   if (conversation?.status !== "active" || !conversation.participants.includes(PLAYER) || !npcId) {
-    return { world, offer: { kind: "none" } };
+    return { kind: "none" };
   }
 
   const answer = await askReply(world, conversation, npcId, brain, options);
+  if (ref.get().conversations[conversationId]?.status !== "active") return { kind: "none" };
   if (!answer.ok) {
     logger.warn(
       `${conversationId}: ${npcId} could not reply (${answer.error.kind}): ${answer.error.message}`,
     );
-    return { world: endConversation(world, conversationId, "no_reply"), offer: { kind: "none" } };
+    ref.set(endConversation(ref.get(), conversationId, "no_reply"));
+    return { kind: "none" };
   }
 
   // The offer is handed over before the line is said: saying something keeps the villager busy for a minute, and
   // handing something over while busy would be refused.
-  let current = world;
+  let current = ref.get();
   let offer: OfferOutcome = { kind: "none" };
   const named = answer.value.offer ?? null;
   if (named !== null) {
@@ -96,14 +116,14 @@ export async function replyToPlayer(
       logger.warn(`${npcId} offered "${named}" but nothing was given (${offer.kind})`);
   }
   const applied = applyLine(current, conversationId, npcId, answer.value);
-  current = applied.world;
+  ref.set(applied.world);
   if (applied.end !== null) {
-    current = await runClaimChecks(current, brain, {
+    await runClaimChecksOn(ref, brain, {
       cast: options.cast,
       signal: options.signal,
       logger,
     });
-    current = endConversation(current, conversationId, applied.end);
+    ref.set(endConversation(ref.get(), conversationId, applied.end));
   }
-  return { world: current, offer };
+  return offer;
 }

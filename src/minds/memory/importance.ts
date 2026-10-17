@@ -10,6 +10,7 @@ import { ImportanceSchema, type MemoryRecord } from "@sim/memory/types";
 import type { WorldState } from "@sim/world";
 import { profileOf, type Cast } from "../cast";
 import { buildImportancePrompt, IMPORTANCE_PROMPT_VERSION } from "../prompts/importance";
+import { onPrivateWorld, type WorldRef } from "../world-ref";
 
 // Letting the model score the memories the heuristic can't judge: what was said in a conversation, and what a villager
 // concluded when reflecting. Observations keep the code's score. Scoring is background work: it never holds up a
@@ -124,15 +125,25 @@ export async function runImportanceScoring(
   brain: Brain,
   options: ImportanceRunOptions,
 ): Promise<WorldState> {
+  return onPrivateWorld(world, (ref) => runImportanceScoringOn(ref, brain, options));
+}
+
+/**
+ * `runImportanceScoring` on the live world (spec 201): each villager's batch is scored from the world as it was and
+ * applied to the world as it is when the answer comes back (memories pruned meanwhile are skipped). Same cost.
+ */
+export async function runImportanceScoringOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: ImportanceRunOptions,
+): Promise<void> {
   const logger = options.logger ?? createLogger("memory");
-  let current = world;
-  for (const id of sortedKeys(world.npcs)) {
-    const scored = await scoreImportance(current, id, brain, options);
-    if (scored.ok) current = applyImportanceScores(current, id, scored.value);
+  for (const id of sortedKeys(ref.get().npcs)) {
+    const scored = await scoreImportance(ref.get(), id, brain, options);
+    if (scored.ok) ref.set(applyImportanceScores(ref.get(), id, scored.value));
     else
       logger.warn(
         `${id}: could not score memories (${scored.error.kind}): ${scored.error.message}`,
       );
   }
-  return current;
 }

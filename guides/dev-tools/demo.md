@@ -1,6 +1,6 @@
 # The Demo Script (the terminal walkthrough)
 
-Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-16.
+Covers: specs 052c, 056b, 061b, 070b. Folder: [tools/demo/](../../tools/demo). Run it with `npm run demo`. Last updated: 2026-10-17.
 
 ## What it is for
 
@@ -48,7 +48,7 @@ Section 4 moves the villagers by editing the world directly, to keep the scene s
 | [main.ts](../../tools/demo/main.ts) | Reads the command line, prints the lines, sets the exit code |
 | [args.ts](../../tools/demo/args.ts) | `parseDemoArgs`: Node's `parseArgs` plus a Zod check, returning a `Result` |
 | [demo.ts](../../tools/demo/demo.ts) | `runDemo(seed)`: the scenario, returned as a list of text lines (no printing, so it can be tested) |
-| [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) | `createStarterWorld(seed)` |
+| [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) | `createStarterWorld(seed)`, re-exported from [src/bridge/starting-world.ts](../../src/bridge/starting-world.ts) |
 
 Tests ([demo.test.ts](../../tools/demo/demo.test.ts), [args.test.ts](../../tools/demo/args.test.ts)) check the output is identical for the same seed, that every section appears in order, and that the key facts are in the text (the 23-minute route, the relic appearing, speech heard once, only Tom due, both violations).
 

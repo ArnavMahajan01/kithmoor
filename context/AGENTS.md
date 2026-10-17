@@ -11,6 +11,8 @@ Read the following files in order before implementing or making any architectura
 5. `context/ai-workflow-rules.md` — development workflow, scoping rules, and delivery approach
 6. `context/progress-tracker.md` — current phase, completed work, open questions, and next steps
 
+Each phase is built on its own git branch, `feature/<phase folder>` (e.g. `feature/14-phaser-bootstrap`). Before starting a new phase, check the current branch and, if it isn't that phase's branch, give the author the commands to switch first (rules in `context/ai-workflow-rules.md` → Branches). Commit commands use `git checkout -b`, never `git add -A`, and stage only the current phase's work, by folder where possible.
+
 Feature work is defined in `context/feature-specs/`. Specs are grouped into phase folders (`00-project-setup/`, `01-agent-skills/`, `02-world-model/`, …) and numbered globally (`001`, `002`, …). Implement them in number order, one spec at a time. `context/feature-specs/README.md` is the index.
 
 `context/feature-specs/future-ideas/` (specs `F01`, `F02`, …) holds ideas for later. They are not part of the build order. Do not implement them until they are moved into a numbered phase.

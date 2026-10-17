@@ -1,6 +1,6 @@
 # The Mind Loop, Thinking, and Transcripts
 
-Covers: specs 106, 107, 111. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-14.
+Covers: specs 106, 107, 111, and the live-world form from 201. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [world-ref.ts](../../src/minds/world-ref.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-17.
 
 ## One round: `runMindStep`
 
@@ -16,6 +16,12 @@ Last, what the round itself did (speech, steps started, refusals) becomes memori
 
 The result is a new world. The model failing never makes it throw.
 
+### On a world that keeps moving: `runMindStepOn` (phase 13)
+
+In the game, the world doesn't wait for the model: the worker ticks it every 100 ms while the calls are out ([worker bridge](../13-worker-bridge/01-worker-and-client.md)). A round that returned a world copied before its calls would undo every tick since. So the round itself is `runMindStepOn(ref, brain, options)`: it reads and writes the world through a `WorldRef` ([world-ref.ts](../../src/minds/world-ref.ts)), a handle with `get()` and `set()`. The thinking marks are written before the calls go out; after the wait, each answer is applied to `ref.get()`, the world as it is then, in one synchronous stretch, and written straight back. If the world moved on in a way the plan no longer fits, the usual pre-checks refuse the steps.
+
+`runMindStep(world, …)` is now a thin wrapper: it gives `runMindStepOn` a private handle (`onPrivateWorld`) and returns the world it leaves. With nobody else changing the world, the two are the same round, so the harness's runs and replays are unchanged (the same mock run gives the same `hashWorld` before and after). The other async minds steps have the same pair: `runConversationStepOn`, `replyToPlayerOn`, `runClaimChecksOn`, `runReflectionsOn`, `runImportanceScoringOn` and `runBackgroundWorkOn`.
+
 ### Why the order is fixed
 
 The calls finish whenever the model finishes them, but the answers are applied in **villager id order**, always. So the same answers always give the same world, however the calls happen to finish. A test makes the answers arrive in three different orders and checks the worlds are identical. This is what keeps a run reproducible ([replay](../04-brain/03-mock-and-replay.md)): another test runs a whole simulated day, writes the call log, replays it, and gets exactly the same world.
@@ -24,7 +30,7 @@ The calls finish whenever the model finishes them, but the answers are applied i
 
 A villager waiting on the model has `thinking: true` and `thinkingSince: <time>`. `dueThinkers` leaves them out, so they are never asked twice. `startThinking` and `finishThinking` ([thinking.ts](../../src/sim/thinking.ts)) set and clear the mark and add the events; asking twice, or finishing someone who was not thinking, throws (a bug in the caller). The invariant checker reports a villager who is `thinking` without a `thinkingSince`, or the reverse.
 
-`onThinking(world)` is an option on `runMindStep`: it is called once everyone due has been marked and before any answer comes back. It is how a caller (later, the game, to show a thinking bubble) sees who is waiting; a test uses it to check the marks.
+`onThinking(world)` is an option on `runMindStep`: it is called once everyone due has been marked and before any answer comes back. It is how a caller sees who is waiting: the worker uses it to send a `thinking` message straight away, so the game can show a `…` bubble ([worker bridge](../13-worker-bridge/01-worker-and-client.md)); a test uses it to check the marks.
 
 If a game were saved while someone was mid-thought, the saved world would show them still thinking. The save system will need to clear that on load; it is noted in the tracker.
 

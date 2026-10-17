@@ -6,9 +6,10 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17. Next: `13-worker-bridge` (198–206).
+- **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
+- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. Next: `14-phaser-bootstrap` (207–).
 - **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
-- **Goal:** move the simulation into a Web Worker (`13-worker-bridge`), then start the game client. The gate's deferred fixes (Follow-ups) are due before phase 22.
+- **Goal:** start the game client on top of the sim client (`14-phaser-bootstrap`). The gate's deferred fixes (Follow-ups) are due before phase 22.
 
 ## Completed
 
@@ -219,23 +220,33 @@ Update this file whenever the current phase, active feature, or implementation s
 | 195 | [Batch Runs](progress/195-batch-runs.md) | `sim:batch` over seeds: one table and the gate lines. | ✅ Done | 2026-10-16 |
 | 196 | [Compare Reports](progress/196-report-compare.md) | `sim:compare` for runs or batches. | ✅ Done | 2026-10-16 |
 | 197 | [Phase 0 Evaluation Gate](progress/197-phase0-gate.md) | 10 seeds × 30 days on the dev model: 0 crashes, hallucinations caught; leak median day 2 and 4/10 solved by day 20 missed, fixes deferred. | ✅ Passed with known issues | 2026-10-17 |
+| 198 | [Skill: Web Workers](progress/198-skill-web-workers.md) | The `web-workers` skill: Vite module workers, Zod messages both ways, snapshot batching, errors that never kill the loop. | ✅ Done | 2026-10-17 |
+| 199 | [Worker Protocol Types](progress/199-protocol-types.md) | `ToWorkerSchema` / `FromWorkerSchema`, reusing the sim's schemas; an example of every message, exhaustive switches. | ✅ Done | 2026-10-17 |
+| 200 | [Sim Worker Bootstrap](progress/200-worker-bootstrap.md) | `createWorkerHost` + `sim-worker.ts`: `init` builds the world and the mock brain, answers `ready`; one starter-world builder in `src/bridge`. | ✅ Done | 2026-10-17 |
+| 201 | [Worker Sim Loop](progress/201-worker-loop.md) | 100 ms steps at a set speed; model work beside the clock on the live world (`WorldRef`, `…On` minds steps); harness hash unchanged. | ✅ Done | 2026-10-17 |
+| 202 | [Main-Thread Sim Client](progress/202-sim-client.md) | `createSimClient`, checked messages; `npm run worker:page` logs snapshots in the browser. | ✅ Done | 2026-10-17 |
+| 203 | [Render Snapshot View](progress/203-snapshot-view.md) | `RenderSnapshot` at 4 Hz, about 1.4 KB, no minds in it. | ✅ Done | 2026-10-17 |
+| 204 | [Event Stream](progress/204-event-stream.md) | Every new event in order, in batches; the thinking set when it changes. | ✅ Done | 2026-10-17 |
+| 205 | [Inspector Query](progress/205-inspector-query.md) | `inspectNpc` → thought, intent, goals, top memories, opinion of the player, relationships. | ✅ Done | 2026-10-17 |
+| 206 | [Worker Error Handling](progress/206-worker-errors.md) | Errors become messages and the loop keeps going; pauses after 3 failed steps in a row. | ✅ Done | 2026-10-17 |
 
 ## In Progress
 
-- Nothing. Next: 198 (Skill: Web Workers).
+- Nothing. Next: 207 (Skill: Phaser).
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 198 | [Skill: Web Workers](feature-specs/13-worker-bridge/198-skill-web-workers.md) | The skill for the worker phase. | ⬜ Not started |
-| 199 | [Worker Protocol Types](feature-specs/13-worker-bridge/199-protocol-types.md) | The messages between the game and the sim worker. | ⬜ Not started |
-| 200 | [Sim Worker Bootstrap](feature-specs/13-worker-bridge/200-worker-bootstrap.md) | The worker starts and builds the world. | ⬜ Not started |
-| 201 | [Worker Sim Loop](feature-specs/13-worker-bridge/201-worker-loop.md) | The harness's loop, inside the worker. | ⬜ Not started |
-| 202 | [Main-Thread Sim Client](feature-specs/13-worker-bridge/202-sim-client.md) | The small API the game and UI use. | ⬜ Not started |
+| 207 | [Skill: Phaser](feature-specs/14-phaser-bootstrap/207-skill-phaser.md) | The skill for the Phaser phase. | ⬜ Not started |
+| 208 | [Skill: Asset Licensing](feature-specs/14-phaser-bootstrap/208-skill-asset-licensing.md) | The skill for free, licensed art. | ⬜ Not started |
+| 209 | [Install Phaser](feature-specs/14-phaser-bootstrap/209-install-phaser.md) | Add Phaser to the project. | ⬜ Not started |
+| 210 | [Game Config](feature-specs/14-phaser-bootstrap/210-game-config.md) | The Phaser game config. | ⬜ Not started |
+| 211 | [Scene List](feature-specs/14-phaser-bootstrap/211-scene-list.md) | The game's scenes. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Worker bridge (13):** `load` answers with an error until the save phase (25), which must also clear villagers left `thinking` in a save; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
 - **Phase 0 gate fixes (deferred from 197; due before phase 22, at the latest before 30), then re-run the 10 × 30 batch:** (1) Mara's secret guard, (2) busy villagers and Elda's missing clue, (3) things-only facts must name all their things in the claim support check. Details in the 197 record; the re-run needs a big GPU (`notes/remote-gpu-runs.md`).
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
 - `decision@6`, `turn@2` and `reply@2` (the persona note, 175) were bumped without a harness before/after run; add them to the `prompt-change` comparison.
@@ -304,6 +315,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- **Phase 13 done (2026-10-17, 198–206):** the sim in a Web Worker (`src/bridge`), the live-world `…On(ref)` minds steps, `npm run worker:page`; guides `guides/13-worker-bridge/`. Article 18 (`socials/13-worker-bridge/18-the-clock-doesnt-wait.md`), posts T63–T65 and R23, the diagram `the-clock-doesnt-wait.png` and the screenshot `worker-page.png`.
 - **Look references and a more vibrant palette (2026-10-17):** two *Tiny Delivery* screenshots saved in `context/references/look/` (reference only, credited in its README). `ui-context.md` → Theme rewritten to be vibrant and sunlit: night-blue enamel panels with lantern-gold trim, butter parchment, saturated accents, plus a **Meadow** world palette (grass, path, wood, stone, water, flower ramps; warm light, cool blue shadows, never black). `ui-art-sources.md` renamed `art-sources-2d.md`; new `art-sources-3d.md` (the look broken down, Three.js and postprocessing, free CC0 models, Blender, references).
 
 - **UI look raised before phase 19 (2026-10-17):** the author wants a finished game look, not a styled web page. `ui-context.md` gains a Visual Style section (sliced pixel frames from a UI pack, real icons, texture, small stepped motion, integer `--ui-scale`, no stock web look) and an art pipeline note (packs in `assets/third-party/`, edited copies in `assets/art/ui/`; Blender optional for item icons, never for frames). New specs 262b (pick the pack by comparing the same inventory panel built from each) and 262c (`frames.css`, 9-slice classes with a plain-border fallback); 259, 265–268, 271 and 272 now use the frames, and 272 ends with a sample screen the author signs off before the HUD.

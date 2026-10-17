@@ -52,6 +52,8 @@ A match that fails is dropped (logged at debug) and nobody learns anything from 
 
 `runClaimChecks(world, brain, { cast })` ([extract.ts](../../src/minds/claims/extract.ts)) goes through every `said` event since the cursor `world.claimsCheckedUpTo`, oldest first, one at a time, and applies each answer before the next line. A failed call is logged and the line is not tried again. It runs first inside `runBackgroundWork`, so it never holds up a decision.
 
+**On the live world (phase 13).** In the game several things can check claims at once (the background work, and the player's conversation when it ends), and ticks add new lines while a call is out. So `runClaimChecksOn(ref, …)` claims each event before its call (it moves the cursor to that event first, so a second run started meanwhile skips it), and at the end moves the cursor past the events it added but stops before any `said` line nobody has looked at yet, such as one a tick added during a call. On a world nobody else changes, that is the last event, exactly as before; `runClaimChecks` wraps it with a private handle ([the mind loop](../05-npc-decisions/05-the-mind-loop.md)).
+
 ## Step 4: judging (spec 148)
 
 `judgeClaim(world, speaker, factId)` ([claims.ts](../../src/sim/knowledge/claims.ts)), in this order:

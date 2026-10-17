@@ -142,6 +142,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 15 | `10-player-in-sim/15-talking-to-the-villagers-yourself.md` | Talking to the Villagers Yourself: The Player Joins the Simulation | Player commands, quoting the player, replies and offers, memories of the player, the journal (phase 10) | `card-your-words-are-speech.png`, `talking-to-a-villager.png` | draft |
 | 16 | `11-mystery/16-the-stolen-relic.md` | The Stolen Relic: A Mystery Written as Data, Judged by Code | The seed, the culprit's guardrails, the timeline, the director, the accusation and the ending (phase 11) | `card-the-relic-solved.png` | draft |
 | 17 | `12-sim-harness/17-running-the-village-for-days.md` | Running the Village for Days: What the Test Harness Found | The harness, the memory bug a 30-day batch found, the first real-model day and the misread confession, the sleeping laptop, busy villagers, the gate (phase 12) | `card-a-confession-read-in.png` | draft |
+| 18 | `13-worker-bridge/18-the-clock-doesnt-wait.md` | The Clock Doesn't Wait: Moving an AI Village Into a Web Worker | The sim in a Web Worker, the real-time clock, answers applied to the live world, snapshots and messages, two bugs the tests caught (phase 13) | `the-clock-doesnt-wait.png`, `worker-page.png` | draft |
 
 ### Likely next articles
 

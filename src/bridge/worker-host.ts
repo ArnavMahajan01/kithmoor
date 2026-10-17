@@ -1,0 +1,347 @@
+import { createBrain } from "@brain/factory";
+import type { Brain } from "@brain/types";
+import { STARTER_NPCS } from "@content/npcs";
+import { castList, createCast } from "@minds/cast";
+import { replyToPlayerOn } from "@minds/conversation/player";
+import { runConversationStepOn } from "@minds/conversation/turns";
+import { runMindStepOn } from "@minds/mind-loop";
+import { runBackgroundWorkOn } from "@minds/reflection/reflect";
+import { worldRef, type WorldRef } from "@minds/world-ref";
+import { assertNever } from "@shared/assert-never";
+import { isDevBuild, loadEnv } from "@shared/env";
+import type { NpcId } from "@shared/ids";
+import { createLogger, type Logger } from "@shared/logger";
+import { compareStrings, entriesOf, sortedKeys } from "@shared/records";
+import { PLAYER } from "@sim/actors";
+import { toTotalMinutes } from "@sim/clock";
+import { activeConversationOf } from "@sim/conversation/session";
+import { eventNumber, eventsAfter } from "@sim/event-log";
+import { applyPlayerCommand, playerSay, type PlayerCommand } from "@sim/player/commands";
+import { tick as simTick } from "@sim/scheduler";
+import { finishThinking } from "@sim/thinking";
+import type { WorldState } from "@sim/world";
+import { inspectNpc } from "./npc-mind";
+import {
+  DEFAULT_SPEED,
+  describeIssues,
+  FromWorkerSchema,
+  ToWorkerSchema,
+  type FromWorker,
+  type ToWorker,
+} from "./protocol";
+import { buildRenderSnapshot } from "./render-snapshot";
+import { startingWorld } from "./starting-world";
+
+// Everything the sim worker does (specs 200–206), as a plain object so tests can drive it step by step without a real
+// Worker; sim-worker.ts only wires it to `self` and a 100 ms timer.
+//
+// The loop. Every `step` is 100 ms of real time. The player's queued commands are carried out, then the clock moves
+// on by the whole game minutes that have built up at the current speed (1 game minute per real second by default).
+// Model work runs beside the clock, never in its way: once per game minute, if no round is running, a round starts
+// (minds think, conversations take a turn, and every 10 game minutes the background work), each step on the live world
+// through a `WorldRef`, so answers land on the world as it is when they arrive and ticking never waits for them.
+//
+// Out: new events after every change, oldest first; the thinking villagers whenever that set changes; a snapshot
+// four times a second while running. In: every message is parsed with `ToWorkerSchema` first.
+
+/** Real milliseconds per step of the loop. */
+export const STEP_MS = 100;
+/** Real milliseconds between snapshots: 4 Hz. */
+export const SNAPSHOT_MS = 250;
+/** How often the background work (claim checks, reflections, importance) runs, in game minutes, as in the harness. */
+export const BACKGROUND_EVERY_MINUTES = 10;
+/** Failed steps, with no tick getting through between them, before the loop pauses itself. */
+export const MAX_FAILED_STEPS = 3;
+
+export interface WorkerHostOptions {
+  /** Sends a message to the main thread. */
+  readonly post: (message: FromWorker) => void;
+  /** Builds the brain. Defaults to `createBrain` from the env (`mock` unless the build sets `VITE_BRAIN_PROVIDER`). */
+  readonly createBrain?: ((runId: string) => { brain: Brain; model: string }) | undefined;
+  /** The world `init` starts from. Tests replace it to set a scene. Defaults to `startingWorld`. */
+  readonly startingWorld?: ((seed: number, mystery: string | null) => WorldState) | undefined;
+  /** The clock. Tests replace it to make a step fail. Defaults to the sim's `tick`. */
+  readonly tick?: ((world: WorldState, minutes: number) => WorldState) | undefined;
+  readonly logger?: Logger | undefined;
+}
+
+export interface WorkerHost {
+  /** Handles one message from the main thread, as received (`unknown`). Never throws. */
+  receive(data: unknown): void;
+  /** One 100 ms step of the loop. Does nothing before `init` or while paused. Never throws. */
+  step(): void;
+  /** Reports an error from outside the loop (an uncaught error, an unhandled rejection). */
+  reportError(error: unknown): void;
+  /** Resolves once no model work is running. For tests. */
+  idle(): Promise<void>;
+  /** The world now, or null before `init`. For tests. */
+  world(): WorldState | null;
+}
+
+interface Running {
+  readonly ref: WorldRef;
+  readonly brain: Brain;
+  readonly seed: number;
+  readonly mystery: string | null;
+}
+
+const cast = createCast(STARTER_NPCS);
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function defaultBrain(runId: string, logger: Logger): { brain: Brain; model: string } {
+  const env = loadEnv();
+  const brain = createBrain(env, { runId, logger });
+  return { brain, model: brain.model };
+}
+
+export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
+  const logger = options.logger ?? createLogger("bridge");
+  const tick = options.tick ?? simTick;
+  const minds = { cast, logger };
+
+  let running: Running | null = null;
+  let paused = false;
+  let speed = DEFAULT_SPEED;
+  /** Game time built up but not yet ticked, in game milliseconds (less than a minute after each step). Whole numbers
+   * at whole-number speeds, so steps add up exactly. */
+  let owedMs = 0;
+  let sinceSnapshotMs = 0;
+  let failedSteps = 0;
+  const commands: PlayerCommand[] = [];
+  /** Number of the last event sent. */
+  let sentUpTo = 0;
+  let lastThinking = "";
+  /** The game minute the last round of model work started at, and the last background run. */
+  let roundMinute = -1;
+  let roundRunning = false;
+  let backgroundMinute = -Infinity;
+  const work = new Set<Promise<void>>();
+
+  function post(message: FromWorker): void {
+    // Our own messages are checked in dev and tests, so a bad one is caught here rather than on the main thread.
+    if (isDevBuild()) {
+      const checked = FromWorkerSchema.safeParse(message);
+      if (!checked.success)
+        logger.error(`bad outgoing ${message.type}: ${describeIssues(checked.error)}`);
+    }
+    options.post(message);
+  }
+
+  function reportError(error: unknown, stopped = false): void {
+    logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    post({ type: "error", message: messageOf(error), stopped });
+  }
+
+  /** Sends every event since the last batch, oldest first, and the thinking villagers if they changed. */
+  function flush(world: WorldState): void {
+    const added = eventsAfter(world, sentUpTo);
+    const last = added.at(-1);
+    if (last) {
+      sentUpTo = eventNumber(last.id);
+      post({ type: "events", events: added });
+    }
+    const thinking: NpcId[] = [];
+    for (const [id, npc] of entriesOf(world.npcs)) if (npc.thinking) thinking.push(id);
+    thinking.sort(compareStrings);
+    const key = thinking.join(",");
+    if (key !== lastThinking) {
+      lastThinking = key;
+      post({ type: "thinking", npcIds: thinking });
+    }
+  }
+
+  function postSnapshot(world: WorldState): void {
+    post({ type: "snapshot", snapshot: buildRenderSnapshot(world, { speed, paused }) });
+  }
+
+  /** Runs `job` beside the loop: tracked for `idle`, errors reported, never awaited by the loop. */
+  function background(job: () => Promise<void>): void {
+    const promise = job()
+      .catch((error: unknown) => reportError(error))
+      .finally(() => work.delete(promise));
+    work.add(promise);
+  }
+
+  /** A round of model work on the live world. If it throws, nobody is left marked as thinking forever. */
+  function startRound(state: Running, minute: number): void {
+    roundMinute = minute;
+    roundRunning = true;
+    const withBackground = minute - backgroundMinute >= BACKGROUND_EVERY_MINUTES;
+    if (withBackground) backgroundMinute = minute;
+    const { ref, brain } = state;
+    background(async () => {
+      try {
+        await runMindStepOn(ref, brain, { ...minds, onThinking: (world) => flush(world) });
+        flush(ref.get());
+        await runConversationStepOn(ref, brain, minds);
+        flush(ref.get());
+        if (withBackground) {
+          await runBackgroundWorkOn(ref, brain, minds);
+          flush(ref.get());
+        }
+      } catch (error) {
+        let world = ref.get();
+        for (const [id, npc] of entriesOf(world.npcs)) {
+          if (npc.thinking) world = finishThinking(world, id, false);
+        }
+        ref.set(world);
+        flush(world);
+        throw error;
+      } finally {
+        roundRunning = false;
+      }
+    });
+  }
+
+  /** A player command. A `say` while the player is in a conversation is a line in it, and the villager answers. */
+  function carryOut(state: Running, command: PlayerCommand): void {
+    const world = state.ref.get();
+    if (command.type === "say") {
+      const conversation = activeConversationOf(world, PLAYER);
+      if (conversation) {
+        const said = playerSay(world, conversation.id, command.text);
+        if (said.ok) {
+          state.ref.set(said.value.world);
+          background(async () => {
+            await replyToPlayerOn(state.ref, conversation.id, state.brain, minds);
+            flush(state.ref.get());
+          });
+          return;
+        }
+      }
+    }
+    state.ref.set(applyPlayerCommand(world, command).world);
+  }
+
+  function step(): void {
+    const state = running;
+    if (!state || paused) return;
+    try {
+      for (let command = commands.shift(); command; command = commands.shift()) {
+        carryOut(state, command);
+      }
+      owedMs += STEP_MS * speed;
+      const minutes = Math.floor(owedMs / 1000);
+      if (minutes > 0) {
+        owedMs -= minutes * 1000;
+        state.ref.set(tick(state.ref.get(), minutes));
+        failedSteps = 0;
+      }
+    } catch (error) {
+      failedSteps += 1;
+      const stop = failedSteps >= MAX_FAILED_STEPS;
+      if (stop) paused = true;
+      reportError(error, stop);
+    }
+
+    const world = state.ref.get();
+    flush(world);
+    const minute = toTotalMinutes(world.time);
+    if (!paused && !roundRunning && minute !== roundMinute && world.outcome === null) {
+      startRound(state, minute);
+    }
+    sinceSnapshotMs += STEP_MS;
+    if (sinceSnapshotMs >= SNAPSHOT_MS) {
+      sinceSnapshotMs -= SNAPSHOT_MS;
+      postSnapshot(world);
+    }
+  }
+
+  function init(message: Extract<ToWorker, { type: "init" }>): void {
+    if (running) {
+      reportError(new Error("The worker has already started"));
+      return;
+    }
+    const world = (options.startingWorld ?? startingWorld)(message.seed, message.mystery);
+    const { brain, model } = (options.createBrain ?? ((id) => defaultBrain(id, logger)))(
+      `game-${message.seed}`,
+    );
+    running = { ref: worldRef(world), brain, seed: message.seed, mystery: message.mystery };
+    post({
+      type: "ready",
+      seed: message.seed,
+      mystery: message.mystery,
+      model,
+      time: world.time,
+      places: sortedKeys(world.graph.locations).map((id) => ({
+        id,
+        name: world.graph.locations[id]?.name ?? id,
+      })),
+      people: castList(cast).map((profile) => ({ id: profile.id, name: profile.name })),
+      things: sortedKeys(world.objects).map((id) => ({ id, name: world.objects[id]?.name ?? id })),
+    });
+    flush(world);
+    postSnapshot(world);
+  }
+
+  function handle(message: ToWorker): void {
+    if (message.type === "init") {
+      init(message);
+      return;
+    }
+    const state = running;
+    if (!state) {
+      reportError(new Error(`"${message.type}" arrived before "init"`));
+      return;
+    }
+    switch (message.type) {
+      case "command":
+        commands.push(message.command);
+        return;
+      case "setSpeed":
+        speed = message.minutesPerSecond;
+        return;
+      case "pause":
+        paused = true;
+        postSnapshot(state.ref.get());
+        return;
+      case "resume":
+        paused = false;
+        failedSteps = 0;
+        postSnapshot(state.ref.get());
+        return;
+      case "requestSnapshot":
+        postSnapshot(state.ref.get());
+        return;
+      case "save":
+        post({ type: "saved", data: JSON.stringify(state.ref.get()) });
+        return;
+      case "load":
+        reportError(new Error("Loading a save is not supported yet (phase 25-save-load)"));
+        return;
+      case "inspectNpc":
+        post({
+          type: "npcMind",
+          npcId: message.npcId,
+          mind: inspectNpc(state.ref.get(), message.npcId),
+        });
+        return;
+      default:
+        assertNever(message);
+    }
+  }
+
+  return {
+    receive(data) {
+      const parsed = ToWorkerSchema.safeParse(data);
+      if (!parsed.success) {
+        reportError(new Error(`Bad message to the worker: ${describeIssues(parsed.error)}`));
+        return;
+      }
+      try {
+        handle(parsed.data);
+      } catch (error) {
+        reportError(error);
+      }
+    },
+    step,
+    reportError: (error) => reportError(error),
+    async idle() {
+      while (work.size > 0) await Promise.all(work);
+    },
+    world: () => running?.ref.get() ?? null,
+  };
+}

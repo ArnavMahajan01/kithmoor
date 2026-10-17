@@ -1,6 +1,6 @@
 # Memory and Reflection: Overview
 
-Covers: specs 120–139 (the whole `07-memory` phase). Last updated: 2026-10-12.
+Covers: specs 120–139 (the whole `07-memory` phase). Last updated: 2026-10-17.
 
 ## In one paragraph
 
@@ -64,7 +64,7 @@ This follows the [Generative Agents paper](https://arxiv.org/abs/2304.03442), cu
 
 ## What is not built
 
-- **Nothing calls the background work on its own yet.** `runBackgroundWork` exists and is tested, but the game loop that calls it after a round of thinking arrives with the harness (phase 12) and the worker (phase 13). The same goes for calling `recordObservations` after every tick; `runMindStep` calls it at the start and end of each round, so memories are made even without that.
+- **Who calls the background work.** The harness calls `runBackgroundWork` at every 10-minute stop, and the game's worker calls `runBackgroundWorkOn` every 10 game minutes on the live world ([worker bridge](../13-worker-bridge/01-worker-and-client.md)). `runMindStep` also records observations at the start and end of each round.
 - **Conversation memories** come with the conversation phase (09). Their kind exists and the model already scores them.
 - **Being helped** (+1 trust and affection) is a rule in code, but nothing reports help yet. **Being lied to** (−3 trust) is reported since phase 08, when a villager learns the truth ([08-knowledge](../08-knowledge/02-checking-claims.md)).
 - **No summarizing.** Old memories are dropped, never summed up.

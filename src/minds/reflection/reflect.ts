@@ -18,12 +18,13 @@ import { addMemory, memoriesOf } from "@sim/memory/store";
 import type { MemoryRecord } from "@sim/memory/types";
 import { adjustRelationship, relationshipOf } from "@sim/relationships";
 import type { WorldState } from "@sim/world";
-import { runClaimChecks } from "../claims/extract";
+import { runClaimChecksOn } from "../claims/extract";
 import { profileOf, type Cast } from "../cast";
 import { buildNameBook } from "../decide/map-plan";
 import { scoreMemories } from "../memory/retrieve";
 import type { MemoryVectors } from "../memory/vectors";
-import { runImportanceScoring } from "../memory/importance";
+import { runImportanceScoringOn } from "../memory/importance";
+import { onPrivateWorld, type WorldRef } from "../world-ref";
 import {
   buildInsightsPrompt,
   buildPlanDayPrompt,
@@ -331,13 +332,23 @@ export async function runReflections(
   brain: Brain,
   options: ReflectionOptions,
 ): Promise<WorldState> {
+  return onPrivateWorld(world, (ref) => runReflectionsOn(ref, brain, options));
+}
+
+/**
+ * `runReflections` on the live world (spec 201): each reflection is asked from the world as it was and applied to the
+ * world as it is when it finishes. Jobs queued meanwhile wait for the next run. Same cost.
+ */
+export async function runReflectionsOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: ReflectionOptions,
+): Promise<void> {
   const logger = options.logger ?? createLogger("reflection");
-  let current = world;
-  for (const job of queuedReflections(world)) {
-    const outcome = await reflect(current, job, brain, { ...options, logger });
-    current = applyReflection(current, outcome, options.cast, (message) => logger.warn(message));
+  for (const job of queuedReflections(ref.get())) {
+    const outcome = await reflect(ref.get(), job, brain, { ...options, logger });
+    ref.set(applyReflection(ref.get(), outcome, options.cast, (message) => logger.warn(message)));
   }
-  return current;
 }
 
 /**
@@ -351,23 +362,32 @@ export async function runBackgroundWork(
   brain: Brain,
   options: ReflectionOptions,
 ): Promise<WorldState> {
-  const checked = await runClaimChecks(world, brain, {
+  return onPrivateWorld(world, (ref) => runBackgroundWorkOn(ref, brain, options));
+}
+
+/** `runBackgroundWork` on the live world (spec 201), each part through the same handle. */
+export async function runBackgroundWorkOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: ReflectionOptions,
+): Promise<void> {
+  await runClaimChecksOn(ref, brain, {
     cast: options.cast,
     signal: options.signal,
     logger: options.logger,
   });
-  const reflected = await runReflections(checked, brain, options);
-  const scored = await runImportanceScoring(reflected, brain, {
+  await runReflectionsOn(ref, brain, options);
+  await runImportanceScoringOn(ref, brain, {
     cast: options.cast,
     signal: options.signal,
     logger: options.logger,
   });
   if (options.vectors) {
+    const scored = ref.get();
     const live = new Set<string>();
     for (const id of Object.keys(scored.memories) as NpcId[]) {
       for (const memory of memoriesOf(scored, id)) live.add(memory.id);
     }
     options.vectors.keepOnly(live);
   }
-  return scored;
 }

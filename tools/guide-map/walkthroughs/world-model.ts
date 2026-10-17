@@ -798,10 +798,7 @@ export const WORLD_MODEL: Walkthroughs = {
           title: "Content becomes a world",
           world: world,
           text: "The starter world is just `createWorld` with this content; the checks run on it like on any content.",
-          code: [
-            "tools/shared/starter-world.ts#createStarterWorld",
-            "src/sim/world.ts#createWorld",
-          ],
+          code: ["src/bridge/starting-world.ts#createStarterWorld", "src/sim/world.ts#createWorld"],
           show: `problems: ${checkInvariants(world).length}`,
         },
       ];
@@ -904,7 +901,7 @@ export const WORLD_MODEL: Walkthroughs = {
         {
           title: "src/content: the data",
           text: "Places, objects, villagers and use rules, as typed data checked by the sim's schemas.",
-          code: ["tools/shared/starter-world.ts#createStarterWorld"],
+          code: ["src/bridge/starting-world.ts#createStarterWorld"],
           show: `${starterLocations.length} places, ${starterObjects.length} objects, ${STARTER_NPCS.length} villagers`,
         },
         {

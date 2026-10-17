@@ -540,6 +540,25 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     "The whole village runs in a terminal, day after day, with a transcript, a summary each midnight, and a report of numbers.",
     "No screen: the harness is for measuring the villagers. The game's own loop comes with the worker bridge (13).",
   ),
+  "13-worker-bridge/00-overview.md": overview(
+    "The village runs in a browser worker on a real-time clock, and the main thread talks to it through a small, checked client.",
+    "Still nothing on screen: the client is ready for the game, which starts drawing in phase 14.",
+  ),
+  "13-worker-bridge/01-worker-and-client.md": {
+    unlocks: [],
+    helped: [
+      "Game time keeps moving while the model thinks; answers land on the world as it is when they arrive.",
+      "Four small snapshots a second, every event in order, and any villager's mind on request.",
+      "Errors are reported as messages and the loop keeps going.",
+    ],
+    notYet: [
+      "Nothing draws yet, and loading a save waits for phase 25.",
+      "The browser uses the mock brain unless the build is set up for Ollama.",
+    ],
+    tryThis: [
+      "In a terminal: npm run worker:page. Open the browser console to see ready, snapshots and events.",
+    ],
+  },
   "12-sim-harness/01-running-and-reading.md": {
     unlocks: [],
     helped: [

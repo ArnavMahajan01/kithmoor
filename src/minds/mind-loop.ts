@@ -17,6 +17,7 @@ import { refereeCallsLeft, resolveRefereeConfig, type RefereeConfig } from "./re
 import { referee } from "./referee/referee";
 import type { RefereeVerdict } from "./referee/schema";
 import { refereeRequestFor } from "./referee/request";
+import { onPrivateWorld, type WorldRef } from "./world-ref";
 
 // Running the minds: every villager who is due to think gets one decision. The model calls go out together (the
 // brain's queue decides the order they are served in), but the answers are applied one at a time in villager id order,
@@ -62,21 +63,37 @@ export async function runMindStep(
   brain: Brain,
   options: MindStepOptions,
 ): Promise<WorldState> {
-  const due: NpcId[] = dueThinkers(world);
+  return onPrivateWorld(world, (ref) => runMindStepOn(ref, brain, options));
+}
+
+/**
+ * `runMindStep` on the live world (spec 201): the same round, but the world may move on while the model answers. The
+ * thinking marks are written to `ref` before the calls go out, and each answer is applied to the world as it is when
+ * it comes back (a step the world no longer allows is refused by the usual checks). Never throws because of a model
+ * failure. Same cost as `runMindStep`.
+ */
+export async function runMindStepOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: MindStepOptions,
+): Promise<void> {
+  const start = ref.get();
+  const due: NpcId[] = dueThinkers(start);
   const config = resolveRefereeConfig(options.referee);
   const logger = options.logger ?? createLogger("referee");
   const perceptions = new Map<NpcId, Perception>();
-  const names = buildNames(world, castList(options.cast));
+  const names = buildNames(start, castList(options.cast));
 
-  let current = recordObservations(world, names);
+  let marked = recordObservations(start, names);
   for (const id of due) {
-    const perception = perceive(current, id);
+    const perception = perceive(marked, id);
     perceptions.set(id, perception);
-    current = startThinking(markPerceived(current, id, perception), id);
+    marked = startThinking(markPerceived(marked, id, perception), id);
   }
-  options.onThinking?.(current);
+  ref.set(marked);
+  options.onThinking?.(marked);
 
-  const asked = current;
+  const asked = marked;
   const answers = await Promise.all(
     due.map((id) =>
       decide(asked, id, brain, {
@@ -92,9 +109,9 @@ export async function runMindStep(
   for (const [index, id] of due.entries()) {
     const answer = answers[index];
     if (!answer) continue;
-    current = finishThinking(current, id, answer.ok);
+    let current = finishThinking(ref.get(), id, answer.ok);
     if (!answer.ok) {
-      current = applyFallback(current, id, options.cast);
+      ref.set(applyFallback(current, id, options.cast));
       continue;
     }
 
@@ -106,11 +123,13 @@ export async function runMindStep(
       let verdict: RefereeVerdict | null = null;
       if (refereeCallsLeft(current, id, config) > 0) {
         current = recordRefereeCall(current, id);
+        ref.set(current);
         const asked = await referee(current, id, refereeRequestFor(decision, trigger), brain, {
           cast: options.cast,
           priority: options.priority,
           signal: options.signal,
         });
+        current = ref.get();
         if (asked.ok) verdict = asked.value;
         else
           logger.warn(
@@ -119,13 +138,15 @@ export async function runMindStep(
       }
       judged = { verdict };
     }
-    current = applyDecision(current, id, decision, options.cast, {
-      referee: judged,
-      onIgnored: (ignored) =>
-        logger.warn(
-          `${id}: ignored the referee's change to "${ignored.change.object}": ${ignored.why}`,
-        ),
-    });
+    ref.set(
+      applyDecision(current, id, decision, options.cast, {
+        referee: judged,
+        onIgnored: (ignored) =>
+          logger.warn(
+            `${id}: ignored the referee's change to "${ignored.change.object}": ${ignored.why}`,
+          ),
+      }),
+    );
   }
-  return recordObservations(current, names);
+  ref.set(recordObservations(ref.get(), names));
 }

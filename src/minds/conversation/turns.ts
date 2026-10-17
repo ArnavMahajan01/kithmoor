@@ -17,7 +17,7 @@ import { appendEvent } from "@sim/event-log";
 import { buildNames, type NameLookup } from "@sim/perception-text";
 import type { WorldState } from "@sim/world";
 import { castList, profileOf, type Cast } from "../cast";
-import { runClaimChecks } from "../claims/extract";
+import { runClaimChecksOn } from "../claims/extract";
 import { retrieveMemories } from "../memory/retrieve";
 import { personaNoteOf } from "@sim/mystery/persona";
 import { knownFactsBlock } from "../prompts/blocks/known-facts";
@@ -29,6 +29,7 @@ import {
   type TurnPromptContext,
 } from "../prompts/turn";
 import { PlayerReplySchema, TurnReplySchema, type PlayerReply, type TurnReply } from "./schema";
+import { onPrivateWorld, type WorldRef } from "../world-ref";
 
 // Running conversations between villagers (specs 157–159): whose turn it is, asking them for a line, putting the line
 // into the world, and ending conversations that are done. The model calls for different conversations go out together;
@@ -210,7 +211,21 @@ export async function runConversationStep(
   brain: Brain,
   options: TurnOptions,
 ): Promise<WorldState> {
+  return onPrivateWorld(world, (ref) => runConversationStepOn(ref, brain, options));
+}
+
+/**
+ * `runConversationStep` on the live world (spec 201): the lines are asked for from the world as it was, and each is
+ * said into the world as it is when the answers come back. A conversation that ended meanwhile (someone left, it went
+ * quiet) gets no line. Same cost as `runConversationStep`.
+ */
+export async function runConversationStepOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: TurnOptions,
+): Promise<void> {
   const logger = options.logger ?? createLogger("conversation");
+  const world = ref.get();
   const names = buildNames(world, castList(options.cast));
   const due: { conversation: Conversation; speaker: NpcId }[] = [];
   for (const conversation of activeConversations(world)) {
@@ -221,7 +236,7 @@ export async function runConversationStep(
     }
     due.push({ conversation, speaker });
   }
-  if (due.length === 0) return world;
+  if (due.length === 0) return;
 
   const answers = await Promise.all(
     due.map(({ conversation, speaker }) =>
@@ -229,11 +244,11 @@ export async function runConversationStep(
     ),
   );
 
-  let current = world;
   const toEnd: { id: ConversationId; reason: EndReason }[] = [];
   for (const [index, { conversation, speaker }] of due.entries()) {
     const answer = answers[index];
     if (!answer) continue;
+    const current = ref.get();
     if (current.conversations[conversation.id]?.status !== "active") continue;
     if (!answer.ok) {
       logger.warn(
@@ -243,15 +258,16 @@ export async function runConversationStep(
       continue;
     }
     const applied = applyLine(current, conversation.id, speaker, answer.value);
-    current = applied.world;
+    ref.set(applied.world);
     if (applied.end !== null) toEnd.push({ id: conversation.id, reason: applied.end });
   }
 
-  current = await runClaimChecks(current, brain, {
+  await runClaimChecksOn(ref, brain, {
     cast: options.cast,
     signal: options.signal,
     logger,
   });
+  let current = ref.get();
   for (const { id, reason } of toEnd) current = endConversation(current, id, reason);
-  return current;
+  ref.set(current);
 }

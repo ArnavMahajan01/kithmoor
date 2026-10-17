@@ -11,6 +11,7 @@ import { factOf } from "@sim/knowledge/registry";
 import { buildNames, type NameLookup } from "@sim/perception-text";
 import type { WorldState } from "@sim/world";
 import { castList, type Cast } from "../cast";
+import { onPrivateWorld, type WorldRef } from "../world-ref";
 import { buildClaimsPrompt, CLAIMS_PROMPT_VERSION } from "../prompts/claims";
 import { claimCandidates, idsOf, worthChecking } from "./candidates";
 import { claimSchemaFor } from "./schema";
@@ -104,23 +105,48 @@ export async function runClaimChecks(
   brain: Brain,
   options: ClaimRunOptions,
 ): Promise<WorldState> {
+  return onPrivateWorld(world, (ref) => runClaimChecksOn(ref, brain, options));
+}
+
+/**
+ * `runClaimChecks` on the live world (spec 201). Each event is claimed (the cursor moved to it) before its call goes
+ * out, so a second run started meanwhile, such as the one after the player's reply, skips it instead of checking it
+ * twice. At the end the cursor moves past the events this run added, but stops before any `said` line it never looked
+ * at, such as one a tick added during a call. On a world nobody else changes, that is the last event, as before.
+ * Same cost as `runClaimChecks`.
+ */
+export async function runClaimChecksOn(
+  ref: WorldRef,
+  brain: Brain,
+  options: ClaimRunOptions,
+): Promise<void> {
   const logger = options.logger ?? createLogger("claims");
-  const events = eventsAfter(world, world.claimsCheckedUpTo);
-  if (events.length === 0) return world;
-  const names = buildNames(world, castList(options.cast));
-  let current = world;
+  const start = ref.get();
+  const events = eventsAfter(start, start.claimsCheckedUpTo);
+  if (events.length === 0) return;
+  const names = buildNames(start, castList(options.cast));
+  let lookedAt = start.claimsCheckedUpTo;
   for (const event of events) {
+    const number = eventNumber(event.id);
+    if (ref.get().claimsCheckedUpTo >= number) continue;
+    ref.set({ ...ref.get(), claimsCheckedUpTo: number });
+    lookedAt = number;
     if (event.type !== "said") continue;
-    const claims = await extractClaims(current, event, brain, { ...options, names });
+    const claims = await extractClaims(ref.get(), event, brain, { ...options, names });
     if (!claims.ok) {
       logger.warn(
         `${event.id}: could not check ${event.actorId}'s claims (${claims.error.kind}): ${claims.error.message}`,
       );
       continue;
     }
-    if (claims.value !== null) current = applyClaims(current, event, claims.value);
+    if (claims.value !== null) ref.set(applyClaims(ref.get(), event, claims.value));
   }
-  // Past the lines looked at and the claim_checked events this run added after them.
-  const last = current.events.at(-1);
-  return last ? { ...current, claimsCheckedUpTo: eventNumber(last.id) } : current;
+  // Past the lines looked at and what came after them, up to the first line nobody has looked at yet.
+  const world = ref.get();
+  let cursor = Math.max(world.claimsCheckedUpTo, lookedAt);
+  for (const event of eventsAfter(world, cursor)) {
+    if (event.type === "said") break;
+    cursor = eventNumber(event.id);
+  }
+  ref.set({ ...world, claimsCheckedUpTo: cursor });
 }

@@ -30,7 +30,7 @@
 - `src/minds` — The bridge between sim and brain: prompt builders, decision/referee/reflection/importance/conversation/claim-extraction calls, memory retrieval, and the mind loop that reads perception from `sim`, calls `brain`, and submits validated commands back to `sim`.
 - `src/safety` — Input and output filters, moderation adapter, report capture.
 - `src/persistence` — Save schema, serialization, migrations, IndexedDB store.
-- `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`.
+- `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`. The worker host (`worker-host.ts`) builds the world (`startingWorld`, the one starter-world builder, which the tools re-export), runs the real-time loop and sends render snapshots (4 Hz), event batches and the thinking set; `sim-client.ts` is the main thread's API. Every message is Zod-checked both ways (`protocol.ts`).
 - `src/game` — Phaser scenes, map loading, sprites, pathfinding on tiles, bubbles, camera, input. Reads sim snapshots; sends player commands.
 - `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
 - `tools/sim-cli` — Headless harness (phase 12): runs the starter village with the mystery in 10-minute ticks with any brain (`mock` is its own offline villagers, `ollama`, or `replay` of a past run), and a scripted, typing, or absent player; prints a transcript and a summary per day; writes `runs/<date>-<seed>-<id>/` (config, calls, events, transcript, player commands, report). Replays must reproduce the final `hashWorld` (`src/sim/hash.ts`). Batches and comparisons read the reports.
@@ -38,7 +38,7 @@
 - `server` — Cloud model proxy (later phase).
 - `desktop` — Electron shell and local model sidecar (later phase).
 
-Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brain`; `bridge` wraps `sim`/`minds`/`brain`; `game` and `ui` talk to the simulation only through `bridge`. `tools/sim-cli` may import `sim`, `minds`, `brain`, `content`, `shared`.
+Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brain`; `bridge` wraps `sim`/`minds`/`brain`; `game` and `ui` talk to the simulation only through `bridge`. `tools/sim-cli` may import `sim`, `minds`, `brain`, `content`, `shared`, and `bridge/starting-world` (the shared starter-world builder).
 
 ## State Model
 
@@ -47,6 +47,7 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 - **Render state** (`src/game`): sprites, tweens, and bubbles. Derived from sim snapshots and events; never authoritative.
 - **UI state** (`src/ui`): panel open/closed, input drafts, selection. Never holds game truth.
 - **Saves**: a versioned, Zod-validated serialization of world state plus the RNG state.
+- **The live world** (`src/bridge`): in the game the worker holds the world in a `WorldRef` (`src/minds/world-ref.ts`). Ticks run every 100 ms of real time (`STEP_MS`; 1 game minute per real second by default, `setSpeed` up to 60) and never wait on the model. Rounds of model work run beside them, one at a time, starting at most once per game minute: `runMindStepOn` → `runConversationStepOn` → every 10 game minutes `runBackgroundWorkOn`; a player's reply (`replyToPlayerOn`) runs as soon as they speak. Each async minds step reads `ref.get()` after every await and writes its result straight back in one synchronous stretch, so answers land on the world as it is when they arrive. The `(world) => world` forms wrap these with a private handle, so the harness stays exactly reproducible; the game is not (answer timing varies).
 - **Call logs**: every model request and response as JSONL, keyed by run and call id, used for debugging and replay.
 - **Run folders** (`runs/`, gitignored): one per harness run, with the config, call log, events, transcript, player commands and `report.json`. A replay feeds a run's call log back and must end with the same world hash (`hashWorld`).
 - **Memory vectors** (`src/minds`): one embedding per memory id, kept outside world state because they can be rebuilt from memory text. Saved beside the world, tied to the embedding model, and never mixed across models.

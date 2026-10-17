@@ -1,0 +1,91 @@
+import { z } from "zod";
+import { idSchema } from "@shared/id-schemas";
+import { GameTimeSchema } from "@sim/clock";
+import { WorldEventSchema } from "@sim/events";
+import { LocationIdSchema } from "@sim/locations";
+import { ObjectIdSchema } from "@sim/objects";
+import { PlayerCommandSchema } from "@sim/player/commands";
+import { NpcMindSchema } from "./npc-mind";
+import { RenderSnapshotSchema } from "./render-snapshot";
+
+// The messages between the main thread and the sim worker (spec 199). The worker hosts sim + minds + brain; the game
+// and UI on the main thread see the village only through these. Each side parses what it receives with the schema for
+// that direction, because a message is `unknown` until then. Payloads reuse the sim's own schemas (player commands,
+// events), so the protocol can't drift from the sim.
+
+/** Game minutes per real second: the default, and the fastest the loop allows. */
+export const DEFAULT_SPEED = 1;
+export const MAX_SPEED = 60;
+
+/** Main thread → worker. */
+export const ToWorkerSchema = z.discriminatedUnion("type", [
+  /** Build the world and the brain, then answer `ready`. Sent once. */
+  z.strictObject({
+    type: z.literal("init"),
+    seed: z.number().int(),
+    /** A mystery id from `MYSTERIES`, or null for the village without one. */
+    mystery: z.string().min(1).nullable(),
+  }),
+  /** Something the player does; carried out at the next step of the loop, in the order sent. */
+  z.strictObject({ type: z.literal("command"), command: PlayerCommandSchema }),
+  z.strictObject({
+    type: z.literal("setSpeed"),
+    minutesPerSecond: z.number().positive().max(MAX_SPEED),
+  }),
+  z.strictObject({ type: z.literal("pause") }),
+  z.strictObject({ type: z.literal("resume") }),
+  /** Send a snapshot now, outside the 4 Hz rhythm. */
+  z.strictObject({ type: z.literal("requestSnapshot") }),
+  /** Answered with `saved`. */
+  z.strictObject({ type: z.literal("save") }),
+  /** Replace the world with a saved one. Answered with an error until saves exist (phase `25-save-load`). */
+  z.strictObject({ type: z.literal("load"), data: z.string().min(1) }),
+  /** Answered with `npcMind` (spec 205). */
+  z.strictObject({ type: z.literal("inspectNpc"), npcId: idSchema("npc") }),
+]);
+export type ToWorker = z.infer<typeof ToWorkerSchema>;
+
+const NamedSchema = <S extends z.ZodType>(id: S) => z.strictObject({ id, name: z.string() });
+
+/** Worker → main thread. */
+export const FromWorkerSchema = z.discriminatedUnion("type", [
+  /** The world exists and the loop runs. Carries the names that never change, so snapshots can leave them out. */
+  z.strictObject({
+    type: z.literal("ready"),
+    seed: z.number().int(),
+    mystery: z.string().nullable(),
+    /** The model the brain talks to (`mock` offline). */
+    model: z.string(),
+    time: GameTimeSchema,
+    places: z.array(NamedSchema(LocationIdSchema)),
+    people: z.array(NamedSchema(idSchema("npc"))),
+    things: z.array(NamedSchema(ObjectIdSchema)),
+  }),
+  /** What rendering needs, four times a second while running (spec 203). */
+  z.strictObject({ type: z.literal("snapshot"), snapshot: RenderSnapshotSchema }),
+  /** Every event since the last batch, oldest first (spec 204). */
+  z.strictObject({ type: z.literal("events"), events: z.array(WorldEventSchema) }),
+  /** The villagers waiting on a model call now, by id; sent whenever that changes. */
+  z.strictObject({ type: z.literal("thinking"), npcIds: z.array(idSchema("npc")) }),
+  /**
+   * Something went wrong in the worker (spec 206). `stopped` is true if the loop paused because of it (the same step
+   * kept failing); otherwise it carries on.
+   */
+  z.strictObject({ type: z.literal("error"), message: z.string(), stopped: z.boolean() }),
+  /** The world as JSON, answering `save`. */
+  z.strictObject({ type: z.literal("saved"), data: z.string() }),
+  /** Answering `inspectNpc`; null if there is no such villager. */
+  z.strictObject({
+    type: z.literal("npcMind"),
+    npcId: idSchema("npc"),
+    mind: NpcMindSchema.nullable(),
+  }),
+]);
+export type FromWorker = z.infer<typeof FromWorkerSchema>;
+
+/** Readable list of what was wrong with a message, one `path: problem` per issue. */
+export function describeIssues(error: z.ZodError): string {
+  return error.issues
+    .map((issue) => `${issue.path.join(".") || "(message)"}: ${issue.message}`)
+    .join("; ");
+}

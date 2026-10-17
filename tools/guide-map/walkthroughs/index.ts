@@ -2,6 +2,7 @@
 import type { Walkthroughs } from "./types";
 import { ACTIONS } from "./actions";
 import { BRAIN } from "./brain";
+import { BRIDGE } from "./bridge";
 import { CONVERSATIONS, PLAYER_IN_SIM } from "./conversations";
 import { DECISIONS } from "./decisions";
 import { HARNESS } from "./harness";
@@ -23,4 +24,5 @@ export const WALKTHROUGHS: Walkthroughs = {
   ...PLAYER_IN_SIM,
   ...MYSTERY,
   ...HARNESS,
+  ...BRIDGE,
 };

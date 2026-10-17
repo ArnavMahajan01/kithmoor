@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-14.
+Covers: specs 025–052e. Last updated: 2026-10-17.
 
 ## File map
 
@@ -56,6 +56,13 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 | [use-rules.ts](../../src/content/use-rules.ts) | 13 rules for using things |
 | [npcs/](../../src/content/npcs) | `mara.ts`, `tom.ts`, `elda.ts`, `ids.ts`, and `index.ts` exporting `STARTER_NPCS` |
 
+### `src/bridge/` — the sim worker and its client (phase 13)
+
+| File | Purpose |
+|---|---|
+| [starting-world.ts](../../src/bridge/starting-world.ts) | The world a game starts from: `createStarterWorld`, `startingWorld` |
+| [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts) | See [13-worker-bridge](../13-worker-bridge/00-overview.md) |
+
 ### `src/shared/` — small tools
 
 See [11-shared-helpers.md](11-shared-helpers.md).
@@ -64,7 +71,8 @@ See [11-shared-helpers.md](11-shared-helpers.md).
 
 | File | Purpose |
 |---|---|
-| [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) | `createStarterWorld(seed)` |
+| [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) | Re-exports `createStarterWorld(seed)` from [src/bridge/starting-world.ts](../../src/bridge/starting-world.ts) |
+| [tools/worker-page/](../../tools/worker-page) | `npm run worker:page`: the dev page that starts the sim worker and logs what comes back ([worker bridge](../13-worker-bridge/01-worker-and-client.md)) |
 | [tools/demo/](../../tools/demo) | `npm run demo`: [demo.md](../dev-tools/demo.md) |
 | [tools/viewer/](../../tools/viewer) | `npm run viewer`: [viewer.md](../dev-tools/viewer.md) |
 

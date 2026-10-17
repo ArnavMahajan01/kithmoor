@@ -60,7 +60,7 @@ export const HARNESS: Walkthroughs = {
         {
           title: "The village and the mystery",
           text: "`runSim` builds the starter village and applies the stolen relic, then runs to midnight at the end of the last day.",
-          code: ["tools/sim-cli/runner.ts#runSim", "tools/sim-cli/runner.ts#startingWorld"],
+          code: ["tools/sim-cli/runner.ts#runSim", "src/bridge/starting-world.ts#startingWorld"],
           show: show({
             seed: report.seed,
             days: report.days,

@@ -67,7 +67,7 @@ The first real code. It holds the village as plain data with rules around it, an
 - Adds: `WorldState`, holding the clock, map, objects, placements, villagers, player, events and random-number position; `createWorld` to build one from content; snapshots to save and compare.
 - Builds on: [02-clock](../guides/02-world-model/02-clock.md), [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md), [05-villagers](../guides/02-world-model/05-villagers.md)
 - Changes: Ties the separate pieces into one value that functions take and return.
-- Leads to: Every later phase adding a field to it: memories (07), facts and knowledge (08), conversations (09), the journal (10).
+- Leads to: Every later phase adding a field to it: memories (07), facts and knowledge (08), conversations (09), the journal (10); and the worker (13), which builds its world with `startingWorld`.
 
 ### [02-world-model/07-events.md](../guides/02-world-model/07-events.md): Events and the log
 - Adds: An event for every change ("Tom said X at the chapel at 06:05"), as a closed list of types, kept in a capped log with numbered ids.
@@ -247,7 +247,7 @@ The world could act and the brain could ask. This phase joins them: a due villag
 - Adds: `runMindStep`: everyone due is asked together, answers are applied in a fixed order (so runs repeat exactly), the thinking state, and readable decision transcripts.
 - Builds on: [04-deciding-and-applying](../guides/05-npc-decisions/04-deciding-and-applying.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
 - Changes: The village now runs with minds in it.
-- Leads to: Memories recorded every round (07), and villagers in a conversation skipped (09).
+- Leads to: Memories recorded every round (07), villagers in a conversation skipped (09), and `runMindStepOn`, the same round on a world that keeps moving, for the game's worker (13).
 
 ## 06-referee: Judging odd ideas
 
@@ -337,7 +337,7 @@ A mystery needs a truth a model can't change. This phase keeps facts in code, re
 - Adds: A keyword prefilter (questions dropped first), up to 15 candidate facts, the `claims@2` background call, a code check that the line's own words carry each match (`lineSupportsFact`, fact `cues`), judging each claim (valid, invented, lie, mistaken, unverified), rumours, facts passing to listeners, lies logged and found out, and claim marks in the transcript.
 - Builds on: [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [03-reflection](../guides/07-memory/03-reflection.md), [04-relationships](../guides/07-memory/04-relationships.md)
 - Changes: Background work now starts with claim checks; the "lie found out" trust rule is now reported.
-- Leads to: Every conversation line checked (09), the player learning facts and hearing rumours (10).
+- Leads to: Every conversation line checked (09), the player learning facts and hearing rumours (10), and `runClaimChecksOn`, safe to run twice at once on the worker's live world (13).
 
 ## 09-npc-conversations: Villagers talk to each other
 
@@ -359,7 +359,7 @@ Until now a villager said one line and moved on. This phase adds a real back-and
 - Adds: The `turn@1` prompt, `runConversationStep`, something on each villager's mind to talk about, one memory per conversation, and one "Overheard …" memory for bystanders.
 - Builds on: [01-starting-and-ending](../guides/09-npc-conversations/01-starting-and-ending.md), [02-recall](../guides/07-memory/02-recall.md), [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md)
 - Changes: Memory no longer keeps every line for people in a conversation, only one summary; new lines are checked for claims straight away.
-- Leads to: The reply prompt for the player (10).
+- Leads to: The reply prompt for the player (10), and `runConversationStepOn` every game minute in the worker (13).
 
 ## 10-player-in-sim: The player as an actor
 
@@ -375,7 +375,7 @@ The player gets no special powers. They act through the same seven actions, talk
 - Adds: Player commands (the seven actions plus talk and accuse), starting a conversation, the player's line, the `reply@1` prompt at the highest priority, and offers (a villager handing something over).
 - Builds on: [06-executor-and-plans](../guides/03-actions/06-executor-and-plans.md), [01-starting-and-ending](../guides/09-npc-conversations/01-starting-and-ending.md), [02-building-the-prompt](../guides/05-npc-decisions/02-building-the-prompt.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md)
 - Changes: The player's actions go through `performAction` like anyone's; `quotePlayerText` is now used for real.
-- Leads to: What villagers remember and the player learns (02).
+- Leads to: What villagers remember and the player learns (02), and player commands sent as messages to the worker (13).
 
 ### [10-player-in-sim/02-what-the-player-learns.md](../guides/10-player-in-sim/02-what-the-player-learns.md): What the player learns
 - Adds: Conversations with the player remembered as important (at least 6) with up to two quoted lines, the player as a listener who learns facts and hears rumours, and the journal.
@@ -419,7 +419,7 @@ Until now each part was tried a step at a time. The harness runs the whole villa
 - Adds: `npm run sim`, `sim:batch` and `sim:compare`, the loop that runs every part of the sim and the minds together, and what its first long batch found.
 - Builds on: [00-overview](../guides/11-mystery/00-overview.md), [04-queue-and-logs](../guides/04-brain/04-queue-and-logs.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md)
 - Changes: The demo is replaced; an overheard memory now moves to the end of the stream when a later line is heard, so memories stay in time order.
-- Leads to: The phase 0 gate, then the worker bridge (13), which runs the same loop for the game.
+- Leads to: The phase 0 gate, then the worker bridge (13), which runs the same loop for the game on a real-time clock and reuses its `startingWorld`.
 
 ### [12-sim-harness/01-running-and-reading.md](../guides/12-sim-harness/01-running-and-reading.md): Running and reading a run
 - Adds: The runner in 10-minute ticks, the options, the offline villagers, the coloured transcript, the day summary, the run folder and the report.
@@ -438,6 +438,22 @@ Until now each part was tried a step at a time. The harness runs the whole villa
 - Builds on: [01-running-and-reading](../guides/12-sim-harness/01-running-and-reading.md), [02-the-player](../guides/12-sim-harness/02-the-player.md), [03-mock-and-replay](../guides/04-brain/03-mock-and-replay.md)
 - Changes: The sim gains `src/sim/hash.ts`; the prompt-change routine now ends with a before/after comparison.
 - Leads to: Every later prompt or mind change being measured, and the decision to start the game phases.
+
+## 13-worker-bridge: Moving it off the main thread
+
+The village leaves the terminal: the same loop runs in a browser worker on a real-time clock, and the main thread gets a small client to talk to it.
+
+### [13-worker-bridge/00-overview.md](../guides/13-worker-bridge/00-overview.md): Worker bridge overview
+- Adds: The sim worker, the messages both ways, the 4 Hz render snapshot, the event stream, `inspectNpc`, worker errors, the sim client, and the `web-workers` skill.
+- Builds on: [00-overview](../guides/12-sim-harness/00-overview.md), [05-the-mind-loop](../guides/05-npc-decisions/05-the-mind-loop.md), [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md)
+- Changes: The async minds steps gain live-world forms (`…On(ref)` with a `WorldRef`); claim checks become safe to run twice at once; the starter-world builder moves from `tools/` to `src/bridge/`.
+- Leads to: Phaser on top of the client (14), then the UI panels: the HUD, dialogue, and the Mind Inspector reading `inspectNpc`.
+
+### [13-worker-bridge/01-worker-and-client.md](../guides/13-worker-bridge/01-worker-and-client.md): The worker and the client
+- Adds: The protocol schemas, the worker host and its 100 ms loop with a speed setting, rounds of model work beside the clock, the snapshot and its size, event batches, the inspector query, error handling, `createSimClient`, and `npm run worker:page`.
+- Builds on: [00-overview](../guides/13-worker-bridge/00-overview.md), [06-world-state](../guides/02-world-model/06-world-state.md), [07-events](../guides/02-world-model/07-events.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md)
+- Changes: Answers from the model now land on the world as it is when they arrive, not on a copy from before the call.
+- Leads to: The game's scenes reading snapshots and events (14 onward), and saves loaded through the worker (25).
 
 ## dev-tools: Tools for seeing it
 

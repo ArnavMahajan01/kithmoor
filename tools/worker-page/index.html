@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kithmoor sim worker check</title>
+    <style>
+      :root {
+        --ink: #1d1d1f;
+        --muted: #6b6b70;
+        --line: #c9c4b8;
+        --paper: #f6f1e4;
+        --card: #fffdf6;
+        --bad: #b3261e;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 8px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      button {
+        font: inherit;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      #errors {
+        color: var(--bad);
+      }
+      pre {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 8px;
+        overflow: auto;
+        max-height: 60vh;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      Sim worker check
+      <span class="muted">(dev only: the worker, the protocol and the client, no game)</span>
+    </h1>
+    <div class="bar">
+      <button id="pause">Pause</button>
+      <button id="resume">Resume</button>
+      <button data-speed="1">1 min/s</button>
+      <button data-speed="10">10 min/s</button>
+      <button data-speed="60">60 min/s</button>
+      <button id="inspect">Inspect Mara</button>
+    </div>
+    <div id="status" class="muted">Starting…</div>
+    <div id="errors"></div>
+    <pre id="snapshot"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

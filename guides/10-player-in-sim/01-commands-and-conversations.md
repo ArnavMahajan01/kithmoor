@@ -1,6 +1,6 @@
 # Player Commands and Talking to Villagers
 
-Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-16.
+Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-17.
 
 ## The player actor (spec 163)
 
@@ -42,3 +42,7 @@ The player's lines appear in "The conversation so far" **only through `quotePlay
 4. if they ended it, or it reached its limit, checks the conversation's claims and ends it. Otherwise the claim checks are left to the background work, as for any speech.
 
 A failed call ends the conversation with `no_reply`. It returns the new world and what came of the offer (`given`, `not_held`, `refused`, or `none`).
+
+## In the game's worker (phase 13)
+
+The worker carries out a player `command` at its next 100 ms step. A `say` while the player is in a conversation is `playerSay` straight away, then `replyToPlayerOn(ref, …)` runs beside the loop: the reply is asked from the world as it was and said into the world as it is when it comes back (if the conversation ended meanwhile, nothing is said). Everything else goes through `applyPlayerCommand`. See [the worker and the client](../13-worker-bridge/01-worker-and-client.md).

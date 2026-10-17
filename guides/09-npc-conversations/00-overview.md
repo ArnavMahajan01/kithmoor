@@ -1,6 +1,6 @@
 # NPC Conversations: Overview
 
-Covers: specs 153–162 (the whole `09-npc-conversations` phase). Last updated: 2026-10-16.
+Covers: specs 153–162 (the whole `09-npc-conversations` phase). Last updated: 2026-10-17.
 
 ## In one paragraph
 
@@ -44,7 +44,7 @@ Villagers can now **talk to each other** in a real back-and-forth. A conversatio
 
 ## What is not built
 
-- **Nothing runs the turns on its own yet.** `runConversationStep` must be called by the game loop each game minute; the harness (phase 12) and the worker (phase 13) will. Tests call it directly.
+- **Who runs the turns.** The harness calls `runConversationStep` at every 10-minute stop (so its lines are 10 minutes apart); the game's worker calls `runConversationStepOn` every game minute on the live world, so lines come a minute apart as designed ([worker bridge](../13-worker-bridge/01-worker-and-client.md)). Tests call it directly.
 - **Nothing uses `findEncounters` yet.** Conversations start only when a villager decides to speak to someone. The finder is ready for whatever later nudges villagers to talk.
 - **No distance priority.** Turns are asked at `far` until the performance phase.
 - **Scripted answers only.** Whether a small model holds a sensible conversation, stays in character, or ends it at a natural point is unknown.

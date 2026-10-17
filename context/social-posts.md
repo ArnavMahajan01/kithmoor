@@ -57,6 +57,7 @@ The full list, in posting order with each post's folder and status, is generated
 | `10-player-in-sim` | T46–T48, T51, R19: the player, article 15, the talking-to-a-villager video |
 | `11-mystery` | T55–T59, R21: the stolen relic, article 16, the director, the accusation, the stolen-relic and three-ways-to-accuse videos |
 | `12-sim-harness` | T60–T62, R22: article 17, the confession nobody made, the day-four memory bug |
+| `13-worker-bridge` | T63–T65, R23: article 18, the clock doesn't wait for the model, the 0.1-minute drift bug |
 
 ### Likely next posts
 

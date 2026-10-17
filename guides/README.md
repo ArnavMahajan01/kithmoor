@@ -131,6 +131,13 @@ Start with the overview, then read whichever topic you need.
 | [02-the-player.md](12-sim-harness/02-the-player.md) | Scripted players, the ask-everyone fixture, and interactive mode |
 | [03-replay-batch-compare.md](12-sim-harness/03-replay-batch-compare.md) | The world hash, replays, batches, the phase 0 gate, and comparing runs |
 
+### [13-worker-bridge/](13-worker-bridge/00-overview.md) — the simulation in a Web Worker, and the client the game uses (specs 198–206, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](13-worker-bridge/00-overview.md) | **Start here.** The picture, what each spec added, what changed outside the bridge, what isn't built, every file |
+| [01-worker-and-client.md](13-worker-bridge/01-worker-and-client.md) | The messages, starting, the real-time loop and the live world, the snapshot, events, a villager's mind, errors, the client, and the worker page |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

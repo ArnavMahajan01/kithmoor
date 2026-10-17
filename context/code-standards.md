@@ -43,6 +43,7 @@
 - A model's output is a proposal. Names are resolved to ids in code, steps are pre-checked against the world's rules, and only what passes is applied. Villagers' fixed profiles are passed in as a `Cast`, not stored in the world.
 - A referee verdict may only change properties from the closed vocabulary, only on things within the villager's reach, and never create, delete, or move anything; whatever else it asks for is ignored and reported. Every refusal (`action_rejected`) is flagged `memorable: true`.
 - Memory records, merging, pruning, reflection jobs and relationships are pure sim code (`src/sim/memory`, `src/sim/relationships.ts`). Embeddings, retrieval and reflection calls live in `src/minds`. Background work (reflection, importance scoring) runs at `background` priority and never holds up a decision; its results are applied in villager id order.
+- An async step that waits on the model has an `…On(ref: WorldRef)` form: after every await it reads the world from `ref.get()` and writes its result back with `ref.set()` in one synchronous stretch, never across an await. The `(world) => Promise<world>` form wraps it with `onPrivateWorld`. Add both forms for any new async minds step the game loop runs.
 - Relationship scores reach prompts only as words, never numbers.
 - Player text is inserted only through the shared quoting helper, never concatenated into instructions.
 - Keep prompts short. Measure token counts; do not add context blocks without a reason in the spec.
@@ -120,6 +121,7 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run sim:batch -- --seeds 1..10 --days 30 [args]` — the same run over several seeds, one table, and the phase 0 gate lines
 - `npm run sim:compare -- <runA> <runB>` — metric means for two runs or two batches, and the change
 - `npm run demo -- [--seed N]` — short scripted tour of the world model's parts (the harness is the way to run the village over days)
+- `npm run worker:page` — dev-only browser page that starts the sim worker through the sim client and logs `ready`, snapshots, events and the thinking set to the console (never in the production build)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
 - `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; starts Ollama if needed and stops it after)
 - `npm run embed:ping -- [--a "text"] [--b "text"]` — embeds two sentences and prints their cosine similarity (needs `EMBED_MODEL`; same start/stop as above)

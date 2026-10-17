@@ -20,6 +20,7 @@
     "demo": "tsx tools/demo/main.ts",
     "viewer": "vite --open /tools/viewer/index.html",
     "guides": "vite --open /tools/guide-map/index.html",
+    "worker:page": "vite --open /tools/worker-page/index.html",
     "viewer:ollama": "tsx --env-file-if-exists=.env tools/with-ollama.ts npm run viewer",
     "brain:ping": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx tools/brain-ping.ts",
     "embed:ping": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx tools/embed-ping.ts",

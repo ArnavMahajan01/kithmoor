@@ -1,6 +1,6 @@
 # World State, Creating a World, and Snapshots
 
-Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Tool helper: [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts). Last updated: 2026-10-16.
+Covers: specs 042, 043, 044. Files: [world.ts](../../src/sim/world.ts), [snapshot.ts](../../src/sim/snapshot.ts). Tests: [world.test.ts](../../src/sim/world.test.ts), [snapshot.test.ts](../../src/sim/snapshot.test.ts). Test helper: [test-world.ts](../../src/sim/test-world.ts). Builder: [src/bridge/starting-world.ts](../../src/bridge/starting-world.ts). Last updated: 2026-10-17.
 
 ## What it is for
 
@@ -90,7 +90,7 @@ Cost: time and space proportional to the size of the world.
 
 ## Test and tool helpers
 
-Building the starter village needs the content files, but `src/sim` is not supposed to depend on content. So the helpers sit outside the rules:
+Building the starter village needs the content files, but `src/sim` is not supposed to depend on content. So the builders sit outside it:
 
 - [test-world.ts](../../src/sim/test-world.ts) → `starterWorld(seed)` for tests (the only non-test sim file that imports content).
-- [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) → `createStarterWorld(seed)` for the demo, the viewer, and later the real harness.
+- [src/bridge/starting-world.ts](../../src/bridge/starting-world.ts) → `createStarterWorld(seed)`, and `startingWorld(seed, mystery)` with a mystery applied. The game's worker builds its world here (phase 13), the first runtime code that puts content and the sim together. [tools/shared/starter-world.ts](../../tools/shared/starter-world.ts) re-exports `createStarterWorld` for the demo, the viewer and the guide map, and the harness uses `startingWorld`, so there is one builder.

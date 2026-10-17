@@ -1,6 +1,6 @@
 # The Player in the Simulation: Overview
 
-Covers: specs 163–171 (the whole `10-player-in-sim` phase). Last updated: 2026-10-16.
+Covers: specs 163–171 (the whole `10-player-in-sim` phase). Last updated: 2026-10-17.
 
 ## In one paragraph
 
@@ -42,7 +42,7 @@ The player is now an actor with **no special powers**. They act through the same
 
 ## What is not built
 
-- **No screen or input.** Commands are function calls; the UI phases (19 onward) and the worker (13) will send them.
+- **No screen or input yet.** Commands are function calls. The worker (13) now takes them as `command` messages through the sim client; the UI phases (19 onward) will send them from the keyboard and panels.
 - **Accusing is judged since phase 11** ([11-mystery](../11-mystery/03-accusation-and-ending.md)).
 - **No safety filter on the player's words yet** (phase 27). They are quoted, so they can't act as instructions, but nothing checks what they say.
 - **No streaming.** The reply comes back whole (a later spec decides the streaming format).
