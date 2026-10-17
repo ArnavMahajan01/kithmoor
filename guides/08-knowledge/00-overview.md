@@ -1,6 +1,6 @@
 # Knowledge and Facts: Overview
 
-Covers: specs 140–152 (the whole `08-knowledge` phase). Last updated: 2026-10-16.
+Covers: specs 140–152 (the whole `08-knowledge` phase), plus the support check from 197. Last updated: 2026-10-17.
 
 ## In one paragraph
 
@@ -23,9 +23,10 @@ The game now keeps **ground truth in code**. A **fact** is a sentence the game k
         │
         ▼
  runClaimChecks (background work):                                            [02]
-        │   keyword prefilter: does the line name a subject of any fact?
-        │      no  → skipped, no model call (small talk)
-        │      yes → claims@1 with ≤15 candidate facts → ≤3 claims
+        │   questions dropped; keyword prefilter: does the rest name a subject of any fact?
+        │      no  → skipped, no model call (small talk, questions)
+        │      yes → claims@2 with ≤15 candidate facts → ≤3 claims
+        │            → a match the line's words don't carry is dropped (lineSupportsFact)
         ▼
  applyClaims: judgeClaim for each claim                                       [02]
         ├─ valid        → every villager there learns it (believed if trust ≥ 0)
@@ -51,7 +52,8 @@ The game now keeps **ground truth in code**. A **fact** is a sentence the game k
 | 144 | Facts from witnessed events | [01](01-facts-and-knowledge.md) |
 | 145 | The known-facts block and the grounding rule (`decision@4`) | [01](01-facts-and-knowledge.md) |
 | 146 | The claim reply schema, built from the candidates | [02](02-checking-claims.md) |
-| 147 | The `claims@1` prompt, the prefilter, the background run | [02](02-checking-claims.md) |
+| 147 | The claims prompt (now `claims@2`), the prefilter, the background run | [02](02-checking-claims.md) |
+| 197 | The support check: questions, subjects, cue words, denials | [02](02-checking-claims.md) |
 | 148 | Judging claims | [02](02-checking-claims.md) |
 | 149 | Rumors | [02](02-checking-claims.md) |
 | 150 | Facts move by speech | [02](02-checking-claims.md) |
@@ -84,5 +86,6 @@ The game now keeps **ground truth in code**. A **fact** is a sentence the game k
 | [minds/prompts/blocks/known-facts.ts](../../src/minds/prompts/blocks/known-facts.ts) | `knownFactsBlock`, `GROUNDING_RULE`, `SECRET_MARKS` |
 | [minds/claims/schema.ts](../../src/minds/claims/schema.ts) | `claimSchemaFor`, `CLAIMS_MAX` |
 | [minds/claims/candidates.ts](../../src/minds/claims/candidates.ts) | `worthChecking`, `mentionedSubjects`, `claimCandidates`, `MAX_CANDIDATES` |
-| [minds/prompts/claims.ts](../../src/minds/prompts/claims.ts) | `claims@1`: `buildClaimsPrompt` |
+| [minds/claims/support.ts](../../src/minds/claims/support.ts) | `assertedText`, `lineSupportsFact`, `cueWords`, `stemOf`, `nameWords` |
+| [minds/prompts/claims.ts](../../src/minds/prompts/claims.ts) | `claims@2`: `buildClaimsPrompt` |
 | [minds/claims/extract.ts](../../src/minds/claims/extract.ts) | `extractClaims`, `runClaimChecks` |

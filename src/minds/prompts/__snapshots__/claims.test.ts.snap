@@ -5,11 +5,16 @@ exports[`buildClaimsPrompt (spec 147) > gives the speaker, the line, and the can
 
 ## Rules
 A claim is a statement about the world: who did what, where something is, what someone owns or owes.
-Greetings, feelings, questions, plans, and opinions are not claims.
-If a claim says the same as one of the candidate facts, give that fact's id.
-If a claim denies or contradicts a candidate fact but matches another candidate, give the one it matches.
+Greetings, feelings, questions, plans, and opinions are not claims. A question is never a claim, even about a fact.
+Give a candidate fact's id only if the line itself says what that fact says. Naming the same people or things is not enough.
+A line that denies a fact does not state it: give the id of a candidate that says the denial, or null.
 If no candidate says the same, give null and write the claim in your own short sentence.
 Do not judge whether the claim is true.
+
+## Examples (candidate fact:a: Ann broke the cart.)
+"Did Ann break the cart?" → {"claims": []}
+"Ann broke the cart, I saw her." → {"claims": [{"factId": "fact:a", "statement": "Ann broke the cart.", "confidence": 0.9}]}
+"Ann would never break the cart." → {"claims": [{"factId": null, "statement": "Ann did not break the cart.", "confidence": 0.7}]}
 
 ## How to reply
 Reply with one JSON object and nothing else: {"claims": [{"factId": "<id or null>", "statement": "<claim>", "confidence": <0 to 1>}]}

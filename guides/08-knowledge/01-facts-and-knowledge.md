@@ -1,6 +1,6 @@
 # Facts, Knowledge, Secrets, and What a Villager Knows
 
-Covers: specs 140–145 and the prompt half of 151. Files: [sim/knowledge/](../../src/sim/knowledge/) (`facts.ts`, `registry.ts`, `knowledge.ts`, `secrets.ts`, `witness.ts`), [minds/prompts/blocks/known-facts.ts](../../src/minds/prompts/blocks/known-facts.ts). Last updated: 2026-10-14.
+Covers: specs 140–145 and the prompt half of 151. Files: [sim/knowledge/](../../src/sim/knowledge/) (`facts.ts`, `registry.ts`, `knowledge.ts`, `secrets.ts`, `witness.ts`), [minds/prompts/blocks/known-facts.ts](../../src/minds/prompts/blocks/known-facts.ts). Last updated: 2026-10-17.
 
 ## Why facts live in code
 
@@ -20,12 +20,15 @@ A small model will happily say "I saw Tom take the relic" whether or not anythin
   clue: true,                                 // helps solve the mystery (the journal keeps these)
   contradicts: [...],                         // only on a false fact: the true facts it denies
   witnessedBy: [{ type: "picked_up", actorId: "npc:mara", objectId: "obj:relic" }],
+  cues: ["had", "took", "stole", "stolen"],   // optional: words that say it (the claim support check, 02)
 }
 ```
 
 `FactSchema` checks all of it (a bad id, no subjects, importance outside 1–10, an unknown field are all errors).
 
 **False facts and `contradicts`.** "Mara never touched the relic." is a false fact with `contradicts: ["fact:mara-had-relic"]`. It exists so a denial can be matched to something: when Mara says it while holding the truth, code can call it a lie. This field is not in the spec's list; it was added because spec 148 needs to know which truth a false claim contradicts.
+
+**`cues`** (optional, added by the phase 0 gate, 197) are lowercase words that say what the fact says. A line only asserts the fact if it uses one of them ([02](02-checking-claims.md), step 3b); without `cues`, the statement's own words are used, minus names and small words. Every fact in the stolen relic lists them.
 
 ## The registry (spec 141)
 

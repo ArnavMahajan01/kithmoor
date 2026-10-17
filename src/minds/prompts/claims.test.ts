@@ -7,8 +7,8 @@ const whole = (prompt: ReturnType<typeof buildClaimsPrompt>) =>
   `${prompt.system}\n\n--- user ---\n\n${prompt.messages.map((m) => m.content).join("\n")}`;
 
 describe("buildClaimsPrompt (spec 147)", () => {
-  it("is version claims@1", () => {
-    expect(CLAIMS_PROMPT_VERSION).toBe("claims@1");
+  it("is version claims@2", () => {
+    expect(CLAIMS_PROMPT_VERSION).toBe("claims@2");
   });
 
   it("gives the speaker, the line, and the candidate facts (snapshot)", () => {

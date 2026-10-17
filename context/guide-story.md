@@ -334,7 +334,7 @@ A mystery needs a truth a model can't change. This phase keeps facts in code, re
 - Leads to: Checking claims against the knowledge map (02).
 
 ### [08-knowledge/02-checking-claims.md](../guides/08-knowledge/02-checking-claims.md): Checking claims
-- Adds: A keyword prefilter, up to 15 candidate facts, the `claims@1` background call, judging each claim (valid, invented, lie, mistaken, unverified), rumours, facts passing to listeners, lies logged and found out, and claim marks in the transcript.
+- Adds: A keyword prefilter (questions dropped first), up to 15 candidate facts, the `claims@2` background call, a code check that the line's own words carry each match (`lineSupportsFact`, fact `cues`), judging each claim (valid, invented, lie, mistaken, unverified), rumours, facts passing to listeners, lies logged and found out, and claim marks in the transcript.
 - Builds on: [01-facts-and-knowledge](../guides/08-knowledge/01-facts-and-knowledge.md), [04-speaking-and-waiting](../guides/03-actions/04-speaking-and-waiting.md), [03-reflection](../guides/07-memory/03-reflection.md), [04-relationships](../guides/07-memory/04-relationships.md)
 - Changes: Background work now starts with claim checks; the "lie found out" trust rule is now reported.
 - Leads to: Every conversation line checked (09), the player learning facts and hearing rumours (10).

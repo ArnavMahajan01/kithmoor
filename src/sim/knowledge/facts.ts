@@ -14,6 +14,9 @@ export const FactIdSchema = idSchema("fact");
 
 export const FACT_STATEMENT_MAX_CHARS = 200;
 
+/** The most cue words one fact may list. */
+export const FACT_CUES_MAX = 20;
+
 /** Who or what a fact is about: a villager, the player, an object, or a place. */
 export const FactSubjectSchema = z.union([ActorIdSchema, ObjectIdSchema, LocationIdSchema]);
 export type FactSubject = z.infer<typeof FactSubjectSchema>;
@@ -62,6 +65,15 @@ export const FactSchema = z.strictObject({
   contradicts: z.array(FactIdSchema).optional(),
   /** Events that show this fact to everyone who sees them (spec 144). */
   witnessedBy: z.array(WitnessPatternSchema).optional(),
+  /**
+   * Words that say what the fact says ("took", "stole", "stolen"), lowercase. A line of speech only asserts the fact
+   * if it uses one of them (minds/claims/support.ts). Absent: the statement's own words, without names and small words.
+   */
+  cues: z
+    .array(z.string().regex(/^[a-z][a-z']*$/, "one lowercase word"))
+    .min(1)
+    .max(FACT_CUES_MAX)
+    .optional(),
 });
 
 export type Fact = z.infer<typeof FactSchema>;

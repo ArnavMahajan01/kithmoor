@@ -71,13 +71,13 @@ describe("runClaimChecks", () => {
         },
       ],
     });
-    const w = say(scene(), "I bet someone was at the well with a lantern.");
+    const w = say(scene(), "I bet someone carried a lantern to the well at midnight.");
     const checked = await runClaimChecks(w, brain, { cast });
     expect(knows(checked, elda, LANTERN_AT_WELL.id)).toBe(false);
     expect(checked.rumors.map((rumor) => rumor.category)).toEqual(["hallucinated"]);
     const names = buildNames(checked, castList(cast));
     expect(checked.events.slice(-2).map((event) => describeEvent(event, names, null))).toEqual([
-      'Tom said: "I bet someone was at the well with a lantern."',
+      'Tom said: "I bet someone carried a lantern to the well at midnight."',
       '  ≈ rumor: "A lantern was at the well."',
     ]);
   });
@@ -99,7 +99,7 @@ describe("runClaimChecks", () => {
       [CLAIMS_PURPOSE]: [mockFailure(brainError("timeout", "too slow"))],
     });
     const logger = captureLogger();
-    const w = say(scene(), "Did Mara take the relic?");
+    const w = say(scene(), "Mara took the relic.");
     const once = await runClaimChecks(w, brain, { cast, logger });
     const twice = await runClaimChecks(once, brain, { cast, logger });
     expect(brain.calls).toHaveLength(1);
@@ -122,5 +122,29 @@ describe("runClaimChecks", () => {
     expect(again).toEqual(checked);
     expect(checked.claimCounts).toMatchObject({ valid: 1, unverified: 1 });
     expect(knows(checked, elda, HAD_RELIC.id)).toBe(false);
+  });
+});
+
+describe("runClaimChecks, after the phase 0 gate", () => {
+  it("a line that is only questions never costs a call", async () => {
+    const brain = createMockBrain({});
+    const w = say(scene(), "Did Mara take the relic? Where is it now?");
+    const checked = await runClaimChecks(w, brain, { cast });
+    expect(brain.calls).toHaveLength(0);
+    expect(checked.claimsCheckedUpTo).toBe(w.counters.evt);
+  });
+
+  it("drops a match the line's words don't carry, so nobody learns it", async () => {
+    const brain = createMockBrain({
+      [CLAIMS_PURPOSE]: [
+        { claims: [{ factId: TOM_OWES.id, statement: "Tom owes the miller.", confidence: 0.9 }] },
+      ],
+    });
+    const w = say(scene(), "I walked past the mill this morning, Elda. Tom here was there too.");
+    const checked = await runClaimChecks(w, brain, { cast });
+    expect(brain.calls).toHaveLength(1);
+    expect(knows(checked, elda, TOM_OWES.id)).toBe(false);
+    expect(checked.claimCounts.valid).toBe(0);
+    expect(checked.rumors).toEqual([]);
   });
 });
