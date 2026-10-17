@@ -1,6 +1,6 @@
 ## Application Building Context
 
-This is a 2D top-down village mystery game where NPCs are driven by a language model instead of scripted behavior. Library versions move fast (Phaser, Vite, Zod, model servers). Check the installed version's docs in `node_modules/` or the official site before writing code against an API from memory. Heed deprecation notices.
+This is a 3D village mystery game (low-poly, high camera, Babylon.js) where NPCs are driven by a language model instead of scripted behavior. Library versions move fast (Babylon.js, Vite, Zod, model servers). Check the installed version's docs in `node_modules/` or the official site before writing code against an API from memory. Heed deprecation notices.
 
 Read the following files in order before implementing or making any architectural decision:
 
@@ -11,7 +11,7 @@ Read the following files in order before implementing or making any architectura
 5. `context/ai-workflow-rules.md` — development workflow, scoping rules, and delivery approach
 6. `context/progress-tracker.md` — current phase, completed work, open questions, and next steps
 
-Each phase is built on its own git branch, `feature/<phase folder>` (e.g. `feature/14-phaser-bootstrap`). Before starting a new phase, check the current branch and, if it isn't that phase's branch, give the author the commands to switch first (rules in `context/ai-workflow-rules.md` → Branches). Commit commands use `git checkout -b`, never `git add -A`, and stage only the current phase's work, by folder where possible.
+Each phase is built on its own git branch, `feature/<phase folder>` (e.g. `feature/14-babylon-bootstrap`). Before starting a new phase, check the current branch and, if it isn't that phase's branch, give the author the commands to switch first (rules in `context/ai-workflow-rules.md` → Branches). Commit commands use `git checkout -b`, never `git add -A`, and stage only the current phase's work, by folder where possible.
 
 Feature work is defined in `context/feature-specs/`. Specs are grouped into phase folders (`00-project-setup/`, `01-agent-skills/`, `02-world-model/`, …) and numbered globally (`001`, `002`, …). Implement them in number order, one spec at a time. `context/feature-specs/README.md` is the index.
 

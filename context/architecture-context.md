@@ -5,10 +5,11 @@
 | Layer               | Technology                                  | Role                                                                 |
 | ------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
 | Language            | TypeScript (strict)                         | All game, simulation, tooling, and server code                       |
-| Build               | Vite                                        | Dev server and web bundling; Phaser's official Vite template shape   |
+| Build               | Vite                                        | Dev server and web bundling; Babylon imported by deep ES module paths |
 | Runtime (headless)  | Node.js (LTS) + `tsx`                       | Runs the simulation harness from the terminal                        |
-| Rendering           | Phaser 4                                    | Tilemaps, sprites, cameras, input, animation                         |
-| Maps                | Tiled (`.tmj` JSON export)                  | Village maps, collision, location zones, spawn points                |
+| Rendering           | Babylon.js (`@babylonjs/core`, `loaders`, `addons`) | 3D engine: scenes, glTF models, animation groups, lights and shadows, post-processing, cameras, input, picking |
+| Navigation          | Babylon navigation plugin V2 (recast-navigation-js) | Navmesh from the village scene; villager paths, keeping the player on walkable ground |
+| Maps and models     | Blender → glTF 2.0 (`.glb`), optimised with glTF Transform | The village with named nodes for zones, anchors, spawns and object points; villagers and props |
 | UI overlay          | Preact + CSS custom properties               | HUD, dialogue, inventory, Mind Inspector, journal, menus             |
 | Validation          | Zod                                         | Every external boundary: model output, saves, env, worker messages   |
 | Model access        | OpenAI-compatible HTTP API                  | One client for Ollama, llama.cpp server, and cloud providers         |
@@ -17,24 +18,24 @@
 | Embeddings          | `nomic-embed-text` via Ollama (swappable)   | Memory relevance scoring                                             |
 | Persistence (web)   | IndexedDB                                   | Save slots                                                           |
 | Tests               | Vitest                                      | Unit tests for simulation, minds, brain, persistence                 |
-| Desktop (later)     | Electron + electron-builder + steamworks.js | Steam build                                                          |
+| Desktop (later)     | Electron + electron-builder + steamworks.js | Steam build (the web build in a desktop shell; Steam achievements, cloud saves, overlay) |
 | Cloud proxy (later) | Node + Hono                                 | Hides provider keys, rate limits, meters usage                       |
 | Mobile (later)      | Capacitor                                   | Wraps the web build                                                  |
 
 ## System Boundaries
 
 - `src/shared` — Dependency-free helpers: ids, seeded RNG, result type, logger, env parsing.
-- `src/sim` — The world simulation: clock, locations, objects, actors, actions, events, memory records, knowledge, conversations, mystery rules, director. Pure and deterministic. No Phaser, no DOM, no network, no model calls, no `Math.random`, no wall-clock time.
+- `src/sim` — The world simulation: clock, locations, objects, actors, actions, events, memory records, knowledge, conversations, mystery rules, director. Pure and deterministic. No Babylon.js, no DOM, no network, no model calls, no `Math.random`, no wall-clock time.
 - `src/content` — Data only: locations, objects, property vocabulary entries, villager profiles, mystery seeds. New content is added here, not in code.
 - `src/brain` — Model access: the `Brain` interface, the OpenAI-compatible client, adapters (Ollama, mock, replay, cloud, llama.cpp, WebLLM), the priority queue, call logging, embeddings.
 - `src/minds` — The bridge between sim and brain: prompt builders, decision/referee/reflection/importance/conversation/claim-extraction calls, memory retrieval, and the mind loop that reads perception from `sim`, calls `brain`, and submits validated commands back to `sim`.
 - `src/safety` — Input and output filters, moderation adapter, report capture.
 - `src/persistence` — Save schema, serialization, migrations, IndexedDB store.
 - `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`. The worker host (`worker-host.ts`) builds the world (`startingWorld`, the one starter-world builder, which the tools re-export), runs the real-time loop and sends render snapshots (4 Hz), event batches and the thinking set; `sim-client.ts` is the main thread's API. Every message is Zod-checked both ways (`protocol.ts`).
-- `src/game` — Phaser scenes, map loading, sprites, pathfinding on tiles, bubbles, camera, input. Reads sim snapshots; sends player commands.
+- `src/game` — Babylon.js: the engine, game states, the village scene (glTF), lighting and post-processing, actor models and animation, the navmesh and walking, the camera, input, and the HTML bubble layer pinned to characters. Reads sim snapshots and events; sends player commands.
 - `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
 - `tools/sim-cli` — Headless harness (phase 12): runs the starter village with the mystery in 10-minute ticks with any brain (`mock` is its own offline villagers, `ollama`, or `replay` of a past run), and a scripted, typing, or absent player; prints a transcript and a summary per day; writes `runs/<date>-<seed>-<id>/` (config, calls, events, transcript, player commands, report). Replays must reproduce the final `hashWorld` (`src/sim/hash.ts`). Batches and comparisons read the reports.
-- `assets` — Maps, tilesets, sprites, fonts, audio. `assets/third-party` holds unmodified asset packs.
+- `assets` — The village and other scenes (`.glb`), models, textures, UI art, icons, fonts, audio. `assets/third-party` holds unmodified asset packs.
 - `server` — Cloud model proxy (later phase).
 - `desktop` — Electron shell and local model sidecar (later phase).
 
@@ -44,7 +45,7 @@ Allowed import direction: `shared` ← `content` ← `sim` ← `minds` → `brai
 
 - **World state** (`src/sim`): the single source of truth for time, positions, objects, properties, inventories, NPC runtime state, memory records, relationships, knowledge, conversations, the running mystery (timeline, progress, nudges) and the outcome. Plain serializable data.
 - **Events**: every change in the world produces a typed event in the event log. Perception, memory, transcripts, and rendering are all derived from events.
-- **Render state** (`src/game`): sprites, tweens, and bubbles. Derived from sim snapshots and events; never authoritative.
+- **Render state** (`src/game`): meshes, animations, positions along a path, lights, and bubbles. Derived from sim snapshots and events; never authoritative. The sim has no coordinates: where a location is in 3D comes from the village scene's named zones and anchors.
 - **UI state** (`src/ui`): panel open/closed, input drafts, selection. Never holds game truth.
 - **Saves**: a versioned, Zod-validated serialization of world state plus the RNG state.
 - **The live world** (`src/bridge`): in the game the worker holds the world in a `WorldRef` (`src/minds/world-ref.ts`). Ticks run every 100 ms of real time (`STEP_MS`; 1 game minute per real second by default, `setSpeed` up to 60) and never wait on the model. Rounds of model work run beside them, one at a time, starting at most once per game minute: `runMindStepOn` → `runConversationStepOn` → every 10 game minutes `runBackgroundWorkOn`; a player's reply (`replyToPlayerOn`) runs as soon as they speak. Each async minds step reads `ref.get()` after every await and writes its result straight back in one synchronous stretch, so answers land on the world as it is when they arrive. The `(world) => world` forms wrap these with a private handle, so the harness stays exactly reproducible; the game is not (answer timing varies).
@@ -93,7 +94,7 @@ Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, 
 
 ## Invariants
 
-1. `src/sim` is pure and deterministic: same seed + same model responses → same world. No Phaser, DOM, network, `Math.random`, or `Date.now` in `src/sim`. The harness checks it: a replay must reproduce the run's `hashWorld`.
+1. `src/sim` is pure and deterministic: same seed + same model responses → same world. No Babylon.js, DOM, network, `Math.random`, or `Date.now` in `src/sim`. The harness checks it: a replay must reproduce the run's `hashWorld`.
 2. Model output never mutates world state directly. It becomes proposed primitives that code validates and executes.
 3. Every model response is parsed and validated with Zod before use. Invalid output means fallback, never a crash.
 4. The game never blocks on a model call. A slow or failed call leaves the NPC idle or muttering.

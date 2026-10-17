@@ -1,12 +1,12 @@
 # The Dev Viewer (the browser page)
 
-Covers: specs 052d, 052e, 056b, 061b, 070b. Folder: [tools/viewer/](../../tools/viewer). Run it with `npm run viewer`. Last updated: 2026-10-10.
+Covers: specs 052d, 052e, 056b, 061b, 070b. Folder: [tools/viewer/](../../tools/viewer). Run it with `npm run viewer`. Last updated: 2026-10-18.
 
 ## What it is, and what it is not
 
 A **temporary, developer-only web page** that draws the world model so you can *see* it instead of reading text. It lets you step time, click villagers, look at what they would see and hear, and poke the world.
 
-It is **not the game's UI**. The real game screen (Phaser for the map, Preact for panels) comes much later and talks to the simulation through a Web Worker. Nothing here is reused by it. The viewer imports the sim **directly**, which is fine for a debugging page and is why it will be thrown away.
+It is **not the game's UI**. The real game screen (Babylon.js for the 3D village, Preact for panels) comes much later and talks to the simulation through a Web Worker. Nothing here is reused by it. The viewer imports the sim **directly**, which is fine for a debugging page and is why it will be thrown away.
 
 It is a separate HTML page that the production build never includes (checked: `npm run build` produces no viewer files).
 

@@ -1,5 +1,7 @@
 # LLM-Driven NPC Game — Planning Notes
 
+> **Changed 2026-10-18:** the game is now 3D, rendered with Babylon.js, not 2D pixel art in Phaser with Tiled maps. The sections below about Phaser, Tiled and pixel art are the original notes and are kept as they were written. The current plan is in `context/` (start with `context/architecture-context.md` and `context/ui-context.md`), which wins where the two disagree.
+
 A working document for a web game (later Steam) where NPCs are driven by an AI model instead of predefined enums, booleans, or behavior trees.
 
 ---

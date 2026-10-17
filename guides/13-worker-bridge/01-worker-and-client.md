@@ -1,6 +1,6 @@
 # The Worker and the Client
 
-Covers: specs 199–206. Files: [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts), [world-ref.ts](../../src/minds/world-ref.ts). Tests: the `*.test.ts` beside each. Last updated: 2026-10-17.
+Covers: specs 199–206. Files: [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts), [world-ref.ts](../../src/minds/world-ref.ts). Tests: the `*.test.ts` beside each. Last updated: 2026-10-18.
 
 ## The messages (spec 199)
 
@@ -69,7 +69,7 @@ The client logs each one; showing it as a toast waits for the UI.
 
 ## The client (spec 202)
 
-[sim-client.ts](../../src/bridge/sim-client.ts) is what the game and the UI will use; it has no Phaser in it. `createSimClient()` returns:
+[sim-client.ts](../../src/bridge/sim-client.ts) is what the game and the UI will use; it has no Babylon.js in it. `createSimClient()` returns:
 
 - `start({ seed, mystery })`: starts the worker (`new Worker(new URL("./sim-worker.ts", import.meta.url), { type: "module" })`, which Vite turns into its own chunk) and resolves with `ready`;
 - `send(command)`, `setSpeed`, `pause`, `resume`, `requestSnapshot`;

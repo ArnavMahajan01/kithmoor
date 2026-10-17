@@ -7,9 +7,9 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
-- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. Next: `14-phaser-bootstrap` (207–).
+- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. Next: `14-babylon-bootstrap` (207–). The game is 3D with Babylon.js (decided 2026-10-18).
 - **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
-- **Goal:** start the game client on top of the sim client (`14-phaser-bootstrap`). The gate's deferred fixes (Follow-ups) are due before phase 22.
+- **Goal:** start the 3D game client on top of the sim client (`14-babylon-bootstrap`). The gate's deferred fixes (Follow-ups) are due before phase 22.
 
 ## Completed
 
@@ -232,17 +232,17 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- Nothing. Next: 207 (Skill: Phaser).
+- Nothing. Next: 207 (Skill: Babylon.js).
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 207 | [Skill: Phaser](feature-specs/14-phaser-bootstrap/207-skill-phaser.md) | The skill for the Phaser phase. | ⬜ Not started |
-| 208 | [Skill: Asset Licensing](feature-specs/14-phaser-bootstrap/208-skill-asset-licensing.md) | The skill for free, licensed art. | ⬜ Not started |
-| 209 | [Install Phaser](feature-specs/14-phaser-bootstrap/209-install-phaser.md) | Add Phaser to the project. | ⬜ Not started |
-| 210 | [Game Config](feature-specs/14-phaser-bootstrap/210-game-config.md) | The Phaser game config. | ⬜ Not started |
-| 211 | [Scene List](feature-specs/14-phaser-bootstrap/211-scene-list.md) | The game's scenes. | ⬜ Not started |
+| 207 | [Skill: Babylon.js](feature-specs/14-babylon-bootstrap/207-skill-babylonjs.md) | The skill for the 3D engine. | ⬜ Not started |
+| 208 | [Skill: Asset Licensing](feature-specs/14-babylon-bootstrap/208-skill-asset-licensing.md) | The skill for free, licensed models and art. | ⬜ Not started |
+| 209 | [Install Babylon.js](feature-specs/14-babylon-bootstrap/209-install-babylonjs.md) | Add the engine; an empty scene renders. | ⬜ Not started |
+| 210 | [Engine and Render Settings](feature-specs/14-babylon-bootstrap/210-engine-config.md) | Render scale, tone mapping, the graphics settings. | ⬜ Not started |
+| 211 | [Game States](feature-specs/14-babylon-bootstrap/211-game-states.md) | Boot, loading, title and world states. | ⬜ Not started |
 
 ## Follow-ups
 
@@ -289,9 +289,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - **How should Mara keep her secret (197)?** On `qwen2.5:1.5b` she often states where the relic is hidden on day 1–3, even while denying the rest. Options: a code guard that checks her line before it is said (the claim support check can tell when a line states one of her `will_lie` facts) and has her deflect unless a confession is earned (trust, being asked directly, a later day); a stronger secret block in the turn and reply prompts; a bigger model for villagers who hold secrets; or a mix. When should a confession be allowed?
 
-- **2D or 3D (decide before spec 207, phase 14):** the plan is 2D pixel art in Phaser; the author is considering 3D (or 2.5D) for a sunlit, miniature look like the references in `context/references/look/`. Nothing built so far depends on it (the sim has no coordinates; `src/game` and `src/ui` are empty). If 2D first, make content renderer-neutral (`look` instead of `spriteKey` in 238/252, layout as data in 222–225, bubbles in the UI overlay in 244) so a later 3D renderer is a swap. Sources: `context/art-sources-2d.md`, `context/art-sources-3d.md`.
-
-- **UI art pack (262b, phase 19):** draw our own frames or start from a free pack, and which icon set? Free assets only (the author won't buy any). Options are in `context/art-sources-2d.md`; the author picks after seeing the same inventory panel built from each.
+- **UI art pack (262b, phase 19):** draw our own frames or start from a free pack, and which icon set? Free assets only (the author won't buy any). Now smooth vector frames over a 3D scene: options are in `context/art-sources-3d.md` → UI over a 3D scene; the author picks after seeing the same inventory panel built from each, over a screenshot of the village.
 
 
 - **Talking to a busy villager (found by the harness, 197):** the player can only start a conversation with a villager who is free (`isFreeToTalk`, spec 165), so not while they are in a wait, a walk or another conversation. With a real model villagers are nearly always in a wait, and the scripted player's tries were refused 6 times out of 6 on the first real day. Should the player be able to interrupt a wait (as an arrival interrupts it for villagers), or should the talk wait until the villager is free? Until decided, the fixture just tries every 10 minutes.
@@ -302,7 +300,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Gift refusal:** should NPCs be able to refuse a `give`? (Currently automatic acceptance — spec `give`.)
 - **Mind Inspector access:** always on, gated behind an in-game "read minds" item, or off in a hard mode?
 - **Streaming format for replies:** partial-JSON parsing vs a two-part output (decided in the `reply-streaming` spec).
-- **Phaser version:** confirm Phaser 4 is stable enough at setup time; fall back to Phaser 3 if not and record it here.
+- **Babylon.js version and WebGPU:** `@babylonjs/core` was 9.31 on 2026-10-18; pin the version at 209. Start on WebGL 2; try WebGPU later if frame time needs it. The navigation plugin V2 is newer than V1 (its worker variant was not supported at announcement); confirm its state at 221.
+- **Starter 3D packs (214):** which village, nature, prop and character packs, and do their styles mix? Some former CC0 packs now use the creator's own licence (Quaternius QAL); read and record each at download.
+- **Blender MCP:** worth trying for blocking out the village (218), or build it by hand?
 - **Future ideas (`future-ideas/`), decide before scheduling:** same backstory every run or seeded variants? Real-time or turn-based combat? Death = wake up in the village or reload? Is the village a safe zone? Can villagers be harmed? Which trainer conditions exactly?
 
 ## Architecture Decisions
@@ -310,11 +310,13 @@ Update this file whenever the current phase, active feature, or implementation s
 - The simulation (`src/sim`) is pure and deterministic; rendering and UI never own game truth.
 - NPC decisions return free-text intent plus proposed primitives in one call; code validates first and the LLM referee runs only for intents code can't map.
 - A code-level fact layer grounds what NPCs may claim; invented claims become rumors, never clues.
-- The simulation, minds, and brain run in a Web Worker in the browser; Phaser and Preact run on the main thread.
+- The simulation, minds, and brain run in a Web Worker in the browser; Babylon.js and Preact run on the main thread.
+- **The game is 3D, rendered with Babylon.js (2026-10-18).** The author chose 3D over 2D pixel art after comparing the same village moment both ways, and Babylon.js over Three.js (a library, not an engine) and Godot (would mean rewriting or running beside the TypeScript sim). Babylon is a full engine written in TypeScript, so phases 00–13 plug in unchanged, and the Steam route stays Electron + steamworks.js. The village is built in Blender and exported as glTF with named nodes for zones, anchors, spawns and object points; walking uses a navmesh; the camera is a fixed high angle with zoom steps; the UI overlay keeps its palette but drops pixel art for smooth vector frames. Specs 207–257 were rewritten for it, with small changes in 259–272, 298, 320, 330, 355, 365–373, 405, 408, 412–414, 418, 450, 452 and 470.
 - All model access goes through one `Brain` interface over the OpenAI-compatible API, with a priority queue and JSONL call logs.
 
 ## Session Notes
 
+- **The game goes 3D with Babylon.js (2026-10-18):** a comparison page of the same village moment in 2D pixel art and in 3D (made as a claude.ai artifact) helped the author choose 3D; then Babylon.js as the engine. Every context file and spec for phases 14–41 updated (folder `14-phaser-bootstrap` → `14-babylon-bootstrap`, renamed specs listed in the feature-spec index), `ui-context.md` rewritten for 3D (art direction, visual style, lighting, game view, radius rules), `art-sources-3d.md` expanded and made the main source list, `art-sources-2d.md` kept as an archive. Article 19 and posts T66–T68, R24.
 - **Phase 13 done (2026-10-17, 198–206):** the sim in a Web Worker (`src/bridge`), the live-world `…On(ref)` minds steps, `npm run worker:page`; guides `guides/13-worker-bridge/`. Article 18 (`socials/13-worker-bridge/18-the-clock-doesnt-wait.md`), posts T63–T65 and R23, the diagram `the-clock-doesnt-wait.png` and the screenshot `worker-page.png`.
 - **Look references and a more vibrant palette (2026-10-17):** two *Tiny Delivery* screenshots saved in `context/references/look/` (reference only, credited in its README). `ui-context.md` → Theme rewritten to be vibrant and sunlit: night-blue enamel panels with lantern-gold trim, butter parchment, saturated accents, plus a **Meadow** world palette (grass, path, wood, stone, water, flower ramps; warm light, cool blue shadows, never black). `ui-art-sources.md` renamed `art-sources-2d.md`; new `art-sources-3d.md` (the look broken down, Three.js and postprocessing, free CC0 models, Blender, references).
 

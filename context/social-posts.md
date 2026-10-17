@@ -24,7 +24,7 @@ The author posts about the project on Twitter and Reddit. The drafts live in `so
 
 - Facts and numbers come from `context/progress/*.md`, the guides, or a command that was run. Do not state anything that wasn't checked. Numbers are true on the day the post is written.
 - Say when a result comes from scripted answers or a mock and not a real model. Only the referee eval has run on a real model so far, and its result is mixed. Never present a scripted example as something a model did.
-- The pixel-art pictures (`characters.png` and the `NN-*.png` previews in each folder's `images/`) are placeholder concept sketches made for the articles. They are not the game's art. Call them concept sketches or placeholders in every post that uses them. Do not make pictures or videos that look like real gameplay, because none exists yet.
+- The pixel-art pictures (`characters.png` and the `NN-*.png` previews in each folder's `images/`) are placeholder concept sketches made for the articles, from before the game went 3D (2026-10-18). They are not the game's art. Call them concept sketches or placeholders in every post that uses them. Do not make pictures or videos that look like real gameplay, because none exists yet.
 - Keep the disclosure that the game is built with an AI coding assistant (Claude Code). It is in the intro posts and in the Reddit posts where it fits. Whether to keep, trim or expand it is the author's decision, but do not remove it without that decision. Some subreddits and platforms have rules about AI-assisted content, so the author should check them before posting.
 - Describe planned things as planned (the mystery, gossip, lying, the graphics), not as built.
 
@@ -58,6 +58,7 @@ The full list, in posting order with each post's folder and status, is generated
 | `11-mystery` | T55–T59, R21: the stolen relic, article 16, the director, the accusation, the stolen-relic and three-ways-to-accuse videos |
 | `12-sim-harness` | T60–T62, R22: article 17, the confession nobody made, the day-four memory bug |
 | `13-worker-bridge` | T63–T65, R23: article 18, the clock doesn't wait for the model, the 0.1-minute drift bug |
+| `14-babylon-bootstrap` | T66–T68, R24: article 19, the same moment drawn twice, JavaScript and Steam, Babylon.js or Godot |
 
 ### Likely next posts
 
@@ -67,4 +68,4 @@ Not written until the work exists.
 |------|----------------|
 | `12-sim-harness` done | A run of several days on a real model: what it did |
 | A bigger model tried on the referee cases | The same 22 cases, side by side |
-| First graphics | The first real screenshot or clip of the game, replacing the placeholder sketches |
+| First graphics | The first real screenshot or clip of the 3D village, replacing the placeholder sketches |

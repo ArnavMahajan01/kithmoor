@@ -1,6 +1,6 @@
 # The Guide Map (the guides as one story)
 
-Covers: the guide story, its page, the visual village, the code graph, types with real examples, the animations, and the walkthroughs and quizzes (not numbered specs; added at the author's request). Folder: [tools/guide-map/](../../tools/guide-map). The story itself: [context/guide-story.md](../../context/guide-story.md). Run it with `npm run guides`. Last updated: 2026-10-17.
+Covers: the guide story, its page, the visual village, the code graph, types with real examples, the animations, and the walkthroughs and quizzes (not numbered specs; added at the author's request). Folder: [tools/guide-map/](../../tools/guide-map). The story itself: [context/guide-story.md](../../context/guide-story.md). Run it with `npm run guides`. Last updated: 2026-10-18.
 
 ## What it is for
 
@@ -63,7 +63,7 @@ Every guide in the story opens on its **Visual** tab (the **Guide text** tab has
 - **Three boxes:** what this step improved, what was still missing or limited after it, and what to click to see it.
 - **The village as it was after this step.** Parts switch on in story order: at *The clock* there is only a clock; *Places and routes* adds the map and route finding; *Objects* adds things in places; *Villagers* adds the dots; the actions guides add the *Do something* panel one action at a time; the brain guides add the brain-call log, the retry, the queue and similarity; decisions add *Everyone due thinks* and the prompt each villager was given; then the referee, memories, reflection, relationships, facts and claim checks, conversations, and finally you as the player with your journal. Whatever is new in the step is outlined in blue, labelled "new in this step", and listed first.
 
-This is **not** what the game will look like (that comes with the Phaser and UI phases). It is a basic stand-in so you can see each part working.
+This is **not** what the game will look like (that comes with the 3D game and UI phases, from phase 14). It is a basic stand-in so you can see each part working.
 
 **It runs the real simulation and the real minds.** Every button calls real code (`performAction`, `tick`, `runMindStep`, `runClaimChecks`, `runConversationStep`, `replyToPlayer`, `runReflections`, …). Only the model is replaced: its answers are **scripted** (a short rotating list of decisions, fixed conversation lines, a referee that says yes, keyword-based claim matching), and they still go through the brain's real checking and retry. So refusals, routes, walking times, who learns what, rumours, lies and memories are exactly what the game's code does. The village starts with the four sample facts from the knowledge tests (Mara saw the relic and the lantern; Tom knows his debt), so the knowledge steps have something to show.
 

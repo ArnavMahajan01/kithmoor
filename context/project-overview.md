@@ -2,7 +2,7 @@
 
 ## Overview
 
-Kithmoor is a top-down 2D pixel-art village sim with a mystery at its center. The player arrives at a small river village where something has happened (the first mystery: a stolen relic). Every villager is driven by a language model: they perceive the world, remember, form opinions, gossip, lie, and decide what to do in free natural language. The engine turns those decisions into a small set of physical primitives. Nothing about the solution is scripted — only the seed facts are fixed. How the truth leaks out depends on who talks to whom.
+Kithmoor is a 3D village sim, a sunlit low-poly miniature seen from a high camera, with a mystery at its center. The player arrives at a small river village where something has happened (the first mystery: a stolen relic). Every villager is driven by a language model: they perceive the world, remember, form opinions, gossip, lie, and decide what to do in free natural language. The engine turns those decisions into a small set of physical primitives. Nothing about the solution is scripted — only the seed facts are fixed. How the truth leaks out depends on who talks to whom.
 
 The look is *Stardew Valley*; the stories are *RimWorld*.
 
@@ -51,8 +51,8 @@ The look is *Stardew Valley*; the stories are *RimWorld*.
 
 ### Game World
 
-- Tiled maps rendered with Phaser, with location zones that map onto the simulation's locations.
-- Player movement, NPC sprites that walk where the simulation says, speech and thinking bubbles.
+- A 3D village built in Blender and rendered with Babylon.js, with location zones that map onto the simulation's locations.
+- Player movement on a navmesh, animated villager models that walk where the simulation says, speech and thinking bubbles above their heads.
 - Day/night, object visual states (lit, wet, broken), ambient audio.
 
 ### Player UI

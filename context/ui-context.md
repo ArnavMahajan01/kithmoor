@@ -2,12 +2,12 @@
 
 ## Art Direction
 
-Cozy top-down pixel art in the style of Stardew Valley. Warm, lived-in village; readable at a glance. Starting assets come from Kenney.nl and itch.io packs (kept unmodified in `assets/third-party/`). Custom art replaces them later without changing code.
+A sunlit 3D miniature village, low-poly and stylised, seen from a fixed high camera (look references: `context/references/look/`, games like Tiny Delivery, Tiny Glade and A Short Hike). Warm, lived-in, readable at a glance. Rendered with Babylon.js (decided 2026-10-18; the 2D pixel-art plan was dropped). Starting models come from free CC0 packs (Kenney, Quaternius, KayKit; see `art-sources-3d.md`), kept unmodified in `assets/third-party/` and recoloured to the Meadow palette. Our own models replace them later without changing code.
 
-- Tile size: `16×16` pixels.
-- Character sprites: `16×16` or `16×32`, 4 facing directions, walk and idle animations.
-- Default camera zoom: `3×` (integer zoom only).
-- Phaser config: `pixelArt: true`, `roundPixels: true`. No smoothing anywhere.
+- Units: 1 unit = 1 metre, Y up. Villagers are about 1.6 m tall.
+- Models: glTF 2.0 (`.glb`), low-poly, flat or softly shaded colour (one palette texture where possible), optimised with glTF Transform.
+- Characters: rigged, with at least `idle` and `walk` animations, and `talk`, `wave`, `pick-up`, `sit` where the pack has them.
+- Shading: soft and painterly, not plastic: toon-ramp or lambert-style materials for organic things, no shiny PBR on grass, wood or cloth.
 
 ## Theme
 
@@ -43,7 +43,7 @@ The violet `--accent-mind` marks anything the model produced (thoughts, Mind Ins
 
 ### World palette ("Meadow")
 
-The tiles, sprites and props use one palette built from these ramps (each listed dark → light; dark ends lean blue, light ends lean yellow). Art from packs is recoloured to it.
+The models and materials use one palette built from these ramps (each listed dark → light; dark ends lean blue, light ends lean yellow). Models from packs are recoloured to it.
 
 | Ramp | Colours |
 | --- | --- |
@@ -57,61 +57,70 @@ The tiles, sprites and props use one palette built from these ramps (each listed
 | Light | sun `#fff1c9`, sky fill `#bfe3f5` |
 | Shadow tint | `#2b4566` at about 35% (never grey or black) |
 
-Rules taken from the references: dense grass with colour variation (lighter and yellower patches, darker at the roots), flowers scattered as small specks and grouped in patches rather than spread evenly, props grouped around rocks, fences and trees, and soft warm sunlight with cool blue shadows. Outlines use the darkest step of the object's own ramp, not black.
+Rules taken from the references: dense grass with colour variation (lighter and yellower patches, darker at the roots), flowers scattered as small specks and grouped in patches rather than spread evenly, props grouped around rocks, fences and trees, and soft warm sunlight with cool blue shadows. Any outline uses the darkest step of the object's own ramp, not black.
 
 ## Typography
 
 | Role                         | Font                 | CSS Variable     |
 | ---------------------------- | -------------------- | ---------------- |
-| Titles, labels, HUD numbers  | Pixelify Sans        | `--font-pixel`   |
+| Titles, labels, HUD numbers  | A rounded display face (chosen in spec 262: Fredoka, Baloo 2 or Nunito) | `--font-display` |
 | Dialogue, journal, inspector | Atkinson Hyperlegible | `--font-reading` |
 | Debug / call logs            | JetBrains Mono       | `--font-mono`    |
 
-Long text uses the reading font, never the pixel font. Fonts are self-hosted in `assets/fonts/`, not loaded from a CDN, so desktop builds work offline.
+Long text uses the reading font, never the display font. Fonts are self-hosted in `assets/fonts/`, not loaded from a CDN, so desktop builds work offline.
 
 Base sizes: reading text `16px`, labels `14px`, HUD numbers `18px`. Users can scale UI text in settings (90%–140%).
 
 ## Visual Style
 
-The overlay must look like a finished game, not a styled web page. Flat rectangles with a border and a radius are the **fallback** only (see Borders and Radius below); the real look comes from art:
+The overlay must look like a finished game, not a styled web page, and sit well over a live 3D scene. Flat rectangles with a border and a radius are the **fallback** only (see Borders and Radius below); the real look comes from art:
 
-- **Sliced pixel frames.** Panels, buttons, slots, tabs, chips, and the dialogue box are drawn frame images from the chosen UI pack, stretched without distortion by 9-slice (`border-image-slice` with `image-rendering: pixelated`, edges `round` or `repeat`, never `stretch`). The pack, its licence, and the slice sizes of each frame are recorded in `assets/third-party/ui/README.md`.
-- **Two material families, matching the two panel variants:** `ink` (night-blue enamel with lantern-gold trim and a gem, over `--bg-panel`) for HUD, inspector, menus, and `parchment` (butter-yellow paper with a leather edge) for dialogue and journal. Trim colours stay on the palette above; the pack is recoloured (palette-swapped) to match rather than the palette bending to the pack.
-- **Real icons, not labels.** Action bar, inventory, clue/rumour marks, mood, and weather are pixel icons from one set (sizes under Icons). Text-only buttons are for settings and menus.
-- **Depth and texture.** Inner shadow on panels, a bevel and a 1px press offset on buttons, paper grain on parchment, a soft drop shadow under floating panels. No gradients or glows that a pixel artist would not draw.
-- **Motion, small and purposeful** (all off under reduced motion): panels slide and fade in over about 150 ms in steps (not eased smoothly), buttons press down, new clues and toasts pop in with a 2-frame overshoot, the thinking dots pulse. Click and open/close sounds come from phase 29.
-- **Integer scale only.** UI pixel art is drawn at 1× and shown at `--ui-scale` (2 or 3, a whole number chosen from the window size), so frames and text stay crisp. The text-scale setting changes font size, not frame scale.
-- **No stock look.** No default browser controls, no system-looking buttons or scrollbars, no rounded "card" panels, no purple-gradient anything. Every control is skinned.
+- **Drawn frames, not boxes.** Panels, buttons, slots, tabs, chips, and the dialogue box use our own frame art: smooth enamel with a gold trim line, a soft glint, corner ornaments and a gem in an accent colour, drawn as SVG (or high-resolution PNG) so it stays sharp at any scale. CSS supplies the fill, inner shadow and radius; the art supplies the trim. Where a frame comes from, and its slice sizes, are recorded in `assets/art/ui/README.md`.
+- **Two material families, matching the two panel variants:** `ink` (night-blue enamel with lantern-gold trim and a gem, over `--bg-panel`, slightly translucent over the scene) for HUD, inspector, menus, and `parchment` (butter-yellow paper with a leather edge) for dialogue and journal. Trim colours stay on the palette above.
+- **Real icons, not labels.** Action bar, inventory, clue/rumour marks, mood, and weather use icons from one set: vector icons recoloured to the palette, or icons rendered from our own 3D models with a fixed light (spec 256). Text-only buttons are for settings and menus.
+- **Depth and texture.** Inner shadow on panels, a bevel and a small press offset on buttons, paper grain on parchment, a soft drop shadow under floating panels so they read over a bright meadow.
+- **Motion, short and smooth** (all off under reduced motion): panels slide and fade in over about 150 ms with an ease-out, buttons press down, new clues and toasts pop in with a small overshoot, the thinking dots pulse.
+- **Any scale.** The UI scales smoothly with `--ui-scale` (about 0.85 to 1.5, from the window size and the text-scale setting); frames are vector, so nothing blurs.
+- **No stock look.** No default browser controls, no system-looking buttons or scrollbars, no flat white "card" panels, no purple-gradient anything. Every control is skinned.
 
 ### Art pipeline
 
-Starting art comes from licensed packs kept unmodified in `assets/third-party/`; our recoloured or edited copies go in `assets/art/ui/` with a note of what changed. Custom art can replace any of it without code changes, because components only reference frame and icon names. Item and prop icons can also be made in Blender (by hand or with an MCP) by modelling the object, rendering it small and without anti-aliasing under a fixed light, and reducing it to the palette, which keeps lighting consistent across a set. Blender is not used for panels, buttons, or frames; those are 2D pixel art.
+Starting models and any UI art from packs are kept unmodified in `assets/third-party/`; our recoloured, merged or optimised copies go in `assets/art/` with a note of what changed. Our own art can replace any of it without code changes, because code only references model keys, frame names and icon names.
+
+- **Models:** Blender (free) for recolouring, merging, posing and making our own pieces; exported as `.glb`; optimised with glTF Transform; checked in the Babylon Sandbox. Free assets only (see `art-sources-3d.md`).
+- **Frames and icons:** SVG drawn by us (or a free pack recoloured); item icons and portraits can be rendered from the models so the lighting is consistent across a set.
+
+### Lighting and the look
+
+- One warm directional sun (`#fff1c9`) and a sky-blue hemisphere fill (`#bfe3f5`); shadows soft and tinted cool (`#2b4566`), never black.
+- A gentle colour grade (a little saturation and warmth, lifted blacks), bloom only on bright highlights, and a tilt-shift band (depth of field) for the miniature look. Ambient occlusion only on the High preset.
+- Dense grass as thin-instanced blades with colour variation and wind, flowers in patches. Grass, shadows and post-processing are graphics settings (the GPU may be shared with the local model).
 
 ## Borders and Radius
 
-Used for the fallback style (before the art pack is in, in tests, and in the debug panels) and for the shape rules the frames follow. Pixel UI uses square or barely rounded corners.
+Used for the fallback style (before the frame art is in, in tests, and in the debug panels) and for the shapes the frames follow. Corners are softly rounded.
 
 | Context               | Style                                 |
 | --------------------- | ------------------------------------- |
-| Buttons, chips, slots | `2px` border, `4px` radius            |
-| Panels                | `2px` border, `6px` radius            |
-| Modals                | `3px` border, `8px` radius, backdrop  |
+| Buttons, chips, slots | `1.5px` border, `8px` radius          |
+| Panels                | `1.5px` border, `14px` radius         |
+| Modals                | `2px` border, `16px` radius, backdrop |
 
 ## Game View
 
-- Main view: top-down map, camera follows the player with a small deadzone.
-- Y-sorted depth: sprites lower on screen draw on top.
-- Day/night: a full-screen tint layer driven by the sim clock (dawn warm, noon neutral, dusk orange, night blue).
+- Main view: the 3D village from a fixed high angle (about 50° down, narrow field of view), following the player with a small deadzone and smoothing; three zoom steps; no free rotation.
+- Day/night: the sun's direction and colour, the fill light, the sky and the exposure follow the sim clock (dawn warm, noon neutral, dusk orange, night blue); windows and lit things glow at night.
 - NPC name labels appear on hover or when within talk range.
+- Bubbles, labels and activity icons are HTML elements pinned above each character's head (projected from 3D every frame), not part of the 3D scene, so they stay sharp and use the UI tokens.
 
 ### Bubbles
 
 | Bubble   | Look                                          | When                                   |
 | -------- | --------------------------------------------- | -------------------------------------- |
-| Thinking | Small violet `…` with a slow pulse            | While the NPC's model call is pending  |
+| Thinking | Small violet pill with three pulsing dots     | While the NPC's model call is pending  |
 | Speech   | White rounded box, ink text, tail to speaker  | When an NPC `say` event is in range    |
 | Thought  | Violet cloud, italic, only in inspector mode  | When the Mind Inspector is on          |
-| Activity | Small icon (fish, sleep, hammer)              | While a long action runs               |
+| Activity | Small icon (fish, sleep, hammer), beside any animation the model plays | While a long action runs |
 
 Speech bubbles wrap at 28 characters per line, show at most 3 lines, and page through longer lines.
 
@@ -128,13 +137,14 @@ When any text input has focus, game keyboard input is suspended.
 
 ## Component Library
 
-No third-party component kit. Small Preact components in `src/ui/components/` (Panel, Button, Modal, Tabs, Tooltip, Toast, TextInput, Chip, Slot), skinned with the sliced frames above. Build new UI from these primitives, and look at the result in the UI preview page (`ui-preview.html`) before building the next screen on it.
+No third-party component kit. Small Preact components in `src/ui/components/` (Panel, Button, Modal, Tabs, Tooltip, Toast, TextInput, Chip, Slot), skinned with the frame art above. Build new UI from these primitives, and look at the result in the UI preview page (`ui-preview.html`) before building the next screen on it.
 
 ## Icons
 
-Pixel icons from one chosen set (recorded in `assets/third-party/ui/README.md`), rendered at integer scale. Sizes: `16px` inline, `24px` action bar, `32px` inventory slots.
+One icon style (recorded in `assets/art/ui/README.md`): vector icons recoloured to the palette, or rendered from our own models. Sizes: `16px` inline, `24px` action bar, `40px` inventory slots, all scaled by `--ui-scale`.
 
 ## Accessibility
 
 - All overlay controls are reachable by keyboard.
-- Text scale setting, reduced-motion setting (disables bubble pulse and screen tints animating), and colorblind-safe clue/rumor states (icon + color, never color alone).
+- Text scale setting, reduced-motion setting (disables bubble pulse, camera smoothing and lighting transitions), and colorblind-safe clue/rumor states (icon + color, never color alone).
+- Graphics settings (render scale, shadows, grass, post-processing) so the game runs on modest GPUs and beside the local model; the tilt-shift blur can be turned off for players it bothers.

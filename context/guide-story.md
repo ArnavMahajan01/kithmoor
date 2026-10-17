@@ -447,7 +447,7 @@ The village leaves the terminal: the same loop runs in a browser worker on a rea
 - Adds: The sim worker, the messages both ways, the 4 Hz render snapshot, the event stream, `inspectNpc`, worker errors, the sim client, and the `web-workers` skill.
 - Builds on: [00-overview](../guides/12-sim-harness/00-overview.md), [05-the-mind-loop](../guides/05-npc-decisions/05-the-mind-loop.md), [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md)
 - Changes: The async minds steps gain live-world forms (`…On(ref)` with a `WorldRef`); claim checks become safe to run twice at once; the starter-world builder moves from `tools/` to `src/bridge/`.
-- Leads to: Phaser on top of the client (14), then the UI panels: the HUD, dialogue, and the Mind Inspector reading `inspectNpc`.
+- Leads to: the 3D game in Babylon.js on top of the client (14), then the UI panels: the HUD, dialogue, and the Mind Inspector reading `inspectNpc`.
 
 ### [13-worker-bridge/01-worker-and-client.md](../guides/13-worker-bridge/01-worker-and-client.md): The worker and the client
 - Adds: The protocol schemas, the worker host and its 100 ms loop with a speed setting, rounds of model work beside the clock, the snapshot and its size, event batches, the inspector query, error handling, `createSimClient`, and `npm run worker:page`.

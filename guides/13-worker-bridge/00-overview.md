@@ -1,10 +1,10 @@
 # The Worker Bridge: Overview
 
-Covers: specs 198–206 (the whole `13-worker-bridge` phase). Folder: [src/bridge/](../../src/bridge). Last updated: 2026-10-17.
+Covers: specs 198–206 (the whole `13-worker-bridge` phase). Folder: [src/bridge/](../../src/bridge). Last updated: 2026-10-18.
 
 ## In one paragraph
 
-The game will draw the village in the browser's main thread, but the simulation, the minds and the brain run in a **Web Worker**, a second thread, so the screen never waits on them, least of all on a model call. The **bridge** is the code on both sides of that line. In the worker, a **host** builds the world, runs a **real-time loop** (a 100 ms step; 1 game minute per real second by default) and runs the minds beside the clock, never in its way. It sends the main thread a small **render snapshot** four times a second, every new **event** in batches, and who is **thinking**. On the main thread, a small **sim client** starts the worker, sends **typed messages** (player commands, speed, pause, save, "show me Mara's mind") and checks everything that comes back. Both directions are checked with **Zod**. Nothing here draws anything yet: phase 14 starts Phaser on top of the client.
+The game will draw the village in the browser's main thread, but the simulation, the minds and the brain run in a **Web Worker**, a second thread, so the screen never waits on them, least of all on a model call. The **bridge** is the code on both sides of that line. In the worker, a **host** builds the world, runs a **real-time loop** (a 100 ms step; 1 game minute per real second by default) and runs the minds beside the clock, never in its way. It sends the main thread a small **render snapshot** four times a second, every new **event** in batches, and who is **thinking**. On the main thread, a small **sim client** starts the worker, sends **typed messages** (player commands, speed, pause, save, "show me Mara's mind") and checks everything that comes back. Both directions are checked with **Zod**. Nothing here draws anything yet: phase 14 starts the 3D game (Babylon.js) on top of the client.
 
 ## The picture
 
@@ -45,7 +45,7 @@ The game will draw the village in the browser's main thread, but the simulation,
 
 ## What isn't built yet
 
-- **Nothing draws.** Phaser comes in phase 14; the UI panels from phase 19. The toast for errors (206) comes with the UI.
+- **Nothing draws.** The 3D game (Babylon.js) comes in phase 14; the UI panels from phase 19. The toast for errors (206) comes with the UI.
 - **Loading a save** answers with an error until phase 25 (`save` already returns the world as JSON).
 - **No real-model brain in the browser by default.** The worker builds the brain from the env: `mock` (which only answers the health check, so villagers use their fallbacks) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS` for the browser; see the `ollama` skill).
 - **No silent-worker watchdog.** The client reports a worker that fails to load or sends a bad message, but not one that simply goes quiet.

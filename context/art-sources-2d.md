@@ -1,5 +1,7 @@
 # 2D Art Sources (free only)
 
+**Archive (2026-10-18):** the game is now 3D with Babylon.js, so the pixel-art world and the pixel UI frames below are no longer the plan. The main list is `art-sources-3d.md`. This file is kept because some of it still applies to the HTML overlay over the 3D scene: the vector icon sets, the fonts, the palette tools, and Part 6 (rendering icons from 3D models).
+
 A browsing list for the 2D version (spec 262b and the pixel-art world): free UI packs, icons, fonts, palettes, tools, references, and how to make our own. The 3D list is `art-sources-3d.md`; the look we aim for is in `references/look/` and `ui-context.md` → Theme. Nothing here costs money. Collected 2026-10-17.
 
 **Read before using anything:**

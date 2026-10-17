@@ -20,7 +20,7 @@
 
 - Strict mode is required throughout the project.
 - Avoid `any`; use explicit interfaces or narrowly scoped types. Use `unknown` for untrusted input and narrow it.
-- Validate unknown external input at system boundaries with Zod before trusting it: model output, worker messages, save files, env vars, Tiled map data.
+- Validate unknown external input at system boundaries with Zod before trusting it: model output, worker messages, save files, env vars, village scene node names and their custom properties.
 - Read environment variables only through `loadEnv()` in `src/shared/env.ts` (browser keys use the `VITE_` prefix).
 - Log through `createLogger(scope)` from `src/shared/logger.ts`; `console.*` is a lint error outside the logger and `tools/`.
 - Import across folders with the path aliases (`@shared/*`, `@sim/*`, …). Import boundaries are enforced by `eslint-plugin-boundaries` in `eslint.config.js`.
@@ -32,7 +32,7 @@
 - Pure functions over plain data. A function takes state and input and returns new state and events.
 - No `Math.random` — use the seeded RNG from `src/shared/rng.ts`, passed in explicitly.
 - No `Date.now` or timers — use the game clock.
-- No imports from `phaser`, `preact`, DOM globals, `src/brain`, or `src/minds`.
+- No imports from `@babylonjs/*`, `preact`, DOM globals, `src/brain`, or `src/minds`.
 - Every state change emits a typed event.
 - IDs are stable strings (`npc:mara`, `obj:relic`, `loc:river`), never array indexes. Build them with the helpers in `src/shared/ids.ts`; the name after the prefix is lowercase letters, digits, `_`, or `-`. Runtime IDs come from `nextId` counters, never UUIDs or timestamps.
 
@@ -59,9 +59,12 @@
 
 ## Game (`src/game`)
 
-- Scenes are thin: they compose systems (map, actors, bubbles, camera, input) from their own modules.
-- Never compute game rules in Phaser code. If it changes the world, it is a command to the sim.
-- Integer zoom and pixel-aligned positions only.
+- Game states are thin: they compose systems (village, actors, bubbles, camera, input) from their own modules.
+- Never compute game rules in Babylon code. If it changes the world, it is a command to the sim.
+- Import Babylon from deep paths in `@babylonjs/core` (never the package root) so the bundle tree-shakes; keep every `@babylonjs/*` package on the same version.
+- Dispose what you create (meshes, materials, textures, observers) when a state ends; freeze what never moves.
+- Every frame is shared with the local model's GPU work: heavy effects (shadows, grass, post-processing, point lights) go through `graphics-settings.ts` and can be turned off, and their cost is measured.
+- Models are `.glb`, optimised with glTF Transform, 1 unit = 1 metre.
 
 ## UI (`src/ui`)
 
