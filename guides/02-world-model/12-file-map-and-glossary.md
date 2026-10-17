@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-17.
+Covers: specs 025–052e. Last updated: 2026-10-18.
 
 ## File map
 
@@ -62,6 +62,13 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 |---|---|
 | [starting-world.ts](../../src/bridge/starting-world.ts) | The world a game starts from: `createStarterWorld`, `startingWorld` |
 | [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts) | See [13-worker-bridge](../13-worker-bridge/00-overview.md) |
+
+### `src/game/` — the 3D game (phase 14)
+
+| File | Purpose |
+|---|---|
+| [main.ts](../../src/game/main.ts), [config.ts](../../src/game/config.ts), [graphics-settings.ts](../../src/game/graphics-settings.ts), [states/](../../src/game/states), [assets/](../../src/game/assets), [loading-bar.ts](../../src/game/loading-bar.ts), [dev/inspector.ts](../../src/game/dev/inspector.ts), [test-context.ts](../../src/game/test-context.ts) | See [14-babylon-bootstrap](../14-babylon-bootstrap/00-overview.md) |
+| [src/main.ts](../../src/main.ts) | The page's entry: calls `startGame` on `#game` |
 
 ### `src/shared/` — small tools
 

@@ -32,10 +32,10 @@
 - `src/safety` — Input and output filters, moderation adapter, report capture.
 - `src/persistence` — Save schema, serialization, migrations, IndexedDB store.
 - `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`. The worker host (`worker-host.ts`) builds the world (`startingWorld`, the one starter-world builder, which the tools re-export), runs the real-time loop and sends render snapshots (4 Hz), event batches and the thinking set; `sim-client.ts` is the main thread's API. Every message is Zod-checked both ways (`protocol.ts`).
-- `src/game` — Babylon.js: the engine, game states, the village scene (glTF), lighting and post-processing, actor models and animation, the navmesh and walking, the camera, input, and the HTML bubble layer pinned to characters. Reads sim snapshots and events; sends player commands.
+- `src/game` — Babylon.js: the engine and render config, the graphics settings, game states (boot, loading, title, world over one shared scene, each disposing what it made), the asset manifest and loader, the village scene (glTF), lighting and post-processing, actor models and animation, the navmesh and walking, the camera, input, and the HTML bubble layer pinned to characters. The world state owns the sim client. Reads sim snapshots and events; sends player commands.
 - `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
 - `tools/sim-cli` — Headless harness (phase 12): runs the starter village with the mystery in 10-minute ticks with any brain (`mock` is its own offline villagers, `ollama`, or `replay` of a past run), and a scripted, typing, or absent player; prints a transcript and a summary per day; writes `runs/<date>-<seed>-<id>/` (config, calls, events, transcript, player commands, report). Replays must reproduce the final `hashWorld` (`src/sim/hash.ts`). Batches and comparisons read the reports.
-- `assets` — The village and other scenes (`.glb`), models, textures, UI art, icons, fonts, audio. `assets/third-party` holds unmodified asset packs.
+- `assets` — The village and other scenes (`.glb`), models, textures, UI art, icons, fonts, audio. `assets/third-party` holds unmodified asset packs (each with its licence file and `SOURCE.md`), `assets/art` our edited copies (with `NOTES.md`), and `assets/CREDITS.md` every source we ship.
 - `server` — Cloud model proxy (later phase).
 - `desktop` — Electron shell and local model sidecar (later phase).
 

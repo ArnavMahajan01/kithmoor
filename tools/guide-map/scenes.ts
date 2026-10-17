@@ -559,6 +559,27 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "In a terminal: npm run worker:page. Open the browser console to see ready, snapshots and events.",
     ],
   },
+  "14-babylon-bootstrap/00-overview.md": overview(
+    "The game has a screen: a Babylon.js canvas that boots, loads its models with a loading bar, and starts the sim worker.",
+    "No village yet: the world is a test crate on a sky-blue background while the sim runs unseen behind it.",
+  ),
+  "14-babylon-bootstrap/01-engine-states-and-assets.md": {
+    unlocks: [],
+    helped: [
+      "One place for how the game renders, and every heavy effect behind a Low / Medium / High setting.",
+      "Named states (boot, loading, title, world) that clean up after themselves.",
+      "One asset list, loaded with a bar; a missing file names its key and url.",
+      "The world state starts the sim worker and receives its snapshots.",
+    ],
+    notYet: [
+      "Snapshots are kept but not drawn; the village scene comes in phase 15.",
+      "The title screen is named but not in the flow.",
+    ],
+    tryThis: [
+      "In a terminal: npm run dev, open the page, then add ?scale=0.25 to the address to see the render scale.",
+      "In the game page press F8 for the Babylon Inspector.",
+    ],
+  },
   "12-sim-harness/01-running-and-reading.md": {
     unlocks: [],
     helped: [

@@ -1,0 +1,21 @@
+/* The page around the game: the canvas fills the window, HTML (the loading bar, later bubbles) sits over it. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #bfe3f5; /* the Meadow sky fill, the same as the scene's clear colour (src/game/config.ts) */
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}

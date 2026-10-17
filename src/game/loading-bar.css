@@ -1,0 +1,62 @@
+/* The loading bar (spec 213). Colours from context/ui-context.md; spec 261 (tokens.css) will define these tokens
+   for the whole UI, and this block then goes away. */
+.loading {
+  --bg-panel: #17233d;
+  --border-panel: #3a5a8c;
+  --trim-gold: #f2b840;
+  --trim-gold-light: #ffe08a;
+  --text-primary: #fff8ec;
+  --state-error: #ff5a4e;
+
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px));
+  padding: 14px 18px 18px;
+  background: var(--bg-panel);
+  border: 2px solid var(--border-panel);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgb(43 69 102 / 35%);
+  color: var(--text-primary);
+  font:
+    600 15px/1.3 system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.loading[hidden] {
+  display: none;
+}
+
+.loading__label {
+  margin: 0 0 10px;
+}
+
+.loading__track {
+  height: 14px;
+  border: 2px solid var(--trim-gold);
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 25%);
+}
+
+.loading__fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(var(--trim-gold-light), var(--trim-gold));
+  transition: width 120ms linear;
+}
+
+.loading--error .loading__track {
+  border-color: var(--state-error);
+}
+
+.loading--error .loading__fill {
+  background: var(--state-error);
+}
+
+.loading--error .loading__label {
+  color: var(--state-error);
+  white-space: pre-line;
+}

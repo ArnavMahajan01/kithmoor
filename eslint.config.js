@@ -58,7 +58,7 @@ export default defineConfig(
         "error",
         {
           default: "allow",
-          // Also check package imports (phaser, preact, zod), not only local files.
+          // Also check package imports (@babylonjs/*, preact, zod), not only local files.
           checkAllOrigins: true,
           policies: [
             {
@@ -66,7 +66,7 @@ export default defineConfig(
               disallow: {
                 to: [
                   { element: { type: ["brain", "minds", "game", "ui"] } },
-                  { module: { origin: "external", source: ["phaser", "phaser/**"] } },
+                  { module: { origin: "external", source: ["@babylonjs/**"] } },
                   { module: { origin: "external", source: ["preact", "preact/**"] } },
                 ],
               },

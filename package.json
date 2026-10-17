@@ -29,6 +29,7 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
+    "@babylonjs/inspector": "9.31.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.3",
     "eslint": "^10.11.0",
@@ -42,6 +43,8 @@
     "vitest": "^5.0.2"
   },
   "dependencies": {
+    "@babylonjs/core": "9.31.0",
+    "@babylonjs/loaders": "9.31.0",
     "zod": "^4.6.5"
   }
 }

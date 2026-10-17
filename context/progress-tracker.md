@@ -7,9 +7,9 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
-- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. Next: `14-babylon-bootstrap` (207–). The game is 3D with Babylon.js (decided 2026-10-18).
+- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. `14-babylon-bootstrap` (207–215) done on 2026-10-18: Babylon.js 9.31.0, the render config and graphics settings, boot / loading / title / world states, the asset manifest and loading bar, the starter Kenney packs, and the world state starting the sim worker. Next: `15-maps` (216–). The game is 3D with Babylon.js (decided 2026-10-18).
 - **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
-- **Goal:** start the 3D game client on top of the sim client (`14-babylon-bootstrap`). The gate's deferred fixes (Follow-ups) are due before phase 22.
+- **Goal:** build the village scene and draw the sim on it (`15-maps` onward). The gate's deferred fixes (Follow-ups) are due before phase 22.
 
 ## Completed
 
@@ -229,23 +229,33 @@ Update this file whenever the current phase, active feature, or implementation s
 | 204 | [Event Stream](progress/204-event-stream.md) | Every new event in order, in batches; the thinking set when it changes. | ✅ Done | 2026-10-17 |
 | 205 | [Inspector Query](progress/205-inspector-query.md) | `inspectNpc` → thought, intent, goals, top memories, opinion of the player, relationships. | ✅ Done | 2026-10-17 |
 | 206 | [Worker Error Handling](progress/206-worker-errors.md) | Errors become messages and the loop keeps going; pauses after 3 failed steps in a row. | ✅ Done | 2026-10-17 |
+| 207 | [Skill: Babylon.js](progress/207-skill-babylonjs.md) | The `babylonjs` skill: deep imports, side-effect imports, thin states, disposal, the shared GPU, the Inspector. | ✅ Done | 2026-10-18 |
+| 208 | [Skill: Asset Licensing](progress/208-skill-asset-licensing.md) | The `asset-licensing` skill: free assets only, packs unmodified, edited copies, credits. | ✅ Done | 2026-10-18 |
+| 209 | [Install Babylon.js](progress/209-install-babylonjs.md) | Babylon 9.31.0, `startGame`; Babylon at start-up 317 KB (75 KB gz) apart from the app's 116 KB. | ✅ Done | 2026-10-18 |
+| 210 | [Engine and Render Settings](progress/210-engine-config.md) | `RENDER_CONFIG` and Low / Medium / High graphics settings; render scale as hardware scaling. | ✅ Done | 2026-10-18 |
+| 211 | [Game States](progress/211-game-states.md) | Boot → loading → world (title named); one shared scene; each state disposes what it made. | ✅ Done | 2026-10-18 |
+| 212 | [Asset Manifest](progress/212-asset-manifest.md) | One typed asset list loaded with `AssetsManager`; a failure names key and url; the test crate. | ✅ Done | 2026-10-18 |
+| 213 | [Loading Bar](progress/213-loading-bar.md) | An HTML bar over the canvas in place of Babylon's loading screen; red with the error on failure. | ✅ Done | 2026-10-18 |
+| 214 | [Choose the Starter 3D Packs](progress/214-choose-3d-asset-packs.md) | Four Kenney CC0 kits (town, nature, props, mini characters); about 1 unit to 2.5 m; walk checked in the Sandbox. | ✅ Done | 2026-10-18 |
+| 215 | [Connect Game to Sim](progress/215-sim-client-in-game.md) | The world state starts the sim client, waits for `ready`, keeps snapshots on `WorldServices`. | ✅ Done | 2026-10-18 |
 
 ## In Progress
 
-- Nothing. Next: 207 (Skill: Babylon.js).
+- Nothing. Next: 216 (Skill: glTF Village Scenes).
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 207 | [Skill: Babylon.js](feature-specs/14-babylon-bootstrap/207-skill-babylonjs.md) | The skill for the 3D engine. | ⬜ Not started |
-| 208 | [Skill: Asset Licensing](feature-specs/14-babylon-bootstrap/208-skill-asset-licensing.md) | The skill for free, licensed models and art. | ⬜ Not started |
-| 209 | [Install Babylon.js](feature-specs/14-babylon-bootstrap/209-install-babylonjs.md) | Add the engine; an empty scene renders. | ⬜ Not started |
-| 210 | [Engine and Render Settings](feature-specs/14-babylon-bootstrap/210-engine-config.md) | Render scale, tone mapping, the graphics settings. | ⬜ Not started |
-| 211 | [Game States](feature-specs/14-babylon-bootstrap/211-game-states.md) | Boot, loading, title and world states. | ⬜ Not started |
+| 216 | [Skill: glTF Village Scenes](feature-specs/15-maps/216-skill-gltf-scenes.md) | The skill for building and exporting village scenes that match the sim's locations. | ⬜ Not started |
+| 217 | [Village Scene Conventions](feature-specs/15-maps/217-scene-conventions.md) | How the village is built, written down before building it. | ⬜ Not started |
+| 218 | [Village Map v1](feature-specs/15-maps/218-village-map-v1.md) | Build the village (Kenney pieces scaled ×2.5 and recoloured, see the 214 record). | ⬜ Not started |
+| 219 | [Load the Village Scene](feature-specs/15-maps/219-load-village-scene.md) | Show the village. | ⬜ Not started |
+| 220 | [Lighting, Shadows and the Look](feature-specs/15-maps/220-lighting-and-shadows.md) | The sunlit-miniature look, behind the graphics settings. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (`emote-yes` / `interact-right` stand in; decide at 230). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
 - **Worker bridge (13):** `load` answers with an error until the save phase (25), which must also clear villagers left `thinking` in a save; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
 - **Phase 0 gate fixes (deferred from 197; due before phase 22, at the latest before 30), then re-run the 10 × 30 batch:** (1) Mara's secret guard, (2) busy villagers and Elda's missing clue, (3) things-only facts must name all their things in the claim support check. Details in the 197 record; the re-run needs a big GPU (`notes/remote-gpu-runs.md`).
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
@@ -300,8 +310,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Gift refusal:** should NPCs be able to refuse a `give`? (Currently automatic acceptance — spec `give`.)
 - **Mind Inspector access:** always on, gated behind an in-game "read minds" item, or off in a hard mode?
 - **Streaming format for replies:** partial-JSON parsing vs a two-part output (decided in the `reply-streaming` spec).
-- **Babylon.js version and WebGPU:** `@babylonjs/core` was 9.31 on 2026-10-18; pin the version at 209. Start on WebGL 2; try WebGPU later if frame time needs it. The navigation plugin V2 is newer than V1 (its worker variant was not supported at announcement); confirm its state at 221.
-- **Starter 3D packs (214):** which village, nature, prop and character packs, and do their styles mix? Some former CC0 packs now use the creator's own licence (Quaternius QAL); read and record each at download.
+- **WebGPU:** Babylon.js is pinned at 9.31.0 (209) on WebGL 2. Try WebGPU later if frame time needs it. The navigation plugin V2 is newer than V1 (its worker variant was not supported at announcement); confirm its state at 221.
 - **Blender MCP:** worth trying for blocking out the village (218), or build it by hand?
 - **Future ideas (`future-ideas/`), decide before scheduling:** same backstory every run or seeded variants? Real-time or turn-based combat? Death = wake up in the village or reload? Is the village a safe zone? Can villagers be harmed? Which trainer conditions exactly?
 
@@ -313,9 +322,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - The simulation, minds, and brain run in a Web Worker in the browser; Babylon.js and Preact run on the main thread.
 - **The game is 3D, rendered with Babylon.js (2026-10-18).** The author chose 3D over 2D pixel art after comparing the same village moment both ways, and Babylon.js over Three.js (a library, not an engine) and Godot (would mean rewriting or running beside the TypeScript sim). Babylon is a full engine written in TypeScript, so phases 00–13 plug in unchanged, and the Steam route stays Electron + steamworks.js. The village is built in Blender and exported as glTF with named nodes for zones, anchors, spawns and object points; walking uses a navmesh; the camera is a fixed high angle with zoom steps; the UI overlay keeps its palette but drops pixel art for smooth vector frames. Specs 207–257 were rewritten for it, with small changes in 259–272, 298, 320, 330, 355, 365–373, 405, 408, 412–414, 418, 450, 452 and 470.
 - All model access goes through one `Brain` interface over the OpenAI-compatible API, with a priority queue and JSONL call logs.
+- **Starter 3D art is Kenney's, all CC0 (214, 2026-10-18):** Fantasy Town Kit 2.0, Nature Kit, Survival Kit and Mini Characters, one style, unmodified in `assets/third-party/` with licence files and `SOURCE.md`; credited in `assets/CREDITS.md`. Edited copies (scaled ×2.5, recoloured to the Meadow palette, textures packed with glTF Transform) go in `assets/art/` from 218.
+- **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
 
+- **Phase 14 done (2026-10-18, 207–215):** Babylon.js 9.31.0, `src/game` (engine, config, graphics settings, states, asset manifest and loader, loading bar, dev Inspector on F8), four Kenney CC0 packs, the world state starting the sim worker; skills `babylonjs` and `asset-licensing`; guides `guides/14-babylon-bootstrap/`. Checked in a headless Chromium (Playwright, software WebGL) and the Babylon Sandbox. Article 20 (`socials/14-babylon-bootstrap/20-the-first-thing-on-screen-is-a-box.md`), posts T69–T71 and R25, pictures `render-scale.png` and `villager-walk-sandbox.png`.
 - **The game goes 3D with Babylon.js (2026-10-18):** a comparison page of the same village moment in 2D pixel art and in 3D (made as a claude.ai artifact) helped the author choose 3D; then Babylon.js as the engine. Every context file and spec for phases 14–41 updated (folder `14-phaser-bootstrap` → `14-babylon-bootstrap`, renamed specs listed in the feature-spec index), `ui-context.md` rewritten for 3D (art direction, visual style, lighting, game view, radius rules), `art-sources-3d.md` expanded and made the main source list, `art-sources-2d.md` kept as an archive. Article 19 and posts T66–T68, R24.
 - **Phase 13 done (2026-10-17, 198–206):** the sim in a Web Worker (`src/bridge`), the live-world `…On(ref)` minds steps, `npm run worker:page`; guides `guides/13-worker-bridge/`. Article 18 (`socials/13-worker-bridge/18-the-clock-doesnt-wait.md`), posts T63–T65 and R23, the diagram `the-clock-doesnt-wait.png` and the screenshot `worker-page.png`.
 - **Look references and a more vibrant palette (2026-10-17):** two *Tiny Delivery* screenshots saved in `context/references/look/` (reference only, credited in its README). `ui-context.md` → Theme rewritten to be vibrant and sunlit: night-blue enamel panels with lantern-gold trim, butter parchment, saturated accents, plus a **Meadow** world palette (grass, path, wood, stone, water, flower ramps; warm light, cool blue shadows, never black). `ui-art-sources.md` renamed `art-sources-2d.md`; new `art-sources-3d.md` (the look broken down, Three.js and postprocessing, free CC0 models, Blender, references).

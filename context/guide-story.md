@@ -447,13 +447,29 @@ The village leaves the terminal: the same loop runs in a browser worker on a rea
 - Adds: The sim worker, the messages both ways, the 4 Hz render snapshot, the event stream, `inspectNpc`, worker errors, the sim client, and the `web-workers` skill.
 - Builds on: [00-overview](../guides/12-sim-harness/00-overview.md), [05-the-mind-loop](../guides/05-npc-decisions/05-the-mind-loop.md), [01-commands-and-conversations](../guides/10-player-in-sim/01-commands-and-conversations.md)
 - Changes: The async minds steps gain live-world forms (`…On(ref)` with a `WorldRef`); claim checks become safe to run twice at once; the starter-world builder moves from `tools/` to `src/bridge/`.
-- Leads to: the 3D game in Babylon.js on top of the client (14), then the UI panels: the HUD, dialogue, and the Mind Inspector reading `inspectNpc`.
+- Leads to: the 3D game in Babylon.js on top of the client ([14](../guides/14-babylon-bootstrap/00-overview.md)), then the UI panels: the HUD, dialogue, and the Mind Inspector reading `inspectNpc`.
 
 ### [13-worker-bridge/01-worker-and-client.md](../guides/13-worker-bridge/01-worker-and-client.md): The worker and the client
 - Adds: The protocol schemas, the worker host and its 100 ms loop with a speed setting, rounds of model work beside the clock, the snapshot and its size, event batches, the inspector query, error handling, `createSimClient`, and `npm run worker:page`.
 - Builds on: [00-overview](../guides/13-worker-bridge/00-overview.md), [06-world-state](../guides/02-world-model/06-world-state.md), [07-events](../guides/02-world-model/07-events.md), [02-checking-claims](../guides/08-knowledge/02-checking-claims.md)
 - Changes: Answers from the model now land on the world as it is when they arrive, not on a copy from before the call.
-- Leads to: The game's scenes reading snapshots and events (14 onward), and saves loaded through the worker (25).
+- Leads to: The game's world state starting the worker and receiving snapshots ([14](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md)), and saves loaded through the worker (25).
+
+## 14-babylon-bootstrap: A screen at last
+
+The game gets a 3D engine and a page: it boots, loads its models with a bar, and starts the sim worker from the world state. Nothing from the simulation is drawn yet.
+
+### [14-babylon-bootstrap/00-overview.md](../guides/14-babylon-bootstrap/00-overview.md): Babylon.js bootstrap overview
+- Adds: Babylon.js 9.31.0, `startGame` (canvas, engine, one scene, render loop), the render config and graphics settings, the boot / loading / title / world states, the asset manifest and loader, the loading bar, the starter 3D packs, and the `babylonjs` and `asset-licensing` skills.
+- Builds on: [00-overview](../guides/13-worker-bridge/00-overview.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
+- Changes: `src/main.ts` starts the game; Vite splits Babylon into its own chunks; the `src/sim` lint boundary forbids `@babylonjs/**` instead of Phaser.
+- Leads to: the village scene from Blender with its named zones and the navmesh (15), then the player (16), villagers (17) and objects (18) drawn from snapshots.
+
+### [14-babylon-bootstrap/01-engine-states-and-assets.md](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md): The engine, the states and the assets
+- Adds: `RENDER_CONFIG` and the Low / Medium / High `GRAPHICS_PRESETS` (render scale as hardware scaling), `GameContext` and `createStateMachine`, `MANIFEST` and `loadAssets` with errors naming key and url, `instantiateModel`, `createLoadingBar`, `WorldServices` holding the sim client, the dev Inspector on F8, and `testGame` on Babylon's `NullEngine`.
+- Builds on: [00-overview](../guides/14-babylon-bootstrap/00-overview.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
+- Changes: The sim client finally has a caller in the game: the world state starts the worker and keeps its snapshots.
+- Leads to: Drawing those snapshots (15–18), lighting and post-processing behind the graphics settings (220), and the settings menu (26).
 
 ## dev-tools: Tools for seeing it
 

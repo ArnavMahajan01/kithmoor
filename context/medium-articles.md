@@ -144,6 +144,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 17 | `12-sim-harness/17-running-the-village-for-days.md` | Running the Village for Days: What the Test Harness Found | The harness, the memory bug a 30-day batch found, the first real-model day and the misread confession, the sleeping laptop, busy villagers, the gate (phase 12) | `card-a-confession-read-in.png` | draft |
 | 18 | `13-worker-bridge/18-the-clock-doesnt-wait.md` | The Clock Doesn't Wait: Moving an AI Village Into a Web Worker | The sim in a Web Worker, the real-time clock, answers applied to the live world, snapshots and messages, two bugs the tests caught (phase 13) | `the-clock-doesnt-wait.png`, `worker-page.png` | draft |
 | 19 | `14-babylon-bootstrap/19-going-3d.md` | Going 3D: Why My AI Village Switched from Pixel Art to Babylon.js | The same moment drawn in 2D and 3D, JavaScript and Steam, Babylon.js over Three.js and Godot, what changes and what doesn't (the decision before phase 14) | `2d-or-3d-mockup.png` | draft |
+| 20 | `14-babylon-bootstrap/20-the-first-thing-on-screen-is-a-box.md` | The First Thing on Screen Is a Cardboard Box: Starting the 3D Game | The engine, states that clean up after themselves (and the shared material a test caught), the world state starting the worker, graphics settings and render scale, the loading bar, the four Kenney packs and what checking them found (phase 14) | `render-scale.png`, `villager-walk-sandbox.png` | draft |
 
 ### Likely next articles
 
@@ -153,4 +154,4 @@ Not written until the work exists. Each is its own article when it happens.
 |------|----------------|
 | `12-sim-harness` done (the phase 0 gate) | Running the village for days on a real model: what it did |
 | A bigger model tried | Qwen against Llama on the same 22 cases |
-| First graphics | Putting a picture on the world: the first 3D village in Babylon.js |
+| The village scene (15) | Building the village in Blender: named markers, the navmesh, and the first look |

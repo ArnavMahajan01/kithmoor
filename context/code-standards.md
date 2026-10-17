@@ -64,7 +64,9 @@
 - Import Babylon from deep paths in `@babylonjs/core` (never the package root) so the bundle tree-shakes; keep every `@babylonjs/*` package on the same version.
 - Dispose what you create (meshes, materials, textures, observers) when a state ends; freeze what never moves.
 - Every frame is shared with the local model's GPU work: heavy effects (shadows, grass, post-processing, point lights) go through `graphics-settings.ts` and can be turned off, and their cost is measured.
-- Models are `.glb`, optimised with glTF Transform, 1 unit = 1 metre.
+- Models are `.glb`, optimised with glTF Transform, 1 unit = 1 metre, and self-contained (textures embedded), so the hashed production build never loses a texture. Model urls come from `src/game/assets/manifest.ts`.
+- Register Babylon loaders with `registerBuiltInLoaders()` (`@babylonjs/loaders/dynamic`), so loader code downloads only when a file needs it.
+- Game state is passed in through the `GameContext` and a state's own services (the world state's sim client), never module-level globals.
 
 ## UI (`src/ui`)
 

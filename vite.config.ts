@@ -42,6 +42,19 @@ export default defineConfig({
   worker: {
     format: "es",
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Babylon.js in its own chunk, apart from the game's code (spec 209), so the engine stays cached across
+        // game updates and its size is easy to read in the build output.
+        codeSplitting: {
+          groups: [
+            { name: "babylon", test: /node_modules[\\/]@babylonjs[\\/]/, entriesAware: true },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: "node",
   },

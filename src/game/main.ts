@@ -1,0 +1,97 @@
+import { Engine } from "@babylonjs/core/Engines/engine";
+import { Scene } from "@babylonjs/core/scene";
+import { createSimClient, type StartOptions } from "@bridge/sim-client";
+import { createLogger } from "@shared/logger";
+import { createAssetStore } from "./assets/asset-store";
+import { MANIFEST } from "./assets/manifest";
+import { configureEngine, configureScene, RENDER_CONFIG } from "./config";
+import { graphicsFromQuery } from "./graphics-settings";
+import { createBootState } from "./states/boot-state";
+import type { GameContext } from "./states/game-state";
+import { createLoadingState } from "./states/loading-state";
+import { createStateMachine } from "./states/state-machine";
+import { createTitleState } from "./states/title-state";
+import { createWorldState } from "./states/world-state";
+import "./game.css";
+
+// Starts the game (spec 209): a canvas inside the host element, a WebGL 2 engine with antialiasing, the shared scene,
+// the state machine (boot → loading → world, spec 211) and the render loop, resized with the window.
+
+/** The world the game starts until there is a title screen and save slots. */
+export const DEFAULT_START: StartOptions = { seed: 1, mystery: "stolen-relic" };
+
+export interface RunningGame {
+  /** Stops the render loop and the states, and disposes the scene and engine. */
+  stop(): void;
+}
+
+export function startGame(host: HTMLElement): RunningGame {
+  const logger = createLogger("game");
+  const canvas = document.createElement("canvas");
+  canvas.className = "game-canvas";
+  host.append(canvas);
+
+  const settings = import.meta.env.DEV ? graphicsFromQuery(location.search) : graphicsFromQuery("");
+  const engine = new Engine(canvas, RENDER_CONFIG.antialias, {
+    // Hardware scaling (the render scale) is set by hand; the device pixel ratio is applied through it.
+    adaptToDeviceRatio: true,
+    disableWebGL2Support: false,
+    stencil: true,
+  });
+  configureEngine(engine, settings);
+  const scene = new Scene(engine);
+  configureScene(scene);
+  const assets = createAssetStore();
+
+  const context: GameContext = {
+    engine,
+    scene,
+    overlay: host,
+    logger,
+    settings,
+    manifest: MANIFEST,
+    assets,
+    createSimClient: () => createSimClient(),
+    start: DEFAULT_START,
+    go: (name) => machine.go(name),
+  };
+  const machine = createStateMachine(
+    {
+      boot: createBootState(context),
+      loading: createLoadingState(context),
+      title: createTitleState(context),
+      world: createWorldState(context),
+    },
+    createLogger("state"),
+  );
+
+  engine.runRenderLoop(() => {
+    // Until a state adds a camera there is nothing to draw, only the sky colour.
+    if (scene.activeCamera) scene.render();
+    else engine.clear(scene.clearColor, true, true, true);
+  });
+  const resize = () => engine.resize();
+  window.addEventListener("resize", resize);
+
+  let stopInspector = () => {};
+  if (import.meta.env.DEV) {
+    void import("./dev/inspector").then(({ bindInspectorKey }) => {
+      stopInspector = bindInspectorKey(scene);
+    });
+  }
+
+  void machine.go("boot");
+
+  return {
+    stop() {
+      stopInspector();
+      window.removeEventListener("resize", resize);
+      engine.stopRenderLoop();
+      machine.stop();
+      assets.dispose();
+      scene.dispose();
+      engine.dispose();
+      canvas.remove();
+    },
+  };
+}

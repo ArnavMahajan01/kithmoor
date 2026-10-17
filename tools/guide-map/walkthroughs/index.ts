@@ -5,6 +5,7 @@ import { BRAIN } from "./brain";
 import { BRIDGE } from "./bridge";
 import { CONVERSATIONS, PLAYER_IN_SIM } from "./conversations";
 import { DECISIONS } from "./decisions";
+import { GAME } from "./game";
 import { HARNESS } from "./harness";
 import { KNOWLEDGE } from "./knowledge";
 import { MEMORY } from "./memory";
@@ -25,4 +26,5 @@ export const WALKTHROUGHS: Walkthroughs = {
   ...MYSTERY,
   ...HARNESS,
   ...BRIDGE,
+  ...GAME,
 };

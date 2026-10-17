@@ -58,7 +58,7 @@ The full list, in posting order with each post's folder and status, is generated
 | `11-mystery` | T55–T59, R21: the stolen relic, article 16, the director, the accusation, the stolen-relic and three-ways-to-accuse videos |
 | `12-sim-harness` | T60–T62, R22: article 17, the confession nobody made, the day-four memory bug |
 | `13-worker-bridge` | T63–T65, R23: article 18, the clock doesn't wait for the model, the 0.1-minute drift bug |
-| `14-babylon-bootstrap` | T66–T68, R24: article 19, the same moment drawn twice, JavaScript and Steam, Babylon.js or Godot |
+| `14-babylon-bootstrap` | T66–T71, R24, R25: article 19, the same moment drawn twice, JavaScript and Steam, Babylon.js or Godot, article 20, render scale, the Kenney packs, the first frame |
 
 ### Likely next posts
 

@@ -6,6 +6,9 @@
 import fixtureText from "../fixtures/player-ask-everyone.json?raw";
 import { z } from "zod";
 import { createMockBrain } from "@brain/adapters/mock";
+import { MANIFEST } from "@game/assets/manifest";
+import { RENDER_CONFIG } from "@game/config";
+import { graphicsSettings } from "@game/graphics-settings";
 import { createMemoryCallLog } from "@brain/call-log";
 import { brainError } from "@brain/errors";
 import { checkBrainHealth } from "@brain/health";
@@ -357,6 +360,16 @@ async function buildSamples(): Promise<Record<string, unknown>> {
       text: '  Tom said: "Morning, Mara."',
     },
     "tools/sim-cli/table.ts#BatchRow": rowOf(run.report),
+    // --- the 3D game ---
+    "src/game/graphics-settings.ts#GraphicsSettings": graphicsSettings(),
+    "src/game/config.ts#RenderConfig": RENDER_CONFIG,
+    "src/game/assets/manifest.ts#AssetEntry": MANIFEST[0],
+    "src/game/assets/load-assets.ts#AssetFailure": {
+      key: "crate",
+      kind: "model",
+      url: "/assets/art/props/crate.glb",
+      reason: "Unable to load from /assets/art/props/crate.glb: Not Found",
+    },
   };
   // Leave out examples that came out empty, rather than show nothing as if it were the value.
   return Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined && v !== null));

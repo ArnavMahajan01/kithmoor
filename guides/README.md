@@ -138,6 +138,13 @@ Start with the overview, then read whichever topic you need.
 | [00-overview.md](13-worker-bridge/00-overview.md) | **Start here.** The picture, what each spec added, what changed outside the bridge, what isn't built, every file |
 | [01-worker-and-client.md](13-worker-bridge/01-worker-and-client.md) | The messages, starting, the real-time loop and the live world, the snapshot, events, a villager's mind, errors, the client, and the worker page |
 
+### [14-babylon-bootstrap/](14-babylon-bootstrap/00-overview.md) — the 3D game starts: engine, states, assets, loading bar, and the world state starting the sim (specs 207–215, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](14-babylon-bootstrap/00-overview.md) | **Start here.** The picture, what each spec added, what changed outside `src/game`, what isn't built, every file |
+| [01-engine-states-and-assets.md](14-babylon-bootstrap/01-engine-states-and-assets.md) | Starting the game, render config and graphics settings, the states and the state machine, the manifest and loading, the loading bar, the world state and the sim, the Inspector, testing on `NullEngine`, and the starter packs |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |
