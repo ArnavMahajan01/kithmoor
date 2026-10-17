@@ -6,9 +6,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197).
-- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) is in progress: it needs the 30-day batch on the dev model.
-- **Goal:** build the headless village simulation and terminal harness, then pass the phase 0 gate (`12-sim-harness/197-phase0-gate.md`) before any Phaser work begins.
+- **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17. Next: `13-worker-bridge` (198–206).
+- **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
+- **Goal:** move the simulation into a Web Worker (`13-worker-bridge`), then start the game client. The gate's deferred fixes (Follow-ups) are due before phase 22.
 
 ## Completed
 
@@ -218,23 +218,25 @@ Update this file whenever the current phase, active feature, or implementation s
 | 194 | [World Hash](progress/194-world-hash.md) | `hashWorld` in `src/sim/hash.ts`. | ✅ Done | 2026-10-16 |
 | 195 | [Batch Runs](progress/195-batch-runs.md) | `sim:batch` over seeds: one table and the gate lines. | ✅ Done | 2026-10-16 |
 | 196 | [Compare Reports](progress/196-report-compare.md) | `sim:compare` for runs or batches. | ✅ Done | 2026-10-16 |
+| 197 | [Phase 0 Evaluation Gate](progress/197-phase0-gate.md) | 10 seeds × 30 days on the dev model: 0 crashes, hallucinations caught; leak median day 2 and 4/10 solved by day 20 missed, fixes deferred. | ✅ Passed with known issues | 2026-10-17 |
 
 ## In Progress
 
-- **197 — Phase 0 gate.** Full 10 × 30 batch on the dev model done (2026-10-17): 0 crashes, hallucinations 0.1% all caught, but **leak median day 2 (target 3+) and 4 of 10 solved by day 20 (target 7)**. Mara tells the hiding place herself, and Elda's clue (Mara argued with the bishop's agent) rarely reaches the player. Details and next steps in the 197 record. Remote-model steps: `notes/remote-gpu-runs.md` (git-ignored).
+- Nothing. Next: 198 (Skill: Web Workers).
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 197 | [Phase 0 Evaluation Gate](feature-specs/12-sim-harness/197-phase0-gate.md) | The 10-seed, 30-day batch on the dev model; fix what misses. | ⏳ In progress |
-| 198 | [Skill: Web Workers](feature-specs/13-worker-bridge/198-skill-web-workers.md) | The skill for the worker phase (only once 197 has passed). | ⬜ Not started |
+| 198 | [Skill: Web Workers](feature-specs/13-worker-bridge/198-skill-web-workers.md) | The skill for the worker phase. | ⬜ Not started |
 | 199 | [Worker Protocol Types](feature-specs/13-worker-bridge/199-protocol-types.md) | The messages between the game and the sim worker. | ⬜ Not started |
 | 200 | [Sim Worker Bootstrap](feature-specs/13-worker-bridge/200-worker-bootstrap.md) | The worker starts and builds the world. | ⬜ Not started |
 | 201 | [Worker Sim Loop](feature-specs/13-worker-bridge/201-worker-loop.md) | The harness's loop, inside the worker. | ⬜ Not started |
+| 202 | [Main-Thread Sim Client](feature-specs/13-worker-bridge/202-sim-client.md) | The small API the game and UI use. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Phase 0 gate fixes (deferred from 197; due before phase 22, at the latest before 30), then re-run the 10 × 30 batch:** (1) Mara's secret guard, (2) busy villagers and Elda's missing clue, (3) things-only facts must name all their things in the claim support check. Details in the 197 record; the re-run needs a big GPU (`notes/remote-gpu-runs.md`).
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
 - `decision@6`, `turn@2` and `reply@2` (the persona note, 175) were bumped without a harness before/after run; add them to the `prompt-change` comparison.
 - A timeline scene happens at the tick's time, not exactly at its `at`, so a long tick makes it late (177 record). The harness ticks every 10 minutes, so a scene is at most 9 minutes late.

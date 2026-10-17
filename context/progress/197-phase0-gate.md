@@ -1,8 +1,17 @@
 # 197 — Phase 0 Evaluation Gate
 
 - **Spec:** [197-phase0-gate.md](../feature-specs/12-sim-harness/197-phase0-gate.md)
-- **Status:** ⏳ In progress (not passed)
+- **Status:** ✅ Passed with known issues (the author's decision, 2026-10-17)
 - **Date:** 2026-10-16 (claim-check fix 2026-10-17)
+
+## Decision (2026-10-17)
+
+The author accepted the gate as **passed with known issues** so the build can move on to `13-worker-bridge`. Two targets missed on the full batch (below): the secret leaked at a median of day 2 (target day 3 or later) and 4 of 10 seeds were solved by day 20 (target 7). Crashes, stalls and hallucination catching passed. The misses are about the mystery's fairness on a small model (`src/minds` and the talk rules), and nothing in phases 13–21 depends on them.
+
+Deferred, due before phase 22 (dialogue) and at the latest before phase 30 (full cast), then the 10 × 30 batch is run again:
+1. Mara's secret guard: her line is checked before it is said (`lineSupportsFact` on her `will_lie` facts) and she deflects unless a confession is earned; when it is earned is an open question.
+2. Busy villagers: decide whether the player can interrupt a wait (open question), then check why Elda's clue (`fact:mara-argued-agent`) rarely reaches the player.
+3. The claim support rule: a fact about things only (no actors) must name all its things in the sentence ("keep the relic hidden" must not match "the relic is hidden under the loose stone of the old well").
 
 ## The command
 

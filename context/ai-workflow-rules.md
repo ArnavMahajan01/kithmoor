@@ -9,7 +9,7 @@ Build this project incrementally using a spec-driven workflow. Context files def
 - Work on one feature spec at a time, in number order.
 - Prefer small, verifiable increments over large speculative changes.
 - Do not combine unrelated system boundaries in a single implementation step.
-- The headless simulation (phases 00–12) comes before any Phaser work. Do not start rendering until the phase 0 evaluation gate (spec 197 in `12-sim-harness/`) passes.
+- The headless simulation (phases 00–12) comes before any Phaser work. Do not start rendering until the phase 0 evaluation gate (spec 197 in `12-sim-harness/`) passes, or the author accepts it as passed with known issues and schedules the fixes (done 2026-10-17; the fixes are due before phase 22).
 
 ## Future Ideas
 
