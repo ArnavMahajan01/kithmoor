@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-18.
+Covers: specs 025–052e. Last updated: 2026-10-19.
 
 ## File map
 
@@ -69,6 +69,7 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 |---|---|
 | [main.ts](../../src/game/main.ts), [config.ts](../../src/game/config.ts), [graphics-settings.ts](../../src/game/graphics-settings.ts), [states/](../../src/game/states), [assets/](../../src/game/assets), [loading-bar.ts](../../src/game/loading-bar.ts), [dev/inspector.ts](../../src/game/dev/inspector.ts), [test-context.ts](../../src/game/test-context.ts) | See [14-babylon-bootstrap](../14-babylon-bootstrap/00-overview.md) |
 | [map/](../../src/game/map) | The village in the game: names, `addVillage`, the overview camera, the meshopt decoder; see [15-maps](../15-maps/02-the-village-in-the-game.md). The layout file, the model catalog, `createLayoutScene` and the layout loading; see [15b-map-editor](../15b-map-editor/01-the-layout-village.md) |
+| [actors/player-actor.ts](../../src/game/actors/player-actor.ts) | Player model, animation, movement, input and interaction; see [phase 16](../16-player-movement/00-overview.md) |
 | [look/](../../src/game/look) | The sun, the sky fill, shadows and the post-processing look; see [15-maps](../15-maps/03-light-and-the-look.md) |
 | [src/main.ts](../../src/main.ts) | The page's entry: calls `startGame` on `#game` |
 
@@ -101,6 +102,8 @@ See [11-shared-helpers.md](11-shared-helpers.md).
 | [tools/worker-page/](../../tools/worker-page) | `npm run worker:page`: the dev page that starts the sim worker and logs what comes back ([worker bridge](../13-worker-bridge/01-worker-and-client.md)) |
 | [tools/demo/](../../tools/demo) | `npm run demo`: [demo.md](../dev-tools/demo.md) |
 | [tools/viewer/](../../tools/viewer) | `npm run viewer`: [viewer.md](../dev-tools/viewer.md) |
+
+Player runtime: [input](../../src/game/input), [interaction](../../src/game/interaction), and [player location sync](../../src/sim/player/location.ts); see [phase 16](../16-player-movement/00-overview.md).
 
 ## Glossary
 

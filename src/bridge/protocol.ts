@@ -26,7 +26,7 @@ export const ToWorkerSchema = z.discriminatedUnion("type", [
     /** A mystery id from `MYSTERIES`, or null for the village without one. */
     mystery: z.string().min(1).nullable(),
   }),
-  /** Something the player does; carried out at the next step of the loop, in the order sent. */
+  /** Player actions, including setPlayerLocation from real-time walking (233); carried out at the next step of the loop, in the order sent. */
   z.strictObject({ type: z.literal("command"), command: PlayerCommandSchema }),
   z.strictObject({
     type: z.literal("setSpeed"),

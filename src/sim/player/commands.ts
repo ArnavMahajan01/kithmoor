@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { LocationIdSchema } from "../locations";
+import { setPlayerLocation } from "./location";
 import { idSchema } from "@shared/id-schemas";
 import { assertNever } from "@shared/assert-never";
 import type { ConversationId, FactId, NpcId } from "@shared/ids";
@@ -24,6 +26,8 @@ import type { WorldState } from "../world";
 
 export const PlayerCommandSchema = z.union([
   ActionSchema,
+  /** Main-thread walking reports the zone, bypassing NPC travel-time actions (233). */
+  z.strictObject({ type: z.literal("setPlayerLocation"), locationId: LocationIdSchema }),
   /** Start a conversation with a villager who is here (spec 165). */
   z.strictObject({ type: z.literal("talk"), to: idSchema("npc") }),
   /** Accuse a villager, resting it on these facts (spec 164; judged in the mystery phase). */
@@ -92,6 +96,12 @@ export function playerSay(
  */
 export function applyPlayerCommand(world: WorldState, command: PlayerCommand): PerformOutcome {
   switch (command.type) {
+    case "setPlayerLocation": {
+      const moved = setPlayerLocation(world, command.locationId);
+      return moved.ok
+        ? { ...moved.value, rejection: null }
+        : refuse(world, command.type, moved.error);
+    }
     case "talk": {
       const started = startPlayerConversation(world, command.to);
       return started.ok

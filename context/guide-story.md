@@ -510,8 +510,19 @@ The village gets a shape: one Blender-built scene where every sim location has a
 
 - Adds: Clamped three-step camera, live reduced motion, isolated wind and water materials, thin-instanced grass and clock lighting.
 - Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md)
-- Changes: The world follows the player start, focus follows zoom, and two lights follow worker time. Low skips meadow grass.
+- Changes: The world follows the player actor (229), falling back to the player start; focus follows zoom, and two lights follow worker time. Low skips meadow grass.
 - Leads to: Player models and movement (16), object-state glow (254) and performance with the model running (28).
+
+## 16-player-movement: The player
+
+The player walks with blended animation, stays on navigation, reports named zones and selects interaction targets.
+
+### [16-player-movement/00-overview.md](../guides/16-player-movement/00-overview.md): The player in the village
+
+- Adds: A manifest-loaded character, idle/walk blending, camera-relative keyboard input, local navigation, zone reports, interaction intents and a shared target marker.
+- Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [05-camera-water-and-daylight](../guides/15-maps/05-camera-water-and-daylight.md)
+- Changes: WorldServices.player exposes the actor; the camera reads its position. The checked setPlayerLocation command updates the sim without NPC travel time. InputState separates sampling from movement and interaction.
+- Leads to: Visible NPCs (237–251), object renderers (252 onward) and later action/UI routing.
 
 ## 15b-map-editor: The village you can edit
 

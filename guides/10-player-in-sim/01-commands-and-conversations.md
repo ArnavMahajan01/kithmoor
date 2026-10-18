@@ -1,6 +1,6 @@
 # Player Commands and Talking to Villagers
 
-Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-17.
+Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-19.
 
 ## The player actor (spec 163)
 
@@ -14,6 +14,10 @@ The world model already had `WorldState.player` (an `ActorState` with id `player
 - `{ type: "accuse", npc: npcId, factIds: [...] }`: accuse a villager on these facts.
 
 `applyPlayerCommand(world, command)` returns the same `PerformOutcome` as `performAction`. The seven actions go **through `performAction` for the player**, so the same rules apply: picking something up takes a minute, giving needs the thing in hand, and so on. A refusal leaves an `action_rejected` event. `accuse` checks that the villager and every fact exist, then code judges it against the mystery's solution and records an `accused` event with the result ([11-mystery](../11-mystery/03-accusation-and-ending.md)).
+
+## Real-time walking reports (233)
+
+The graphical player adds `{ type: "setPlayerLocation", locationId }` to the checked player command union. [setPlayerLocation](../../src/sim/player/location.ts#setPlayerLocation) validates the named destination and arrives immediately with ordinary zero-minute moved/arrived events. It cancels old simulated travel so a later tick cannot snap the player back, and ends a conversation when the player leaves. This command is absent from NPC primitives. The render-side debounce is covered in [phase 16](../16-player-movement/00-overview.md).
 
 ## Talking (specs 165, 166)
 

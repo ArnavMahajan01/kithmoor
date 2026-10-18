@@ -1,6 +1,6 @@
 # Camera, water and daylight
 
-Covers: 226–228. Builds on [places and walking](04-places-and-walking.md) and [light and the look](03-light-and-the-look.md).
+Covers: 226–228. Last updated: 2026-10-19. Builds on [places and walking](04-places-and-walking.md) and [light and the look](03-light-and-the-look.md).
 
 The village now has a follow camera, moving water and plants, and light from the simulation clock. These are rendering systems. They never advance the simulation or decide where somebody walks.
 
@@ -8,7 +8,7 @@ The village now has a follow camera, moving water and plants, and light from the
 
 [createFollowCamera](../../src/game/camera/follow-camera.ts#createFollowCamera) looks north at 50 degrees. Wheel up or `+` zooms in, wheel down or `-` zooms out. There are three distances: 26, 40 and 60 metres, limited further if the village or window is too small. Text inputs and browser modifier shortcuts keep their keys.
 
-The target can move 1.5 metres inside a deadzone. Beyond that, exponential easing follows it. The world currently follows `places.spawns.playerStart`, ready for the phase 16 player position. There is no camera rotation or cinematic mode.
+The target can move 1.5 metres inside a deadzone. Beyond that, exponential easing follows it. The world follows `WorldServices.player.position` when the player actor is available (229), otherwise `places.spawns.playerStart`. There is no camera rotation or cinematic mode.
 
 [groundFootprint](../../src/game/camera/follow-camera.ts#groundFootprint) projects the top and bottom view edges onto ground height zero. The far edge is wider. That footprint limits both zoom distance and target position. Clamping runs again during easing and after resizing. Tests independently cast the actual camera's four corner rays onto the ground at village edges, for wide, portrait and rotated-north cases.
 

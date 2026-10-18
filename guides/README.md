@@ -164,6 +164,12 @@ Start with the overview, then read whichever topic you need.
 | [03-painting-the-village.md](15b-map-editor/03-painting-the-village.md) | Ground brushes, paths, water, bridges and scatter layers |
 | [04-edit-the-village.md](15b-map-editor/04-edit-the-village.md) | A complete editing session, including markers, live checks, linked prefabs, play-tests and help |
 
+### [16-player-movement/](16-player-movement/00-overview.md) — player movement, animation, location sync and interaction (229–236, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](16-player-movement/00-overview.md) | Model, animation, keyboard input, navmesh movement, zone sync, interaction and lifecycle |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

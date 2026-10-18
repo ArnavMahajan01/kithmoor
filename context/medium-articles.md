@@ -149,6 +149,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 21 | `15b-map-editor/21-editing-the-village.md` | Editing the Village: Models, Painted Ground and a Map the Game Can Check | Map editor, brushes, markers, linked prefabs and isolated draft play-tests | `village-clean-editor-render.png` | draft |
 
 | 22 | `15-maps/22-a-village-with-places.md` | A Village with Places: Walking Ground, Moving Water and a Day That Ends | Checked map coordinates, bundled navigation, camera, water/wind and clock lighting (216–228) | `instagram-village.png`, `instagram-day-night-cover.jpg` | draft |
+| 23 | `16-player-movement/23-walking-into-the-village.md` | Walking into the Village: Connecting the Player to the Simulation | Keyboard movement, animation, navigation, named zone reports and interaction intent (229–236) | `twitter-player-walking-cover.jpg` | draft |
 
 ### Likely next articles
 

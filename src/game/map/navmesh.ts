@@ -27,6 +27,8 @@ const NEAR = { across: 0.25, up: 0.6 } as const;
 export interface Navmesh {
   /** The closest walkable point to `p` (searching `range` metres around it), or null if none is that close. */
   closestPoint(p: Vector3, range?: number): Vector3 | null;
+  /** Moves locally across connected polygons, sliding at boundaries without snapping across a wall. */
+  moveAlong(from: Vector3, wanted: Vector3): Vector3;
   /** A walking path from `a` to `b` as corner points (both ends included), or [] if there is none. */
   path(a: Vector3, b: Vector3): Vector3[];
   /** Whether `p` stands on walkable ground (within 0.25 m across and 0.6 m up or down). */
@@ -66,7 +68,11 @@ function boxTest(mesh: AbstractMesh): (p: Vector3) => boolean {
 }
 
 /** One mesh's triangles in world space, once per thin instance if it has any. */
-function worldTriangles(mesh: Mesh, out: { positions: number[]; indices: number[] }, keep: (centre: Vector3) => boolean): void {
+function worldTriangles(
+  mesh: Mesh,
+  out: { positions: number[]; indices: number[] },
+  keep: (centre: Vector3) => boolean,
+): void {
   const positions = mesh.getVerticesData("position");
   const indices = mesh.getIndices();
   if (!positions || !indices) return;
@@ -92,7 +98,11 @@ function worldTriangles(mesh: Mesh, out: { positions: number[]; indices: number[
           corners[k]!,
         );
       }
-      centre.copyFrom(a).addInPlace(b).addInPlace(c).scaleInPlace(1 / 3);
+      centre
+        .copyFrom(a)
+        .addInPlace(b)
+        .addInPlace(c)
+        .scaleInPlace(1 / 3);
       if (!keep(centre)) continue;
       const base = out.positions.length / 3;
       out.positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
@@ -128,7 +138,8 @@ export async function createNavmesh(scene: Scene, village: VillageScene): Promis
     instance: { ...recastCore, ...recastGenerators } as never,
   });
   const geometry = navGeometry(village);
-  if (geometry.indices.length === 0) throw new Error("the village has no walkable ground (no nav: meshes)");
+  if (geometry.indices.length === 0)
+    throw new Error("the village has no walkable ground (no nav: meshes)");
   const soup = new Mesh("navmesh-source", scene);
   const data = new VertexData();
   data.positions = geometry.positions;
@@ -165,6 +176,18 @@ export async function createNavmesh(scene: Scene, village: VillageScene): Promis
     closestPoint(p, range = 2) {
       const found = query.findClosestPoint(p, { halfExtents: { x: range, y: range, z: range } });
       return found.success && found.polyRef !== 0 ? toVector(found.point) : null;
+    },
+    moveAlong(from, wanted) {
+      const start = query.findNearestPoly(from, { halfExtents: { x: 0.5, y: 0.6, z: 0.5 } });
+      if (!start.success || !start.nearestRef) return from.clone();
+      const moved = query.moveAlongSurface(start.nearestRef, start.nearestPoint, wanted);
+      if (!moved.success) return from.clone();
+      const point = toVector(moved.resultPosition);
+      const last = moved.visited.at(-1) ?? start.nearestRef;
+      const height = query.getPolyHeight(last, point);
+      if (!height.success) return from.clone();
+      point.y = height.height;
+      return point;
     },
     path(a, b) {
       return plugin.computePath(a, b, { halfExtents: { x: 2, y: 2, z: 2 } }).map((p) => p.clone());

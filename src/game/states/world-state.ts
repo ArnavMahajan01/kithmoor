@@ -1,4 +1,14 @@
+import { createPlayerInteraction, type PlayerInteraction } from "../interaction/player-interaction";
+import { zoneAt } from "../map/zones";
+import type { LocationId } from "@shared/ids";
+import type { ObjectId } from "@shared/ids";
+import { createInteractHighlight } from "../interaction/interact-highlight";
+import { createPlayerZoneSync } from "../actors/player-zone-sync";
+import { MAX_MOVE_SECONDS } from "../actors/player-controller";
+import { createMovementInput } from "../input/movement-input";
+import { createPlayerController } from "../actors/player-controller";
 import { PREFABS } from "../map/prefab-files";
+import { createPlayerActor, PLAYER_MODEL_KEY, type PlayerActor } from "../actors/player-actor";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Ready, SimClient } from "@bridge/sim-client";
@@ -20,7 +30,7 @@ import type { GameContext, GameState } from "./game-state";
 // The world (specs 211, 215 and 219): starts the sim worker through the sim client, waits for `ready`, then builds the
 // scene: a layout village (or legacy GLB) with checked places, a follow camera, wind/water and clock lighting, lit by the sun and sky fill with
 // shadows and the post-processing look (spec 220, as the graphics settings allow). The village's named markers go on
-// the services for the specs that read them. Snapshots are received and kept, not drawn yet. Everything is undone in `exit`: listeners removed,
+// the services for the specs that read them. Spec 229 places the player at its spawn; snapshots are kept for later actor rendering. Everything is undone in `exit`: listeners removed,
 // the worker stopped, every node this state made disposed and the village taken out of the scene.
 
 /** What the world state holds while it runs. Lives on the state, never in a global (spec 215). */
@@ -37,6 +47,9 @@ export interface WorldServices {
    * actors stand and where objects appear. Null without a village.
    */
   readonly places: VillagePlaces | null;
+  readonly player: PlayerActor | null;
+  readonly interaction: PlayerInteraction | null;
+  setInputSuspended(suspended: boolean): void;
 }
 
 export interface WorldGameState extends GameState {
@@ -121,9 +134,13 @@ export function createWorldState(context: GameContext): WorldGameState {
       disposers.push(() => sim.stop());
       let latest: RenderSnapshot | null = null;
       let snapshotCount = 0;
+      const visibleObjects = new Map<ObjectId, LocationId>();
       disposers.push(
         sim.onSnapshot((snapshot) => {
           latest = snapshot;
+          visibleObjects.clear();
+          for (const object of snapshot.objects)
+            if ("at" in object.placement) visibleObjects.set(object.id, object.placement.at);
           snapshotCount += 1;
           if (snapshotCount === 1) context.logger.info(`first snapshot: day ${snapshot.time.day}`);
         }),
@@ -142,13 +159,68 @@ export function createWorldState(context: GameContext): WorldGameState {
         return;
       }
       if (places) disposers.push(() => places.dispose());
+      const player =
+        places?.navmesh && village && context.assets.hasModel(PLAYER_MODEL_KEY)
+          ? createPlayerActor({
+              assets: context.assets,
+              spawn: places.spawns.playerStart,
+              north: village.north,
+              navmesh: places.navmesh,
+              shadows: lighting.shadows,
+            })
+          : null;
+      if (player) disposers.push(() => player.dispose());
       let look: Look | undefined = undefined;
       const follow = createFollowCamera(context.scene, {
         bounds: village ? { ...village.bounds, north: village.north } : NO_VILLAGE,
-        target: () => places?.spawns.playerStart.position ?? Vector3.Zero(),
+        target: () => player?.position ?? places?.spawns.playerStart.position ?? Vector3.Zero(),
         reducedMotion: reducedMotion(),
         onDistance: (metres) => look?.setFocus(metres),
       });
+      const interaction = player
+        ? createPlayerInteraction({ position: player.position, yaw: () => player.root.rotation.y })
+        : null;
+      if (interaction) {
+        disposers.push(() => interaction.dispose());
+        // Existing scenery has authored fixed-object points. Future actor/object renderers register live targets.
+        for (const [id, spot] of places?.objects.points ?? []) {
+          const location = zoneAt(places!.zones, spot.position);
+          interaction.register({
+            id,
+            kind: "object",
+            position: () => spot.position,
+            markerPosition: () => spot.position.add(new Vector3(0, 0.35, 0)),
+            enabled: () => visibleObjects.get(id) === location,
+          });
+        }
+      }
+      const highlight = interaction
+        ? createInteractHighlight(context.scene, reducedMotion())
+        : null;
+      if (highlight) disposers.push(() => highlight.dispose());
+      const input = player ? createMovementInput() : null;
+      if (input) disposers.push(() => input.dispose());
+      if (player && input && places?.navmesh) {
+        const controller = createPlayerController({
+          player,
+          camera: follow.camera,
+          navmesh: places.navmesh,
+        });
+        const zoneSync = createPlayerZoneSync(places.zones, (locationId) =>
+          sim.send({ type: "setPlayerLocation", locationId }),
+        );
+        zoneSync.update(player.position, 0);
+        const observer = context.scene.onBeforeRenderObservable.add(() => {
+          const dt = Math.min(MAX_MOVE_SECONDS, Math.max(0, context.engine.getDeltaTime() / 1000));
+          const state = input.read();
+          controller.update(dt, state);
+          zoneSync.update(player.position, dt);
+          interaction?.update();
+          if (state.interact) interaction?.request();
+          highlight?.update(dt, interaction?.selected ?? null);
+        });
+        disposers.push(() => context.scene.onBeforeRenderObservable.remove(observer));
+      }
       context.scene.activeCamera = follow.camera;
       disposers.push(() => follow.dispose());
       look = addLook(
@@ -194,6 +266,9 @@ export function createWorldState(context: GameContext): WorldGameState {
         ready,
         village,
         places,
+        player,
+        interaction,
+        setInputSuspended: (suspended) => input?.setSuspended(suspended),
         get latest() {
           return latest;
         },

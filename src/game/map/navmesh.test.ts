@@ -37,7 +37,10 @@ beforeAll(async () => {
   data = readLayoutVillageFiles();
   models = await loadLayoutModels(scene, data);
   // The bridge isn't in the village yet; the last test places one.
-  models.set("kenney-bridge-wood", await loadGlbFile(scene, "assets/models/kenney/kenney-bridge-wood.glb"));
+  models.set(
+    "kenney-bridge-wood",
+    await loadGlbFile(scene, "assets/models/kenney/kenney-bridge-wood.glb"),
+  );
   built = build(data.layout);
   navmesh = await createNavmesh(scene, built.village);
 });
@@ -51,7 +54,9 @@ afterAll(() => {
 
 /** A marker's place on the ground (y 0: block boxes stand up from it, their middle is higher). */
 const marker = (kind: "block" | "door" | "spawn" | "anchor", name: string) => {
-  const p = built.village.markers[kind].find((m) => m.name === `${kind}:${name}`)!.node.getAbsolutePosition();
+  const p = built.village.markers[kind]
+    .find((m) => m.name === `${kind}:${name}`)!
+    .node.getAbsolutePosition();
   return new Vector3(p.x, 0, p.z);
 };
 const at = (x: number, z: number) => new Vector3(x, 0, z);
@@ -65,13 +70,46 @@ describe("navmesh (spec 221)", () => {
   });
 
   it("leaves out the buildings, the well and the river", () => {
-    for (const name of ["chapel", "tavern", "cottage-mara", "cottage-tom", "cottage-elda", "well", "windmill"])
+    for (const name of [
+      "chapel",
+      "tavern",
+      "cottage-mara",
+      "cottage-tom",
+      "cottage-elda",
+      "well",
+      "windmill",
+    ])
       expect(navmesh.isWalkable(marker("block", name)), name).toBe(false);
     expect(navmesh.isWalkable(at(0, -29))).toBe(false);
     // A point inside the chapel snaps to walkable ground outside it.
     const outside = navmesh.closestPoint(marker("block", "chapel"), 8)!;
     expect(outside).not.toBeNull();
     expect(navmesh.isWalkable(outside)).toBe(true);
+  });
+
+  it("slides locally along blockers without crossing buildings, the well or the river (232)", () => {
+    for (const name of ["chapel", "tavern", "well", "cottage-mara"]) {
+      const centre = marker("block", name);
+      let p = navmesh.closestPoint(centre, 15)!;
+      expect(p, name).not.toBeNull();
+      for (let step = 0; step < 80; step++) {
+        const toward = centre.subtract(p);
+        toward.y = 0;
+        toward.normalize().scaleInPlace(0.15);
+        p = navmesh.moveAlong(p, p.add(toward));
+        expect(navmesh.isWalkable(p), name).toBe(true);
+      }
+      expect(Math.hypot(p.x - centre.x, p.z - centre.z), name).toBeGreaterThan(0.5);
+    }
+    let river = navmesh.closestPoint(at(0, -24))!;
+    for (let step = 0; step < 120; step++)
+      river = navmesh.moveAlong(river, river.add(new Vector3(0, 0, -0.2)));
+    expect(river.z).toBeGreaterThan(-28);
+    expect(navmesh.isWalkable(river)).toBe(true);
+    const before = river.clone();
+    river = navmesh.moveAlong(river, river.add(new Vector3(0.15, 0, -0.15)));
+    expect(river.x).toBeGreaterThan(before.x + 0.05);
+    expect(Math.abs(river.z - before.z)).toBeLessThan(0.05);
   });
 
   it("finds a walk from the start to every door, round the buildings", () => {

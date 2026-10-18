@@ -287,3 +287,28 @@ describe("worker host: errors (spec 206)", () => {
     expect(of("thinking").at(-1)?.npcIds).toEqual([]);
   });
 });
+
+describe("render-side player location (233)", () => {
+  it("applies the checked command and publishes the updated player in snapshots", () => {
+    const { host, of, steps } = setup();
+    host.receive(INIT);
+    const destination = locationId("loc:farm");
+    host.receive({
+      type: "command",
+      command: { type: "setPlayerLocation", locationId: destination },
+    });
+    steps(5);
+    expect(host.world()?.player.location).toBe(destination);
+    expect(of("snapshot").at(-1)?.snapshot.player.location).toBe(destination);
+    expect(
+      of("events")
+        .flatMap((message) => message.events)
+        .some(
+          (event) =>
+            event.type === "arrived" &&
+            event.actorId === "player" &&
+            event.locationId === destination,
+        ),
+    ).toBe(true);
+  });
+});

@@ -642,6 +642,19 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "Open /tools/map-showcase/ for noon, dusk and night. Compare ?motion=reduced and ?grass=0.",
     ],
   },
+  "16-player-movement/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "A player walks in camera axes on the navmesh with blended animation and synchronised zones.",
+      "E/Space shares a target with the gold interaction marker.",
+    ],
+    notYet: [
+      "Visible NPCs and loose objects follow in phases 17–18; interaction has no action or UI yet.",
+    ],
+    tryThis: [
+      "Run npm run dev: move with WASD/arrows, approach a fixed object and press E/Space. The walkthrough shows the same input and selection code with schematic geometry.",
+    ],
+  },
   "15b-map-editor/00-overview.md": {
     unlocks: [],
     helped: [

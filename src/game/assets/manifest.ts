@@ -1,5 +1,6 @@
 import catalogUrl from "../../../assets/models/catalog.json?url";
 import villageLayoutUrl from "../../../assets/maps/village.layout.json?url";
+import playerUrl from "../../../assets/art/characters/player.glb?url";
 
 // One list of everything the loading state loads (spec 212). Urls are imported so Vite copies each file into the
 // build with a content hash; nothing loads from someone else's server. Models are self-contained `.glb` files
@@ -20,6 +21,7 @@ export interface AssetEntry {
 export type AssetManifest = readonly AssetEntry[];
 
 export const MANIFEST = [
+  { key: "player", kind: "model", url: playerUrl },
   // The village as data (spec 220d): edited in the map editor, read by map/layout-village.ts.
   { key: "village-layout", kind: "text", url: villageLayoutUrl },
   // Every placeable model, its file and size (spec 220c).

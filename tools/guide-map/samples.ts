@@ -6,6 +6,8 @@
 import fixtureText from "../fixtures/player-ask-everyone.json?raw";
 import { z } from "zod";
 import { createMockBrain } from "@brain/adapters/mock";
+import { createMovementInput } from "@game/input/movement-input";
+import { PLAYER_ANIMATIONS } from "@game/actors/animator";
 import { MANIFEST } from "@game/assets/manifest";
 import { RENDER_CONFIG } from "@game/config";
 import { graphicsSettings } from "@game/graphics-settings";
@@ -58,6 +60,9 @@ export function samples(): Promise<Record<string, unknown>> {
 }
 
 async function buildSamples(): Promise<Record<string, unknown>> {
+  const keyboard = createMovementInput({ target: null });
+  const inputSample = keyboard.read();
+  keyboard.dispose();
   const parsed = parsePlayerScript(fixtureText);
   if (!parsed.ok) throw new Error(parsed.error);
   const script = parsed.value;
@@ -361,6 +366,8 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     },
     "tools/sim-cli/table.ts#BatchRow": rowOf(run.report),
     // --- the 3D game ---
+    "src/game/input/input-state.ts#InputState": inputSample,
+    "src/game/actors/animator.ts#AnimationNames": PLAYER_ANIMATIONS,
     "src/game/graphics-settings.ts#GraphicsSettings": graphicsSettings(),
     "src/game/config.ts#RenderConfig": RENDER_CONFIG,
     "src/game/assets/manifest.ts#AssetEntry": MANIFEST[0],

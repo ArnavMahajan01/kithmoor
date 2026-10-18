@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
-- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. `14-babylon-bootstrap` (207–215) done on 2026-10-18: Babylon.js 9.31.0, the render config and graphics settings, boot / loading / title / world states, the asset manifest and loading bar, the starter Kenney packs, and the world state starting the sim worker. `15-maps` 216–220 and the inserted `15b-map-editor` phase (220a–220r) are complete. 221–228 are complete. Next: 229 (Player Model). The game is 3D with Babylon.js (decided 2026-10-18).
+- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. `14-babylon-bootstrap` (207–215) done on 2026-10-18: Babylon.js 9.31.0, the render config and graphics settings, boot / loading / title / world states, the asset manifest and loading bar, the starter Kenney packs, and the world state starting the sim worker. `15-maps` 216–220 and the inserted `15b-map-editor` phase (220a–220r) are complete. 221–228 are complete. Phase 16 (`16-player-movement`, 229–236) is complete. Next: 237 (Skill: Navmesh Pathfinding), phase 17. The game is 3D with Babylon.js (decided 2026-10-18).
 - **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
 - **Goal:** build the village scene and draw the sim on it (`15-maps` onward). The gate's deferred fixes (Follow-ups) are due before phase 22.
 
@@ -269,24 +269,34 @@ Update this file whenever the current phase, active feature, or implementation s
 | 226 | [Camera follow](progress/226-camera-follow.md) | Replaces the overview in world-state with a 50-degree north-facing camera following the snapped player start. | ✅ Done | 2026-10-18 |
 | 227 | [Water and wind](progress/227-water-and-wind.md) | PBR material plugins animate lit river/well ripples, a light UV bank rim and gentle plant bends. | ✅ Done | 2026-10-18 |
 | 228 | [Day/night lighting](progress/228-day-night-lighting.md) | Reads RenderSnapshot.time.minute for sun direction/colour/intensity, hemisphere fill, sky, exposure and colour grade. | ✅ Done | 2026-10-18 |
+| 229 | [Player Model](progress/229-player-model.md) | Manifest-loaded 1.6 m character at the navmesh spawn, sun shadows, camera target and clean re-entry. | ✅ Done | 2026-10-19 |
+| 230 | [Player Animations](progress/230-player-animations.md) | Complementary idle/walk weights over 0.2 s, with speed-matched gait and animated shadows. | ✅ Done | 2026-10-19 |
+| 231 | [Keyboard Movement](progress/231-keyboard-input.md) | Camera-relative WASD/arrows, even diagonals, smooth facing, focus and suspension handling. | ✅ Done | 2026-10-19 |
+| 232 | [Player Collision](progress/232-player-collision.md) | Local Recast surface movement prevents crossing blockers and slides along walls. | ✅ Done | 2026-10-19 |
+| 233 | [Player Location Sync](progress/233-player-zone-sync.md) | Debounced zone reports reach the sim as checked player-only instant arrivals. | ✅ Done | 2026-10-19 |
+| 234 | [Interact Key](progress/234-interact-key.md) | E/Space emits one state event for the nearest facing target within 1.5 m. | ✅ Done | 2026-10-19 |
+| 235 | [Interactable Highlight](progress/235-interact-highlight.md) | A reduced-motion-aware gold marker follows the exact interaction target. | ✅ Done | 2026-10-19 |
+| 236 | [Input Abstraction](progress/236-touch-controls-stub.md) | One device-neutral sample carries movement and an interaction edge; keyboard implements the contract. | ✅ Done | 2026-10-19 |
 
 
 ## In Progress
 
-- Phase 15 (`15-maps`) remains on `feature/15-maps`, as requested. 216–220 and inserted phase 15b (220a–220r) are done. 221–228 are complete. Next: 229 (Player Model). No commits or pushes performed.
+- Phase 16 (`16-player-movement`) is complete on `feature/16-player-movement`. Specs 229–236 are complete (2026-10-19). Guides, invariant audit and local devlog drafts are complete. No commits or pushes performed.
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 229 | [Player Model](feature-specs/16-player-movement/229-player-model.md) | Draw the player in the village. | ⬜ Not started |
-| 230 | [Player Animations](feature-specs/16-player-movement/230-player-animations.md) | Idle and walk animations. | ⬜ Not started |
-| 231 | [Keyboard Input](feature-specs/16-player-movement/231-keyboard-input.md) | Move the player with keys. | ⬜ Not started |
+| 237 | [Skill: Navmesh Pathfinding](feature-specs/17-npc-rendering/237-skill-navmesh-pathfinding.md) | Document pathfinding workflow for NPC rendering. | ⬜ Not started |
+| 238 | [NPC Model Factory](feature-specs/17-npc-rendering/238-npc-model-factory.md) | Instantiate villager models. | ⬜ Not started |
+| 239 | [Navmesh Paths](feature-specs/17-npc-rendering/239-navmesh-paths.md) | Find walking paths. | ⬜ Not started |
+| 240 | [Path Cache](feature-specs/17-npc-rendering/240-path-cache.md) | Reuse navigation paths. | ⬜ Not started |
+| 241 | [NPC Move Sync](feature-specs/17-npc-rendering/241-npc-move-sync.md) | Draw villagers walking between sim locations. | ⬜ Not started |
 
 ## Follow-ups
 
-- **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is drawn once: villagers (242) need moving shadows.
-- **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (`emote-yes` / `interact-right` stand in; decide at 230). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
+- **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is cached for scenery and refreshed for the animated player (230); phase 242 will include villagers.
+- **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
 - **Worker bridge (13):** `load` answers with an error until the save phase (25), which must also clear villagers left `thinking` in a save; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
 - **Phase 0 gate fixes (deferred from 197; due before phase 22, at the latest before 30), then re-run the 10 × 30 batch:** (1) Mara's secret guard, (2) busy villagers and Elda's missing clue, (3) things-only facts must name all their things in the claim support check. Details in the 197 record; the re-run needs a big GPU (`notes/remote-gpu-runs.md`).
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
@@ -399,3 +409,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - 008 now also covers extending `tsconfig.json` `include` beyond `src` (the scaffold only includes `src`).
 
 - **Phase 15 complete (2026-10-18, 221–228):** checked navigation and places, following camera, wind/water and clock lighting. Full check: 221 files / 2,019 tests. Article 22, posts T73–T75/R27/I01–I03, three Instagram videos and two Twitter videos in local ignored `socials/15-maps/`. No commits or publishing.
+
+- **Phase 16 complete (2026-10-19):** 229–236, all 2,037 tests plus lint/typecheck/build, GPU keyboard/focus/animation/interaction checks. Article 23 and T76–T77, R28, I04 drafts in ignored `socials/16-player-movement/`, with inspected landscape and portrait gameplay captures, original audio and reproducible source. No publication, commit or push.

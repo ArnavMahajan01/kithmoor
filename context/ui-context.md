@@ -182,8 +182,15 @@ One icon style (recorded in `assets/art/ui/README.md`): vector icons recoloured 
 
 ## Implemented map view (226–228)
 
-- Camera: fixed north and 50 degree pitch, narrow perspective, 1.5 m deadzone, eased follow. Wheel or + / - selects 26 / 40 / 60 m, limited by the village footprint. It follows player-start until phase 16. Text entry keeps its keys. Tilt-shift focus and lens length follow zoom.
+- Camera: fixed north and 50 degree pitch, narrow perspective, 1.5 m deadzone, eased follow. Wheel or + / - selects 26 / 40 / 60 m, limited by the village footprint. It follows the visible player actor when available, otherwise player-start (229). Text entry keeps its keys. Tilt-shift focus and lens length follow zoom.
 - Low omits the extra wind-grass mesh. Medium draws 3,000 grass clumps and High 5,000, with no grass shadows. Authored scatter still uses 25/60/100 percent cover. Ground paint, paths and navigation keep meadow grass out of plazas, buildings and water.
 - Water has lit scrolling ripples and a light bank rim. Plants have gentle shader bends with separate materials, so buildings sharing wood or foliage names stay rigid.
 - Dawn is warm, noon neutral, dusk orange and night blue with emissive authored windows/lanterns. Two lights remain. The worker minute owns the real game time, and static shadow maps redraw as the sun moves.
 - The live OS reduced-motion preference or `?motion=reduced` removes camera/light easing and stops water and wind animation. The local showcase at `/tools/map-showcase/` has time controls for judging the look and capturing videos. It is a renderer preview with no actors.
+
+
+## Implemented player controls (229–236)
+
+- WASD/arrows move in camera axes at 2.5 m/s with even diagonals and smooth facing. The character blends idle/walk over about 0.2 seconds and stays on walkable ground. The following camera reads its live position.
+- E/Space emits one intent per press for the nearest facing registered target within 1.5 m. A small gold marker shows that exact target, with no tooltip or action UI. Reduced motion removes the bob.
+- Text fields and browser shortcuts retain their keys. Blur/focus/visibility changes and the UI suspension hook clear held movement and queued interaction. Future gamepad/touch sources use `InputState`; no touch controls are visible yet.
