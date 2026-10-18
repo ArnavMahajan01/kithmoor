@@ -4,12 +4,12 @@
 
 | Layer               | Technology                                  | Role                                                                 |
 | ------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
-| Language            | TypeScript (strict)                         | All game, simulation, tooling, and server code                       |
+| Language            | TypeScript (strict)                         | All game, simulation, tooling, and server code (the Blender scripts, `tools/maps/build_village.py` and the art kit in `tools/art/`, are Python because Blender is scripted in Python) |
 | Build               | Vite                                        | Dev server and web bundling; Babylon imported by deep ES module paths |
 | Runtime (headless)  | Node.js (LTS) + `tsx`                       | Runs the simulation harness from the terminal                        |
 | Rendering           | Babylon.js (`@babylonjs/core`, `loaders`, `addons`) | 3D engine: scenes, glTF models, animation groups, lights and shadows, post-processing, cameras, input, picking |
 | Navigation          | Babylon navigation plugin V2 (recast-navigation-js) | Navmesh from the village scene; villager paths, keeping the player on walkable ground |
-| Maps and models     | Blender → glTF 2.0 (`.glb`), optimised with glTF Transform | The village with named nodes for zones, anchors, spawns and object points; villagers and props |
+| Maps and models     | Blender → glTF 2.0 (`.glb`), optimised with glTF Transform; layout files | Models built by Blender Python scripts (the art kit, `tools/art/`, `npm run art:build`) into a catalog (`assets/models/`); each village is a layout file of placed models and markers (`assets/maps/*.layout.json`), edited in the map editor and built in the game with thin instances; villagers and props |
 | UI overlay          | Preact + CSS custom properties               | HUD, dialogue, inventory, Mind Inspector, journal, menus             |
 | Validation          | Zod                                         | Every external boundary: model output, saves, env, worker messages   |
 | Model access        | OpenAI-compatible HTTP API                  | One client for Ollama, llama.cpp server, and cloud providers         |
@@ -32,10 +32,12 @@
 - `src/safety` — Input and output filters, moderation adapter, report capture.
 - `src/persistence` — Save schema, serialization, migrations, IndexedDB store.
 - `src/bridge` — Web Worker protocol. The worker hosts `sim` + `minds` + `brain`; the main thread hosts `game` + `ui`. The worker host (`worker-host.ts`) builds the world (`startingWorld`, the one starter-world builder, which the tools re-export), runs the real-time loop and sends render snapshots (4 Hz), event batches and the thinking set; `sim-client.ts` is the main thread's API. Every message is Zod-checked both ways (`protocol.ts`).
-- `src/game` — Babylon.js: the engine and render config, the graphics settings, game states (boot, loading, title, world over one shared scene, each disposing what it made), the asset manifest and loader, the village scene (glTF), lighting and post-processing, actor models and animation, the navmesh and walking, the camera, input, and the HTML bubble layer pinned to characters. The world state owns the sim client. Reads sim snapshots and events; sends player commands.
+- `src/game` — Babylon.js: the engine and render config, the graphics settings, game states (boot, loading, title, world over one shared scene, each disposing what it made), the asset manifest and loader, the village scene (`src/game/map`: built from a layout file and the model catalog with one thin-instanced template per model, its named markers by kind, a fixed-angle follow camera, the meshopt decoder bundled from the `meshoptimizer` package), lighting and post-processing (`src/game/look`: sun, sky fill, shadows, grade, bloom, tilt-shift, SSAO, each behind a graphics setting), actor models and animation, bundled Recast navigation and marker readers, the camera, input, and the HTML bubble layer pinned to characters. The world state owns the sim client. Reads sim snapshots and events; sends player commands.
 - `src/ui` — Preact overlay: HUD, dialogue, inventory, Mind Inspector, journal, settings, menus.
 - `tools/sim-cli` — Headless harness (phase 12): runs the starter village with the mystery in 10-minute ticks with any brain (`mock` is its own offline villagers, `ollama`, or `replay` of a past run), and a scripted, typing, or absent player; prints a transcript and a summary per day; writes `runs/<date>-<seed>-<id>/` (config, calls, events, transcript, player commands, report). Replays must reproduce the final `hashWorld` (`src/sim/hash.ts`). Batches and comparisons read the reports.
-- `assets` — The village and other scenes (`.glb`), models, textures, UI art, icons, fonts, audio. `assets/third-party` holds unmodified asset packs (each with its licence file and `SOURCE.md`), `assets/art` our edited copies (with `NOTES.md`), and `assets/CREDITS.md` every source we ship.
+- `tools/editor` — The map editor (phase 15b, `npm run editor`): a dev-only browser page on the game's own `src/game` code that edits layout files through commands with undo, and reads and writes the repo only through a dev-server file API limited to `assets/maps`, `assets/models`, `assets/third-party`, `assets/CREDITS.md` and `tools/art`. Never in the production build.
+- `tools/art` — The art kit and the Blender scripts that build our own models (`npm run art:build`, `art:check`) into `assets/models/` and its catalog.
+- `assets` — The village and other areas as layout files (`assets/maps/`), the model library (`assets/models/`, with `catalog.json`), textures, UI art, icons, fonts, audio. `assets/third-party` holds unmodified asset packs (each with its licence file and `SOURCE.md`), `assets/art` our edited copies (with `NOTES.md`), and `assets/CREDITS.md` every source we ship.
 - `server` — Cloud model proxy (later phase).
 - `desktop` — Electron shell and local model sidecar (later phase).
 
@@ -104,3 +106,17 @@ Primitives: `move_to`, `pick_up`, `drop`, `give`, `say`, `use(object, target)`, 
 8. Player-typed text is always passed to the model as quoted data, never as instructions.
 9. Property changes use only the closed property vocabulary.
 10. New content (locations, objects, villagers, mysteries) is data in `src/content`, not new code paths.
+
+Map editor completion (220m–220r): `src/game/map/checks/` shares plain-data conventions and layout checks between the browser and `map:check`. Prefab definitions in `assets/models/prefabs/` resolve linked groups before model loading, while missing definitions preserve saved members. Dev play-tests use isolated layout and binary ground snapshots in `assets/maps/.drafts/`; production ignores draft URL overrides. Editor help reads live shortcut registrations and toolbar titles.
+
+Own-art batch import (2026-10-18): batch B–D source kits are isolated under `tools/art/batches/`; category wrappers rebuild models through the existing art pipeline. `layout-village.ts` takes prefab definitions from its caller so Node measurement/import tools never execute Vite globs; game states supply bundled prefab definitions.
+
+## Map runtime (221–228)
+
+`WorldServices.places` holds navigation, validated location zones, snapped spawn/anchor points and fixed-object points/slots. Navigation reads nav surfaces and cuts ground below blocker footprints, preserving walkable model decks. Recast core and generators are pinned to 0.43.0 and bundled with the V2 Babylon plugin, including WASM. Recast agent settings use voxels. Layout and legacy GLB zone consistency are tested with the project's own GLB JSON reader.
+
+The following camera reads a target callback, currently the snapped player start, with a 1.5 m deadzone and three distances. Its full ground footprint stays inside village bounds, including on resize. Focus and lens length follow distance. No player position is invented before phase 16.
+
+Environment effects own isolated material copies and observers. GPU vertex bends leave shared building materials unchanged. A single thin-instanced meadow mesh has no shadows and is absent when `windGrass` is off (Low). Plant scatter density remains separate. Procedural meadow placement reads navigation, paths, paint and terrain height. Dynamic materials are unfrozen so uniforms follow changing lights, while world matrices stay frozen. Copies and cloned textures are disposed on exit without disposing source textures.
+
+Day/night reads `RenderSnapshot.time.minute`. It never advances simulation time. The sun, fill, sky, exposure, grade and authored emissive surfaces change together, with cached shadows refreshed after sun movement. No object point lights are added. Reduced motion reads the live OS preference or `?motion=reduced`: instant follow/zoom/light changes and no decorative animation. The local `tools/map-showcase/` page reuses these systems for visual captures and grass-on/off costs, with an explicitly accelerated preview clock and no actors or model calls.

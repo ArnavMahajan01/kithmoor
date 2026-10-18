@@ -1,3 +1,4 @@
+import { playtestManifest } from "./map/playtest";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { createSimClient, type StartOptions } from "@bridge/sim-client";
@@ -49,7 +50,7 @@ export function startGame(host: HTMLElement): RunningGame {
     overlay: host,
     logger,
     settings,
-    manifest: MANIFEST,
+    manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),
     assets,
     createSimClient: () => createSimClient(),
     start: DEFAULT_START,
@@ -74,10 +75,16 @@ export function startGame(host: HTMLElement): RunningGame {
   window.addEventListener("resize", resize);
 
   let stopInspector = () => {};
+  let stopPerf = () => {};
   if (import.meta.env.DEV) {
     void import("./dev/inspector").then(({ bindInspectorKey }) => {
       stopInspector = bindInspectorKey(scene);
     });
+    if (new URLSearchParams(location.search).has("perf")) {
+      void import("./dev/perf").then(({ logFrameTimes }) => {
+        stopPerf = logFrameTimes(engine, logger, () => machine.current?.name === "world");
+      });
+    }
   }
 
   void machine.go("boot");
@@ -85,6 +92,7 @@ export function startGame(host: HTMLElement): RunningGame {
   return {
     stop() {
       stopInspector();
+      stopPerf();
       window.removeEventListener("resize", resize);
       engine.stopRenderLoop();
       machine.stop();

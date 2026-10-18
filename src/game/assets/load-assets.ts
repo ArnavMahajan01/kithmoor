@@ -1,11 +1,14 @@
 import { registerBuiltInLoaders } from "@babylonjs/loaders/dynamic";
+import { useBundledMeshoptDecoder } from "../map/meshopt-decoder";
 registerBuiltInLoaders();
+useBundledMeshoptDecoder();
 import {
   AssetsManager,
   type AbstractAssetTask,
   type BinaryFileAssetTask,
   type ContainerAssetTask,
   type CubeTextureAssetTask,
+  type TextFileAssetTask,
   type TextureAssetTask,
 } from "@babylonjs/core/Misc/assetsManager";
 import type { Scene } from "@babylonjs/core/scene";
@@ -59,7 +62,10 @@ function addTask(manager: AssetsManager, entry: AssetEntry): AbstractAssetTask {
     case "environment":
       return manager.addCubeTextureTask(entry.key, entry.url);
     case "audio":
+    case "binary":
       return manager.addBinaryFileTask(entry.key, entry.url);
+    case "text":
+      return manager.addTextFileTask(entry.key, entry.url);
     default: {
       const unknown: never = entry.kind;
       throw new Error(`Unknown asset kind ${String(unknown)}`);
@@ -80,6 +86,12 @@ function store(assets: AssetStore, entry: AssetEntry, task: AbstractAssetTask): 
       return;
     case "audio":
       assets.setAudio(entry.key, (task as BinaryFileAssetTask).data);
+      return;
+    case "text":
+      assets.setText(entry.key, (task as TextFileAssetTask).text);
+      return;
+    case "binary":
+      assets.setBinary(entry.key, (task as BinaryFileAssetTask).data);
       return;
   }
 }

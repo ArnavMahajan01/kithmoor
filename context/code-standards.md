@@ -64,7 +64,8 @@
 - Import Babylon from deep paths in `@babylonjs/core` (never the package root) so the bundle tree-shakes; keep every `@babylonjs/*` package on the same version.
 - Dispose what you create (meshes, materials, textures, observers) when a state ends; freeze what never moves.
 - Every frame is shared with the local model's GPU work: heavy effects (shadows, grass, post-processing, point lights) go through `graphics-settings.ts` and can be turned off, and their cost is measured.
-- Models are `.glb`, optimised with glTF Transform, 1 unit = 1 metre, and self-contained (textures embedded), so the hashed production build never loses a texture. Model urls come from `src/game/assets/manifest.ts`.
+- Models are `.glb`, optimised with glTF Transform, 1 unit = 1 metre, and self-contained (textures embedded), so the hashed production build never loses a texture. Model urls come from `src/game/assets/manifest.ts`, or, for the models a layout places, from the catalog through `src/game/map/model-urls.ts`.
+- A village is a layout (`src/game/map/layout.ts`) built by `createLayoutScene`: one template per model and one thin instance per placed item, never one mesh per item.
 - Register Babylon loaders with `registerBuiltInLoaders()` (`@babylonjs/loaders/dynamic`), so loader code downloads only when a file needs it.
 - Game state is passed in through the `GameContext` and a state's own services (the world state's sim client), never module-level globals.
 
@@ -126,6 +127,13 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run sim:batch -- --seeds 1..10 --days 30 [args]` — the same run over several seeds, one table, and the phase 0 gate lines
 - `npm run sim:compare -- <runA> <runB>` — metric means for two runs or two batches, and the change
 - `npm run demo -- [--seed N]` — short scripted tour of the world model's parts (the harness is the way to run the village over days)
+- `npm run map:build` — builds `assets/maps/village.glb` and `village.blend` with Blender (on the PATH, or `BLENDER=<path>`), optimises it with glTF Transform and checks it (spec 218)
+- `npm run map:check -- [file]` — checks a village `.glb` against the scene conventions and the content
+- `npm run map:to-layout` — writes `assets/maps/village.layout.json` from the old village script (its Kenney pieces and land into the model library), with three cottages replaced by the art kit's homes (spec 220d)
+- `npm run art:build -- [name ...]` — builds our own models from `tools/art/<category>/build_<name>.py` in Blender, optimises and measures them into `assets/models/` and the catalog (spec 220c)
+- `npm run art:check` — checks every catalog model: file, triangles and size, budget, credit, source
+- `npm run editor` — the map editor (dev only): edits `assets/maps/*.layout.json` with the game's renderer (phase 15b)
+- `npm run import:model -- inspect|commit <id>` — the editor's model import, run by the editor on files it staged in `assets/third-party/.incoming/<id>/` (spec 220j)
 - `npm run worker:page` — dev-only browser page that starts the sim worker through the sim client and logs `ready`, snapshots, events and the thinking set to the console (never in the production build)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
 - `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; starts Ollama if needed and stops it after)
@@ -133,3 +141,5 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run eval:referee -- [--case id]` — asks the configured model the 22 referee cases in `tools/fixtures/referee-cases.json` and prints a table and an agreement score (calls a real model; not part of `npm test`; same Ollama start/stop)
 - `npm run viewer:ollama` — the viewer with Ollama running beside it; Ollama stops when the viewer does
 - `npm run ollama:stop` — stops any `ollama serve` on this machine (for one left behind by a hard kill)
+
+Art-library bridge pieces tagged `bridge` use the supplied river-art brief's 20,000-triangle ceiling through `triangleBudget`; ordinary `path-piece` models retain 4,000. Whole terrain/crop patches use the existing `land` category.

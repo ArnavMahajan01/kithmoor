@@ -68,7 +68,26 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 | File | Purpose |
 |---|---|
 | [main.ts](../../src/game/main.ts), [config.ts](../../src/game/config.ts), [graphics-settings.ts](../../src/game/graphics-settings.ts), [states/](../../src/game/states), [assets/](../../src/game/assets), [loading-bar.ts](../../src/game/loading-bar.ts), [dev/inspector.ts](../../src/game/dev/inspector.ts), [test-context.ts](../../src/game/test-context.ts) | See [14-babylon-bootstrap](../14-babylon-bootstrap/00-overview.md) |
+| [map/](../../src/game/map) | The village in the game: names, `addVillage`, the overview camera, the meshopt decoder; see [15-maps](../15-maps/02-the-village-in-the-game.md). The layout file, the model catalog, `createLayoutScene` and the layout loading; see [15b-map-editor](../15b-map-editor/01-the-layout-village.md) |
+| [look/](../../src/game/look) | The sun, the sky fill, shadows and the post-processing look; see [15-maps](../15-maps/03-light-and-the-look.md) |
 | [src/main.ts](../../src/main.ts) | The page's entry: calls `startGame` on `#game` |
+
+### `tools/maps/` and `assets/maps/` — the village scene (phase 15)
+
+| File | Purpose |
+|---|---|
+| [build_village.py](../../tools/maps/build_village.py), [build-village.ts](../../tools/maps/build-village.ts), [scene-nodes.ts](../../tools/maps/scene-nodes.ts), [village-content.ts](../../tools/maps/village-content.ts), [check-village.ts](../../tools/maps/check-village.ts) | `npm run map:build` / `map:check`; see [15-maps](../15-maps/00-overview.md) |
+| [assets/maps/](../../assets/maps) | `village.layout.json` (the village the game loads, spec 220d), and the older `village.glb` with its source `village.blend` |
+| [village-to-layout.ts](../../tools/maps/village-to-layout.ts), [village-parts.ts](../../tools/maps/village-parts.ts) | `npm run map:to-layout`: the old village as the first layout; see [15b-map-editor](../15b-map-editor/01-the-layout-village.md) |
+
+### `tools/art/` and `assets/models/` — the model library (phase 15b)
+
+| File | Purpose |
+|---|---|
+| [kit.py](../../tools/art/kit.py), [buildings/](../../tools/art/buildings) | The art kit and the scripts that build our models in Blender |
+| [build-art.ts](../../tools/art/build-art.ts), [check-art.ts](../../tools/art/check-art.ts), [catalog-tools.ts](../../tools/art/catalog-tools.ts), [catalog-file.ts](../../tools/art/catalog-file.ts), [measure-model.ts](../../tools/art/measure-model.ts), [optimise.ts](../../tools/art/optimise.ts) | `npm run art:build` / `art:check`; see [15b-map-editor](../15b-map-editor/01-the-layout-village.md) |
+| [references/](../../tools/art/references) | Each art batch's credits, report and per-asset notes |
+| [assets/models/](../../assets/models) | The optimised models by category and `catalog.json` |
 
 ### `src/shared/` — small tools
 
@@ -114,3 +133,5 @@ See [11-shared-helpers.md](11-shared-helpers.md).
 | **Tick** | One step of the clock, advancing time by some minutes |
 | **Visible** | In the room, not `hidden`, and not inside a closed or hidden container |
 | **Zod** | The library used for schemas |
+
+Map editor additions: [shared checks](../../src/game/map/checks), [linked prefabs](../../src/game/map/prefabs.ts), and [draft play-test URLs](../../src/game/map/playtest.ts); see [Edit the village](../15b-map-editor/04-edit-the-village.md).

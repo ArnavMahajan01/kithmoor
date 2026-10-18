@@ -124,6 +124,37 @@ Used for the fallback style (before the frame art is in, in tests, and in the de
 
 Speech bubbles wrap at 28 characters per line, show at most 3 lines, and page through longer lines.
 
+## Maps
+
+How a village scene is built (spec 217), so the game can find every sim location in it. The sim has no coordinates: everything spatial comes from named nodes in the scene. Tooling and export steps are in the `gltf-scenes` skill; these rules win over it.
+
+**Units and axes.** 1 unit = 1 metre. Y up in the game and in glTF (Z up in Blender; the exporter converts). The village sits around the origin, with the Village Square at the origin. North is Blender's +Y (up in Blender's top view); the game's fixed camera looks north. The first village is about 80 × 60 metres.
+
+**Ids in names.** A node name uses an id's name part, without its prefix: `well` for `loc:well`, `reliquary` for `obj:reliquary`. The game adds the prefix back and checks the id exists in `src/content` (`zone:well` → `loc:well`). Name parts are lowercase letters, digits, `_` and `-` (as `src/shared/ids.ts` requires), so names split cleanly on `:`.
+
+**Nodes the game reads.** Everything else is scenery: shown, never read, free to rename.
+
+| Name | What it is | Rules |
+|---|---|---|
+| `zone:<location>` | The area that counts as being at a location: an invisible box mesh standing on the ground, about 3 m tall, covering the location's area | Exactly one per location, every location has one. Zones don't overlap. An indoor location's zone covers its building's footprint and a doorstep strip (about 2.8 m) in front of its door, where its door and anchors stand |
+| `spawn:player-start` | An empty where the player starts | Exactly one, inside `zone:square` |
+| `anchor:<location>:<n>` | An empty where a villager stands while at a location, `n` from 1 | At least 4 per outdoor location, at least 2 per indoor one (on its doorstep, outside the building). Inside the location's zone, on walkable ground, at least 1.2 m apart. Optional custom property `facing`: compass degrees, 0 = north, 90 = east; without it the villager faces the zone's centre |
+| `point:<object>` | An empty where a fixed object sits (one that never moves, such as the reliquary) | Only for objects that never move. The well is a location, not an object, so it has no point |
+| `slot:<location>:<n>` | An empty where a movable object is shown while it is at a location | At least as many per location as objects that start there without a `point:`, plus 2 spare at outdoor locations. Inside the zone (an indoor location's slots are inside the building) |
+| `door:<location>` | An empty just outside an indoor location's door, where people go in and out | Exactly one per indoor location (`indoors: true` in content), on walkable ground. `facing` points out of the door |
+| `nav:<name>` | A mesh the navmesh is built from: ground, paths, bridges, floors | Visible or not; the ground and paths can be both scenery and `nav:` |
+| `block:<name>` | An invisible box that cuts walkable ground out of the navmesh | Around every building, the well, fences, water, and anything else feet must not cross |
+
+Names are unique. Blender adds `.001` to a duplicate name; the game treats a name with a `.NNN` ending as an error, not as a second node.
+
+**Custom properties** (Blender's Object Properties › Custom Properties) export as glTF `extras` and reach the game in `node.metadata.gltf.extras`. Only `facing` is read so far; the game validates every read property with Zod.
+
+**Collections in Blender.** `scenery` (everything seen), `zones` (`zone:`), `points` (`spawn:`, `anchor:`, `point:`, `slot:`, `door:`), `nav` (`nav:` and `block:`). A `nav:` mesh that is also scenery (the ground) lives in `nav`.
+
+**Paths and layout.** A dirt path connects two locations only if the content has an edge between them (`starterLocationEdges` in `src/content/locations.ts`), so walking distances in the scene follow the same graph as the sim's travel times. Props are grouped around anchors and doors (fences, crates, flower beds), not spread evenly.
+
+**Files.** Since spec 220d an area is a **layout file**, `assets/maps/<area>.layout.json` (`src/game/map/layout.ts`): the models placed in it (from the model library, `assets/models/catalog.json`) and its markers, which follow every rule above. A marker in a layout is written by kind and parts (`{"kind":"anchor","location":"well","index":1}`) and becomes the node `anchor:well:1` in the game. Models are made by our art scripts in Blender (`tools/art/`, `npm run art:build`) and placed with the map editor (`npm run editor`, from 220e). Before 220d an area was one `.glb` in `assets/maps/` (`village.glb` first), with its Blender source (`village.blend`) beside it. Built and checked with `npm run map:build` (the Blender script `tools/maps/build_village.py`, then glTF Transform as the `gltf-scenes` skill says, so the named nodes survive); `npm run map:check` checks a scene against these rules.
+
 ## Overlay Layout
 
 - **HUD (top):** clock + day on the left, current location name in the center, notification toasts on the right.
@@ -148,3 +179,11 @@ One icon style (recorded in `assets/art/ui/README.md`): vector icons recoloured 
 - All overlay controls are reachable by keyboard.
 - Text scale setting, reduced-motion setting (disables bubble pulse, camera smoothing and lighting transitions), and colorblind-safe clue/rumor states (icon + color, never color alone).
 - Graphics settings (render scale, shadows, grass, post-processing) so the game runs on modest GPUs and beside the local model; the tilt-shift blur can be turned off for players it bothers.
+
+## Implemented map view (226–228)
+
+- Camera: fixed north and 50 degree pitch, narrow perspective, 1.5 m deadzone, eased follow. Wheel or + / - selects 26 / 40 / 60 m, limited by the village footprint. It follows player-start until phase 16. Text entry keeps its keys. Tilt-shift focus and lens length follow zoom.
+- Low omits the extra wind-grass mesh. Medium draws 3,000 grass clumps and High 5,000, with no grass shadows. Authored scatter still uses 25/60/100 percent cover. Ground paint, paths and navigation keep meadow grass out of plazas, buildings and water.
+- Water has lit scrolling ripples and a light bank rim. Plants have gentle shader bends with separate materials, so buildings sharing wood or foliage names stay rigid.
+- Dawn is warm, noon neutral, dusk orange and night blue with emissive authored windows/lanterns. Two lights remain. The worker minute owns the real game time, and static shadow maps redraw as the sun moves.
+- The live OS reduced-motion preference or `?motion=reduced` removes camera/light easing and stops water and wind animation. The local showcase at `/tools/map-showcase/` has time controls for judging the look and capturing videos. It is a renderer preview with no actors.

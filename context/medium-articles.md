@@ -112,7 +112,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 ## Images
 
 - Every article has at least one picture. Prefer one or two good ones over many.
-- Kinds that work: a diagram of an idea, a real screenshot of the tool, a card showing real output (a transcript, a chart of a real result). Do not use stock images, and do not draw anything that implies a finished game: there is no art yet, so show what exists.
+- Kinds that work: a diagram of an idea, a real screenshot of the tool, a card showing real output (a transcript, a chart of a real result). Do not use stock images or imply a finished game. Current 3D village captures are renderer previews until actors and controls are built. Label historical concepts as concepts.
 - Files: `socials/<phase folder>/images/<name>.png`. Name them by what they show (`referee-flow.png`), not by number. PNG, about 2x size (Medium shrinks large images well and blurs small ones). Medium does not take SVG, so SVG is only the source.
 - Diagrams are SVG files in the folder's `images/source/`, rendered to PNG. To render on macOS (needs Brave or Chrome; the width and height are the ones in the SVG):
   `"/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" --headless=new --force-device-scale-factor=2 --window-size=<w>,<h> --screenshot=<name>.png file://<path to the svg>`
@@ -145,6 +145,10 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 18 | `13-worker-bridge/18-the-clock-doesnt-wait.md` | The Clock Doesn't Wait: Moving an AI Village Into a Web Worker | The sim in a Web Worker, the real-time clock, answers applied to the live world, snapshots and messages, two bugs the tests caught (phase 13) | `the-clock-doesnt-wait.png`, `worker-page.png` | draft |
 | 19 | `14-babylon-bootstrap/19-going-3d.md` | Going 3D: Why My AI Village Switched from Pixel Art to Babylon.js | The same moment drawn in 2D and 3D, JavaScript and Steam, Babylon.js over Three.js and Godot, what changes and what doesn't (the decision before phase 14) | `2d-or-3d-mockup.png` | draft |
 | 20 | `14-babylon-bootstrap/20-the-first-thing-on-screen-is-a-box.md` | The First Thing on Screen Is a Cardboard Box: Starting the 3D Game | The engine, states that clean up after themselves (and the shared material a test caught), the world state starting the worker, graphics settings and render scale, the loading bar, the four Kenney packs and what checking them found (phase 14) | `render-scale.png`, `villager-walk-sandbox.png` | draft |
+
+| 21 | `15b-map-editor/21-editing-the-village.md` | Editing the Village: Models, Painted Ground and a Map the Game Can Check | Map editor, brushes, markers, linked prefabs and isolated draft play-tests | `village-clean-editor-render.png` | draft |
+
+| 22 | `15-maps/22-a-village-with-places.md` | A Village with Places: Walking Ground, Moving Water and a Day That Ends | Checked map coordinates, bundled navigation, camera, water/wind and clock lighting (216–228) | `instagram-village.png`, `instagram-day-night-cover.jpg` | draft |
 
 ### Likely next articles
 

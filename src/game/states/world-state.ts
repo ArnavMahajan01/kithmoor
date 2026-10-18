@@ -1,17 +1,27 @@
-import { ArcRotateCamera } from "@babylonjs/core/Cameras/arcRotateCamera";
-import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
-import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { PREFABS } from "../map/prefab-files";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Ready, SimClient } from "@bridge/sim-client";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
-import { instantiateModel } from "../assets/instantiate";
+import { createLayoutScene } from "../map/layout-scene";
+import { decodeGround, type GroundData } from "../map/ground";
+import { GROUND_HEIGHTS_KEY, GROUND_PAINT_KEY, readLayoutVillage } from "../map/layout-village";
+import { addVillage, type VillageScene } from "../map/load-village";
+import { addEnvironment } from "../look/environment";
+import { addDayNight } from "../look/day-night";
+import { addLighting } from "../look/lighting";
+import { addLook } from "../look/post-processing";
+import { createFollowCamera } from "../camera/follow-camera";
+import { reducedMotion } from "../motion";
+import type { Look } from "../look/post-processing";
+import { readVillagePlaces, type VillagePlaces } from "../map/village-places";
 import type { GameContext, GameState } from "./game-state";
 
-// The world (specs 211 and 215): starts the sim worker through the sim client, waits for `ready`, then builds the
-// scene. For now that is a camera, one light and the test crate; the village scene comes with the maps phase (15).
-// Snapshots are received and kept, not drawn yet. Everything is undone in `exit`: listeners removed, the worker
-// stopped, every node this state made disposed.
+// The world (specs 211, 215 and 219): starts the sim worker through the sim client, waits for `ready`, then builds the
+// scene: a layout village (or legacy GLB) with checked places, a follow camera, wind/water and clock lighting, lit by the sun and sky fill with
+// shadows and the post-processing look (spec 220, as the graphics settings allow). The village's named markers go on
+// the services for the specs that read them. Snapshots are received and kept, not drawn yet. Everything is undone in `exit`: listeners removed,
+// the worker stopped, every node this state made disposed and the village taken out of the scene.
 
 /** What the world state holds while it runs. Lives on the state, never in a global (spec 215). */
 export interface WorldServices {
@@ -20,6 +30,13 @@ export interface WorldServices {
   /** The newest snapshot, or null before the first. Older ones are dropped (the `web-workers` skill). */
   readonly latest: RenderSnapshot | null;
   readonly snapshotCount: number;
+  /** The village in the scene, with its markers by kind; null if no village model was loaded. */
+  readonly village: VillageScene | null;
+  /**
+   * What the village's markers mean for the game (specs 221–225): the navmesh, which location a point is in, where
+   * actors stand and where objects appear. Null without a village.
+   */
+  readonly places: VillagePlaces | null;
 }
 
 export interface WorldGameState extends GameState {
@@ -27,43 +44,70 @@ export interface WorldGameState extends GameState {
   readonly services: WorldServices | null;
 }
 
-/** The Meadow palette's sky fill (`context/ui-context.md`). */
-const SKY_FILL = Color3.FromHexString("#bfe3f5");
-/** The Meadow palette's shadow tint, for the hemisphere's ground side. */
-const SHADOW_TINT = Color3.FromHexString("#2b4566");
+/** The overview camera's frame when there is no village: 20 m around the origin, north = -Z. */
+const NO_VILLAGE = {
+  min: new Vector3(-10, 0, -10),
+  max: new Vector3(10, 0, 10),
+  north: new Vector3(0, 0, -1),
+};
 
 export function createWorldState(context: GameContext): WorldGameState {
   let services: WorldServices | null = null;
   let disposers: (() => void)[] = [];
   let session = 0;
 
-  function buildScene(): void {
-    const { scene } = context;
-    const camera = new ArcRotateCamera(
-      "world-camera",
-      -Math.PI / 4,
-      Math.PI / 3.2,
-      3,
-      Vector3.Zero(),
-      scene,
-    );
-    camera.minZ = 0.05;
-    scene.activeCamera = camera;
-    const light = new HemisphericLight("world-fill", new Vector3(0.3, 1, 0.2), scene);
-    light.diffuse = SKY_FILL;
-    light.groundColor = SHADOW_TINT;
-    disposers.push(
-      () => camera.dispose(),
-      () => light.dispose(),
-    );
-
-    if (context.assets.hasModel("crate")) {
-      const crate = instantiateModel(context.assets.model("crate"), "crate");
-      for (const node of crate.entries.rootNodes) {
-        if (node instanceof TransformNode) node.position.y = -0.125;
+  /** The village from its layout (spec 220d), or from a single `.glb` (spec 219), or null if neither was loaded. */
+  function addVillageScene(): VillageScene | null {
+    const { assets, scene } = context;
+    const fromLayout = readLayoutVillage(assets, PREFABS);
+    if (fromLayout?.ok) {
+      const { layout, catalog } = fromLayout.value;
+      let ground: GroundData | undefined;
+      if (
+        layout.ground &&
+        assets.hasBinary(GROUND_HEIGHTS_KEY) &&
+        assets.hasBinary(GROUND_PAINT_KEY)
+      ) {
+        const decoded = decodeGround(
+          layout.ground,
+          assets.binary(GROUND_HEIGHTS_KEY),
+          assets.binary(GROUND_PAINT_KEY),
+        );
+        if (decoded.ok) ground = decoded.value;
+        else context.logger.warn(`ground: ${decoded.error}`);
       }
-      disposers.push(() => crate.dispose());
+      return createLayoutScene(scene, layout, {
+        catalog,
+        models: (key) => (assets.hasModel(key) ? assets.model(key) : undefined),
+        scatterDensity: context.settings.grassDensity,
+        ...(ground ? { ground } : {}),
+      }).village;
     }
+    if (fromLayout) for (const problem of fromLayout.error) context.logger.warn(problem);
+    return assets.hasModel("village") ? addVillage(assets.model("village")) : null;
+  }
+
+  /** The scene and its village; the village is null when no village was loaded (tests). */
+  function buildScene() {
+    const { scene } = context;
+    const village = addVillageScene();
+    if (village) {
+      disposers.push(() => village.remove());
+      for (const problem of village.problems) context.logger.warn(`village: ${problem}`);
+    }
+    // Spec 220: the sun, the sky fill and shadows, then the post-processing, each as the graphics settings say.
+    const ground = village
+      ? village.markers.nav.flatMap(({ node }) => (node instanceof AbstractMesh ? [node] : []))
+      : [];
+    const lighting = addLighting(scene, {
+      north: village?.north ?? NO_VILLAGE.north,
+      shadows: context.settings.shadows,
+      casters: village?.casters ?? [],
+      receivers: [...(village?.scenery ?? []), ...ground],
+    });
+    disposers.push(() => lighting.dispose());
+    village?.freezeMaterials();
+    return { village, lighting, ground };
   }
 
   return {
@@ -91,9 +135,65 @@ export function createWorldState(context: GameContext): WorldGameState {
       context.logger.info(
         `sim ready: seed ${ready.seed}, ${ready.people.length} villagers, model ${ready.model}`,
       );
+      const { village, lighting, ground } = buildScene();
+      const places = village ? await readVillagePlaces(context, village) : null;
+      if (mine !== session) {
+        places?.dispose();
+        return;
+      }
+      if (places) disposers.push(() => places.dispose());
+      let look: Look | undefined = undefined;
+      const follow = createFollowCamera(context.scene, {
+        bounds: village ? { ...village.bounds, north: village.north } : NO_VILLAGE,
+        target: () => places?.spawns.playerStart.position ?? Vector3.Zero(),
+        reducedMotion: reducedMotion(),
+        onDistance: (metres) => look?.setFocus(metres),
+      });
+      context.scene.activeCamera = follow.camera;
+      disposers.push(() => follow.dispose());
+      look = addLook(
+        context.scene,
+        follow.camera,
+        context.settings,
+        Vector3.Distance(follow.camera.position, follow.camera.getTarget()),
+      );
+      disposers.push(() => look?.dispose());
+      if (village) {
+        const motion = reducedMotion();
+        const layout = readLayoutVillage(context.assets, PREFABS);
+        const descriptor = layout?.ok ? layout.value.layout.ground : undefined;
+        const decoded =
+          descriptor && context.assets.hasBinary(GROUND_HEIGHTS_KEY)
+            ? decodeGround(
+                descriptor,
+                context.assets.binary(GROUND_HEIGHTS_KEY),
+                context.assets.binary(GROUND_PAINT_KEY),
+              )
+            : undefined;
+        const environment = addEnvironment(context.scene, village, {
+          settings: context.settings,
+          navmesh: places?.navmesh ?? null,
+          ...(descriptor && decoded?.ok ? { ground: { descriptor, data: decoded.value } } : {}),
+          paths: layout?.ok ? layout.value.layout.paths : [],
+          water: layout?.ok ? layout.value.layout.water : [],
+          reducedMotion: motion,
+        });
+        disposers.push(() => environment.dispose());
+        const daylight = addDayNight(context.scene, lighting, {
+          minute: () => latest?.time.minute ?? 480,
+          north: village.north,
+          meshes: [...village.scenery, ...ground],
+          reducedMotion: motion,
+          linearSky: context.settings.postProcessing,
+          onNight: (amount) => look?.setNight(amount),
+        });
+        disposers.push(() => daylight.dispose());
+      }
       services = {
         sim,
         ready,
+        village,
+        places,
         get latest() {
           return latest;
         },
@@ -101,7 +201,6 @@ export function createWorldState(context: GameContext): WorldGameState {
           return snapshotCount;
         },
       };
-      buildScene();
     },
     exit() {
       session += 1;

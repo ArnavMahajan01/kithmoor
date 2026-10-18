@@ -1,16 +1,16 @@
 # The Babylon.js Bootstrap: Overview
 
-Covers: specs 207–215 (the whole `14-babylon-bootstrap` phase). Folder: [src/game/](../../src/game). Last updated: 2026-10-18.
+Covers: specs 207–215 (the whole `14-babylon-bootstrap` phase). Folder: [src/game/](../../src/game). Last updated: 2026-10-18 (crate → village, spec 219).
 
 ## In one paragraph
 
-The game now has a screen. [src/main.ts](../../src/main.ts) calls `startGame`, which puts a canvas in the page, makes a **Babylon.js engine** (WebGL 2, antialiased) and one **scene**, and runs the render loop. What the game does is split into named **states**: **boot** says what it is running on, **loading** loads every model in the **asset manifest** while a **loading bar** fills, and **world** starts the **sim worker** through the sim client from phase 13, waits for `ready`, and builds the scene. For now that scene is a camera, a sky-blue light and a test crate; the snapshots the worker sends four times a second are received and kept, not drawn. Every heavy rendering cost has a **graphics setting**, because the villagers' language model may share the same graphics card. The phase also chose the **starter 3D packs**: four free Kenney kits, all CC0.
+The game now has a screen. [src/main.ts](../../src/main.ts) calls `startGame`, which puts a canvas in the page, makes a **Babylon.js engine** (WebGL 2, antialiased) and one **scene**, and runs the render loop. What the game does is split into named **states**: **boot** says what it is running on, **loading** loads every model in the **asset manifest** while a **loading bar** fills, and **world** starts the **sim worker** through the sim client from phase 13, waits for `ready`, and builds the scene. At the end of this phase that scene was a camera, a sky-blue light and a test crate (since spec 219 it is the village under an overview camera, see [15-maps](../15-maps/02-the-village-in-the-game.md)); the snapshots the worker sends four times a second are received and kept, not drawn. Every heavy rendering cost has a **graphics setting**, because the villagers' language model may share the same graphics card. The phase also chose the **starter 3D packs**: four free Kenney kits, all CC0.
 
 ## The picture
 
 ```
  index.html #game ─▶ startGame (src/game/main.ts)
-                       canvas · Engine (WebGL 2) · Scene (sky #bfe3f5, ACES tone mapping)
+                       canvas · Engine (WebGL 2) · Scene (sky #bfe3f5, PBR Neutral tone mapping)
                        configureEngine / configureScene (config.ts, graphics-settings.ts)
                        render loop: scene.render() once a camera exists, else clear to the sky
                        │
@@ -18,7 +18,7 @@ The game now has a screen. [src/main.ts](../../src/main.ts) calls `startGame`, w
                        │
    boot ──▶ loading ───────────────────────────▶ world
    says     loadAssets(MANIFEST) with Babylon's    createSimClient ─▶ start ─▶ ready
-   what     AssetsManager ─▶ AssetStore by key     camera + light + a copy of the crate
+   what     AssetsManager ─▶ AssetStore by key     camera + light + the crate (the village since 219)
    it runs  loading bar fills; an error names       onSnapshot: keep the newest (not drawn yet)
    on       the asset's key and url                exit: listeners off, worker stopped, nodes disposed
                                                     │

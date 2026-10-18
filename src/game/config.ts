@@ -25,7 +25,9 @@ export const RENDER_CONFIG: RenderConfig = {
   clearColor: "#bfe3f5",
   antialias: true,
   maxFps: null,
-  toneMapping: "aces",
+  // Khronos PBR Neutral keeps base colours true (ACES greyed the sky blue and dulled the palette once post-processing
+  // tone-maps the whole frame, spec 220).
+  toneMapping: "neutral",
   exposure: 1,
   contrast: 1.1,
 };

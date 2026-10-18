@@ -15,6 +15,11 @@ describe("graphics settings (spec 210)", () => {
     expect(medium.grassDensity).toBeLessThan(high.grassDensity);
     expect(low.shadows).toBe("off");
     expect(low.postProcessing).toBe(false);
+    expect([low.ambientOcclusion, medium.ambientOcclusion, high.ambientOcclusion]).toEqual([
+      false,
+      false,
+      true,
+    ]);
     expect(graphicsSettings()).toBe(GRAPHICS_PRESETS[DEFAULT_GRAPHICS_PRESET]);
   });
 

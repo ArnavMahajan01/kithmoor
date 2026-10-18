@@ -1,14 +1,17 @@
-import crateUrl from "../../../assets/art/props/crate.glb?url";
+import catalogUrl from "../../../assets/models/catalog.json?url";
+import villageLayoutUrl from "../../../assets/maps/village.layout.json?url";
 
 // One list of everything the loading state loads (spec 212). Urls are imported so Vite copies each file into the
 // build with a content hash; nothing loads from someone else's server. Models are self-contained `.glb` files
-// (textures embedded by glTF Transform); edited copies live in `assets/art/`, unmodified packs in
-// `assets/third-party/` (the `asset-licensing` skill).
+// (textures embedded by glTF Transform); scenes in `assets/maps/`, edited copies in `assets/art/`, unmodified
+// packs in `assets/third-party/` (the `asset-licensing` skill). The first test model, the crate (spec 212), made way
+// for the village (spec 219), and the village's single `.glb` for its layout file and the model catalog (spec 220d):
+// the models a layout uses are loaded in a second pass (`layoutModelManifest`), from assets/models/.
 
-export type AssetKind = "model" | "texture" | "environment" | "audio";
+export type AssetKind = "model" | "texture" | "environment" | "audio" | "text" | "binary";
 
 export interface AssetEntry {
-  /** How the game asks for it, e.g. `assets.model("crate")`. Unique in the manifest. */
+  /** How the game asks for it, e.g. `assets.model("village")`. Unique in the manifest. */
   readonly key: string;
   readonly kind: AssetKind;
   readonly url: string;
@@ -17,11 +20,13 @@ export interface AssetEntry {
 export type AssetManifest = readonly AssetEntry[];
 
 export const MANIFEST = [
-  // The test model: Kenney Survival Kit `box.glb` (CC0), its texture embedded (assets/art/props/NOTES.md).
-  { key: "crate", kind: "model", url: crateUrl },
+  // The village as data (spec 220d): edited in the map editor, read by map/layout-village.ts.
+  { key: "village-layout", kind: "text", url: villageLayoutUrl },
+  // Every placeable model, its file and size (spec 220c).
+  { key: "model-catalog", kind: "text", url: catalogUrl },
 ] as const satisfies AssetManifest;
 
-/** The keys of one kind in a manifest, so `assets.model("crat")` is a type error. */
+/** The keys of one kind in a manifest, so `assets.model("vilage")` is a type error. */
 export type AssetKey<M extends AssetManifest, K extends AssetKind> = Extract<
   M[number],
   { kind: K }

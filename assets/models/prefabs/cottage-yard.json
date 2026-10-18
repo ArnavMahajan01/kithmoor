@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "key": "cottage-yard",
+  "name": "Cottage yard",
+  "layout": {
+    "version": 1,
+    "name": "cottage-yard",
+    "items": [
+      {
+        "id": "home",
+        "model": "cottage-tom",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "fence",
+        "model": "kenney-fence-simple",
+        "position": [
+          -4,
+          0,
+          -5
+        ]
+      },
+      {
+        "id": "logs",
+        "model": "kenney-log-stack",
+        "position": [
+          4,
+          0,
+          1
+        ]
+      },
+      {
+        "id": "flower",
+        "model": "kenney-flower-red-a",
+        "position": [
+          -3,
+          0,
+          -3
+        ]
+      }
+    ],
+    "groups": [],
+    "markers": [],
+    "paths": [],
+    "water": [],
+    "scatter": []
+  }
+}

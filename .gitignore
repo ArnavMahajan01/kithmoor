@@ -32,3 +32,15 @@ notes/
 
 .claude/
 socials/
+# Blender backups
+*.blend1
+# Art builds: Blender files and raw exports (rebuilt by npm run art:build), the kit's generated textures
+assets/models/.build/
+tools/art/textures/
+# Map editor drafts (autosaved every 30 s, offered back after a crash)
+assets/maps/.drafts/
+# Map editor import staging (uploaded files waiting to be checked and imported)
+assets/third-party/.incoming/
+
+# Generated textures for the isolated scripted art batches
+tools/art/batches/*/textures/

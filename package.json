@@ -19,7 +19,14 @@
     "sim:compare": "tsx tools/sim-cli/compare-main.ts",
     "demo": "tsx tools/demo/main.ts",
     "viewer": "vite --open /tools/viewer/index.html",
+    "editor": "vite --open /tools/editor/index.html",
     "guides": "vite --open /tools/guide-map/index.html",
+    "map:build": "tsx tools/maps/build-village.ts",
+    "map:check": "tsx tools/maps/check-village.ts",
+    "map:to-layout": "tsx tools/maps/village-to-layout.ts",
+    "art:build": "tsx tools/art/build-art.ts",
+    "art:check": "tsx tools/art/check-art.ts",
+    "import:model": "tsx tools/editor/server/import-model.ts",
     "worker:page": "vite --open /tools/worker-page/index.html",
     "viewer:ollama": "tsx --env-file-if-exists=.env tools/with-ollama.ts npm run viewer",
     "brain:ping": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx tools/brain-ping.ts",
@@ -45,6 +52,9 @@
   "dependencies": {
     "@babylonjs/core": "9.31.0",
     "@babylonjs/loaders": "9.31.0",
+    "@recast-navigation/core": "0.43.0",
+    "@recast-navigation/generators": "0.43.0",
+    "meshoptimizer": "1.3.0",
     "zod": "^4.6.5"
   }
 }

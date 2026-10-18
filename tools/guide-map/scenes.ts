@@ -561,7 +561,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   },
   "14-babylon-bootstrap/00-overview.md": overview(
     "The game has a screen: a Babylon.js canvas that boots, loads its models with a loading bar, and starts the sim worker.",
-    "No village yet: the world is a test crate on a sky-blue background while the sim runs unseen behind it.",
+    "At the end of this phase the world was a test crate on a sky-blue background; the village replaces it in spec 219.",
   ),
   "14-babylon-bootstrap/01-engine-states-and-assets.md": {
     unlocks: [],
@@ -578,6 +578,121 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     tryThis: [
       "In a terminal: npm run dev, open the page, then add ?scale=0.25 to the address to see the render scale.",
       "In the game page press F8 for the Babylon Inspector.",
+    ],
+  },
+  "15-maps/00-overview.md": overview(
+    "Every place in the sim gets an area, spots to stand, spots for things and a door in one 3D village file, found by name.",
+    "The game doesn't load the village yet (spec 219); the map view here is still the sim's own graph.",
+  ),
+  "15-maps/01-the-village-scene.md": {
+    unlocks: [],
+    helped: [
+      "A Blender script builds the whole village from free kits, recoloured to the game's palette, the same every time.",
+      "Paths run only along the sim's own location edges, so walking in 3D follows the same graph as travel times.",
+      "A checker proves every location has its zone, anchors, slots and door before the game ever loads the file.",
+    ],
+    notYet: [
+      "No navmesh or zone lookup in code yet (221, 222); the recolour is automatic, not hand-tuned.",
+    ],
+    tryThis: [
+      "In a terminal: npm run map:check. Then open assets/maps/village.blend in Blender, or drop village.glb in the Babylon Sandbox.",
+    ],
+  },
+  "15-maps/02-the-village-in-the-game.md": {
+    unlocks: [],
+    helped: [
+      "The game shows the village: it loads with the bar, under a fixed camera looking north at the game's 50° angle.",
+      "The village's named markers are read with a schema and handed on, by kind, to the specs that need them.",
+      "Compressed models load from a decoder shipped with the game, not a CDN.",
+    ],
+    notYet: [
+      "One sky light only: no sun or shadows (220). The camera doesn't follow anyone yet (226).",
+    ],
+    tryThis: ["In a terminal: npm run dev, and open the page. Press F8 for the Inspector."],
+  },
+  "15-maps/03-light-and-the-look.md": {
+    unlocks: [],
+    helped: [
+      "A warm sun and a sky-blue fill: shadows are soft and cool, never black.",
+      "A gentle colour grade, bloom on highlights, and a tilt-shift blur for the miniature look.",
+      "Every effect follows the graphics settings: Low turns them all off.",
+    ],
+    notYet: ["The sun doesn't move with the clock yet (228); no grass layer or water (227)."],
+    tryThis: [
+      "npm run dev, then compare ?graphics=low, ?graphics=medium and ?graphics=high. Add &perf to log frame times.",
+    ],
+  },
+  "15-maps/04-places-and-walking.md": {
+    unlocks: [],
+    helped: [
+      "Walkable ground excludes blockers but keeps bridge decks.",
+      "Zones, anchors and object slots are checked against content.",
+    ],
+    notYet: ["No visible actors or movement yet."],
+    tryThis: ["Open /?navmesh or run the navigation and zone consistency tests."],
+  },
+  "15-maps/05-camera-water-and-daylight.md": {
+    unlocks: [],
+    helped: [
+      "Three camera zoom steps stay inside the village.",
+      "Water and plants move, while two lights follow the worker clock.",
+    ],
+    notYet: ["The camera follows the player start until phase 16."],
+    tryThis: [
+      "Open /tools/map-showcase/ for noon, dusk and night. Compare ?motion=reduced and ?grass=0.",
+    ],
+  },
+  "15b-map-editor/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "The village is data now: a list of placed models and markers you can read and diff.",
+      "Every model has a catalog entry with its size, source and licence.",
+    ],
+    notYet: ["The editor page and its tools come in 220e–220q."],
+    tryThis: ["Open assets/maps/village.layout.json: one placed model per line."],
+  },
+  "15b-map-editor/01-the-layout-village.md": {
+    unlocks: [],
+    helped: [
+      "Every tree, wall and barrel of the village is its own item, so it can be moved alone.",
+      "Each model is drawn once with thin instances, however many times it is placed.",
+      "Three of the art kit's detailed homes stand where the old cottages were.",
+    ],
+    notYet: ["There is no editor yet (220e); the layout is changed by hand or by the converter."],
+    tryThis: [
+      "npm run art:build -- cottage-tom, then npm run art:check.",
+      "npm run dev, and compare ?graphics=low, ?graphics=medium and ?graphics=high with &perf.",
+    ],
+  },
+  "15b-map-editor/04-edit-the-village.md": {
+    unlocks: [],
+    helped: [
+      "Place game markers, check content links, reuse linked prefabs, and play an unsaved draft.",
+    ],
+    notYet: ["Player walking and navigation are built in phases 15 and 16 after the editor."],
+    tryThis: ["npm run editor: open Locations, Problems and Prefabs, then Play. Press ? for help."],
+  },
+  "15b-map-editor/03-painting-the-village.md": {
+    unlocks: [],
+    helped: [
+      "Paint heights and terrain, draw paths and water, scatter thousands of plants with undo.",
+    ],
+    notYet: ["Wind and navigation follow in 227 and 221."],
+    tryThis: ["npm run editor: B shapes ground, P draws a path, T paints scatter."],
+  },
+  "15b-map-editor/02-the-editor.md": {
+    unlocks: [],
+    helped: [
+      "Move, turn, scale, copy, group and delete anything in the village, and undo any of it.",
+      "Swap one house for another in the inspector: it keeps its place and turn.",
+      "What you see in the editor is what the game shows: it uses the game's own renderer and look.",
+    ],
+    notYet: [
+      "No painting of ground, paths or water yet (220k–220l), and markers are only edited in the inspector (220n).",
+    ],
+    tryThis: [
+      "npm run editor. Click a house, press E and turn it; press ⌘Z.",
+      "Select a fence piece and use Repeat… to make a row.",
     ],
   },
   "12-sim-harness/01-running-and-reading.md": {

@@ -1,5 +1,6 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { editorFileApi } from "./tools/editor/server/file-api.ts";
 import { buildCodeGraph } from "./tools/guide-map/code-graph.ts";
 
 const CODE_GRAPH = "virtual:code-graph";
@@ -34,7 +35,7 @@ function codeGraph(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [codeGraph()],
+  plugins: [codeGraph(), editorFileApi()],
   resolve: {
     // Path aliases live in tsconfig.json; Vite and Vitest both read them from there.
     tsconfigPaths: true,
@@ -43,6 +44,9 @@ export default defineConfig({
     format: "es",
   },
   build: {
+    // Models and the layout/catalog files stay real files, never inlined as data: urls (spec 220d): the loader splits a
+    // url into folder and file name, and a few Kenney pieces are under Vite's 4 KB inlining limit.
+    assetsInlineLimit: (file) => (/\.(glb|json)$/.test(file) ? false : undefined),
     rolldownOptions: {
       output: {
         // Babylon.js in its own chunk, apart from the game's code (spec 209), so the engine stays cached across

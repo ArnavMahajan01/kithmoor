@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kithmoor map editor</title>
+    <link rel="stylesheet" href="./editor.css" />
+  </head>
+  <body>
+    <div id="editor" class="editor">
+      <header id="toolbar" class="toolbar"></header>
+      <aside id="left" class="panel panel-left">
+        <div class="panel-head"><span>Outliner</span></div>
+        <div id="outliner" class="panel-body"></div>
+      </aside>
+      <div class="divider divider-left" data-resize="left"></div>
+      <main id="centre" class="centre">
+        <canvas id="viewport" class="viewport" tabindex="0"></canvas>
+        <div id="compass" class="compass" title="North"><span>N</span></div>
+        <div id="viewport-hint" class="viewport-hint"></div>
+        <div id="toasts" class="toasts"></div>
+      </main>
+      <div class="divider divider-right" data-resize="right"></div>
+      <aside id="right" class="panel panel-right">
+        <div class="panel-head"><span>Inspector</span></div>
+        <div id="inspector" class="panel-body"></div>
+      </aside>
+      <div class="divider divider-bottom" data-resize="bottom"></div>
+      <section id="bottom" class="panel panel-bottom">
+        <div id="bottom-tabs" class="panel-head"></div>
+        <div id="browser" class="panel-body"></div>
+      </section>
+      <footer id="status" class="status"></footer>
+    </div>
+    <div id="dialog" class="dialog" hidden></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

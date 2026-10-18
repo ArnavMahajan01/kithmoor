@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "key": "market-corner",
+  "name": "Market corner",
+  "layout": {
+    "version": 1,
+    "name": "market-corner",
+    "items": [
+      {
+        "id": "stall",
+        "model": "kenney-stall-green",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "boxes",
+        "model": "kenney-box-large",
+        "position": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "id": "barrel",
+        "model": "kenney-barrel",
+        "position": [
+          -2,
+          0,
+          1
+        ]
+      }
+    ],
+    "groups": [],
+    "markers": [],
+    "paths": [],
+    "water": [],
+    "scatter": []
+  }
+}

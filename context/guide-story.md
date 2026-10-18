@@ -469,7 +469,87 @@ The game gets a 3D engine and a page: it boots, loads its models with a bar, and
 - Adds: `RENDER_CONFIG` and the Low / Medium / High `GRAPHICS_PRESETS` (render scale as hardware scaling), `GameContext` and `createStateMachine`, `MANIFEST` and `loadAssets` with errors naming key and url, `instantiateModel`, `createLoadingBar`, `WorldServices` holding the sim client, the dev Inspector on F8, and `testGame` on Babylon's `NullEngine`.
 - Builds on: [00-overview](../guides/14-babylon-bootstrap/00-overview.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
 - Changes: The sim client finally has a caller in the game: the world state starts the worker and keeps its snapshots.
-- Leads to: Drawing those snapshots (15–18), lighting and post-processing behind the graphics settings (220), and the settings menu (26).
+- Leads to: Drawing those snapshots on the village scene ([15](../guides/15-maps/00-overview.md)–18), lighting and post-processing behind the graphics settings (220), and the settings menu (26).
+
+## 15-maps: A place for every place
+
+The village gets a shape: one Blender-built scene where every sim location has an area, spots to stand, spots for things and a door, all found by name.
+
+### [15-maps/00-overview.md](../guides/15-maps/00-overview.md): Village scene overview
+- Adds: The `gltf-scenes` skill, the scene conventions (`ui-context.md` → Maps), the village built by a Blender script from the Kenney kits, `npm run map:build` and `map:check`.
+- Builds on: [00-overview](../guides/14-babylon-bootstrap/00-overview.md), [01-engine-states-and-assets](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md), [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md)
+- Changes: Nothing in the game yet; the sim stays without coordinates.
+- Leads to: loading the village into the world state (219), its light and shadows (220), the navmesh (221), zones, spawns and object points read in code (222–225).
+
+### [15-maps/01-the-village-scene.md](../guides/15-maps/01-the-village-scene.md): The village scene
+- Adds: The node names the game reads and why, the layout of the ten places with paths along the content's edges, how the Blender script builds and recolours it, the optimiser order that keeps named nodes, and the checker (`readGlbJson`, `sceneNodes`, `checkScene`, `villageContent`).
+- Builds on: [00-overview](../guides/15-maps/00-overview.md), [03-locations-and-pathing](../guides/02-world-model/03-locations-and-pathing.md), [04-objects-and-placement](../guides/02-world-model/04-objects-and-placement.md)
+- Changes: The content's location edges now also decide where the scene's paths are.
+- Leads to: Villagers walking to an anchor when the sim moves them (241, 243), objects shown in slots (252–255), the zone check as a test (223).
+
+### [15-maps/02-the-village-in-the-game.md](../guides/15-maps/02-the-village-in-the-game.md): The village in the game
+- Adds: The village in the manifest, the bundled meshopt decoder (`useBundledMeshoptDecoder`), `parseSceneName`, `addVillage` (markers by kind, volumes hidden, everything frozen, north measured through the loader's root), and the fixed overview camera (`overviewPlacement`, `createOverviewCamera`).
+- Builds on: [01-the-village-scene](../guides/15-maps/01-the-village-scene.md), [01-engine-states-and-assets](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md)
+- Changes: The world state shows the village instead of the test crate, and its services carry the village's markers.
+- Leads to: The sun, shadows and the look (220), the navmesh from the `nav:` and `block:` markers (221), zones, spawns and object points (222–225), and the following camera (226).
+
+### [15-maps/03-light-and-the-look.md](../guides/15-maps/03-light-and-the-look.md): Light and the look
+- Adds: The warm sun and sky-blue fill (`addLighting`, `sunDirection`), PCF shadows sized by quality with a hand-fitted shadow camera drawn once (`fitShadowFrustum`), the colour grade, bloom and tilt-shift pipeline with SSAO on High (`addLook`), the `ambientOcclusion` setting, PBR Neutral tone mapping, and `?perf` frame times.
+- Builds on: [02-the-village-in-the-game](../guides/15-maps/02-the-village-in-the-game.md), [01-engine-states-and-assets](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md)
+- Changes: Tone mapping goes from ACES to PBR Neutral; the village's materials are frozen only after the lights (`freezeMaterials`); the graphics settings gain `ambientOcclusion`.
+- Leads to: Water and wind with the grass layer (227), the sun moving with the clock (228), villagers' moving shadows (242), the settings menu (26) and performance work with the model running (28).
+
+### [15-maps/04-places-and-walking.md](../guides/15-maps/04-places-and-walking.md): Places and walking
+
+- Adds: Bundled Recast navigation, validated zones, snapped spawns and anchors, fixed object points and loose-object slots.
+- Builds on: [02-the-village-in-the-game](../guides/15-maps/02-the-village-in-the-game.md), [04-edit-the-village](../guides/15b-map-editor/04-edit-the-village.md)
+- Changes: WorldServices.places gives rendering a checked coordinate layer, without changing simulation rules.
+- Leads to: The following camera (226) and player movement (229–236).
+
+### [15-maps/05-camera-water-and-daylight.md](../guides/15-maps/05-camera-water-and-daylight.md): Camera, water and daylight
+
+- Adds: Clamped three-step camera, live reduced motion, isolated wind and water materials, thin-instanced grass and clock lighting.
+- Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md)
+- Changes: The world follows the player start, focus follows zoom, and two lights follow worker time. Low skips meadow grass.
+- Leads to: Player models and movement (16), object-state glow (254) and performance with the model running (28).
+
+## 15b-map-editor: The village you can edit
+
+The village stops being one baked file and becomes data: a list of placed models and markers, a library of models with their sources, and an editor to change them (the editor itself comes from 220e).
+
+### [15b-map-editor/00-overview.md](../guides/15b-map-editor/00-overview.md): The map editor: overview
+- Adds: The map of the phase: the layout file, the model library, the art kit, and the village built from them; what each spec added and what is still to come.
+- Builds on: [00-overview](../guides/15-maps/00-overview.md), [02-the-village-in-the-game](../guides/15-maps/02-the-village-in-the-game.md)
+- Changes: Nothing by itself; it is the map of the phase.
+- Leads to: [01-the-layout-village](../guides/15b-map-editor/01-the-layout-village.md)
+
+### [15b-map-editor/01-the-layout-village.md](../guides/15b-map-editor/01-the-layout-village.md): The layout village
+- Adds: The layout file (`parseLayout`, `serializeLayout`, `markerNodeName`), the model catalog and its checks (`parseCatalog`, `npm run art:build`, `npm run art:check`, the art kit in `tools/art/`), `createLayoutScene` (one template per model, one thin instance per item, materials shared by name, marker nodes), the two-pass loading (`readLayoutVillage`, `layoutModelManifest`), and the first layout (`npm run map:to-layout`).
+- Builds on: [02-the-village-in-the-game](../guides/15-maps/02-the-village-in-the-game.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md), [01-engine-states-and-assets](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md)
+- Changes: The game builds the village from `assets/maps/village.layout.json` and the models it names, not from `village.glb`; the manifest lists text assets; `VillageScene` gains `casters`; in a layout village north is +Z.
+- Leads to: The map editor page and its tools (220e–220q), and the navmesh (221), which reads the same `nav:` and `block:` markers.
+
+### [15b-map-editor/02-the-editor.md](../guides/15b-map-editor/02-the-editor.md): The editor
+- Adds: `npm run editor`: the page (`EditorApp`), the command store (`changeCommand`, `applyPatch`, `mergeCommands`, `EditorStore`), the viewport on the game's own renderer, the trackpad / mouse camera, the dev-server file API (`resolveAllowed`), selecting (`SelectionView`, `expandTogether`), the outliner (`outlinerRows`) and inspector, the gizmos (`TransformTool`) and arranging (`align`, `distribute`, `yawTowards`, `jitter`, `minutesPerMetre`), copy / paste / groups (`copySelection`, `pasteChanges`, `groupChanges`), the library (`Placer`, `ThumbnailRenderer`, `forgetModel`), and importing (`licenceProblem`, `withCreditRow`, `npm run import:model`). Marker tools and Locations, shared live checks and Problems, linked prefabs and thumbnails, isolated draft play-tests, stats, screenshots and help.
+- Builds on: [01-the-layout-village](../guides/15b-map-editor/01-the-layout-village.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md)
+- Changes: Layout groups gain `together` (move as one); the Vite dev server gains the editor's file API; `VillageScene` is built pickable in the editor.
+- Leads to: [Painting the village](../guides/15b-map-editor/03-painting-the-village.md), [Edit the village](../guides/15b-map-editor/04-edit-the-village.md), navigation and player movement.
+
+
+### [15b-map-editor/03-painting-the-village.md](../guides/15b-map-editor/03-painting-the-village.md): Painting the village
+
+- Adds: Height and paint brushes, editable paths and water, bridges and compact scatter layers.
+- Builds on: [02-the-editor](../guides/15b-map-editor/02-the-editor.md)
+- Changes: Ground is data; the renderer carves features into a copy, and vegetation draws as thin instances.
+- Leads to: Markers and live checks (220n–220o), navigation (221) and wind (227).
+
+
+### [15b-map-editor/04-edit-the-village.md](../guides/15b-map-editor/04-edit-the-village.md): Edit the village
+
+- Adds: A complete editing walkthrough, markers, live checks, linked prefabs, draft play-tests, stats, screenshots and help.
+- Builds on: [02-the-editor](../guides/15b-map-editor/02-the-editor.md), [03-painting-the-village](../guides/15b-map-editor/03-painting-the-village.md)
+- Changes: Scene conventions run in both editor and CLI; linked prefab definitions resolve before game model loading.
+- Leads to: Navigation and player movement in 221–236, and measured performance budgets in phase 28.
 
 ## dev-tools: Tools for seeing it
 

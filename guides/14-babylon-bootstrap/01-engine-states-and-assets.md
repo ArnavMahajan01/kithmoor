@@ -21,8 +21,8 @@ Babylon is imported from deep paths (`@babylonjs/core/Engines/engine`, never `@b
 
 Two files, so nobody has to look for a setting:
 
-- **[config.ts](../../src/game/config.ts)**: what never changes per player. `RENDER_CONFIG` holds the clear colour (the Meadow sky fill `#bfe3f5`), antialiasing, a frame cap (none), and the image-processing step: ACES tone mapping, exposure 1, contrast 1.1. `configureScene` copies them onto a scene; `colorFromHex` turns a palette colour into Babylon's `Color4`.
-- **[graphics-settings.ts](../../src/game/graphics-settings.ts)**: every *switchable cost*. The villagers' model may run on the player's own graphics card, so each heavy effect has a setting and a cheap value: shadow quality (`off` to `high`), grass density (0–1), post-processing on/off, and the render scale. `GRAPHICS_PRESETS` has a Low, Medium and High value for each; the game uses Medium until the settings menu (phase 26). In the dev server, `?graphics=low` or `?scale=0.5` in the page address picks them (`graphicsFromQuery`).
+- **[config.ts](../../src/game/config.ts)**: what never changes per player. `RENDER_CONFIG` holds the clear colour (the Meadow sky fill `#bfe3f5`), antialiasing, a frame cap (none), and the image-processing step: Khronos PBR Neutral tone mapping (ACES until spec 220, which found it greyed the sky and dulled the palette), exposure 1, contrast 1.1. `configureScene` copies them onto a scene; `colorFromHex` turns a palette colour into Babylon's `Color4`.
+- **[graphics-settings.ts](../../src/game/graphics-settings.ts)**: every *switchable cost*. The villagers' model may run on the player's own graphics card, so each heavy effect has a setting and a cheap value: shadow quality (`off` to `high`), grass density (0–1), post-processing on/off, ambient occlusion on/off (added by spec 220, on for High only), and the render scale. What each one does is in [light and the look](../15-maps/03-light-and-the-look.md). `GRAPHICS_PRESETS` has a Low, Medium and High value for each; the game uses Medium until the settings menu (phase 26). In the dev server, `?graphics=low` or `?scale=0.5` in the page address picks them (`graphicsFromQuery`).
 
 **Render scale** is the one already used. The canvas keeps the window's size; the engine draws only a fraction of its pixels and the browser scales the picture up, so a lower scale is blurrier but never smaller or stretched. In Babylon that is the *hardware scaling level*, the inverse of the scale (`applyRenderScale`: scale 0.5 → level 2). At `?scale=0.25` on a 960 × 600 window the drawing buffer is 240 × 150.
 
@@ -41,11 +41,11 @@ The **state machine** ([state-machine.ts](../../src/game/states/state-machine.ts
 | **boot** ([boot-state.ts](../../src/game/states/boot-state.ts)) | Logs the engine (`WebGL2 (WebGL 2), render scale 1`) and goes to loading | Nothing to undo |
 | **loading** ([loading-state.ts](../../src/game/states/loading-state.ts)) | Shows the loading bar, loads the manifest; on success holds the full bar for 300 ms (`FULL_BAR_HOLD_MS`) and goes to world; on failure shows the error and stays | Removes the bar |
 | **title** ([title-state.ts](../../src/game/states/title-state.ts)) | Nothing yet; not in the flow | — |
-| **world** ([world-state.ts](../../src/game/states/world-state.ts)) | Starts the sim (below), then adds a camera, a hemisphere light and a copy of the crate | Removes listeners, stops the worker, disposes every node it made |
+| **world** ([world-state.ts](../../src/game/states/world-state.ts)) | Starts the sim (below), then adds the village, a fixed overview camera and a hemisphere light (the crate until spec 219; see [the village in the game](../15-maps/02-the-village-in-the-game.md)) | Removes listeners, stops the worker, disposes every node it made |
 
 ## The asset manifest and loading
 
-**[manifest.ts](../../src/game/assets/manifest.ts)** is the one list of what to load. Each `AssetEntry` has a `key` (how the game asks for it), a `kind` (`model`, `texture`, `environment` or `audio`) and a `url`. Urls are *imported* (`import crateUrl from "…/crate.glb?url"`), so Vite copies the file into the build with a content hash. The only entry so far is the test crate. `duplicateKeys` finds two entries under one key.
+**[manifest.ts](../../src/game/assets/manifest.ts)** is the one list of what to load. Each `AssetEntry` has a `key` (how the game asks for it), a `kind` (`model`, `texture`, `environment` or `audio`) and a `url`. Urls are *imported* (`import villageUrl from "…/village.glb?url"`), so Vite copies the file into the build with a content hash. The first entry was the test crate; since spec 219 the only entry is the village (`assets/maps/village.glb`). `duplicateKeys` finds two entries under one key.
 
 Models are **self-contained `.glb` files**. The Kenney packs keep their texture in a separate `Textures/colormap.png` beside the model, which a hashed production build would lose, so the crate went through glTF Transform (`gltf-transform copy`), which embeds the texture, into `assets/art/props/crate.glb` ([NOTES.md](../../assets/art/props/NOTES.md)). Every model the game uses will be made the same way.
 
@@ -63,7 +63,7 @@ A loaded model is used with **`instantiateModel`** ([instantiate.ts](../../src/g
 
 ## The loading bar
 
-**[loading-bar.ts](../../src/game/loading-bar.ts)** (`createLoadingBar`) is an HTML panel over the canvas, styled with the palette from `ui-context.md` ([loading-bar.css](../../src/game/loading-bar.css): night-blue panel, gold track and fill, poppy red on error). It implements Babylon's `ILoadingScreen`, and the loading state sets it as `engine.loadingScreen`, so nothing else can show Babylon's own loading screen. `setProgress` fills it; `showError` puts the message in place of the label and turns the fill red. The fill moves per finished asset; with only the crate it goes from 0 to 100% and stays full for 300 ms.
+**[loading-bar.ts](../../src/game/loading-bar.ts)** (`createLoadingBar`) is an HTML panel over the canvas, styled with the palette from `ui-context.md` ([loading-bar.css](../../src/game/loading-bar.css): night-blue panel, gold track and fill, poppy red on error). It implements Babylon's `ILoadingScreen`, and the loading state sets it as `engine.loadingScreen`, so nothing else can show Babylon's own loading screen. `setProgress` fills it; `showError` puts the message in place of the label and turns the fill red. The fill moves per finished asset; with one asset (the village) it goes from 0 to 100% and stays full for 300 ms.
 
 ## The world state and the simulation
 
@@ -82,7 +82,7 @@ In the browser the console then reads:
 [game] first snapshot: day 1
 ```
 
-Snapshots are not drawn yet. The village scene (15) will give each place a position, and the actors and objects in the snapshot will be drawn there (16–18). Anything the player does will go back as a `PlayerCommand` through `sim.send(...)`; the game never changes the world itself.
+Snapshots are not drawn yet. The village scene ([15](../15-maps/00-overview.md)) gives each place a position, and the actors and objects in the snapshot will be drawn there (16–18). Anything the player does will go back as a `PlayerCommand` through `sim.send(...)`; the game never changes the world itself.
 
 ## The Inspector (dev only)
 

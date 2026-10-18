@@ -10,6 +10,8 @@ The main source list for Kithmoor's look: the game is 3D, rendered with Babylon.
 - **Paid tiers** = never. Many packs have a free tier and a paid "extra" or "source" tier: use the free tier only.
 - Keep every pack unmodified in `assets/third-party/<pack>/` with its licence file (the `asset-licensing` skill, spec 208).
 
+**Our own models come first (2026-10-18, spec 220c).** Most of the village is now made by our own Blender scripts with the art kit (`tools/art/kit.py`, `npm run art:build`): detailed, stylised, built piece by piece, with our own generated textures and no outside files inside. Batches of them are made from the art brief (`kithmoor-art-brief/`, outside the repo) and land in `tools/art/<category>/`. The packs below are for what the kit doesn't make yet, and for quick stand-ins. Anything from outside goes through the map editor's import (spec 220j), which records its source and licence.
+
 **Formats:** Babylon.js loads glTF 2.0 (`.glb` / `.gltf`) best, with animations; also OBJ and STL. FBX is converted in Blender first. Check every model in the [Babylon Sandbox](https://sandbox.babylonjs.com) (drag the file in) before using it: does it load, is it the right scale (1 unit = 1 metre), do its animations play?
 
 ---
@@ -172,3 +174,7 @@ The HTML overlay (Preact) stays 2D, drawn over the 3D canvas. With the pixel-art
 - Content stays renderer-neutral: villagers and objects name a `modelKey` (specs 238, 252), and the village layout (zones, anchors, object spots) comes from named nodes in the village scene (specs 217, 222–225), checked against content (223).
 - Speech and thinking bubbles and name labels are HTML elements pinned to a character's screen position (spec 244).
 - The UI tokens and the Meadow palette in `ui-context.md` apply unchanged; in 3D the Meadow ramps become material colours and the light and shadow tints.
+
+### Imported own-art batches B–D (2026-10-18)
+
+The author's `kithmoor-art-B/C/D-2026-10-18.zip` files supplied 61 source assets. Splitting component sets produced 82 catalog models (18 B, 30 C, 34 D), all generated geometry/textures under the existing own-work art-kit credit. Source kits/scripts are isolated in `tools/art/batches/`; reports, reference credits and per-asset notes are in `tools/art/references/batch-b/`, `batch-c/`, `batch-d/`. No third-party binary was added. Optimised outputs are in `assets/models/<category>/`, with thumbnails in `assets/models/thumbs/`.

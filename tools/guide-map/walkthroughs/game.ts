@@ -27,7 +27,7 @@ function census(t: TestGame): string {
   return `meshes ${scene.meshes.length}, lights ${scene.lights.length}, cameras ${scene.cameras.length}, materials ${scene.materials.length}`;
 }
 
-/** A stand-in for the crate model: one box with a material, in a container that is not in the scene. */
+/** A stand-in model: one box with a material, in a container that is not in the scene. */
 function boxModel(t: TestGame): AssetContainer {
   const container = new AssetContainer(t.context.scene);
   const box = CreateBox("box", { size: 0.25 }, t.context.scene);
@@ -52,7 +52,8 @@ function bootToWorld(t: TestGame) {
   const loading: GameState = {
     name: "loading",
     enter() {
-      t.context.assets.setModel("crate", boxModel(t));
+      // The real village file needs the network or a file read; a box stands in for it as the "village" model.
+      t.context.assets.setModel("village", boxModel(t));
       void context.go("world");
     },
     exit() {},
@@ -73,7 +74,7 @@ function bootToWorld(t: TestGame) {
 export const GAME: Walkthroughs = {
   "14-babylon-bootstrap/00-overview.md": {
     intro:
-      "The game starting up without a screen: boot, loading, then the world, which starts the sim worker and puts a crate in the scene.",
+      "The game starting up without a screen: boot, loading, then the world, which starts the sim worker and puts the village (a stand-in box here) in the scene.",
     async run() {
       const t = testGame();
       const { machine, world, log } = bootToWorld(t);
@@ -136,7 +137,7 @@ export const GAME: Walkthroughs = {
         },
         {
           title: "Leaving disposes everything",
-          text: "The world built a camera, a light and a copy of the crate. When it exits, it removes its listeners, stops the worker and disposes every node it made; the scene is back to empty.",
+          text: "The world added the village (here a stand-in box), an overview camera and a light. When it exits, it removes its listeners, stops the worker and disposes every node it made; the scene is back to empty.",
           code: ["src/game/assets/instantiate.ts#instantiateModel"],
           show: lines(`in the world: ${built}`, `after exit:   ${after}`),
         },
@@ -148,7 +149,7 @@ export const GAME: Walkthroughs = {
         options: [
           "Because Babylon can't create meshes until a worker exists",
           "So the scene is built for a world that really started; if the worker fails, nothing is half-built",
-          "Because the crate model is sent by the worker",
+          "Because the village model is sent by the worker",
         ],
         answer: 1,
         why: "`ready` says the world exists (seed, places, people). Building after it means a failed start leaves nothing to clean up, and later the village can be placed from what `ready` lists.",

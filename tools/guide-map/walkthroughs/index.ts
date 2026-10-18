@@ -1,4 +1,5 @@
 // Every guide's walkthrough, by guide path (relative to guides/). One file per phase.
+import { PLACES_AND_DAYLIGHT } from "./places-and-daylight";
 import type { Walkthroughs } from "./types";
 import { ACTIONS } from "./actions";
 import { BRAIN } from "./brain";
@@ -7,7 +8,11 @@ import { CONVERSATIONS, PLAYER_IN_SIM } from "./conversations";
 import { DECISIONS } from "./decisions";
 import { GAME } from "./game";
 import { HARNESS } from "./harness";
+import { MAPS } from "./maps";
+import { MAPS_GAME } from "./maps-game";
+import { MAP_EDITOR } from "./map-editor";
 import { KNOWLEDGE } from "./knowledge";
+import { LOOK } from "./look";
 import { MEMORY } from "./memory";
 import { MYSTERY } from "./mystery";
 import { REFEREE } from "./referee";
@@ -27,4 +32,9 @@ export const WALKTHROUGHS: Walkthroughs = {
   ...HARNESS,
   ...BRIDGE,
   ...GAME,
+  ...MAPS,
+  ...MAPS_GAME,
+  ...PLACES_AND_DAYLIGHT,
+  ...LOOK,
+  ...MAP_EDITOR,
 };

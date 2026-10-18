@@ -145,6 +145,25 @@ Start with the overview, then read whichever topic you need.
 | [00-overview.md](14-babylon-bootstrap/00-overview.md) | **Start here.** The picture, what each spec added, what changed outside `src/game`, what isn't built, every file |
 | [01-engine-states-and-assets.md](14-babylon-bootstrap/01-engine-states-and-assets.md) | Starting the game, render config and graphics settings, the states and the state machine, the manifest and loading, the loading bar, the world state and the sim, the Inspector, testing on `NullEngine`, and the starter packs |
 
+### [15-maps/](15-maps/00-overview.md) — the village scene: names the game reads, the Blender build, the checker, the village in the game, light and the look (specs 216–220 so far)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](15-maps/00-overview.md) | **Start here.** The picture, what each spec added, what isn't built, every file |
+| [01-the-village-scene.md](15-maps/01-the-village-scene.md) | Why names, the names the game reads, the layout, how it is built (Blender, glTF Transform), the checker |
+| [02-the-village-in-the-game.md](15-maps/02-the-village-in-the-game.md) | From file to scene, the bundled meshopt decoder, sorting and freezing the nodes, finding north, the overview camera |
+| [03-light-and-the-look.md](15-maps/03-light-and-the-look.md) | The sun and sky fill, shadows, the colour grade, bloom, tilt-shift, contact shadows, the settings, and what it costs |
+
+### [15b-map-editor/](15b-map-editor/00-overview.md) — the village as data and the map editor (specs 220a–220r)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](15b-map-editor/00-overview.md) | **Start here.** The picture, what each spec added, what isn't built, every file |
+| [01-the-layout-village.md](15b-map-editor/01-the-layout-village.md) | The layout file, the model library and the art kit, building a scene from a layout (templates, thin instances, shared materials, markers), loading it, the first layout, what it costs |
+| [02-the-editor.md](15b-map-editor/02-the-editor.md) | The editor's parts, commands and history, saving and drafts, the file API, the camera, selecting, the outliner and inspector, gizmos and arranging, copy / paste / groups, the library, importing a model |
+| [03-painting-the-village.md](15b-map-editor/03-painting-the-village.md) | Ground brushes, paths, water, bridges and scatter layers |
+| [04-edit-the-village.md](15b-map-editor/04-edit-the-village.md) | A complete editing session, including markers, live checks, linked prefabs, play-tests and help |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |
@@ -160,3 +179,6 @@ Start with the overview, then read whichever topic you need.
 ## Keeping guides current
 
 The rule is in [code-standards.md](../context/code-standards.md) under "Guides". In short: **a change to the code is not finished until the matching guide is updated.** Each guide starts with a `Covers` line and a `Last updated` date, and links to files by name (never by line number, which goes stale). When a new phase finishes, add a folder `NN-phase-name/` with its own `00-overview.md`, and list it above. Every guide file also needs an entry in [context/guide-story.md](../context/guide-story.md); a test fails without one.
+
+- [Map places and walking](15-maps/04-places-and-walking.md)
+- [Camera, water and daylight](15-maps/05-camera-water-and-daylight.md)

@@ -49,12 +49,10 @@ afterEach(() => {
 });
 
 describe("asset manifest and loading (spec 212)", () => {
-  it("lists self-contained .glb models under unique keys", () => {
+  it("lists the village layout and the model catalog under unique keys (spec 220d)", () => {
     expect(duplicateKeys(MANIFEST)).toEqual([]);
-    expect(duplicateKeys([...MANIFEST, ...MANIFEST])).toEqual(["crate"]);
-    for (const entry of MANIFEST) {
-      if (entry.kind === "model") expect(entry.url).toMatch(/\.glb$/);
-    }
+    expect(duplicateKeys([...MANIFEST, ...MANIFEST])).toEqual(["village-layout", "model-catalog"]);
+    for (const entry of MANIFEST) expect([entry.kind, entry.url]).toEqual(["text", expect.stringMatching(/\.json$/)]);
   });
 
   it("names the key and url of every asset that fails, and reports progress", async () => {

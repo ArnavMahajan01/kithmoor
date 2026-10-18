@@ -10,16 +10,41 @@ export interface GraphicsSettings {
   readonly shadows: ShadowQuality;
   /** Fraction of the full grass and flower cover drawn, 0 to 1 (spec 227). */
   readonly grassDensity: number;
+  /** Thin-instanced wind grass (227), absent on Low. */
+  readonly windGrass: boolean;
   /** The default rendering pipeline (bloom, tilt-shift, colour grading; spec 220). */
   readonly postProcessing: boolean;
+  /** Screen-space ambient occlusion: contact shadows where things meet the ground (spec 220). The costliest effect. */
+  readonly ambientOcclusion: boolean;
   /** Render resolution as a fraction of the window's pixels, 0.25 to 1. Lower is blurrier and cheaper. */
   readonly renderScale: number;
 }
 
 export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>> = {
-  low: { shadows: "off", grassDensity: 0.25, postProcessing: false, renderScale: 0.75 },
-  medium: { shadows: "medium", grassDensity: 0.6, postProcessing: true, renderScale: 1 },
-  high: { shadows: "high", grassDensity: 1, postProcessing: true, renderScale: 1 },
+  low: {
+    shadows: "off",
+    grassDensity: 0.25,
+    windGrass: false,
+    postProcessing: false,
+    ambientOcclusion: false,
+    renderScale: 0.75,
+  },
+  medium: {
+    shadows: "medium",
+    grassDensity: 0.6,
+    windGrass: true,
+    postProcessing: true,
+    ambientOcclusion: false,
+    renderScale: 1,
+  },
+  high: {
+    shadows: "high",
+    grassDensity: 1,
+    windGrass: true,
+    postProcessing: true,
+    ambientOcclusion: true,
+    renderScale: 1,
+  },
 };
 
 export const DEFAULT_GRAPHICS_PRESET: GraphicsPreset = "medium";

@@ -1,0 +1,1073 @@
+[
+  {
+    "batch": "b",
+    "parent": "square-pieces",
+    "piece": "cobble-tile",
+    "key": "cobble-tile",
+    "category": "land",
+    "folder": "land",
+    "source": "build_square.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": true
+  },
+  {
+    "batch": "b",
+    "parent": "square-pieces",
+    "piece": "market-cross",
+    "key": "market-cross",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_square.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "square-pieces",
+    "piece": "notice-board",
+    "key": "square-notice-board",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_square.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "square-pieces",
+    "piece": "lamp-post",
+    "key": "square-lamp-post",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_square.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "square-pieces",
+    "piece": "stone-bench",
+    "key": "stone-bench",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_square.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "chapel",
+    "piece": null,
+    "key": "chapel",
+    "category": "building",
+    "folder": "buildings",
+    "source": "build_chapel.py",
+    "tags": [
+      "batch-b",
+      "hero"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "barn",
+    "key": "farm-barn",
+    "category": "building",
+    "folder": "buildings",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "hay-stack",
+    "key": "farm-hay-stack",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "field-wheat",
+    "key": "farm-field-wheat",
+    "category": "land",
+    "folder": "land",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "field-cabbage",
+    "key": "farm-field-cabbage",
+    "category": "land",
+    "folder": "land",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "scarecrow",
+    "key": "farm-scarecrow",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "farm-pieces",
+    "piece": "chicken-coop",
+    "key": "farm-chicken-coop",
+    "category": "building",
+    "folder": "buildings",
+    "source": "build_farm.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "river-pieces",
+    "piece": "footbridge",
+    "key": "river-footbridge",
+    "category": "path-piece",
+    "folder": "paths",
+    "source": "build_river.py",
+    "tags": [
+      "batch-b",
+      "bridge"
+    ],
+    "walkable": true
+  },
+  {
+    "batch": "b",
+    "parent": "river-pieces",
+    "piece": "jetty",
+    "key": "river-jetty",
+    "category": "path-piece",
+    "folder": "paths",
+    "source": "build_river.py",
+    "tags": [
+      "batch-b",
+      "bridge"
+    ],
+    "walkable": true
+  },
+  {
+    "batch": "b",
+    "parent": "river-pieces",
+    "piece": "stepping-stones",
+    "key": "river-stepping-stones",
+    "category": "path-piece",
+    "folder": "paths",
+    "source": "build_river.py",
+    "tags": [
+      "batch-b",
+      "bridge"
+    ],
+    "walkable": true
+  },
+  {
+    "batch": "b",
+    "parent": "river-pieces",
+    "piece": "bank-edge",
+    "key": "river-bank-edge",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_river.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "well",
+    "piece": null,
+    "key": "well",
+    "category": "building",
+    "folder": "buildings",
+    "source": "build_well.py",
+    "tags": [
+      "batch-b"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "b",
+    "parent": "tavern",
+    "piece": null,
+    "key": "tavern",
+    "category": "building",
+    "folder": "buildings",
+    "source": "build_tavern.py",
+    "tags": [
+      "batch-b",
+      "hero"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "bush-1",
+    "piece": null,
+    "key": "bush-1",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_bushes.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-birch",
+    "piece": null,
+    "key": "tree-birch",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "flowers-5",
+    "piece": null,
+    "key": "flowers-5",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_flowers.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-stump",
+    "piece": null,
+    "key": "tree-stump",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_wood.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-oak-2",
+    "piece": null,
+    "key": "tree-oak-2",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "rock-4",
+    "piece": null,
+    "key": "rock-4",
+    "category": "rock",
+    "folder": "rocks",
+    "source": "build_rocks.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "rock-5",
+    "piece": null,
+    "key": "rock-5",
+    "category": "rock",
+    "folder": "rocks",
+    "source": "build_rocks.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "rock-3",
+    "piece": null,
+    "key": "rock-3",
+    "category": "rock",
+    "folder": "rocks",
+    "source": "build_rocks.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "grass-clump-4",
+    "piece": null,
+    "key": "grass-clump-4",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_grass.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "reeds",
+    "piece": null,
+    "key": "reeds",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_plants.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-fruit",
+    "piece": null,
+    "key": "tree-fruit",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "flowers-1",
+    "piece": null,
+    "key": "flowers-1",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_flowers.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "grass-clump-3",
+    "piece": null,
+    "key": "grass-clump-3",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_grass.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "log-fallen",
+    "piece": null,
+    "key": "log-fallen",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_wood.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-oak-1",
+    "piece": null,
+    "key": "tree-oak-1",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "ferns",
+    "piece": null,
+    "key": "ferns",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_plants.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "flowers-4",
+    "piece": null,
+    "key": "flowers-4",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_flowers.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-pine-2",
+    "piece": null,
+    "key": "tree-pine-2",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "rock-1",
+    "piece": null,
+    "key": "rock-1",
+    "category": "rock",
+    "folder": "rocks",
+    "source": "build_rocks.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "grass-clump-2",
+    "piece": null,
+    "key": "grass-clump-2",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_grass.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "rock-2",
+    "piece": null,
+    "key": "rock-2",
+    "category": "rock",
+    "folder": "rocks",
+    "source": "build_rocks.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "tree-pine-1",
+    "piece": null,
+    "key": "tree-pine-1",
+    "category": "tree",
+    "folder": "trees",
+    "source": "build_trees.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "flowers-3",
+    "piece": null,
+    "key": "flowers-3",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_flowers.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "lily-pads",
+    "piece": null,
+    "key": "lily-pads",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_plants.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "mushrooms",
+    "piece": null,
+    "key": "mushrooms",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_plants.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "flowers-2",
+    "piece": null,
+    "key": "flowers-2",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_flowers.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "grass-clump-1",
+    "piece": null,
+    "key": "grass-clump-1",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_grass.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "bush-3",
+    "piece": null,
+    "key": "bush-3",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_bushes.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "cattails",
+    "piece": null,
+    "key": "cattails",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_plants.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "c",
+    "parent": "bush-2",
+    "piece": null,
+    "key": "bush-2",
+    "category": "plant",
+    "folder": "plants",
+    "source": "build_bushes.py",
+    "tags": [
+      "batch-c"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "barrel-open",
+    "piece": "water",
+    "key": "barrel-open-water",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "barrel-open",
+    "piece": "apples",
+    "key": "barrel-open-apples",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-wood",
+    "piece": "straight",
+    "key": "fence-wood",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-wood",
+    "piece": "corner",
+    "key": "fence-wood-corner",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-wood",
+    "piece": "gate",
+    "key": "fence-wood-gate",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-wood",
+    "piece": "gate-leaf",
+    "key": "fence-wood-gate-leaf",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-wood",
+    "piece": "broken",
+    "key": "fence-wood-broken",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-picket",
+    "piece": "straight",
+    "key": "fence-picket",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-picket",
+    "piece": "gate",
+    "key": "fence-picket-gate",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "fence-picket",
+    "piece": "gate-leaf",
+    "key": "fence-picket-gate-leaf",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "lantern-hanging",
+    "piece": null,
+    "key": "lantern-hanging",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_lights_signs.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "notice-board",
+    "piece": null,
+    "key": "notice-board",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_lights_signs.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "ladder",
+    "piece": null,
+    "key": "ladder",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "trough",
+    "piece": null,
+    "key": "trough",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_wells.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "woodpile",
+    "piece": null,
+    "key": "woodpile",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "flower-pots",
+    "piece": null,
+    "key": "flower-pots",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "signpost",
+    "piece": null,
+    "key": "signpost",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_lights_signs.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "hay-bale",
+    "piece": "square",
+    "key": "hay-bale-square",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "hay-bale",
+    "piece": "round",
+    "key": "hay-bale-round",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "crate",
+    "piece": null,
+    "key": "crate",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "stool",
+    "piece": null,
+    "key": "stool",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_furniture.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "cart",
+    "piece": null,
+    "key": "cart",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_vehicles.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "barrel",
+    "piece": null,
+    "key": "barrel",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "bucket-well",
+    "piece": null,
+    "key": "bucket-well",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_wells.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "wheelbarrow",
+    "piece": null,
+    "key": "wheelbarrow",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_vehicles.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "sack-pile",
+    "piece": null,
+    "key": "sack-pile",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "washing-line",
+    "piece": null,
+    "key": "washing-line",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_yard.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "wall-stone-low",
+    "piece": "straight",
+    "key": "wall-stone-low",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "wall-stone-low",
+    "piece": "corner",
+    "key": "wall-stone-low-corner",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_fences.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "lamp-post",
+    "piece": null,
+    "key": "lamp-post",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_lights_signs.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "table",
+    "piece": null,
+    "key": "table",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_furniture.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "sack",
+    "piece": null,
+    "key": "sack",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "crate-stack",
+    "piece": null,
+    "key": "crate-stack",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_containers.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  },
+  {
+    "batch": "d",
+    "parent": "bench",
+    "piece": null,
+    "key": "bench",
+    "category": "prop",
+    "folder": "props",
+    "source": "build_furniture.py",
+    "tags": [
+      "batch-d"
+    ],
+    "walkable": false
+  }
+]

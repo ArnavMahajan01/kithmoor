@@ -23,7 +23,7 @@ Project skills live in `.claude/skills/` (index: `.claude/skills/README.md`). Sp
 
 `socials/` holds a series of articles about building the game (rules in `context/medium-articles.md`), one folder per phase of the specs (`socials/08-knowledge/`, …), each with its article, posts, pictures and videos. After an important step (a finished phase, a real-model result, a decision that changes the project, a setup milestone), write a **new** article with the next number, in the same change as the work. Never edit a written article to add new material; only fix mistakes in it.
 
-`socials/` holds everything for posting about the game: the articles, numbered Twitter and Reddit posts, picture cards and short videos (rules in `context/social-posts.md`). Whenever a new article is written, or another important step finishes, also add new numbered posts for it to that phase's folder (`twitter.md` and `reddit.md`, continuing the shared numbering), in the same change. Never rework a post the author has marked `posted`.
+`socials/` holds everything for posting about the game: the articles, numbered Twitter, Reddit and Instagram posts, picture cards and short videos (rules in `context/social-posts.md`). Whenever a new article is written, or another important step finishes, also add new numbered posts for it to that phase's folder (`twitter.md`, `reddit.md` and `instagram.md`, continuing each platform's numbering), in the same change. Never rework a post the author has marked `posted`.
 
 `Game Plan.md` in the repo root holds the original design notes. When it disagrees with the context files, the context files win.
 

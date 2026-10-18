@@ -34,7 +34,9 @@ describe("render config (spec 210)", () => {
     expect(scene.clearColor.toHexString()).toBe("#BFE3F5FF");
     const processing = scene.imageProcessingConfiguration;
     expect(processing.toneMappingEnabled).toBe(true);
-    expect(processing.toneMappingType).toBe(ImageProcessingConfiguration.TONEMAPPING_ACES);
+    expect(processing.toneMappingType).toBe(
+      ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL,
+    );
     expect(processing.exposure).toBe(RENDER_CONFIG.exposure);
     scene.dispose();
     engine.dispose();
