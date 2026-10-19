@@ -178,3 +178,7 @@ The HTML overlay (Preact) stays 2D, drawn over the 3D canvas. With the pixel-art
 ### Imported own-art batches B–D (2026-10-18)
 
 The author's `kithmoor-art-B/C/D-2026-10-18.zip` files supplied 61 source assets. Splitting component sets produced 82 catalog models (18 B, 30 C, 34 D), all generated geometry/textures under the existing own-work art-kit credit. Source kits/scripts are isolated in `tools/art/batches/`; reports, reference credits and per-asset notes are in `tools/art/references/batch-b/`, `batch-c/`, `batch-d/`. No third-party binary was added. Optimised outputs are in `assets/models/<category>/`, with thumbnails in `assets/models/thumbs/`.
+
+## Terrain assets adopted (2026-10-19)
+
+Poly Haven Leafy Grass, Grass Path 3 and Grassy Cobblestone now supply CC0 diffuse and OpenGL normal maps. Originals, author names, download hashes and the licence record are retained in `assets/third-party/polyhaven-terrain/`; derived WebP maps in `assets/art/terrain/`. No paid pack. See [environment detail](environment-detail.md) for the research, implementation and next art steps.

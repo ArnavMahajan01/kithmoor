@@ -67,9 +67,15 @@ describe("ground (spec 220k)", () => {
     // Point 0 is dirt (red-brown), point 1 grass (green).
     expect(colours[0]!).toBeGreaterThan(colours[1]!);
     expect(colours[5]!).toBeGreaterThan(colours[4]!);
+    expect(Array.from(mesh.getVerticesData("terrainBlend")!.slice(0, 6))).toEqual([
+      0, 1, 0, 1, 0, 0,
+    ]);
     data.heights[0] = 3;
+    data.paint[dirt] = 0;
+    data.paint[GROUND.layers.indexOf("stone")] = 255;
     updateGroundMesh(mesh, GROUND, data, { i0: 0, j0: 0, i1: 1, j1: 1 });
     expect(mesh.getVerticesData(VertexBuffer.PositionKind)![1]).toBe(3);
+    expect(Array.from(mesh.getVerticesData("terrainBlend")!.slice(0, 3))).toEqual([0, 0, 1]);
     scene.dispose();
   });
 

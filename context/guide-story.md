@@ -508,9 +508,9 @@ The village gets a shape: one Blender-built scene where every sim location has a
 
 ### [15-maps/05-camera-water-and-daylight.md](../guides/15-maps/05-camera-water-and-daylight.md): Camera, water and daylight
 
-- Adds: Clamped three-step camera, live reduced motion, isolated wind and water materials, thin-instanced grass and clock lighting.
+- Adds: Clamped three-step camera, live reduced motion, isolated wind/water/terrain materials, painted texture blends, curved thin-instanced grass, road and bank stones, an outer hill ring and clock lighting.
 - Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md)
-- Changes: The world follows the player actor (229), falling back to the player start; focus follows zoom, and two lights follow worker time. Low skips meadow grass.
+- Changes: The world follows the player actor (229), falling back to the player start; focus follows zoom, and two lights follow worker time. The editor now shares the environment through reusable material refreshes and a decoration-only blocker sampler. Low skips meadow grass and terrain textures. Medium/High load 2K/4K maps respectively, with owned textures restored and disposed on exit.
 - Leads to: Player models and movement (16), object-state glow (254) and performance with the model running (28).
 
 ## 16-player-movement: The player
@@ -522,7 +522,18 @@ The player walks with blended animation, stays on navigation, reports named zone
 - Adds: A manifest-loaded character, idle/walk blending, camera-relative keyboard input, local navigation, zone reports, interaction intents and a shared target marker.
 - Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [05-camera-water-and-daylight](../guides/15-maps/05-camera-water-and-daylight.md)
 - Changes: WorldServices.player exposes the actor; the camera reads its position. The checked setPlayerLocation command updates the sim without NPC travel time. InputState separates sampling from movement and interaction.
-- Leads to: Visible NPCs (237–251), object renderers (252 onward) and later action/UI routing.
+- Leads to: [Villagers on screen](../guides/17-npc-rendering/00-overview.md) (237–251), object renderers (252 onward) and later action/UI routing.
+
+## 17-npc-rendering: The villagers
+
+The villagers appear in the village: they walk where the sim sends them, arrive when it says, go indoors, and show what they think, say and do.
+
+### [17-npc-rendering/00-overview.md](../guides/17-npc-rendering/00-overview.md): Villagers on screen
+
+- Adds: One model per villager from a `look` on their profile, navmesh paths and a path cache, walks timed by a render-side game clock from `moved` / `arrived` events and snapshots, anchor assignment, doors and fading indoors, poses for talking and activities, and an HTML bubble layer with thinking and speech bubbles, a bubble queue, activity icons and name labels.
+- Builds on: [16-player-movement/00-overview](../guides/16-player-movement/00-overview.md), [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
+- Changes: Profiles gain an optional `look` (rendering only). The animator gains poses and a time scale; spawn points gain doors; `WorldServices` gains `villagers`, which registers villagers as interaction targets. `@babylonjs/addons` becomes a direct dependency. Speech gets 5–12 seconds per page, covered queues retain their reading time, and visible speakers finish their speech before fading indoors.
+- Leads to: Object renderers (252 onward), the HUD and dialogue (phases 19–22), the Mind Inspector's thought bubbles (23) and performance with the model running (28).
 
 ## 15b-map-editor: The village you can edit
 
@@ -541,7 +552,7 @@ The village stops being one baked file and becomes data: a list of placed models
 - Leads to: The map editor page and its tools (220e–220q), and the navmesh (221), which reads the same `nav:` and `block:` markers.
 
 ### [15b-map-editor/02-the-editor.md](../guides/15b-map-editor/02-the-editor.md): The editor
-- Adds: `npm run editor`: the page (`EditorApp`), the command store (`changeCommand`, `applyPatch`, `mergeCommands`, `EditorStore`), the viewport on the game's own renderer, the trackpad / mouse camera, the dev-server file API (`resolveAllowed`), selecting (`SelectionView`, `expandTogether`), the outliner (`outlinerRows`) and inspector, the gizmos (`TransformTool`) and arranging (`align`, `distribute`, `yawTowards`, `jitter`, `minutesPerMetre`), copy / paste / groups (`copySelection`, `pasteChanges`, `groupChanges`), the library (`Placer`, `ThumbnailRenderer`, `forgetModel`), and importing (`licenceProblem`, `withCreditRow`, `npm run import:model`). Marker tools and Locations, shared live checks and Problems, linked prefabs and thumbnails, isolated draft play-tests, stats, screenshots and help.
+- Adds: Shared terrain/wind/water effects with texture-preserving refreshes, debounced decoration and an editor blocker-footprint sampler; `npm run editor`: the page (`EditorApp`), the command store (`changeCommand`, `applyPatch`, `mergeCommands`, `EditorStore`), the viewport on the game's own renderer, the trackpad / mouse camera, the dev-server file API (`resolveAllowed`), selecting (`SelectionView`, `expandTogether`), the outliner (`outlinerRows`) and inspector, the gizmos (`TransformTool`) and arranging (`align`, `distribute`, `yawTowards`, `jitter`, `minutesPerMetre`), copy / paste / groups (`copySelection`, `pasteChanges`, `groupChanges`), the library (`Placer`, `ThumbnailRenderer`, `forgetModel`), and importing (`licenceProblem`, `withCreditRow`, `npm run import:model`). Marker tools and Locations, shared live checks and Problems, linked prefabs and thumbnails, isolated draft play-tests, stats, screenshots and help.
 - Builds on: [01-the-layout-village](../guides/15b-map-editor/01-the-layout-village.md), [03-light-and-the-look](../guides/15-maps/03-light-and-the-look.md)
 - Changes: Layout groups gain `together` (move as one); the Vite dev server gains the editor's file API; `VillageScene` is built pickable in the editor.
 - Leads to: [Painting the village](../guides/15b-map-editor/03-painting-the-village.md), [Edit the village](../guides/15b-map-editor/04-edit-the-village.md), navigation and player movement.

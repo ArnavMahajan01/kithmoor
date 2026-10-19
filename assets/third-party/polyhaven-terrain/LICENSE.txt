@@ -1,0 +1,9 @@
+Poly Haven asset licence, verified 2026-10-19
+Source: https://polyhaven.com/license
+
+"Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions that do not support the Public Domain."
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+This file records the licence stated on the provider's page. It is not a replacement for the CC0 legal code.

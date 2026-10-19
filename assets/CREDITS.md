@@ -23,4 +23,10 @@ No outside file is inside any of these models: meshes and textures are generated
 
 ## Animations, textures, audio, fonts
 
-None yet.
+| Asset | Author | Licence | Source | Used for |
+| --- | --- | --- | --- | --- |
+| Leafy Grass | Charlotte Baglioni | CC0 1.0 | https://polyhaven.com/a/leafy_grass | Grass terrain detail, 2K/4K diffuse and OpenGL normal WebP derivatives |
+| Grass Path 3 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/grass_path_3 | Dirt paths and soil detail, 2K/4K maps |
+| Grassy Cobblestone | Charlotte Baglioni, Dario Barresi | CC0 1.0 | https://polyhaven.com/a/grassy_cobblestone | Stone terrain detail, 2K/4K maps |
+
+Original maps and verified download hashes: `assets/third-party/polyhaven-terrain/`. Derived maps and reproduction notes: `assets/art/terrain/`. Poly Haven supplies the CC0 terrain assets; the game does not use its live API.

@@ -1,0 +1,50 @@
+[
+  {
+    "asset": "leafy_grass",
+    "kind": "Diffuse",
+    "file": "leafy_grass_diff_4k.jpg",
+    "size": 18554565,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_diff_4k.jpg",
+    "md5": "d991caaf9c2e333a5a684faab488cbb9"
+  },
+  {
+    "asset": "leafy_grass",
+    "kind": "nor_gl",
+    "file": "leafy_grass_nor_gl_4k.jpg",
+    "size": 23240822,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/leafy_grass/leafy_grass_nor_gl_4k.jpg",
+    "md5": "de86cbc9e3fad8674b007b3c5d0c34cb"
+  },
+  {
+    "asset": "grass_path_3",
+    "kind": "Diffuse",
+    "file": "grass_path_3_diff_4k.jpg",
+    "size": 9448463,
+    "md5": "5054ee0e1d8e4375998b72a55fb20e29",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grass_path_3/grass_path_3_diff_4k.jpg"
+  },
+  {
+    "asset": "grass_path_3",
+    "kind": "nor_gl",
+    "file": "grass_path_3_nor_gl_4k.jpg",
+    "size": 6872066,
+    "md5": "cd2b80b1f4ff3b481cae0f2e30df0cda",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grass_path_3/grass_path_3_nor_gl_4k.jpg"
+  },
+  {
+    "asset": "grassy_cobblestone",
+    "kind": "Diffuse",
+    "file": "grassy_cobblestone_diff_4k.jpg",
+    "size": 11613596,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grassy_cobblestone/grassy_cobblestone_diff_4k.jpg",
+    "md5": "fe9f5b3aedd714224f774e4325e5803a"
+  },
+  {
+    "asset": "grassy_cobblestone",
+    "kind": "nor_gl",
+    "file": "grassy_cobblestone_nor_gl_4k.jpg",
+    "size": 13931372,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grassy_cobblestone/grassy_cobblestone_nor_gl_4k.jpg",
+    "md5": "06fb2feb1804742129ab471604032491"
+  }
+]

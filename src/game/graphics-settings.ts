@@ -4,8 +4,13 @@
 
 export type ShadowQuality = "off" | "low" | "medium" | "high";
 export type GraphicsPreset = "low" | "medium" | "high";
+export type TerrainTextureQuality = "off" | "2048" | "4096";
 
 export interface GraphicsSettings {
+  /** Locally bundled terrain albedo/normal maps, selected before loading textures. */
+  readonly terrainTextures: TerrainTextureQuality;
+  /** Decorative hills beyond the playable map. */
+  readonly landscape: boolean;
   /** Shadow map size and filtering (spec 220). "off" means no shadow generator at all. */
   readonly shadows: ShadowQuality;
   /** Fraction of the full grass and flower cover drawn, 0 to 1 (spec 227). */
@@ -22,6 +27,8 @@ export interface GraphicsSettings {
 
 export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>> = {
   low: {
+    terrainTextures: "off",
+    landscape: false,
     shadows: "off",
     grassDensity: 0.25,
     windGrass: false,
@@ -30,6 +37,8 @@ export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>
     renderScale: 0.75,
   },
   medium: {
+    terrainTextures: "2048",
+    landscape: true,
     shadows: "medium",
     grassDensity: 0.6,
     windGrass: true,
@@ -38,6 +47,8 @@ export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>
     renderScale: 1,
   },
   high: {
+    terrainTextures: "4096",
+    landscape: true,
     shadows: "high",
     grassDensity: 1,
     windGrass: true,

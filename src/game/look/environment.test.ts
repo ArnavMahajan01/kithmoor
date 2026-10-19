@@ -84,3 +84,79 @@ describe("wind and water (227)", () => {
     }
   });
 });
+
+describe("editable environments", () => {
+  it("reuses terrain textures across river rebuilds and releases replaced water materials", async () => {
+    const { createLayoutScene } = await import("../map/layout-scene");
+    const { flatGround } = await import("../map/ground");
+    const engine = new NullEngine();
+    const scene = new Scene(engine);
+    const descriptor = {
+      origin: [-5, -5] as [number, number],
+      cells: [10, 10] as [number, number],
+      cell: 1,
+      layers: ["grass", "dirt", "mud", "sand"],
+      heights: "test/heights.f32",
+      paint: "test/paint.u8",
+    };
+    const data = flatGround(descriptor);
+    const river = {
+      id: "river",
+      kind: "river" as const,
+      width: 2,
+      depth: 0.5,
+      level: -0.2,
+      points: [
+        [-5, 0],
+        [5, 0],
+      ] as [number, number][],
+    };
+    const built = createLayoutScene(
+      scene,
+      {
+        version: 1,
+        name: "editing",
+        items: [],
+        groups: [],
+        markers: [],
+        paths: [],
+        water: [river],
+        scatter: [],
+        ground: descriptor,
+      },
+      { catalog: new Map(), models: () => undefined, ground: data },
+    );
+    const original = built.groundMesh!.material;
+    const options = { paths: [], water: [river], ground: { descriptor, data }, navmesh: null };
+    const environment = addEnvironment(scene, built.village, {
+      ...options,
+      settings: { ...GRAPHICS_PRESETS.medium, landscape: false },
+      reducedMotion: () => false,
+    });
+    const material = built.groundMesh!.material!;
+    const textures = material.getActiveTextures();
+    expect(textures).toHaveLength(6);
+    const materialCount = scene.materials.length;
+    const meshCount = scene.meshes.length;
+    for (let i = 0; i < 4; i += 1) {
+      environment.suspendMaterials();
+      const next = { ...river, width: 2 + i * 0.1 };
+      built.setFeatures([], [next]);
+      environment.refresh(built.village, { ...options, water: [next] });
+      expect(built.groundMesh!.material).toBe(material);
+      expect(material.getActiveTextures()).toEqual(textures);
+      expect(scene.materials).toHaveLength(materialCount);
+      expect(scene.meshes).toHaveLength(meshCount);
+      expect(
+        scene.getMeshByName("water:river")!.material?.pluginManager?.getPlugin("village-water"),
+      ).toBeDefined();
+    }
+    environment.dispose();
+    expect(built.groundMesh!.material).toBe(original);
+    expect(scene.onBeforeRenderObservable.hasObservers()).toBe(false);
+    built.village.remove();
+    expect(scene.materials).toHaveLength(0);
+    scene.dispose();
+    engine.dispose();
+  });
+});

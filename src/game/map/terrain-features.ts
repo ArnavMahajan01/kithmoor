@@ -69,7 +69,12 @@ function wetness(w: LayoutWater, x: number, z: number): { bed: number; bank: num
   }
   const half = (w.width ?? 4) / 2;
   const d = polylineDistance(x, z, w.points);
-  return { bed: smooth((half - d) / (half * 0.6)), bank: smooth((half + BANK - d) / BANK) };
+  // Inward erosion breaks ruler-straight shores and stays inside the blocked channel.
+  const erosion = Math.min(half * 0.1, 0.2 + 0.12 * Math.sin(x * 0.8) + 0.07 * Math.cos(z * 0.63));
+  return {
+    bed: smooth((half - d - erosion) / (half * 0.6)),
+    bank: smooth((half + BANK - d) / BANK),
+  };
 }
 
 function setLayer(
@@ -159,8 +164,10 @@ export function buildWater(scene: Scene, water: readonly LayoutWater[]): Mesh[] 
   return water.map((w) => {
     const positions: number[] = [];
     const indices: number[] = [];
+    const uvs: number[] = [];
     if (w.kind === "river") {
       const half = (w.width ?? 4) / 2 + BANK * 0.6;
+      let downstream = 0;
       w.points.forEach(([x, z], k) => {
         const [px, pz] = w.points[Math.max(0, k - 1)]!;
         const [nx, nz] = w.points[Math.min(w.points.length - 1, k + 1)]!;
@@ -170,6 +177,8 @@ export function buildWater(scene: Scene, water: readonly LayoutWater[]): Mesh[] 
         const ox = (-dz / len) * half;
         const oz = (dx / len) * half;
         positions.push(x + ox, w.level, z + oz, x - ox, w.level, z - oz);
+        if (k > 0) downstream += Math.hypot(x - px, z - pz);
+        uvs.push(0, downstream, 1, downstream);
         if (k > 0) {
           const a = (k - 1) * 2;
           indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -190,14 +199,8 @@ export function buildWater(scene: Scene, water: readonly LayoutWater[]): Mesh[] 
     // Across-bank coordinate for a light foam rim, with continuous downstream ripples.
     data.uvs =
       w.kind === "river"
-        ? positions.flatMap((_, i) =>
-            i % 3 === 0 ? [Math.floor(i / 3) % 2, positions[i + 2]!] : [],
-          )
-        : positions.flatMap((_, i) =>
-            i % 3 === 0
-              ? [(positions[i]! - positions[0]!) / (w.width ?? 4) + 0.5, positions[i + 2]!]
-              : [],
-          );
+        ? uvs
+        : positions.flatMap((_, i) => (i % 3 === 0 ? [positions[i]!, positions[i + 2]!] : []));
     data.indices = indices;
     const normals: number[] = [];
     VertexData.ComputeNormals(positions, indices, normals);

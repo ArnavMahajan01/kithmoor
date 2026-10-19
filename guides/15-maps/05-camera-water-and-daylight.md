@@ -1,6 +1,6 @@
 # Camera, water and daylight
 
-Covers: 226–228. Last updated: 2026-10-19. Builds on [places and walking](04-places-and-walking.md) and [light and the look](03-light-and-the-look.md).
+Covers: 226–228 and the 2026-10-19 environment detail pass. Last updated: 2026-10-19. Builds on [places and walking](04-places-and-walking.md) and [light and the look](03-light-and-the-look.md).
 
 The village now has a follow camera, moving water and plants, and light from the simulation clock. These are rendering systems. They never advance the simulation or decide where somebody walks.
 
@@ -16,11 +16,29 @@ The target can move 1.5 metres inside a deadzone. Beyond that, exponential easin
 
 ## Water and wind
 
-[addEnvironment](../../src/game/look/environment.ts#addEnvironment) copies materials used by water and plants. Materials shared by name with buildings remain rigid. The PBR plugins add downstream ripple colour, a light bank rim carried by a dedicated vertex attribute, even on untextured water, and a vertex bend anchored at each plant's base. River and well water keep normal lighting. No reflection camera or downloaded texture is required.
+[addEnvironment](../../src/game/look/environment.ts#addEnvironment) copies materials used by water and plants. Materials shared by name with buildings remain rigid. The PBR plugins add moving water normals, deep-to-shallow colour, view-angle tint, broken bank foam and a vertex bend anchored at each plant's base. River UVs carry cumulative distance along the line so flow still works on east-west and bent rivers. Pond and well water use separate round-edge material copies. The carved shore varies slightly inward, staying within the existing water blocker. River and well water keep normal lighting. No reflection camera or downloaded texture is required.
 
-[meadowMatrices](../../src/game/look/meadow.ts#meadowMatrices) makes repeatable decorative positions on walkable grassy ground. It avoids authored paths, painted plazas, buildings and water. Ground data supplies the exact height, including sculpted ground. [addMeadow](../../src/game/look/meadow.ts#addMeadow) draws three tapered crossed blades per clump in one thin-instanced mesh, without shadows. Existing editor scatter remains separate.
+[meadowMatrices](../../src/game/look/meadow.ts#meadowMatrices) makes repeatable decorative positions on walkable grassy ground. It avoids authored paths, painted plazas, buildings and water. Ground data supplies the exact height, including sculpted ground. [addMeadow](../../src/game/look/meadow.ts#addMeadow) draws nine curved, tapered blades per clump (45 shared triangles), with darker roots, lighter tips and broad patches of instance colour in one thin-instanced mesh, without shadows. Existing editor scatter remains separate.
 
-The `windGrass` graphics switch is off on Low. Medium draws 3,000 clumps, High 5,000. `grassDensity` still thins the map's authored grass and flower scatter to 25/60/100 percent. The showcase's `?grass=0` removes the extra meadow for a fair frame-time comparison.
+The `windGrass` graphics switch is off on Low. Medium draws up to 10,800 clumps, High up to 18,000. Placement uses the effective ground after paths and river carving, so roots meet the surface. `grassDensity` still thins the map's authored grass and flower scatter to 25/60/100 percent. The showcase's `?grass=0` removes the extra meadow for a fair frame-time comparison.
+
+## Ground detail and scenery
+
+[TerrainPlugin](../../src/game/look/terrain-material.ts) blends three photographed materials using the `terrainBlend` attribute from [buildGroundMesh](../../src/game/map/ground.ts#buildGroundMesh). Grass and flower layers use grass, stone uses cobblestone, soil/sand/mud use the path texture. Painting updates the colour and blend attribute together. The editor, live world and showcase share this detailed material. The editor refreshes bindings immediately after painting and defers grass/stone regeneration until a 180 ms pause. No texture lookup decides navigation.
+
+Albedo and OpenGL normal maps come from Poly Haven, CC0. [Credits](../../assets/CREDITS.md) name the authors. Original JPGs stay unmodified in `assets/third-party/polyhaven-terrain/`. [prepare-terrain.py](../../tools/art/prepare-terrain.py) makes 2K and 4K WebP copies with Pillow. Vite hashes the local URLs. World-space tiling uses the source's physical metres, blends a rotated secondary sample to soften repetition, and preserves more Meadow green than photographic brown on grass. Surface roughness stays matte.
+
+| Preset | Terrain textures | Extra meadow | Distant hills / pebbles |
+| --- | --- | --- | --- |
+| Low | none | none | off |
+| Medium (default) | six 2048-square maps | up to 10,800 clumps | on |
+| High | six 4096-square maps | up to 18,000 clumps | on |
+
+Only the chosen texture tier is requested. Six 4K RGBA maps with mipmaps occupy approximately 512 MiB of GPU memory, versus 128 MiB at 2K. WebP saves storage and transfer, not GPU allocation. The local model still needs its own memory.
+
+[addGroundDetails](../../src/game/look/ground-details.ts#addGroundDetails) scatters small stones along roads and riverbanks, sunk into effective ground. Their shared rounded geometry is thin-instanced with varied tints. [addLandscape](../../src/game/look/landscape.ts#addLandscape) draws a matte hill ring outside the playable boundary. Neither is pickable or included in navigation. The camera remains clamped to the village, so the distant ring is mainly useful at the boundary and in wider tooling views. Existing authored trees and buildings are unchanged.
+
+The environment owns cloned ground/plant/water materials, downloaded texture instances, grass, stones, landscape and its animation observer. Disposal restores source materials and frees only owned resources. `suspendMaterials` restores borrowed source materials before editor mutations dispose or replace meshes. `refresh` reuses the terrain material and texture set, prunes unused copies, updates the water attributes and can defer decorative geometry during brush strokes. These shaders extend PBR, so the existing sun, sky fill and shadows still light them.
 
 ## One clock, two lights
 

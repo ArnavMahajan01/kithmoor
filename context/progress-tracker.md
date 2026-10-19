@@ -7,7 +7,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Current Phase
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
-- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. `14-babylon-bootstrap` (207–215) done on 2026-10-18: Babylon.js 9.31.0, the render config and graphics settings, boot / loading / title / world states, the asset manifest and loading bar, the starter Kenney packs, and the world state starting the sim worker. `15-maps` 216–220 and the inserted `15b-map-editor` phase (220a–220r) are complete. 221–228 are complete. Phase 16 (`16-player-movement`, 229–236) is complete. Next: 237 (Skill: Navmesh Pathfinding), phase 17. The game is 3D with Babylon.js (decided 2026-10-18).
+- **Game client** (`13-worker-bridge` onward): `13-worker-bridge` (198–206) done on 2026-10-17: the sim runs in a Web Worker on a real-time clock, with a checked protocol and the sim client. `14-babylon-bootstrap` (207–215) done on 2026-10-18: Babylon.js 9.31.0, the render config and graphics settings, boot / loading / title / world states, the asset manifest and loading bar, the starter Kenney packs, and the world state starting the sim worker. `15-maps` 216–220 and the inserted `15b-map-editor` phase (220a–220r) are complete. 221–228 are complete. Phase 16 (`16-player-movement`, 229–236) is complete. Phase 17 (`17-npc-rendering`, 237–251) is complete: villagers drawn, walking on timed navmesh paths, anchors, doors, clips and bubbles. Next: 252 (Object Model Map), phase 18. The game is 3D with Babylon.js (decided 2026-10-18).
 - **Feature:** `02-world-model`, `03-actions`, `04-brain` (071–092, 092b; `brain:ping` and `embed:ping` now verified on a real model, the 088 timing check is still open), `05-npc-decisions` (093–111), `06-referee` (112–119), `07-memory` (120–139), `08-knowledge` (140–152), `09-npc-conversations` (153–162), `10-player-in-sim` (163–171), `11-mystery` (172–183), and `12-sim-harness` 184–196 are complete. The phase 0 gate (197) passed with known issues on 2026-10-17 (10 × 30 batch on the dev model; two targets missed, fixes deferred to before phase 22).
 - **Goal:** build the village scene and draw the sim on it (`15-maps` onward). The gate's deferred fixes (Follow-ups) are due before phase 22.
 
@@ -277,24 +277,40 @@ Update this file whenever the current phase, active feature, or implementation s
 | 234 | [Interact Key](progress/234-interact-key.md) | E/Space emits one state event for the nearest facing target within 1.5 m. | ✅ Done | 2026-10-19 |
 | 235 | [Interactable Highlight](progress/235-interact-highlight.md) | A reduced-motion-aware gold marker follows the exact interaction target. | ✅ Done | 2026-10-19 |
 | 236 | [Input Abstraction](progress/236-touch-controls-stub.md) | One device-neutral sample carries movement and an interaction edge; keyboard implements the contract. | ✅ Done | 2026-10-19 |
+| 237 | [Skill: Navmesh Pathfinding](progress/237-skill-navmesh-pathfinding.md) | Project skill for villager paths, the navmesh, anchors and stuck or sliding models; no community skill fit. | ✅ Done | 2026-10-19 |
+| 238 | [Villager Model Factory](progress/238-npc-model-factory.md) | Own Meadow-palette model per villager from a profile `look`, at their place's spot, with clean exit. | ✅ Done | 2026-10-19 |
+| 239 | [Navmesh Paths](progress/239-navmesh-paths.md) | Short corner paths round the well and buildings; straight fallback; `?paths` debug lines. | ✅ Done | 2026-10-19 |
+| 240 | [Path Cache](progress/240-path-cache.md) | Paths between spots asked once; off-spot starts path from the closest walkable point. | ✅ Done | 2026-10-19 |
+| 241 | [NPC Move Sync](progress/241-npc-move-sync.md) | `moved` walks timed by a render clock from snapshots; snap on `arrived`; sim stays authoritative. | ✅ Done | 2026-10-19 |
+| 242 | [NPC Animations](progress/242-npc-animations.md) | Animator poses: walk, talk while speaking, activity pose if the model has it, else idle. | ✅ Done | 2026-10-19 |
+| 243 | [Anchor Assignment](progress/243-anchor-assignment.md) | Distinct anchors by id order; partners in a conversation face each other. | ✅ Done | 2026-10-19 |
+| 244 | [Bubble Base](progress/244-bubble-base.md) | HTML layer pinning elements to projected head and feet points, hidden off screen, shrinking with distance. | ✅ Done | 2026-10-19 |
+| 245 | [Thinking Bubble](progress/245-thinking-bubble.md) | Violet pulsing `…` pill while a model call waits; still under reduced motion. | ✅ Done | 2026-10-19 |
+| 246 | [Speech Bubble](progress/246-speech-bubble.md) | `said` within 15 m: 28 characters a line, 3 lines a page, timed by length. | ✅ Done | 2026-10-19 |
+| 247 | [Bubble Queue](progress/247-bubble-queue.md) | One queue per conversation so speakers alternate; speech replaces thinking. | ✅ Done | 2026-10-19 |
+| 248 | [Activity Icons](progress/248-activity-icons.md) | Content table of activity words → our own SVG icons (sleep Z, fish, …). | ✅ Done | 2026-10-19 |
+| 249 | [Name Labels](progress/249-name-labels.md) | Labels under the feet on hover, in talk range or as the interaction target, 14 px at every zoom. | ✅ Done | 2026-10-19 |
+| 250 | [Indoor Visibility](progress/250-npc-indoor-hide.md) | Villagers at indoor places walk to the door and fade out; fade in leaving. | ✅ Done | 2026-10-19 |
+| 251 | [Game Speed Sync](progress/251-game-speed-sync.md) | Pause freezes walks and clips mid-step; speed changes rescale walks through the render clock. | ✅ Done | 2026-10-19 |
 
 
 ## In Progress
 
-- Phase 16 (`16-player-movement`) is complete on `feature/16-player-movement`. Specs 229–236 are complete (2026-10-19). Guides, invariant audit and local devlog drafts are complete. No commits or pushes performed.
+- Phase 17 (`17-npc-rendering`, 237–251) is complete on `feature/17-npc-rendering` (2026-10-19). Guides, invariant audit and local devlog drafts are complete. No commits or pushes of the phase's work performed.
 
 ## Next Up
 
 | # | Spec | What it does | Status |
 |---|------|--------------|--------|
-| 237 | [Skill: Navmesh Pathfinding](feature-specs/17-npc-rendering/237-skill-navmesh-pathfinding.md) | Document pathfinding workflow for NPC rendering. | ⬜ Not started |
-| 238 | [NPC Model Factory](feature-specs/17-npc-rendering/238-npc-model-factory.md) | Instantiate villager models. | ⬜ Not started |
-| 239 | [Navmesh Paths](feature-specs/17-npc-rendering/239-navmesh-paths.md) | Find walking paths. | ⬜ Not started |
-| 240 | [Path Cache](feature-specs/17-npc-rendering/240-path-cache.md) | Reuse navigation paths. | ⬜ Not started |
-| 241 | [NPC Move Sync](feature-specs/17-npc-rendering/241-npc-move-sync.md) | Draw villagers walking between sim locations. | ⬜ Not started |
+| 252 | [Object Model Map](feature-specs/18-object-rendering/252-object-model-map.md) | Which model each object uses, and how it looks in each state. | ⬜ Not started |
+| 253 | [Object Models](feature-specs/18-object-rendering/253-object-models.md) | Show objects placed at locations. | ⬜ Not started |
+| 254 | [Property Visual States](feature-specs/18-object-rendering/254-property-visuals.md) | Lit lanterns glow; broken things look broken. | ⬜ Not started |
+| 255 | [Held Items](feature-specs/18-object-rendering/255-held-item-visual.md) | See what someone carries. | ⬜ Not started |
+| 256 | [Item Icons](feature-specs/18-object-rendering/256-item-icons.md) | Icons for inventory and UI. | ⬜ Not started |
 
 ## Follow-ups
 
+- **Villagers on screen (17):** with the browser's default `mock` brain villagers stay home all day (their routine activity at home, hidden indoors), so nothing walks unless the build uses Ollama (`VITE_BRAIN_PROVIDER=ollama`, `VITE_OLLAMA_MODEL`, `OLLAMA_ORIGINS`). At the default speed sim walks of 5–20 minutes over 20–50 m are fast (walk clip capped at 3×). The tavern and other indoor places have 2 anchors for 3 villagers (hidden at the door since 250, so it doesn't show). `sit` plays on bare ground (no seats). No fishing or sleeping clips in the pack. Frame cost of the villagers and bubble layer beside a running model is unmeasured (phase 28). The phase 18 renderers should register objects with `interaction` like villagers do.
 - **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is cached for scenery and refreshed for the animated player (230); phase 242 will include villagers.
 - **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
 - **Worker bridge (13):** `load` answers with an error until the save phase (25), which must also clear villagers left `thinking` in a save; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
@@ -338,6 +354,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
+- 249: "talk range" isn't defined in the context files; name labels use the existing 1.5 m interaction range (`INTERACT_RADIUS`). Confirm or give a talk range in `ui-context.md`.
 - 220o/220q: ui-context has no numeric whole-scene triangle budget or metres-per-sim-minute conversion. Report scene cost and per-edge distance/time for review; enforce catalog category budgets. Phase 28 will establish measured scene budgets.
 
 - **How should Mara keep her secret (197)?** On `qwen2.5:1.5b` she often states where the relic is hidden on day 1–3, even while denying the rest. Options: a code guard that checks her line before it is said (the claim support check can tell when a line states one of her `will_lie` facts) and has her deflect unless a confession is earned (trust, being asked directly, a later day); a stronger secret block in the turn and reply prompts; a bigger model for villagers who hold secrets; or a mix. When should a confession be allowed?
@@ -370,6 +387,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
+
+- 2026-10-19: NPC speech readability fix on `feature/environment-detail`: pages increased to 5–12 real seconds; overlapping solo/conversation queues no longer replace or age covered speech; visible speakers finish their pages before fading indoors. Nearby presence still only overhears new speech; player dialogue remains phase 22. Guides and regression tests updated. Verified: 2,085 tests / 238 files (outside sandbox for local fake servers), typecheck, lint, build, formatting and social checks. Real-village/model renderer tests use scripted events with `NullEngine`; no browser or real-model dialogue check in this fix. The Ollama endpoint at `localhost:11434` was unreachable during the read-only check.
+
+- 2026-10-19: Phase 17 (237–251) finished. Article 24 (`socials/17-npc-rendering/24-villagers-walk-where-the-sim-says.md`) and posts T78–T79, R29, I05 written as drafts. Browser checks ran on headless Brave (Metal) with `qwen2.5:1.5b` through Ollama, started for the check and stopped after. Later the same day: a 32-second video of the villagers with the real model (`socials/17-npc-rendering/videos/`, landscape and portrait, posts T81 and I07), from `capture_villagers.mjs` and `render_villagers.py`.
 
 - 2026-10-18: Imported own-art batches B–D (82 catalog entries, 148 total), generated thumbnails, and upgraded matching placeholders in the current map (300 items). Markers, ground, paths and water preserved. Details: [art-batches-bcd](progress/art-batches-bcd.md). No branch change or push.
 
@@ -411,3 +432,6 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Phase 15 complete (2026-10-18, 221–228):** checked navigation and places, following camera, wind/water and clock lighting. Full check: 221 files / 2,019 tests. Article 22, posts T73–T75/R27/I01–I03, three Instagram videos and two Twitter videos in local ignored `socials/15-maps/`. No commits or publishing.
 
 - **Phase 16 complete (2026-10-19):** 229–236, all 2,037 tests plus lint/typecheck/build, GPU keyboard/focus/animation/interaction checks. Article 23 and T76–T77, R28, I04 drafts in ignored `socials/16-player-movement/`, with inspected landscape and portrait gameplay captures, original audio and reproducible source. No publication, commit or push.
+
+- **Environment detail pass (2026-10-19):** on `feature/environment-detail`, added local CC0 2K/4K grass/soil/stone maps, paint-weighted PBR detail, denser curved grass, river normal/foam/shore detail, road/bank stones and outer hills. Typecheck/lint/build and all 2,079 tests pass (four workers), all three WebGL presets checked. [Research and verification](environment-detail.md). Article 25 and T80/R30/I06 drafts in ignored `socials/15-maps/`. No publication or commit, prior work preserved. Phase 18 remains next.
+- **Environment in the editor (2026-10-19):** the viewport now uses the shared textured terrain, grass, water, pebbles and hills. Brush/feature previews reuse textures, decoration refreshes after 180 ms, committed changes and undo/redo refresh immediately. Browser checks verify all presets, picking and stable resource counts after repeated edits. No map saved during verification. See [environment detail](environment-detail.md).

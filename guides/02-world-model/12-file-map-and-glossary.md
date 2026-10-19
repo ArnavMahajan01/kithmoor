@@ -17,7 +17,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [objects.ts](../../src/sim/objects.ts) | What an object is | `ObjectSchema`, `WorldObject`, `isContainer`, `isClosed`, `CONTAINER_TAG` |
 | [placement.ts](../../src/sim/placement.ts) | Where objects are | `PlacementSchema`, `Placement`, `locationOf`, `contentsOf`, `validatePlacements`, `missingPlacements` |
 | [actors.ts](../../src/sim/actors.ts) | What every actor shares | `ActorState`, `PendingAction`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
-| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality | `NpcProfileSchema`, `NpcProfile`, `RoutineEntrySchema`, `GOALS_MAX`, limits |
+| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality, and how they look in the game (read only by rendering) | `NpcProfileSchema`, `NpcProfile`, `NpcLookSchema`, `RoutineEntrySchema`, `GOALS_MAX`, limits |
 | [routine.ts](../../src/sim/routine.ts) | The habit that applies now | `currentRoutine` |
 | [npc-state.ts](../../src/sim/npc-state.ts) | A villager's changing condition | `NpcState`, `clampStat`, `withEnergy`, `withHunger`, `createNpcState`, `NPC_START` |
 | [inventory.ts](../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |
@@ -54,7 +54,8 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 | [locations.ts](../../src/content/locations.ts) | 10 places and 11 paths, plus id constants |
 | [objects.ts](../../src/content/objects.ts) | 15 objects and `starterPlacements`, plus id constants |
 | [use-rules.ts](../../src/content/use-rules.ts) | 13 rules for using things |
-| [npcs/](../../src/content/npcs) | `mara.ts`, `tom.ts`, `elda.ts`, `ids.ts`, and `index.ts` exporting `STARTER_NPCS` |
+| [npcs/](../../src/content/npcs) | `mara.ts`, `tom.ts`, `elda.ts` (each with a `look.modelKey`), `ids.ts`, and `index.ts` exporting `STARTER_NPCS` |
+| [activities.ts](../../src/content/activities.ts) | Activity words → the pose a villager plays and the icon shown over them (`ACTIVITY_LOOKS`); see [phase 17](../17-npc-rendering/00-overview.md) |
 
 ### `src/bridge/` — the sim worker and its client (phase 13)
 
@@ -70,7 +71,8 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 | [main.ts](../../src/game/main.ts), [config.ts](../../src/game/config.ts), [graphics-settings.ts](../../src/game/graphics-settings.ts), [states/](../../src/game/states), [assets/](../../src/game/assets), [loading-bar.ts](../../src/game/loading-bar.ts), [dev/inspector.ts](../../src/game/dev/inspector.ts), [test-context.ts](../../src/game/test-context.ts) | See [14-babylon-bootstrap](../14-babylon-bootstrap/00-overview.md) |
 | [map/](../../src/game/map) | The village in the game: names, `addVillage`, the overview camera, the meshopt decoder; see [15-maps](../15-maps/02-the-village-in-the-game.md). The layout file, the model catalog, `createLayoutScene` and the layout loading; see [15b-map-editor](../15b-map-editor/01-the-layout-village.md) |
 | [actors/player-actor.ts](../../src/game/actors/player-actor.ts) | Player model, animation, movement, input and interaction; see [phase 16](../16-player-movement/00-overview.md) |
-| [look/](../../src/game/look) | The sun, the sky fill, shadows and the post-processing look; see [15-maps](../15-maps/03-light-and-the-look.md) |
+| [actors/villagers.ts](../../src/game/actors/villagers.ts), [actors/npc-actor.ts](../../src/game/actors/npc-actor.ts), [actors/npc-move-sync.ts](../../src/game/actors/npc-move-sync.ts), [actors/game-clock.ts](../../src/game/actors/game-clock.ts), [actors/anchor-assignment.ts](../../src/game/actors/anchor-assignment.ts), [map/paths.ts](../../src/game/map/paths.ts), [map/path-cache.ts](../../src/game/map/path-cache.ts), [bubbles/](../../src/game/bubbles) | The villagers on screen: models, timed walks on the navmesh, anchors, doors, clips, bubbles, icons and name labels; see [phase 17](../17-npc-rendering/00-overview.md) |
+| [look/](../../src/game/look) | The sun, sky fill, shadows, post-processing, terrain textures (`terrain-material.ts`), curved meadow, river effects, landscape ring (`landscape.ts`) and road/bank stones (`ground-details.ts`); see [15-maps](../15-maps/03-light-and-the-look.md) |
 | [src/main.ts](../../src/main.ts) | The page's entry: calls `startGame` on `#game` |
 
 ### `tools/maps/` and `assets/maps/` — the village scene (phase 15)
@@ -138,3 +140,5 @@ Player runtime: [input](../../src/game/input), [interaction](../../src/game/inte
 | **Zod** | The library used for schemas |
 
 Map editor additions: [shared checks](../../src/game/map/checks), [linked prefabs](../../src/game/map/prefabs.ts), and [draft play-test URLs](../../src/game/map/playtest.ts); see [Edit the village](../15b-map-editor/04-edit-the-village.md).
+
+Editor environment preview: [viewport.ts](../../tools/editor/viewport/viewport.ts) owns the shared effects, and [meadow-surface.ts](../../tools/editor/viewport/meadow-surface.ts) supplies a blocker-footprint sampler for decorative grass. See [the editor](../15b-map-editor/02-the-editor.md).

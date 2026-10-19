@@ -1,6 +1,6 @@
 # Painting the Village
 
-Covers: specs 220k–220m. Files: [ground.ts](../../src/game/map/ground.ts), [terrain-features.ts](../../src/game/map/terrain-features.ts), [scatter.ts](../../tools/editor/state/scatter.ts). Last updated: 2026-10-18.
+Covers: specs 220k–220m. Files: [ground.ts](../../src/game/map/ground.ts), [terrain-features.ts](../../src/game/map/terrain-features.ts), [scatter.ts](../../tools/editor/state/scatter.ts). Last updated: 2026-10-19.
 
 The layout stores editable ground, paths, water and scatter separately. The renderer combines them, so moving a river or path does not permanently scar the painted ground.
 
@@ -31,3 +31,7 @@ Press **T**, select one or more models and paint. **New layer** starts a separat
 5. Save only when you want these edits in the village. Draft autosave is separate from saving.
 
 Brush, terrain-feature and renderer tests cover spacing, exclusion, bake/absorb, undo, ground following and graphics density. Frame-time measurements and their machine/browser conditions are recorded in the scatter progress record.
+
+## Runtime terrain detail (2026-10-19)
+
+The painted layer weights also become a three-component `terrainBlend` vertex attribute in `buildGroundMesh` and `updateGroundMesh`. The live environment uses it to blend grass, soil and stone textures on Medium/High. The editor uses the same detailed material while painting, reusing texture objects across brush dabs and rebuilding decoration after a short pause. River carving adds slight inward shoreline variation inside the existing blocked channel. See [camera, water and daylight](../15-maps/05-camera-water-and-daylight.md) for texture tiers, sources and memory cost.

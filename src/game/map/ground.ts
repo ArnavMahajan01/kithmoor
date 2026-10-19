@@ -125,6 +125,7 @@ function fill(
   data: GroundData,
   positions: Float32Array,
   colours: Float32Array,
+  blends: Float32Array,
   region: GroundRegion = { i0: 0, j0: 0, i1: g.cells[0], j1: g.cells[1] },
 ): void {
   const w = gridWidth(g);
@@ -140,6 +141,7 @@ function fill(
       let gr = 0;
       let b = 0;
       let total = 0;
+      blends.fill(0, p * 3, p * 3 + 3);
       for (let l = 0; l < layers; l += 1) {
         const weight = data.paint[p * layers + l]!;
         if (weight === 0) continue;
@@ -148,6 +150,9 @@ function fill(
         gr += t.g * weight;
         b += t.b * weight;
         total += weight;
+        const layer = g.layers[l]!;
+        const channel = /grass|flowers/.test(layer) ? 0 : /stone|plaza/.test(layer) ? 2 : 1;
+        blends[p * 3 + channel] = blends[p * 3 + channel]! + weight / 255;
       }
       const s = shade(i, j) / Math.max(1, total);
       colours[p * 4] = total ? r * s : tints[0]!.r;
@@ -173,7 +178,8 @@ export function buildGroundMesh(scene: Scene, g: LayoutGround, data: GroundData)
   const n = w * d;
   const positions = new Float32Array(n * 3);
   const colours = new Float32Array(n * 4);
-  fill(g, data, positions, colours);
+  const blends = new Float32Array(n * 3);
+  fill(g, data, positions, colours, blends);
   const indices = new Uint32Array(g.cells[0] * g.cells[1] * 6);
   let k = 0;
   for (let j = 0; j < g.cells[1]; j += 1) {
@@ -197,6 +203,7 @@ export function buildGroundMesh(scene: Scene, g: LayoutGround, data: GroundData)
   vertex.colors = colours;
   const mesh = new Mesh("nav:ground", scene);
   vertex.applyToMesh(mesh, true);
+  mesh.setVerticesData("terrainBlend", blends, true, 3);
   mesh.hasVertexAlpha = false;
   const material = new PBRMaterial("ground", scene);
   material.metallic = 0;
@@ -217,13 +224,15 @@ export function updateGroundMesh(
 ): void {
   const positions = mesh.getVerticesData(VertexBuffer.PositionKind) as Float32Array;
   const colours = mesh.getVerticesData(VertexBuffer.ColorKind) as Float32Array;
+  const blends = mesh.getVerticesData("terrainBlend") as Float32Array;
   const indices = mesh.getIndices();
-  if (!positions || !colours || !indices) return;
-  fill(g, data, positions, colours, region);
+  if (!positions || !colours || !blends || !indices) return;
+  fill(g, data, positions, colours, blends, region);
   const normals = new Float32Array(positions.length);
   VertexData.ComputeNormals(positions, indices, normals);
   mesh.updateVerticesData(VertexBuffer.PositionKind, positions, false, false);
   mesh.updateVerticesData(VertexBuffer.ColorKind, colours, false, false);
+  mesh.updateVerticesData("terrainBlend", blends, false, false);
   mesh.updateVerticesData(VertexBuffer.NormalKind, normals, false, false);
   mesh.refreshBoundingInfo();
 }

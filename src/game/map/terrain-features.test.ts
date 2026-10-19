@@ -122,6 +122,20 @@ describe("paths and water (spec 220l)", () => {
     const meshes = buildWater(scene, [RIVER, POND]);
     expect(meshes.map((m) => m.name)).toEqual(["water:river", "water:pond"]);
     expect(meshes[1]!.getTotalVertices()).toBe(5);
+    // Arc-length UVs keep flow continuous even on a river running east-west or bending north.
+    const bentWater = buildWater(scene, [
+      {
+        ...RIVER,
+        points: [
+          [0, 0],
+          [3, 0],
+          [3, 4],
+        ],
+      },
+    ])[0]!;
+    expect(Array.from(bentWater.getVerticesData("uv")!)).toEqual([
+      0, 0, 1, 0, 0, 3, 1, 3, 0, 7, 1, 7,
+    ]);
     const stones = buildCobbles(scene, G, flatGround(G), [PATH])!;
     expect(stones.thinInstanceCount).toBeGreaterThan(40);
     expect(buildCobbles(scene, G, flatGround(G), [{ ...PATH, style: "dirt" }])).toBeNull();

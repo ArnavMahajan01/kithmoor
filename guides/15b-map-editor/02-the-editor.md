@@ -1,6 +1,6 @@
 # The Editor
 
-Covers: specs 220e, 220f, 220g, 220h, 220i, 220j, 220n. Files: [tools/editor/](../../tools/editor). Last updated: 2026-10-18.
+Covers: specs 220e, 220f, 220g, 220h, 220i, 220j, 220n. Files: [tools/editor/](../../tools/editor). Last updated: 2026-10-19.
 
 How the map editor is put together: a page that edits the layout file (see [the layout village](01-the-layout-village.md)) with the game's own renderer, a small server inside the dev server that reads and writes the repo, and one rule: **every change is a command**. Open it with `npm run editor`.
 
@@ -9,7 +9,7 @@ How the map editor is put together: a page that edits the layout file (see [the 
 ```
  tools/editor/main.ts ─▶ EditorApp (app.ts)
                            ├─ EditorStore (state/store.ts): layout, selection, history ── commands (state/commands.ts)
-                           ├─ Viewport (viewport/viewport.ts): createLayoutScene + addLighting + addLook, camera, grid
+                           ├─ Viewport (viewport/viewport.ts): createLayoutScene + addLighting + addLook + addEnvironment, camera, grid
                            │    ├─ SelectionView (viewport/selection.ts): click / box select, gold boxes
                            │    └─ TransformTool (viewport/transform-tool.ts): gizmos, ground drag
                            ├─ panels: toolbar, outliner, inspector, bottom tabs (History, …), status (ui/)
@@ -18,7 +18,7 @@ How the map editor is put together: a page that edits the layout file (see [the 
 
 - **The store is the truth.** The viewport and the panels only show it. A panel never changes the layout itself: it calls `app.edit(label, changes)`, which builds a command and runs it.
 - **The viewport follows.** After each command it changes only the entries the command touched (`touchedIds`): a model placed for the first time is loaded on the way (`ModelCache`), shadows are drawn again, and the lighting is rebuilt when a new model appears.
-- **It is the game's renderer.** The village in the editor is built by the same `createLayoutScene` the game uses and lit by the same `addLighting` and `addLook`, so what you see is what the game shows. Tilt-shift is off unless switched on, because it is tuned for the game camera, and **Game camera** (V) looks through the game's own overview camera.
+- **It is the game's renderer.** The village in the editor is built by the same `createLayoutScene` the game uses and uses the same `addLighting`, `addLook` and `addEnvironment`, so what you see is what the game shows. Tilt-shift is off unless switched on, because it is tuned for the game camera, and **Game camera** (V) looks through the game's own overview camera.
 
 ## Commands and history
 
@@ -154,3 +154,13 @@ The asset browser's **Prefabs** tab contains cottage yard, market corner and riv
 ## Help (220r)
 
 Press **?** or click **Help ?**. The overlay reads shortcut labels from the live shortcut registry and tool descriptions from the actual toolbar titles, so help and tooltips share their source. It also describes mouse and trackpad gestures, brush and drawing controls, and links to the [edit-the-village walkthrough](04-edit-the-village.md).
+
+## Detailed terrain while editing
+
+The viewport now owns [addEnvironment](../../src/game/look/environment.ts#addEnvironment): terrain textures, curved wind grass, animated water, road/bank stones and the outer hill ring replace the previous flat preview. The graphics selector uses the game's tiers: Medium has 2K maps and up to 10,800 grass clumps, High 4K and 18,000, Low omits these extra details. Reduced-motion preferences stop the wind and water.
+
+`Viewport` restores source materials before terrain, feature or model mutations, then refreshes material bindings. It keeps the same terrain material and texture objects across brush dabs and path/river edits. Replaced water materials are released. Texture blending follows paint changes immediately. Grass, stones and hills refresh after a 180 ms pause during a brush or drag, and immediately on committed changes, undo and redo. The environment clock continues across refreshes.
+
+[editorMeadowSurface](../../tools/editor/viewport/meadow-surface.ts#editorMeadowSurface) uses a spatial grid of rotated blocker footprints to keep editor grass out of buildings. It does not build Recast for each brush movement or define gameplay navigation. The game still places its grass using its actual navmesh. The existing path, water and paint masks are shared. Backgrounds and vegetation remain unpickable, so brush and selection rays reach the authored ground and models.
+
+Changing graphics presets, opening another map, reloading models or disposing the viewport releases the previous environment's owned resources and pending decoration timer. Decorations stay outside camera framing and saved layout data. Nothing is baked into the layout by viewing it.

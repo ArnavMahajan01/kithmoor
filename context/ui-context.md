@@ -183,7 +183,7 @@ One icon style (recorded in `assets/art/ui/README.md`): vector icons recoloured 
 ## Implemented map view (226–228)
 
 - Camera: fixed north and 50 degree pitch, narrow perspective, 1.5 m deadzone, eased follow. Wheel or + / - selects 26 / 40 / 60 m, limited by the village footprint. It follows the visible player actor when available, otherwise player-start (229). Text entry keeps its keys. Tilt-shift focus and lens length follow zoom.
-- Low omits the extra wind-grass mesh. Medium draws 3,000 grass clumps and High 5,000, with no grass shadows. Authored scatter still uses 25/60/100 percent cover. Ground paint, paths and navigation keep meadow grass out of plazas, buildings and water.
+- Low omits the extra wind-grass mesh. Medium draws up to 10,800 curved grass clumps and High up to 18,000, with no grass shadows. Authored scatter still uses 25/60/100 percent cover. Ground paint, paths and navigation keep meadow grass out of plazas, buildings and water.
 - Water has lit scrolling ripples and a light bank rim. Plants have gentle shader bends with separate materials, so buildings sharing wood or foliage names stay rigid.
 - Dawn is warm, noon neutral, dusk orange and night blue with emissive authored windows/lanterns. Two lights remain. The worker minute owns the real game time, and static shadow maps redraw as the sun moves.
 - The live OS reduced-motion preference or `?motion=reduced` removes camera/light easing and stops water and wind animation. The local showcase at `/tools/map-showcase/` has time controls for judging the look and capturing videos. It is a renderer preview with no actors.
@@ -194,3 +194,17 @@ One icon style (recorded in `assets/art/ui/README.md`): vector icons recoloured 
 - WASD/arrows move in camera axes at 2.5 m/s with even diagonals and smooth facing. The character blends idle/walk over about 0.2 seconds and stays on walkable ground. The following camera reads its live position.
 - E/Space emits one intent per press for the nearest facing registered target within 1.5 m. A small gold marker shows that exact target, with no tooltip or action UI. Reduced motion removes the bob.
 - Text fields and browser shortcuts retain their keys. Blur/focus/visibility changes and the UI suspension hook clear held movement and queued interaction. Future gamepad/touch sources use `InputState`; no touch controls are visible yet.
+
+## Implemented villagers (237–251)
+
+- Each villager has their own Kenney Mini Characters model in the Meadow palette (1.6 m); they walk round buildings where the sim sends them, arriving when it says, at their own anchor, and fade out at the door of an indoor place. A visible villager finishes their displayed speech before fading indoors; speech never brings an already hidden villager back outside.
+- Standing clips: `talk` (`interact-right`) while a speech bubble is up, `sit` for resting or drinking, else `idle`; the models have no fishing or sleeping clip. Pausing freezes walks and clips mid-step.
+- Bubbles are HTML pinned 1.85 m above the feet, full size at 40 m and 0.75–1.1 times otherwise: a violet thinking pill with three pulsing dots (still under reduced motion), and white speech bubbles with ink text and a tail for `said` events within 15 m of the player, 28 characters a line, 3 lines a page, 5–12 seconds a page (3 s plus a second per 10 characters). A conversation's bubbles alternate in order. Each villager shows one speech page at a time across all queues; a covered line waits without using its reading time.
+- Activity icons are our own SVGs (sleep Z, fish, drink, bread, candle, hammer) in lantern gold on a night-blue disc, beside the head while the villager stands, hidden during speech.
+- Name labels sit under the feet at 14 px at every zoom step, shown on hover, within the 1.5 m talk range, or for the interaction target. Colours use the token names with fallbacks until `tokens.css` (261).
+
+## Terrain detail direction (2026-10-19)
+
+The author requested more detailed environment surfaces. Ground now combines Meadow vertex colours with locally bundled CC0 photographic grass, dirt and stone albedo/normal detail. Grass keeps most of its green palette. Surfaces remain matte. Low keeps flat colour, Medium uses 2K maps and High uses 4K. Rounded road grit and bank stones add relief, river shores vary slightly inward, and water uses moving normals, shallow colour and broken foam. A decorative hill ring sits beyond playable bounds. Existing authored models retain their style. This refines the environment without changing the high camera or simulation. Sources and measurements: [environment-detail.md](environment-detail.md).
+
+The editor now uses these same terrain/grass/water effects, replacing its simpler ground preview. Its graphics selector chooses the texture tier. Ground paint updates the texture blend immediately, with grass/stone regeneration after a 180 ms pause. Decorations do not block picking or change saved maps.

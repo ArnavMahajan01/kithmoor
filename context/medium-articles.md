@@ -150,6 +150,9 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 | 22 | `15-maps/22-a-village-with-places.md` | A Village with Places: Walking Ground, Moving Water and a Day That Ends | Checked map coordinates, bundled navigation, camera, water/wind and clock lighting (216–228) | `instagram-village.png`, `instagram-day-night-cover.jpg` | draft |
 | 23 | `16-player-movement/23-walking-into-the-village.md` | Walking into the Village: Connecting the Player to the Simulation | Keyboard movement, animation, navigation, named zone reports and interaction intent (229–236) | `twitter-player-walking-cover.jpg` | draft |
+| 24 | `17-npc-rendering/24-villagers-walk-where-the-sim-says.md` | Villagers Walk Where the Simulation Says: Putting Kithmoor's Villagers on Screen | Walks timed by the sim's clock, pause and speed, cached paths, anchors, doors, bubbles, icons and names (237–251) | `villager-speaks-real-model.png`, `staged-square-bubbles.png` | draft |
+
+| 25 | `15-maps/25-ground-with-surface-detail.md` | Giving the Village Ground Some Surface Detail | Terrain textures, curved grass, water and memory cost | `environment-detail-square.png`, `environment-detail-river.png` | draft |
 
 ### Likely next articles
 

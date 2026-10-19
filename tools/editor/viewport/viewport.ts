@@ -20,6 +20,12 @@ import {
 } from "@game/graphics-settings";
 import { addLighting, type Lighting } from "@game/look/lighting";
 import { addLook, type Look } from "@game/look/post-processing";
+import {
+  addEnvironment,
+  type EnvironmentEffects,
+  type EnvironmentLayout,
+} from "@game/look/environment";
+import { reducedMotion } from "@game/motion";
 import type { CatalogEntry } from "@game/map/catalog";
 import type { GroundData, GroundRegion } from "@game/map/ground";
 import {
@@ -36,6 +42,7 @@ import type { StoreChange } from "../state/store";
 import { createCameraControls, type CameraControls, type NavigationMode } from "./camera-controls";
 import { createGrid, zoneTints } from "./grid";
 import { ModelCache } from "./models";
+import { editorMeadowSurface } from "./meadow-surface";
 
 export interface ViewportOptions {
   readonly canvas: HTMLCanvasElement;
@@ -56,6 +63,10 @@ export class Viewport {
   private built: LayoutScene | null = null;
   private lighting: Lighting | null = null;
   private look: Look | null = null;
+  private environment: EnvironmentEffects | null = null;
+  private ground: GroundData | null = null;
+  private environmentTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly motion = reducedMotion();
   private grid: LinesMesh | null = null;
   private tints: Mesh[] = [];
   private casterCount = 0;
@@ -112,6 +123,7 @@ export class Viewport {
     const entries = layoutModels(layout).flatMap((k) => (catalog.has(k) ? [catalog.get(k)!] : []));
     for (const failure of await this.models.loadAll(entries))
       this.options.onProblem(`model ${failure}`);
+    this.clearEnvironment();
     this.built?.village.remove();
     this.built = createLayoutScene(this.scene, this.shown(layout), {
       catalog,
@@ -120,9 +132,11 @@ export class Viewport {
       ...(ground ? { ground } : {}),
     });
     this.current = layout;
+    this.ground = ground;
     for (const problem of this.built.problems) this.options.onProblem(problem);
     this.rebuildGround(layout);
     this.relight();
+    this.refreshEnvironment(layout);
     this.frameAll();
   }
 
@@ -144,6 +158,7 @@ export class Viewport {
     const built = this.built;
     if (!built || !change.layoutChanged) return;
     if (change.kind === "load") return this.open(layout, this.catalog, ground);
+    this.environment?.suspendMaterials();
     if (layout.paths !== change.previous.paths || layout.water !== change.previous.water)
       built.setFeatures(layout.paths, layout.water);
     const edit = change.command?.ground;
@@ -177,6 +192,7 @@ export class Viewport {
     for (const id of removed) built.removeItem(id);
     if (scatterChanged) built.setScatter(layout.scatter);
     this.current = layout;
+    this.ground = ground;
     if (layout.markers !== change.previous.markers) {
       built.setMarkers(layout.markers);
       this.rebuildTints(layout);
@@ -184,6 +200,7 @@ export class Viewport {
     built.refreshBounds();
     if (built.village.casters.length !== this.casterCount) this.relight();
     else this.redrawShadows();
+    this.refreshEnvironment(layout);
   }
 
   /**
@@ -194,14 +211,18 @@ export class Viewport {
     this.viewHidden = ids;
     const built = this.built;
     if (!built) return;
+    this.environment?.suspendMaterials();
     for (const item of this.current.items) built.setItem(this.shownItem(item));
     built.refreshBounds();
     this.redrawShadows();
+    this.refreshEnvironment(this.current);
   }
 
   /** Shows paths and water while they are being drawn or dragged (before their command). */
   previewFeatures(layout: MapLayout): void {
+    this.environment?.suspendMaterials();
     this.built?.setFeatures(layout.paths, layout.water);
+    this.previewEnvironment(layout);
   }
 
   /**
@@ -211,9 +232,11 @@ export class Viewport {
   previewScatter(layer: LayoutScatter, items: readonly LayoutItem[]): void {
     const built = this.built;
     if (!built) return;
+    this.environment?.suspendMaterials();
     const others = this.current.scatter.filter((l) => l.id !== layer.id);
     built.setScatter([...others, layer]);
     for (const item of items) built.setItem(this.shownItem(item));
+    this.previewEnvironment(this.current);
   }
 
   /** Loads these catalog models if they aren't yet (before painting with them). */
@@ -225,7 +248,10 @@ export class Viewport {
 
   /** Shows the ground while a brush stroke changes it (before the stroke's command). */
   previewGround(layout: MapLayout, ground: GroundData, region: GroundRegion): void {
+    this.environment?.suspendMaterials();
     this.built?.setGround(layout.ground, ground, region);
+    this.ground = ground;
+    this.previewEnvironment(layout);
   }
 
   /**
@@ -235,10 +261,12 @@ export class Viewport {
   preview(items: readonly LayoutItem[], markers: readonly LayoutMarker[] | null): void {
     const built = this.built;
     if (!built) return;
+    this.environment?.suspendMaterials();
     for (const item of items) built.setItem(this.shownItem(item));
     if (markers) built.setMarkers(markers);
     built.refreshBounds();
     this.redrawShadows();
+    this.previewEnvironment(this.current);
   }
 
   private shownItem(item: LayoutItem): LayoutItem {
@@ -260,6 +288,7 @@ export class Viewport {
       .then(async () => {
         const built = this.built;
         if (!built) return;
+        this.environment?.suspendMaterials();
         const ids = built.forgetModel(key);
         this.models.forget(key);
         const entry = this.catalog.get(key);
@@ -272,6 +301,7 @@ export class Viewport {
         built.setScatter(this.current.scatter);
         built.refreshBounds();
         this.relight();
+        this.refreshEnvironment(this.current);
       })
       .catch((error: unknown) =>
         this.options.onProblem(error instanceof Error ? error.message : String(error)),
@@ -285,9 +315,11 @@ export class Viewport {
   }
 
   setPreset(preset: GraphicsPreset): void {
+    this.clearEnvironment();
     this.settings = GRAPHICS_PRESETS[preset];
     configureEngine(this.engine, this.settings);
     this.relight();
+    this.refreshEnvironment(this.current);
   }
 
   setTiltShift(on: boolean): void {
@@ -313,6 +345,45 @@ export class Viewport {
 
   get gameView(): boolean {
     return this.gameCamera !== null;
+  }
+
+  private environmentLayout(layout: MapLayout): EnvironmentLayout {
+    return {
+      navmesh:
+        this.built && layout.ground && this.ground ? editorMeadowSurface(this.built.village) : null,
+      paths: layout.paths,
+      water: layout.water,
+      ...(layout.ground && this.ground
+        ? { ground: { descriptor: layout.ground, data: this.ground } }
+        : {}),
+    };
+  }
+
+  private refreshEnvironment(layout: MapLayout, decorations = true): void {
+    if (!this.built) return;
+    if (decorations) clearTimeout(this.environmentTimer);
+    const data = this.environmentLayout(layout);
+    if (this.environment) this.environment.refresh(this.built.village, data, decorations);
+    else
+      this.environment = addEnvironment(this.scene, this.built.village, {
+        ...data,
+        settings: this.settings,
+        reducedMotion: this.motion,
+      });
+  }
+
+  /** Update material bindings now, defer scattering until the brush or drag pauses. */
+  private previewEnvironment(layout: MapLayout): void {
+    this.refreshEnvironment(layout, false);
+    clearTimeout(this.environmentTimer);
+    this.environmentTimer = setTimeout(() => this.refreshEnvironment(layout), 180);
+    this.redrawShadows();
+  }
+
+  private clearEnvironment(): void {
+    clearTimeout(this.environmentTimer);
+    this.environment?.dispose();
+    this.environment = null;
   }
 
   frameAll(): void {
@@ -376,6 +447,7 @@ export class Viewport {
     window.removeEventListener("resize", this.onResize);
     this.look?.dispose();
     this.lighting?.dispose();
+    this.clearEnvironment();
     this.built?.village.remove();
     this.models.dispose();
     this.controls.dispose();

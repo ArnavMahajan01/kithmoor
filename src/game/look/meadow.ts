@@ -66,36 +66,71 @@ export function meadowMatrices(
   return new Float32Array(matrices);
 }
 
-/** Three crossed, tapered blades per clump, one draw call, no grass shadows. */
+/** Nine curved blades per clump, root-to-tip tint and patch colours; one draw call, no grass shadows.
+ * Time/space O(instances), with fixed-size shared geometry.
+ */
 export function addMeadow(scene: Scene, matrices: Float32Array, clock: () => number): Mesh | null {
   if (matrices.length === 0) return null;
   const mesh = new Mesh("wind-grass", scene);
   const data = new VertexData();
   const positions: number[] = [],
     indices: number[] = [],
-    normals: number[] = [];
-  for (let n = 0; n < 3; n += 1) {
-    const a = (n * Math.PI) / 3;
-    const x = Math.cos(a) * 0.09,
-      z = Math.sin(a) * 0.09;
-    positions.push(-x, 0, -z, x, 0, z, 0.02, 0.3 + n * 0.03, 0);
-    indices.push(n * 3, n * 3 + 1, n * 3 + 2);
-    normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+    normals: number[] = [],
+    colors: number[] = [];
+  for (let blade = 0; blade < 9; blade += 1) {
+    const angle = blade * 2.39996;
+    const dx = Math.cos(angle),
+      dz = Math.sin(angle);
+    const height = 0.22 + (blade % 4) * 0.055;
+    const radius = 0.025 + (blade % 3) * 0.042;
+    const base = positions.length / 3;
+    for (let row = 0; row < 3; row += 1) {
+      const t = row / 3;
+      const width = 0.024 * (1 - t * 0.8);
+      const bend = t * t * 0.12;
+      for (const side of [-1, 1]) {
+        positions.push(
+          dx * (radius + bend) - dz * width * side,
+          height * t,
+          dz * (radius + bend) + dx * width * side,
+        );
+        normals.push(dx * 0.2, 0.96, dz * 0.2);
+        colors.push(0.32 + t * 0.5, 0.48 + t * 0.48, 0.18 + t * 0.21, 1);
+      }
+      if (row > 0) {
+        const a = base + (row - 1) * 2;
+        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+    }
+    positions.push(dx * (radius + 0.12), height, dz * (radius + 0.12));
+    normals.push(dx * 0.2, 0.96, dz * 0.2);
+    colors.push(0.88, 0.95, 0.46, 1);
+    indices.push(base + 4, base + 5, base + 6);
   }
   data.positions = positions;
   data.indices = indices;
   data.normals = normals;
+  data.colors = colors;
   data.applyToMesh(mesh);
+  mesh.hasVertexAlpha = false;
   const material = new PBRMaterial("meadow-grass", scene);
-  material.albedoColor = Color3.FromHexString("#72a34c").toLinearSpace();
+  material.albedoColor = Color3.FromHexString("#9cb75e").toLinearSpace();
   material.roughness = 1;
   material.metallic = 0;
   material.backFaceCulling = false;
-  new WindPlugin(material, clock, 0.16);
+  new WindPlugin(material, clock, 0.24);
   mesh.material = material;
   mesh.thinInstanceSetBuffer("matrix", matrices, 16, true);
+  const tints = new Float32Array((matrices.length / 16) * 4);
+  for (let n = 0; n < tints.length / 4; n += 1) {
+    const x = matrices[n * 16 + 12]!,
+      z = matrices[n * 16 + 14]!;
+    const patch = (Math.sin(x * 0.35 + Math.cos(z * 0.24)) + 1) * 0.5;
+    tints.set([0.72 + patch * 0.28, 0.83 + patch * 0.17, 0.68 + patch * 0.25, 1], n * 4);
+  }
+  mesh.thinInstanceSetBuffer("color", tints, 4, true);
   mesh.thinInstanceRefreshBoundingInfo(false);
   mesh.isPickable = false;
-  mesh.alwaysSelectAsActiveMesh = true; // shader sway extends a few centimetres past the static bounds
+  mesh.alwaysSelectAsActiveMesh = true;
   return mesh;
 }
