@@ -35,6 +35,14 @@ describe("NpcProfileSchema", () => {
     expect(BACKSTORY_MAX_CHARS).toBe(600);
   });
 
+  it("accepts a look with an optional lowercase hex tint and refuses a bad one (238)", () => {
+    expect(parse({ look: { modelKey: "villager-mara" } }).success).toBe(true);
+    expect(parse({ look: { modelKey: "villager-mara", tint: "#a07bff" } }).success).toBe(true);
+    expect(parse({ look: { modelKey: "villager-mara", tint: "red" } }).success).toBe(false);
+    expect(parse({ look: { modelKey: "Villager Mara" } }).success).toBe(false);
+    expect(parse({ look: { modelKey: "villager-mara", scale: 2 } }).success).toBe(false);
+  });
+
   it("counts the backstory without surrounding spaces", () => {
     expect(parse({ backstory: ` ${"x".repeat(BACKSTORY_MAX_CHARS)} ` }).success).toBe(true);
   });

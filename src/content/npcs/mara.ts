@@ -12,6 +12,7 @@ export const mara: NpcProfile = {
     "Speaks quietly and chooses each word with care. Never swears, rarely raises her voice, and goes still when she is asked something she does not like.",
   backstory:
     "Mara has kept the chapel for fifteen years, ever since her mother died and the keys passed to her. She lives alone in the cottage beside it and takes pride in the chapel's order and in the village's trust in her. She dislikes being questioned and dislikes being pitied even more.",
+  look: { modelKey: "villager-mara" },
   homeId: COTTAGE_MARA,
   startingGoals: [
     "Open the chapel and tend its candles",

@@ -655,6 +655,20 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "Run npm run dev: move with WASD/arrows, approach a fixed object and press E/Space. The walkthrough shows the same input and selection code with schematic geometry.",
     ],
   },
+  "17-npc-rendering/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "Mara, Tom and Elda each have their own model, walk round buildings where the sim sends them and arrive when it says.",
+      "Villagers stand at their own anchors, go indoors through doors, and show thinking, speech, activity icons and name labels.",
+      "Pausing stops every villager mid-step; a faster game makes every walk faster.",
+    ],
+    notYet: [
+      "No crowd avoidance, emotes, fishing or sleeping clips, or interiors; with the browser's mock brain villagers stay at home.",
+    ],
+    tryThis: [
+      "Run npm run dev with the Ollama brain and ?paths to watch villagers walk; the walkthrough runs the same timing, anchor and bubble code on a schematic village.",
+    ],
+  },
   "15b-map-editor/00-overview.md": {
     unlocks: [],
     helped: [

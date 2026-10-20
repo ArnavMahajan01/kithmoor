@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testGame } from "../test-context";
 import { AssetLoadError, loadAssets } from "./load-assets";
+import { STARTER_NPCS } from "@content/npcs";
 import { duplicateKeys, MANIFEST, type AssetManifest } from "./manifest";
 
 /**
@@ -49,10 +50,23 @@ afterEach(() => {
 });
 
 describe("asset manifest and loading (spec 212)", () => {
+  it("lists a model for every villager's look (238)", () => {
+    const models = new Map<string, string>(
+      MANIFEST.filter((entry) => entry.kind === "model").map((e) => [e.key, e.url]),
+    );
+    for (const npc of STARTER_NPCS) {
+      expect(npc.look, npc.id).toBeDefined();
+      expect(models.get(npc.look!.modelKey), npc.id).toMatch(/villager-[a-z]+\.glb$/);
+    }
+  });
+
   it("lists the village layout and the model catalog under unique keys (spec 220d)", () => {
     expect(duplicateKeys(MANIFEST)).toEqual([]);
     expect(duplicateKeys([...MANIFEST, ...MANIFEST])).toEqual([
       "player",
+      "villager-mara",
+      "villager-tom",
+      "villager-elda",
       "village-layout",
       "model-catalog",
     ]);

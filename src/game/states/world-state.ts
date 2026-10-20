@@ -9,6 +9,8 @@ import { createMovementInput } from "../input/movement-input";
 import { createPlayerController } from "../actors/player-controller";
 import { PREFABS } from "../map/prefab-files";
 import { createPlayerActor, PLAYER_MODEL_KEY, type PlayerActor } from "../actors/player-actor";
+import { createVillagers, type Villagers } from "../actors/villagers";
+import { STARTER_NPCS } from "@content/npcs";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Ready, SimClient } from "@bridge/sim-client";
@@ -30,7 +32,7 @@ import type { GameContext, GameState } from "./game-state";
 // The world (specs 211, 215 and 219): starts the sim worker through the sim client, waits for `ready`, then builds the
 // scene: a layout village (or legacy GLB) with checked places, a follow camera, wind/water and clock lighting, lit by the sun and sky fill with
 // shadows and the post-processing look (spec 220, as the graphics settings allow). The village's named markers go on
-// the services for the specs that read them. Spec 229 places the player at its spawn; snapshots are kept for later actor rendering. Everything is undone in `exit`: listeners removed,
+// the services for the specs that read them. Spec 229 places the player at its spawn; phase 17 draws the villagers from snapshots and events (`createVillagers`). Everything is undone in `exit`: listeners removed,
 // the worker stopped, every node this state made disposed and the village taken out of the scene.
 
 /** What the world state holds while it runs. Lives on the state, never in a global (spec 215). */
@@ -48,6 +50,8 @@ export interface WorldServices {
    */
   readonly places: VillagePlaces | null;
   readonly player: PlayerActor | null;
+  /** The villagers on screen (phase 17); null without a village and its places. */
+  readonly villagers: Villagers | null;
   readonly interaction: PlayerInteraction | null;
   setInputSuspended(suspended: boolean): void;
 }
@@ -194,6 +198,39 @@ export function createWorldState(context: GameContext): WorldGameState {
           });
         }
       }
+      // Phase 17: villagers drawn from snapshots and events, walking where the sim sends them, with bubbles over them.
+      const villagers =
+        places && village
+          ? createVillagers({
+              scene: context.scene,
+              assets: context.assets,
+              logger: context.logger,
+              overlay: context.overlay ?? null,
+              camera: () => context.scene.activeCamera,
+              places,
+              north: village.north,
+              shadows: lighting.shadows,
+              people: ready.people,
+              profiles: STARTER_NPCS,
+              player: () => player?.position ?? null,
+              interaction,
+              reducedMotion: reducedMotion(),
+              now: () => performance.now(),
+            })
+          : null;
+      if (villagers) {
+        disposers.push(() => villagers.dispose());
+        if (latest) villagers.snapshot(latest);
+        const observer = context.scene.onBeforeRenderObservable.add(() =>
+          villagers.update(Math.min(0.25, Math.max(0, context.engine.getDeltaTime() / 1000))),
+        );
+        disposers.push(
+          sim.onSnapshot((snapshot) => villagers.snapshot(snapshot)),
+          sim.onEvents((events) => villagers.events(events)),
+          sim.onThinking((ids) => villagers.thinking(ids)),
+          () => context.scene.onBeforeRenderObservable.remove(observer),
+        );
+      }
       const highlight = interaction
         ? createInteractHighlight(context.scene, reducedMotion())
         : null;
@@ -267,6 +304,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         village,
         places,
         player,
+        villagers,
         interaction,
         setInputSuspended: (suspended) => input?.setSuspended(suspended),
         get latest() {

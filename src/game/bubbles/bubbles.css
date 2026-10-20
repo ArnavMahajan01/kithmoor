@@ -1,0 +1,160 @@
+/*
+ * Bubbles, activity icons and name labels pinned over villagers (specs 244–249). Colours use the token names from
+ * context/ui-context.md, with their values as fallbacks until src/ui/styles/tokens.css exists (spec 261). Each pinned
+ * element is placed by a transform set every frame (bubble-layer.ts); nothing here moves it.
+ */
+.bubble-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bubble-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.bubble-pin[hidden] {
+  display: none;
+}
+
+/* Above the head: the activity icon, then the thinking or speech bubble, side by side, the bottom on the pin. */
+.bubble-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  transform-origin: 50% 100%;
+}
+
+.bubble {
+  position: relative;
+  box-sizing: border-box;
+  border: 1.5px solid;
+  box-shadow: 0 3px 8px rgba(43, 69, 102, 0.35);
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: inherit;
+  border-top: none;
+  border-left: none;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+/* Thinking (245): a small violet pill with three pulsing dots. */
+.bubble--thinking {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border-color: var(--accent-mind, #a07bff);
+  background: var(--bg-panel, #17233d);
+}
+
+.bubble__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-mind, #a07bff);
+  animation: bubble-pulse 1.2s ease-in-out infinite;
+}
+
+.bubble__dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.bubble__dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bubble-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* Speech (246): a white rounded box with ink text and a tail to the speaker. */
+.bubble--speech {
+  max-width: 30ch;
+  padding: 7px 11px;
+  border-radius: 14px;
+  border-color: var(--border-parchment, #b4692f);
+  background: var(--glint, #fffbe8);
+  color: var(--text-ink, #3a2418);
+  font-family: var(--font-reading, "Atkinson Hyperlegible", system-ui, sans-serif);
+  font-size: calc(16px * var(--ui-scale, 1));
+  line-height: 1.3;
+  white-space: pre;
+}
+
+.bubble__page {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted, #8ea3c4);
+  font-size: calc(11px * var(--ui-scale, 1));
+  text-align: right;
+}
+
+/* Activity icon (248). */
+.bubble-icon {
+  display: grid;
+  place-items: center;
+  width: calc(28px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
+  border: 1.5px solid var(--border-panel, #3a5a8c);
+  border-radius: 50%;
+  background: var(--bg-panel, #17233d);
+  color: var(--trim-gold-light, #ffe08a);
+  box-shadow: 0 2px 6px rgba(43, 69, 102, 0.35);
+}
+
+.bubble-icon svg {
+  width: 70%;
+  height: 70%;
+}
+
+/* Name label under the feet (249). */
+.name-label {
+  transform: translateY(4px);
+  padding: 2px 8px;
+  border: 1.5px solid var(--border-panel, #3a5a8c);
+  border-radius: 8px;
+  background: var(--bg-panel, #17233d);
+  color: var(--text-primary, #fff8ec);
+  font-family: var(--font-display, "Fredoka", "Nunito", system-ui, sans-serif);
+  font-size: calc(14px * var(--ui-scale, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(43, 69, 102, 0.35);
+}
+
+/* Reduced motion: the dots hold still (the setting, or the OS preference). */
+.bubble-layer--still .bubble__dot {
+  animation: none;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble__dot {
+    animation: none;
+    opacity: 0.8;
+  }
+}

@@ -170,6 +170,12 @@ Start with the overview, then read whichever topic you need.
 |---|---|
 | [00-overview.md](16-player-movement/00-overview.md) | Model, animation, keyboard input, navmesh movement, zone sync, interaction and lifecycle |
 
+### [17-npc-rendering/](17-npc-rendering/00-overview.md) — villagers on screen: models, walking, anchors, doors, clips and bubbles (237–251, complete)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](17-npc-rendering/00-overview.md) | One model per villager, paths and the path cache, timed walks, the render clock, clips, anchors, bubbles, icons, name labels, indoors, pause and speed |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

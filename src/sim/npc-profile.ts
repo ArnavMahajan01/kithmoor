@@ -26,6 +26,20 @@ export const RoutineEntrySchema = z.strictObject({
 
 export type RoutineEntry = z.infer<typeof RoutineEntrySchema>;
 
+/**
+ * How a villager looks in the game (spec 238): which loaded model to copy, and an optional tint (`#rrggbb`) multiplied
+ * into its colours so villagers sharing a model look different. Only rendering reads it; the sim and prompts never do.
+ */
+export const NpcLookSchema = z.strictObject({
+  modelKey: z.string().regex(/^[a-z0-9-]+$/),
+  tint: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/)
+    .optional(),
+});
+
+export type NpcLook = z.infer<typeof NpcLookSchema>;
+
 export const NpcProfileSchema = z.strictObject({
   id: idSchema("npc"),
   name: z.string().trim().min(1),
@@ -43,6 +57,8 @@ export const NpcProfileSchema = z.strictObject({
    * starts neutral, and the player starts as a stranger.
    */
   relationships: z.record(z.string(), RelationshipSchema).optional(),
+  /** How they look in the game (spec 238). Optional: a villager without one isn't drawn. */
+  look: NpcLookSchema.optional(),
 });
 
 export type NpcProfile = z.infer<typeof NpcProfileSchema>;

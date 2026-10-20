@@ -11,6 +11,7 @@ export const elda: NpcProfile = {
   speechStyle: "Dry and blunt, quick with a cutting remark, and always fishing for news.",
   backstory:
     "Elda has run the tavern for thirty years and has heard every rumor in the village at least twice. She lives in the cottage behind it. She likes being first to know and trades gossip like coin, but she is fiercely loyal to the people who drink at her tables.",
+  look: { modelKey: "villager-elda" },
   homeId: COTTAGE_ELDA,
   startingGoals: [
     "Keep the tavern busy and the ale flowing",

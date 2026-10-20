@@ -1,6 +1,9 @@
 import catalogUrl from "../../../assets/models/catalog.json?url";
 import villageLayoutUrl from "../../../assets/maps/village.layout.json?url";
 import playerUrl from "../../../assets/art/characters/player.glb?url";
+import villagerEldaUrl from "../../../assets/art/characters/villager-elda.glb?url";
+import villagerMaraUrl from "../../../assets/art/characters/villager-mara.glb?url";
+import villagerTomUrl from "../../../assets/art/characters/villager-tom.glb?url";
 
 // One list of everything the loading state loads (spec 212). Urls are imported so Vite copies each file into the
 // build with a content hash; nothing loads from someone else's server. Models are self-contained `.glb` files
@@ -22,6 +25,10 @@ export type AssetManifest = readonly AssetEntry[];
 
 export const MANIFEST = [
   { key: "player", kind: "model", url: playerUrl },
+  // Villagers (spec 238), by the `look.modelKey` on their profiles in src/content/npcs.
+  { key: "villager-mara", kind: "model", url: villagerMaraUrl },
+  { key: "villager-tom", kind: "model", url: villagerTomUrl },
+  { key: "villager-elda", kind: "model", url: villagerEldaUrl },
   // The village as data (spec 220d): edited in the map editor, read by map/layout-village.ts.
   { key: "village-layout", kind: "text", url: villageLayoutUrl },
   // Every placeable model, its file and size (spec 220c).

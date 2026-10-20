@@ -64,4 +64,4 @@ E or Space emits one `InteractEvent` per press through `interaction.onInteract`.
 
 [InputState and InputSource](../../src/game/input/input-state.ts) define a single sample with screen-axis movement and an interaction press edge. The world reads once per frame, passes that sample to the movement controller, then handles its interaction flag. Keyboard input implements the source contract; an injected analog sample also works in tests. Future touch or gamepad sources can replace the keyboard source. No touch controls or new devices are added now.
 
-The phase is complete. Visible NPC and loose-object renderers in phases 17–18 will register their actual live targets with this interaction system.
+The phase is complete. Phase 17's villagers register themselves as live `npc` targets with this interaction system ([villagers on screen](../17-npc-rendering/00-overview.md)); loose-object renderers in phase 18 will do the same.

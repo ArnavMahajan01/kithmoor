@@ -1,5 +1,6 @@
 // Every guide's walkthrough, by guide path (relative to guides/). One file per phase.
 import { PLAYER_MOVEMENT } from "./player-movement";
+import { NPC_RENDERING } from "./npc-rendering";
 import { PLACES_AND_DAYLIGHT } from "./places-and-daylight";
 import type { Walkthroughs } from "./types";
 import { ACTIONS } from "./actions";
@@ -37,6 +38,7 @@ export const WALKTHROUGHS: Walkthroughs = {
   ...MAPS_GAME,
   ...PLACES_AND_DAYLIGHT,
   ...PLAYER_MOVEMENT,
+  ...NPC_RENDERING,
   ...LOOK,
   ...MAP_EDITOR,
 };

@@ -7,3 +7,13 @@ Source: `assets/third-party/kenney-mini-characters/Models/GLB format/character-m
 The texture's RGB pixels were replaced by the nearest RGB colour in the Meadow wood, stone, grass, dirt, water and flower ramps, plus player gold `#ffbf3c`; alpha was preserved. The default scene's roots were parented beneath a new `player-metres` node scaled uniformly by 2.38335. The original measured height was about 0.67132 units; the prepared model is 1.6 metres tall with feet at Y=0. The wrapper keeps animated transforms and their names unchanged. Final size: approximately 177 KB.
 
 The game imports this file through the manifest; Vite hashes it along with the other shipped assets. It requires no external texture or runtime asset URL.
+
+# Villagers (238)
+
+| File | Villager | Source (`assets/third-party/kenney-mini-characters/Models/GLB format/`) | Measured height (units) | Scale |
+|---|---|---|---|---|
+| `villager-mara.glb` | Mara | `character-female-d.glb` | 0.77553 | 2.06311 |
+| `villager-tom.glb` | Tom | `character-male-b.glb` | 0.66132 | 2.41939 |
+| `villager-elda.glb` | Elda | `character-female-c.glb` | 0.77553 | 2.06311 |
+
+Kenney Mini Characters, CC0, already recorded in `assets/CREDITS.md` and the pack's `SOURCE.md`. Originals remain unchanged. Each was prepared exactly like `player.glb`, with glTF Transform 4.5.1 (`NodeIO` with `ALL_EXTENSIONS`) and pngjs 7: the pack's `Textures/colormap.png` was embedded with every RGB pixel replaced by the nearest colour in the Meadow dirt, wood, stone, grass, water and flower ramps (alpha kept; no player gold), the scene's roots were parented under a new `villager-<name>-metres` node scaled uniformly so the model is 1.6 metres tall with feet at Y=0, then `dedup` and `resample` (no geometry simplification). All 32 source animation clips remain (`idle`, `walk`, `sit`, `interact-right` and the rest). Each file is about 180 KB and self-contained. The game loads them through the manifest by the `look.modelKey` on each villager's profile (`src/content/npcs/`).

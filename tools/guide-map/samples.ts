@@ -8,6 +8,8 @@ import { z } from "zod";
 import { createMockBrain } from "@brain/adapters/mock";
 import { createMovementInput } from "@game/input/movement-input";
 import { PLAYER_ANIMATIONS } from "@game/actors/animator";
+import { ACTIVITY_LOOKS } from "@content/activities";
+import { paginate } from "@game/bubbles/speech-text";
 import { MANIFEST } from "@game/assets/manifest";
 import { RENDER_CONFIG } from "@game/config";
 import { graphicsSettings } from "@game/graphics-settings";
@@ -155,6 +157,8 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     "src/sim/actors.ts#ActorState": w.player,
     "src/sim/npc-profile.ts#NpcProfile": STARTER_NPCS.find((p) => p.id === MARA),
     "src/sim/npc-profile.ts#RoutineEntry": STARTER_NPCS[0]?.routine?.[0],
+    "src/sim/npc-profile.ts#NpcLook": STARTER_NPCS.find((p) => p.id === MARA)?.look,
+    "src/content/activities.ts#ActivityLook": ACTIVITY_LOOKS["fishing"],
     "src/sim/npc-state.ts#NpcState": w.npcs[MARA],
     "src/sim/events.ts#WorldEvent": event("said"),
     "src/sim/events.ts#EventType": "said",
@@ -368,6 +372,19 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     // --- the 3D game ---
     "src/game/input/input-state.ts#InputState": inputSample,
     "src/game/actors/animator.ts#AnimationNames": PLAYER_ANIMATIONS,
+    "src/game/actors/animator.ts#Pose": "talk",
+    "src/game/actors/anchor-assignment.ts#Occupant": { id: "npc:tom", location: "loc:well" },
+    "src/game/bubbles/bubble-queue.ts#SpokenLine": {
+      speaker: "npc:tom",
+      text: "Only Mara, with her lantern.",
+      conversationId: "conv:1",
+    },
+    "src/game/bubbles/bubble-queue.ts#BubbleView": {
+      kind: "speech",
+      lines: paginate("Only Mara, with her lantern.")[0],
+      page: 1,
+      pages: 1,
+    },
     "src/game/graphics-settings.ts#GraphicsSettings": graphicsSettings(),
     "src/game/config.ts#RenderConfig": RENDER_CONFIG,
     "src/game/assets/manifest.ts#AssetEntry": MANIFEST[0],

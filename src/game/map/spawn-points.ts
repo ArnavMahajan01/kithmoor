@@ -6,7 +6,7 @@ import type { Navmesh } from "./navmesh";
 
 // Where actors stand (spec 224): `spawn:player-start`, and each location's anchors (`anchor:<location>:<n>`), in
 // number order, with the way each faces. Every one is put on the navmesh: moved to the closest walkable point, with a
-// warning if that moved it more than half a metre (the scene should be fixed).
+// warning if that moved it more than half a metre (the scene should be fixed). Spec 250 adds the indoor places' doors.
 
 /** A place to stand: where, and which way to face (compass degrees, 0 = north), if the scene says. */
 export interface Spot {
@@ -19,6 +19,8 @@ export interface SpawnPoints {
   readonly playerStart: Spot;
   /** Each location's anchors, in number order (anchor 1 first). */
   readonly anchors: ReadonlyMap<LocationId, readonly Spot[]>;
+  /** Each indoor location's `door:` point, where villagers go in and out (spec 250). */
+  readonly doors: ReadonlyMap<LocationId, Spot>;
   /** Things that were fixed up on the way (an anchor moved onto walkable ground), one line each. */
   readonly warnings: readonly string[];
 }
@@ -68,7 +70,7 @@ export class MissingSpawnError extends Error {
 
 /**
  * The player's start and every location's anchors. Throws `MissingSpawnError` when there is no `spawn:player-start`
- * or a location has no anchor. O(A) for A anchors, plus a navmesh query each.
+ * or a location has no anchor. O(A + D) for A anchors and D doors, plus a navmesh query each.
  */
 export function readSpawnPoints(
   village: VillageScene,
@@ -91,6 +93,12 @@ export function readSpawnPoints(
     list.push({ index: Number(marker.parts[1]), spot: spotOn(marker.name, marker.node, navmesh, warnings) });
     anchors.set(id as LocationId, list);
   }
+  const doors = new Map<LocationId, Spot>();
+  for (const marker of village.markers.door) {
+    const id = `loc:${marker.parts[0] ?? ""}`;
+    if (!known.has(id)) warnings.push(`${marker.name} names no location; left out`);
+    else doors.set(id as LocationId, spotOn(marker.name, marker.node, navmesh, warnings));
+  }
   for (const id of locationIds)
     if (!anchors.has(id)) problems.push(`no anchor for ${id} (anchor:${id.slice(4)}:1)`);
   if (problems.length > 0 || !start) throw new MissingSpawnError(problems);
@@ -99,6 +107,7 @@ export function readSpawnPoints(
     anchors: new Map(
       [...anchors].map(([id, list]) => [id, list.sort((a, b) => a.index - b.index).map((a) => a.spot)]),
     ),
+    doors,
     warnings,
   };
 }

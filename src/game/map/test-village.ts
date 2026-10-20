@@ -7,7 +7,15 @@ import { registerBuiltInLoaders } from "@babylonjs/loaders/dynamic";
 import { MeshoptDecoder } from "meshoptimizer/decoder";
 import { decodeGround, type GroundData } from "./ground";
 import { layoutModels } from "./layout";
-import { parseLayoutVillage, type LayoutVillageData } from "./layout-village";
+import type { AssetStore } from "../assets/asset-store";
+import {
+  CATALOG_KEY,
+  GROUND_HEIGHTS_KEY,
+  GROUND_PAINT_KEY,
+  LAYOUT_KEY,
+  parseLayoutVillage,
+  type LayoutVillageData,
+} from "./layout-village";
 
 // Tests and Node tools only: loads real .glb files (assets/maps/village.glb, the model library) with Babylon's own glTF
 // loader. Node can't load the meshopt decoder as a script the way the browser does (map/meshopt-decoder.ts), so the
@@ -79,4 +87,21 @@ export function readGroundFiles(data: LayoutVillageData): GroundData | undefined
   );
   if (!decoded.ok) throw new Error(decoded.error);
   return decoded.value;
+}
+
+/** Puts the layout village's texts, models and ground in an asset store, as the loading state leaves them (220d). */
+export async function storeLayoutVillage(assets: AssetStore, scene: Scene): Promise<void> {
+  assets.setText(LAYOUT_KEY, readFileSync("assets/maps/village.layout.json", "utf8"));
+  assets.setText(CATALOG_KEY, readFileSync("assets/models/catalog.json", "utf8"));
+  const data = readLayoutVillageFiles();
+  for (const [key, container] of await loadLayoutModels(scene, data))
+    assets.setModel(key, container);
+  const g = data.layout.ground;
+  if (!g) return;
+  const bytes = (path: string) => {
+    const b = readFileSync(`assets/maps/${path}`);
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  };
+  assets.setBinary(GROUND_HEIGHTS_KEY, bytes(g.heights));
+  assets.setBinary(GROUND_PAINT_KEY, bytes(g.paint));
 }
