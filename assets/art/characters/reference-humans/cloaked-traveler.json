@@ -1,0 +1,18 @@
+{
+  "character": "cloaked-traveler",
+  "meshes": 13,
+  "triangles": 43292,
+  "bones": 53,
+  "animations": [
+    "idle",
+    "interact-right",
+    "sit",
+    "walk"
+  ],
+  "reference": "medieval-cloaked-young-man-realistic-profile.jpeg",
+  "exportTriangles": 43292,
+  "exportBytes": 871372,
+  "exportMeshes": 13,
+  "exportSkins": 13,
+  "embeddedImages": 13
+}

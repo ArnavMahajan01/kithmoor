@@ -1,3 +1,9 @@
+# Current reference-based humans (2026-10-20)
+
+The manifest now uses `reference-humans/cloaked-traveler.glb` for `player` and `reference-humans/woodcutter.glb` for `villager-tom`. Four editable Blender sources, their compressed exports, texture sources, previews, build commands and limitations are documented in [reference-humans/README.md](reference-humans/README.md). Mara and Elda retain the prepared Kenney files below. The older `player.glb` and `villager-tom.glb` are retained historical assets, not the current manifest URLs. The new export tests load all four current human assets.
+
+The following sections record the original preparation.
+
 # Player character (229)
 
 Source: `assets/third-party/kenney-mini-characters/Models/GLB format/character-male-a.glb` and its `Textures/colormap.png`. Kenney Mini Characters, CC0, already recorded in `assets/CREDITS.md` and the source pack's `SOURCE.md`. Originals remain unchanged.
@@ -6,7 +12,7 @@ Source: `assets/third-party/kenney-mini-characters/Models/GLB format/character-m
 
 The texture's RGB pixels were replaced by the nearest RGB colour in the Meadow wood, stone, grass, dirt, water and flower ramps, plus player gold `#ffbf3c`; alpha was preserved. The default scene's roots were parented beneath a new `player-metres` node scaled uniformly by 2.38335. The original measured height was about 0.67132 units; the prepared model is 1.6 metres tall with feet at Y=0. The wrapper keeps animated transforms and their names unchanged. Final size: approximately 177 KB.
 
-The game imports this file through the manifest; Vite hashes it along with the other shipped assets. It requires no external texture or runtime asset URL.
+The original phase-16 manifest imported this file; Vite hashes it along with the other shipped assets. It requires no external texture or runtime asset URL.
 
 # Villagers (238)
 

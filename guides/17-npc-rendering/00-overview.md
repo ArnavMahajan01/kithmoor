@@ -1,6 +1,6 @@
 # Villagers on screen
 
-Covers: 237–251. Last updated: 2026-10-19.
+Covers: 237–251. Last updated: 2026-10-20.
 
 The three villagers now stand, walk, talk and think in the 3D village. Nothing here decides anything: the sim says where each villager is, when they set off, when they arrive and what they say, and the game draws it. Each villager is a copy of their own model, walks round buildings on the navmesh, timed so they arrive when the sim says, stands at an anchor of their own, goes indoors through a door, and has bubbles, an activity icon and a name label pinned over them in HTML.
 
@@ -31,7 +31,7 @@ The three villagers now stand, walk, talk and think in the 3D village. Nothing h
 
 ## One model per villager (238)
 
-Each villager's profile in `src/content/npcs/` has a `look`: the `modelKey` of a model in the [manifest](../../src/game/assets/manifest.ts), and an optional `tint` (`#rrggbb`). `NpcLookSchema` in `src/sim/npc-profile.ts` checks it like the rest of the profile, but nothing in the sim or the prompts reads it. Mara, Tom and Elda each have their own Kenney Mini Characters model (`villager-mara.glb`, `villager-tom.glb`, `villager-elda.glb`), prepared like the player's: the Meadow palette baked into an embedded texture, a scale parent making them 1.6 m tall with their feet at 0, all 32 clips kept. `assets/art/characters/NOTES.md` says which pack model each came from.
+Each villager's profile in `src/content/npcs/` has a `look`: the `modelKey` of a model in the [manifest](../../src/game/assets/manifest.ts), and an optional `tint` (`#rrggbb`). `NpcLookSchema` in `src/sim/npc-profile.ts` checks it like the rest of the profile, but nothing in the sim or the prompts reads it. Mara and Elda keep their Meadow-palette Kenney Mini Characters models, scaled to 1.6 m with feet at zero and 32 source clips retained. Tom now uses the naturally proportioned `reference-humans/woodcutter.glb`, with tan work shirt, green trousers, beard, embedded fabric/leather maps and four compatible clips. It is one of four separate models based on the author's four supplied references. The [character README](../../assets/art/characters/reference-humans/README.md) covers Blender sources, CC0 anatomy, rebuild and review commands, and the remaining facial/hair/cloth refinement. The retained older Tom file is recorded in [asset notes](../../assets/art/characters/NOTES.md).
 
 [createNpcActor](../../src/game/actors/npc-actor.ts#createNpcActor) copies the model with `instantiateModel` (so villagers sharing a model share its geometry, and each gets their own skeleton and animation groups), parents it under a node named after the villager, and adds its meshes to the sun's shadow casters. A tint is multiplied into the villager's own copies of the materials, so it never changes anyone else. `setOpacity` fades the whole model (250); at 0 the node is disabled, so a hidden villager costs no skinning. A villager whose model isn't loaded is skipped with a warning.
 
@@ -104,3 +104,14 @@ Three skinned models and their animation groups, one HTML element pair per villa
 ## Try it
 
 Run `npm run dev`. With the browser's default `mock` brain villagers stay at home doing their routine, hidden; build with `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama needs `OLLAMA_ORIGINS` for the page's address) to see them come out, walk, think and talk. Add `?paths` to see their walks. `npm test -- src/game/actors src/game/bubbles src/game/map/paths.test.ts src/game/map/path-cache.test.ts` runs the phase's tests, including the real village and models with the real sim worker.
+
+`npm run characters` reviews all four new exports without running the simulation. The supplementary export tests load their real GLBs and check embedded maps, animation names, rig, forward facing, feet and metre scale. The reference iteration changes model URLs, preserving NPC identities and simulation decisions.
+
+
+## Reviewing all four reference humans in the village
+
+`npm run render` opens `/tools/map-showcase/index.html?characters=1`. The player and Tom already use the cloak and workwear designs in the real game. The preview additionally loads the tunic traveler and vest villager, so all four can be reviewed together without inventing new simulation identities. The plain showcase remains an environment view when `characters` is absent.
+
+The preview's [character helper](../../tools/map-showcase/characters.ts) copies each real GLB through the game's asset lifecycle, registers its shadow casters and uses the shared animator and navmesh paths. Idle, Walk, Talk and Sit controls apply to the group, while the selector follows one model or shows all four. Drag or scroll changes the orbit camera. Depth-of-field focus follows that camera's radius, including close-ups. Staged routes and poses are visual review, not NPC decisions. Page exit removes actor copies, animations, shadow casters and camera before disposing the village's sources.
+
+New 30-second landscape and portrait captures, scripts and reproduction commands are recorded in [the video progress note](../../context/progress/reference-human-videos.md). Earlier videos remain separate and unchanged.

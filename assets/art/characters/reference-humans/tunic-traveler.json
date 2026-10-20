@@ -1,0 +1,18 @@
+{
+  "character": "tunic-traveler",
+  "meshes": 13,
+  "triangles": 36104,
+  "bones": 53,
+  "animations": [
+    "idle",
+    "interact-right",
+    "sit",
+    "walk"
+  ],
+  "reference": "medieval-traveler-long-tunic-blue-sash.jpeg",
+  "exportTriangles": 36104,
+  "exportBytes": 823544,
+  "exportMeshes": 12,
+  "exportSkins": 12,
+  "embeddedImages": 13
+}

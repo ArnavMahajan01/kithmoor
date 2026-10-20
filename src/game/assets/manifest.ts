@@ -1,9 +1,9 @@
 import catalogUrl from "../../../assets/models/catalog.json?url";
 import villageLayoutUrl from "../../../assets/maps/village.layout.json?url";
-import playerUrl from "../../../assets/art/characters/player.glb?url";
+import playerUrl from "../../../assets/art/characters/reference-humans/cloaked-traveler.glb?url";
 import villagerEldaUrl from "../../../assets/art/characters/villager-elda.glb?url";
 import villagerMaraUrl from "../../../assets/art/characters/villager-mara.glb?url";
-import villagerTomUrl from "../../../assets/art/characters/villager-tom.glb?url";
+import villagerTomUrl from "../../../assets/art/characters/reference-humans/woodcutter.glb?url";
 
 // One list of everything the loading state loads (spec 212). Urls are imported so Vite copies each file into the
 // build with a content hash; nothing loads from someone else's server. Models are self-contained `.glb` files

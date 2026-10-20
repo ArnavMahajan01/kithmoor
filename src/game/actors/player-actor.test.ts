@@ -18,7 +18,7 @@ describe("player model (229)", () => {
   it("loads the shipped model on the real village navmesh, casts shadows, and survives re-entry", async () => {
     game = testGame();
     const { scene, assets } = game.context;
-    const container = await loadGlbFile(scene, "assets/art/characters/player.glb");
+    const container = await loadGlbFile(scene, "assets/art/characters/reference-humans/cloaked-traveler.glb");
     assets.setModel("player", container);
     assets.setModel("village", await loadVillageContainer(scene));
     const world = createWorldState(game.context);
@@ -69,7 +69,7 @@ describe("player model (229)", () => {
 it("routes keyboard presses through world services and shares the selected target with its marker (236)", async () => {
   game = testGame();
   const { scene, assets, engine } = game.context;
-  assets.setModel("player", await loadGlbFile(scene, "assets/art/characters/player.glb"));
+  assets.setModel("player", await loadGlbFile(scene, "assets/art/characters/reference-humans/cloaked-traveler.glb"));
   assets.setModel("village", await loadVillageContainer(scene));
   const keyboard = new EventTarget();
   vi.stubGlobal("window", keyboard);

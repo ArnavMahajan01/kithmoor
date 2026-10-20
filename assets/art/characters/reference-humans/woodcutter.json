@@ -1,0 +1,18 @@
+{
+  "character": "woodcutter",
+  "meshes": 12,
+  "triangles": 38864,
+  "bones": 53,
+  "animations": [
+    "idle",
+    "interact-right",
+    "sit",
+    "walk"
+  ],
+  "reference": "medieval-woodcutter-tan-shirt-green-trousers.jpeg",
+  "exportTriangles": 38864,
+  "exportBytes": 810512,
+  "exportMeshes": 11,
+  "exportSkins": 11,
+  "embeddedImages": 11
+}

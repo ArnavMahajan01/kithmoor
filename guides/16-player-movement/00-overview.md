@@ -1,18 +1,18 @@
 # The player in the village
 
-Covers: 229–236. Last updated: 2026-10-19.
+Covers: 229–236. Last updated: 2026-10-20.
 
 The player walks with WASD or arrows, blends idle and walk, stays on the navigation mesh and reports named location changes to the simulation. E/Space emits an interaction intent for the same target shown by the gold marker. This covers the whole phase.
 
 [createPlayerActor](../../src/game/actors/player-actor.ts#createPlayerActor) receives the loaded asset store, a `modelKey` (default `player`), the village's north and its player spawn. It asks the navmesh for the closest walkable point within four metres. An unusable spawn fails with a named error rather than displaying a player in water. The caller skips creation when navigation or the model is unavailable.
 
-The [manifest](../../src/game/assets/manifest.ts) loads a self-contained Kenney Mini Characters copy from `assets/art/characters/player.glb`. Its palette is recoloured to Meadow and its static parent scales the character to 1.6 metres. The [asset notes](../../assets/art/characters/NOTES.md) record the source and preparation. The existing CC0 credits cover the model and its bundled animation clips.
+The [manifest](../../src/game/assets/manifest.ts) now loads `assets/art/characters/reference-humans/cloaked-traveler.glb`, a naturally proportioned, clothed human with an embedded texture set and the same clip names. Its 53-bone Blender rig exports idle, walk, talk (`interact-right`) and sit. The [character README](../../assets/art/characters/reference-humans/README.md) records the four supplied references, CC0 anatomical source, editable Blender files and first-pass limitations. The original Kenney player is retained with its historical [preparation notes](../../assets/art/characters/NOTES.md).
 
 [instantiateModel](../../src/game/assets/instantiate.ts#instantiateModel) copies the loaded container into the scene. A separate `player` transform holds the position and marker facing, measured clockwise from village north. The actor stops other clips and creates an idle/walk animator when the model has animation groups. Render meshes receive shadows and join the existing sun's caster list when shadows are enabled. No extra light or shadow map is created. The actor setup costs O(M + A) for its meshes and animation groups with O(1) animation work each frame.
 
 The [world state](../../src/game/states/world-state.ts#createWorldState) exposes the actor as `WorldServices.player`. The camera reads the actor's position, falling back to the spawn when there is no actor. On exit, the actor removes its shadow casters, copied model and transform before the world removes navigation and lighting. The source container remains available for another entry. The simulation keeps named locations rather than coordinates; the player reports zone changes through a checked bridge command.
 
-Run `npm run dev` and look at `spawn:player-start`; `?navmesh` shows walkable ground. `npm test -- src/game/actors/player-actor.test.ts` loads the shipped character and village with Babylon's real loader, checks placement, physical height, shadow registration, idle animation and removal/re-entry. A GPU browser check on Brave/Chromium with Apple M4 Pro Metal confirmed the character is visible at spawn; overview and close-up screenshots were inspected. The executable guide walkthrough uses a simple box as a schematic model to make the same input, movement, zone reporting, selection and ownership code runnable in the guide browser.
+Run `npm run dev` and look at `spawn:player-start`; `?navmesh` shows walkable ground. `npm test -- src/game/actors/player-actor.test.ts` loads the current cloaked human and village with Babylon's real loader, checks placement, physical height, shadow registration, idle animation and removal/re-entry. A GPU browser check on Brave/Chromium with Apple M4 Pro Metal confirmed the character is visible at spawn; overview and close-up screenshots were inspected. The executable guide walkthrough uses a simple box as a schematic model to make the same input, movement, zone reporting, selection and ownership code runnable in the guide browser.
 
 | File | Role |
 |---|---|
@@ -25,7 +25,7 @@ Run `npm run dev` and look at `spawn:player-start`; `?navmesh` shows walkable gr
 | `src/game/input/input-state.ts`, `movement-input.ts` | Input contract and keyboard source |
 | `src/game/interaction/` | Target registration, intent events and gold marker |
 | `src/sim/player/location.ts` | Player-only immediate named arrival |
-| `assets/art/characters/player.glb` | Prepared character with embedded texture |
+| `assets/art/characters/reference-humans/cloaked-traveler.glb` | Current player with embedded textures and clips |
 | `assets/art/characters/NOTES.md` | Source, palette and scale |
 
 ## Animation blending (230)
@@ -65,3 +65,5 @@ E or Space emits one `InteractEvent` per press through `interaction.onInteract`.
 [InputState and InputSource](../../src/game/input/input-state.ts) define a single sample with screen-axis movement and an interaction press edge. The world reads once per frame, passes that sample to the movement controller, then handles its interaction flag. Keyboard input implements the source contract; an injected analog sample also works in tests. Future touch or gamepad sources can replace the keyboard source. No touch controls or new devices are added now.
 
 The phase is complete. Phase 17's villagers register themselves as live `npc` targets with this interaction system ([villagers on screen](../17-npc-rendering/00-overview.md)); loose-object renderers in phase 18 will do the same.
+
+The supplementary `src/game/assets/reference-humans.test.ts` loads all four current exports and checks embedded textures, clip names, skinning, scale, feet and forward facing. `npm run characters` opens a dev-only orbit viewer of the actual exports with Idle/Walk/Talk and a face view. `npm run art:characters` rebuilds editable sources and compressed exports.

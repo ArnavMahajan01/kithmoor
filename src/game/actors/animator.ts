@@ -30,7 +30,7 @@ export const PLAYER_ANIMATIONS: AnimationNames = {
   "pick-up": "interact-right",
 };
 
-/** The villagers' Kenney Mini Characters clips (238): no fishing or sleeping clip, so those stay `idle`. */
+/** Shared Kenney and reference-human clip names (238): no fishing or sleeping clip, so those stay `idle`. */
 export const VILLAGER_ANIMATIONS: AnimationNames = {
   idle: "idle",
   walk: "walk",

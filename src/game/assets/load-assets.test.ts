@@ -56,8 +56,9 @@ describe("asset manifest and loading (spec 212)", () => {
     );
     for (const npc of STARTER_NPCS) {
       expect(npc.look, npc.id).toBeDefined();
-      expect(models.get(npc.look!.modelKey), npc.id).toMatch(/villager-[a-z]+\.glb$/);
+      expect(models.get(npc.look!.modelKey), npc.id).toMatch(/\/characters\/.+\.glb$/);
     }
+    expect(models.get("villager-tom")).toMatch(/reference-humans\/woodcutter\.glb$/);
   });
 
   it("lists the village layout and the model catalog under unique keys (spec 220d)", () => {

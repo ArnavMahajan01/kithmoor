@@ -1,0 +1,18 @@
+{
+  "character": "vest-villager",
+  "meshes": 12,
+  "triangles": 39210,
+  "bones": 53,
+  "animations": [
+    "idle",
+    "interact-right",
+    "sit",
+    "walk"
+  ],
+  "reference": "medieval-youth-brown-vest-white-shirt-black-trousers.avif",
+  "exportTriangles": 39210,
+  "exportBytes": 833872,
+  "exportMeshes": 12,
+  "exportSkins": 12,
+  "embeddedImages": 12
+}

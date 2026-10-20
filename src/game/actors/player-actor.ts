@@ -41,7 +41,7 @@ export function createPlayerActor(options: {
   const copy = instantiateModel(container, "player");
   const root = new TransformNode("player", container.scene);
   root.position.copyFrom(position);
-  // Prepared Kenney model faces +Z. Marker facing is clockwise from this village's north.
+  // Prepared character models face +Z. Marker facing is clockwise from this village's north.
   root.rotation.y = Math.atan2(north.x, north.z) + ((spawn.facing ?? 0) * Math.PI) / 180;
   for (const node of copy.entries.rootNodes) node.parent = root;
   for (const group of copy.entries.animationGroups) group.stop();
