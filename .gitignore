@@ -44,3 +44,6 @@ assets/third-party/.incoming/
 
 # Generated textures for the isolated scripted art batches
 tools/art/batches/*/textures/
+
+# Intermediate character exports; regenerate with npm run art:characters
+assets/art/characters/reference-humans/*.raw.glb

@@ -1,6 +1,6 @@
 # Objects, Properties, and Placement
 
-Covers: specs 032, 033, 034, 035, 036, and the `gone` placement from 064. Files: [properties.ts](../../src/sim/properties.ts), [objects.ts](../../src/sim/objects.ts), [placement.ts](../../src/sim/placement.ts); data in [src/content/objects.ts](../../src/content/objects.ts). Tests: [properties.test.ts](../../src/sim/properties.test.ts), [objects.test.ts](../../src/sim/objects.test.ts), [placement.test.ts](../../src/sim/placement.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts). Last updated: 2026-10-12.
+Covers: specs 032, 033, 034, 035, 036, and the `gone` placement from 064. Files: [properties.ts](../../src/sim/properties.ts), [objects.ts](../../src/sim/objects.ts), [placement.ts](../../src/sim/placement.ts); data in [src/content/objects.ts](../../src/content/objects.ts). Tests: [properties.test.ts](../../src/sim/properties.test.ts), [objects.test.ts](../../src/sim/objects.test.ts), [placement.test.ts](../../src/sim/placement.test.ts), [starter-objects.test.ts](../../src/sim/starter-objects.test.ts). Last updated: 2026-10-21.
 
 ## What it is for
 
@@ -129,3 +129,7 @@ Because placements are the single truth, these come from them (see [05-villagers
 ## The starter objects
 
 15 objects with their placements are in [10-starter-content.md](10-starter-content.md). The key story piece: **the relic is inside the locked reliquary at the chapel**, and **Mara holds the key**.
+
+## Rendering metadata (252)
+
+Objects may also carry `modelKey` and `looks`. [ObjectLooksSchema](../../src/sim/object-look.ts) validates the five visual properties and their colour, material, light and named-child changes. Every starter object supplies a model key. These fields describe appearance only and are ignored by simulation rules. The [phase 18 guide](../18-object-rendering/00-overview.md) follows them into the renderer.

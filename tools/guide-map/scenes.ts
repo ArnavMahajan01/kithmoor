@@ -669,6 +669,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "Run npm run dev with the Ollama brain and ?paths to watch villagers walk; the walkthrough runs the same timing, anchor and bubble code on a schematic village.",
     ],
   },
+  "18-object-rendering/00-overview.md": {
+    unlocks: [],
+    helped: ["Objects now name models and reversible property effects in validated content."],
+    notYet: ["Inventory panels and pickup commands belong to later UI phases."],
+    tryThis: ["Read the walkthrough to validate the lantern's glow and reject malformed looks."],
+  },
   "15b-map-editor/00-overview.md": {
     unlocks: [],
     helped: [

@@ -7,6 +7,8 @@ export type GraphicsPreset = "low" | "medium" | "high";
 export type TerrainTextureQuality = "off" | "2048" | "4096";
 
 export interface GraphicsSettings {
+  readonly objectLights: boolean;
+  readonly objectParticles: boolean;
   /** Locally bundled terrain albedo/normal maps, selected before loading textures. */
   readonly terrainTextures: TerrainTextureQuality;
   /** Decorative hills beyond the playable map. */
@@ -27,6 +29,8 @@ export interface GraphicsSettings {
 
 export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>> = {
   low: {
+    objectLights: false,
+    objectParticles: false,
     terrainTextures: "off",
     landscape: false,
     shadows: "off",
@@ -37,6 +41,8 @@ export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>
     renderScale: 0.75,
   },
   medium: {
+    objectLights: true,
+    objectParticles: true,
     terrainTextures: "2048",
     landscape: true,
     shadows: "medium",
@@ -47,6 +53,8 @@ export const GRAPHICS_PRESETS: Readonly<Record<GraphicsPreset, GraphicsSettings>
     renderScale: 1,
   },
   high: {
+    objectLights: true,
+    objectParticles: true,
     terrainTextures: "4096",
     landscape: true,
     shadows: "high",

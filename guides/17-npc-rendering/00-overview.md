@@ -1,6 +1,6 @@
 # Villagers on screen
 
-Covers: 237–251. Last updated: 2026-10-20.
+Covers: 237–251. Last updated: 2026-10-21.
 
 The three villagers now stand, walk, talk and think in the 3D village. Nothing here decides anything: the sim says where each villager is, when they set off, when they arrive and what they say, and the game draws it. Each villager is a copy of their own model, walks round buildings on the navmesh, timed so they arrive when the sim says, stands at an anchor of their own, goes indoors through a door, and has bubbles, an activity icon and a name label pinned over them in HTML.
 
@@ -115,3 +115,5 @@ Run `npm run dev`. With the browser's default `mock` brain villagers stay at hom
 The preview's [character helper](../../tools/map-showcase/characters.ts) copies each real GLB through the game's asset lifecycle, registers its shadow casters and uses the shared animator and navmesh paths. Idle, Walk, Talk and Sit controls apply to the group, while the selector follows one model or shows all four. Drag or scroll changes the orbit camera. Depth-of-field focus follows that camera's radius, including close-ups. Staged routes and poses are visual review, not NPC decisions. Page exit removes actor copies, animations, shadow casters and camera before disposing the village's sources.
 
 New 30-second landscape and portrait captures, scripts and reproduction commands are recorded in [the video progress note](../../context/progress/reference-human-videos.md). Earlier videos remain separate and unchanged.
+
+Phase 18 now attaches the first visible held item to Tom's mapped `hand_r` joint (and the player's matching joint). Models without a hand use a PNG in the existing bubble layer. Item visibility follows the actor's fade. See [object rendering](../18-object-rendering/00-overview.md) for the snapshot contract, node map and lifecycle.

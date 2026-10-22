@@ -1,3 +1,4 @@
+import { starterObjects, LANTERN } from "@content/objects";
 // Real example values for the types the code defines, for the guide map's "Types & examples" tab. They come from one
 // real run of the village (two days, the offline villagers, the scripted player asking everyone about the relic) and a
 // few direct calls, so every example is a value the code actually produced. Keyed by "path#TypeName"; a test checks
@@ -157,6 +158,8 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     "src/sim/actors.ts#ActorState": w.player,
     "src/sim/npc-profile.ts#NpcProfile": STARTER_NPCS.find((p) => p.id === MARA),
     "src/sim/npc-profile.ts#RoutineEntry": STARTER_NPCS[0]?.routine?.[0],
+    "src/sim/object-look.ts#ObjectLooks": starterObjects.find((object) => object.id === LANTERN)
+      ?.looks,
     "src/sim/npc-profile.ts#NpcLook": STARTER_NPCS.find((p) => p.id === MARA)?.look,
     "src/content/activities.ts#ActivityLook": ACTIVITY_LOOKS["fishing"],
     "src/sim/npc-state.ts#NpcState": w.npcs[MARA],

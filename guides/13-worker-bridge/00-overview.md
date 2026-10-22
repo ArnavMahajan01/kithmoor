@@ -1,6 +1,6 @@
 # The Worker Bridge: Overview
 
-Covers: specs 198–206 (the whole `13-worker-bridge` phase). Folder: [src/bridge/](../../src/bridge). Last updated: 2026-10-18.
+Covers: specs 198–206 (the whole `13-worker-bridge` phase). Folder: [src/bridge/](../../src/bridge). Last updated: 2026-10-21.
 
 ## In one paragraph
 
@@ -66,3 +66,5 @@ The game will draw the village in the browser's main thread, but the simulation,
 | [tools/worker-page/](../../tools/worker-page) | `npm run worker:page`: the dev page |
 
 Tests sit next to each file: `protocol.test.ts` (an example of every message, each parsed and handled by a switch), `render-snapshot.test.ts` (under 20 KB, no minds in it), `npc-mind.test.ts`, `worker-host.test.ts` (the loop driven step by step: time moving while calls are pending, answers landing on the live world, the speed, the event order, the inspector, errors) and `sim-client.test.ts` (the client against the real host in this thread).
+
+Phase 18 adds optional `heldObjects` to render snapshots: one directly held, non-hidden item per actor, selected in object-id order, with only visual properties. Carried items remain absent from `objects`. Older snapshots without `heldObjects` are accepted. The [object rendering guide](../18-object-rendering/00-overview.md) explains the hand attachment and icon fallback.

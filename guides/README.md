@@ -194,3 +194,5 @@ The rule is in [code-standards.md](../context/code-standards.md) under "Guides".
 
 - [Map places and walking](15-maps/04-places-and-walking.md)
 - [Camera, water and daylight](15-maps/05-camera-water-and-daylight.md)
+
+- [18 — Objects on screen](18-object-rendering/00-overview.md): model mappings, placement, property looks, held items, icons and hover.

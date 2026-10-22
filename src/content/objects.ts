@@ -26,6 +26,12 @@ export const PRAYER_BOOK = objectId("obj:prayer-book");
 export const starterObjects: readonly WorldObject[] = [
   {
     id: RELIC,
+    modelKey: "item-relic",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Saint's Relic",
     aliases: ["relic", "silver charm", "charm"],
     description: "A palm-sized silver charm said to hold a bone of the chapel's saint.",
@@ -34,6 +40,13 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: RELIQUARY,
+    modelKey: "item-reliquary",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+      open: { node: "lid", rotation: [1.25, 0, 0] },
+    },
     name: "Reliquary",
     aliases: ["chest", "altar chest"],
     description: "A heavy iron-banded chest on the chapel altar, where the relic is kept.",
@@ -43,6 +56,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: CHAPEL_KEY,
+    modelKey: "item-chapel-key",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Chapel Key",
     aliases: ["key", "church key"],
     description: "A long iron key that opens the reliquary.",
@@ -51,6 +70,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: FISHING_ROD,
+    modelKey: "item-fishing-rod",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Fishing Rod",
     aliases: ["rod", "fishing pole", "pole"],
     description: "A willow rod with a line of braided flax, worn smooth by use.",
@@ -59,6 +84,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: ROPE,
+    modelKey: "item-rope",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Rope",
     description: "A coil of rough hemp rope, about three paces long.",
     tags: ["tool", "rope"],
@@ -66,6 +97,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: BUCKET,
+    modelKey: "item-bucket",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Bucket",
     description: "A wooden bucket with an iron handle, dry and ready to fill.",
     tags: ["tool", "vessel"],
@@ -73,6 +110,13 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: LANTERN,
+    modelKey: "item-lantern",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+      lit: { colour: "#ffbf3c", intensity: 0.7, range: 3 },
+    },
     name: "Lantern",
     aliases: ["lamp"],
     description: "A tin lantern with a horn window, not lit at the moment.",
@@ -81,6 +125,13 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: BASKET,
+    modelKey: "item-basket",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+      open: { node: "lid", rotation: [1.25, 0, 0] },
+    },
     name: "Basket",
     description: "A woven basket with a flat lid that never quite closes.",
     tags: ["container", "household"],
@@ -89,6 +140,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: BREAD,
+    modelKey: "item-bread",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Loaf of Bread",
     aliases: ["bread", "loaf"],
     description: "A round loaf, still warm from the tavern oven.",
@@ -97,6 +154,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: ALE_MUG,
+    modelKey: "item-ale-mug",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Ale Mug",
     aliases: ["mug", "ale", "tankard"],
     description: "A dented pewter mug with a sticky rim.",
@@ -105,6 +168,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: KNIFE,
+    modelKey: "item-knife",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Kitchen Knife",
     aliases: ["knife"],
     description: "A short, well-honed knife used for bread and cheese.",
@@ -113,6 +182,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: SHOVEL,
+    modelKey: "item-shovel",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Shovel",
     aliases: ["spade"],
     description: "A farm shovel crusted with dried earth.",
@@ -121,6 +196,12 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: RING,
+    modelKey: "item-ring",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+    },
     name: "Child's Ring",
     aliases: ["ring"],
     description:
@@ -130,6 +211,13 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: CANDLE,
+    modelKey: "item-candle",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+      lit: { colour: "#ffbf3c", intensity: 0.7, range: 3 },
+    },
     name: "Candle",
     description: "A tallow candle burning on the chapel's windowsill.",
     tags: ["light"],
@@ -137,6 +225,13 @@ export const starterObjects: readonly WorldObject[] = [
   },
   {
     id: PRAYER_BOOK,
+    modelKey: "item-prayer-book",
+    looks: {
+      wet: { tint: "#93a3b5", roughness: 0.22 },
+      dirty: { tint: "#9c6a45" },
+      broken: { node: "breakable", hidden: true },
+      open: { node: "lid", rotation: [1.25, 0, 0] },
+    },
     name: "Prayer Book",
     aliases: ["book"],
     description: "A thin, well-thumbed book of prayers kept on the chapel bench.",

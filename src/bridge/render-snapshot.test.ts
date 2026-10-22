@@ -66,3 +66,35 @@ describe("buildRenderSnapshot", () => {
     expect(hiddenLantern.objects.some((object) => object.id === lantern)).toBe(false);
   });
 });
+
+describe("held item render snapshots", () => {
+  it("shows only the first non-hidden directly carried item per actor, separately from world objects", () => {
+    const world = startingWorld(1, "stolen-relic");
+    const tom = npcId("npc:tom");
+    const rod = objectId("obj:fishing-rod"),
+      lantern = objectId("obj:lantern");
+    const carrying = {
+      ...world,
+      placements: { ...world.placements, [rod]: { heldBy: tom }, [lantern]: { heldBy: tom } },
+    };
+    const snapshot = buildRenderSnapshot(carrying, LOOP);
+    expect(
+      snapshot.heldObjects
+        ?.filter((o) => "heldBy" in o.placement && o.placement.heldBy === tom)
+        .map((o) => o.id),
+    ).toEqual([rod]);
+    expect(snapshot.objects.some((o) => o.id === rod || o.id === lantern)).toBe(false);
+    expect(
+      buildRenderSnapshot(hide(carrying, rod), LOOP).heldObjects?.some((o) => o.id === lantern),
+    ).toBe(true);
+    expect(
+      buildRenderSnapshot(
+        {
+          ...carrying,
+          placements: { ...carrying.placements, [rod]: { at: world.player.location } },
+        },
+        LOOP,
+      ).objects.some((o) => o.id === rod),
+    ).toBe(true);
+  });
+});

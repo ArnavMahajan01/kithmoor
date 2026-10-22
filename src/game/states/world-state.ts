@@ -1,7 +1,8 @@
+import { createObjectHover } from "../objects/object-hover";
+import { createHeldItems } from "../objects/held-items";
+import type { NpcId } from "@shared/ids";
+import { createObjects, type Objects } from "../objects/objects";
 import { createPlayerInteraction, type PlayerInteraction } from "../interaction/player-interaction";
-import { zoneAt } from "../map/zones";
-import type { LocationId } from "@shared/ids";
-import type { ObjectId } from "@shared/ids";
 import { createInteractHighlight } from "../interaction/interact-highlight";
 import { createPlayerZoneSync } from "../actors/player-zone-sync";
 import { MAX_MOVE_SECONDS } from "../actors/player-controller";
@@ -52,6 +53,7 @@ export interface WorldServices {
   readonly player: PlayerActor | null;
   /** The villagers on screen (phase 17); null without a village and its places. */
   readonly villagers: Villagers | null;
+  readonly objects: Objects | null;
   readonly interaction: PlayerInteraction | null;
   setInputSuspended(suspended: boolean): void;
 }
@@ -95,6 +97,8 @@ export function createWorldState(context: GameContext): WorldGameState {
       }
       return createLayoutScene(scene, layout, {
         catalog,
+        // Object hover must hit roofs/walls before the objects they conceal.
+        pickable: true,
         models: (key) => (assets.hasModel(key) ? assets.model(key) : undefined),
         scatterDensity: context.settings.grassDensity,
         ...(ground ? { ground } : {}),
@@ -138,13 +142,9 @@ export function createWorldState(context: GameContext): WorldGameState {
       disposers.push(() => sim.stop());
       let latest: RenderSnapshot | null = null;
       let snapshotCount = 0;
-      const visibleObjects = new Map<ObjectId, LocationId>();
       disposers.push(
         sim.onSnapshot((snapshot) => {
           latest = snapshot;
-          visibleObjects.clear();
-          for (const object of snapshot.objects)
-            if ("at" in object.placement) visibleObjects.set(object.id, object.placement.at);
           snapshotCount += 1;
           if (snapshotCount === 1) context.logger.info(`first snapshot: day ${snapshot.time.day}`);
         }),
@@ -184,19 +184,26 @@ export function createWorldState(context: GameContext): WorldGameState {
       const interaction = player
         ? createPlayerInteraction({ position: player.position, yaw: () => player.root.rotation.y })
         : null;
-      if (interaction) {
-        disposers.push(() => interaction.dispose());
-        // Existing scenery has authored fixed-object points. Future actor/object renderers register live targets.
-        for (const [id, spot] of places?.objects.points ?? []) {
-          const location = zoneAt(places!.zones, spot.position);
-          interaction.register({
-            id,
-            kind: "object",
-            position: () => spot.position,
-            markerPosition: () => spot.position.add(new Vector3(0, 0.35, 0)),
-            enabled: () => visibleObjects.get(id) === location,
-          });
-        }
+      if (interaction) disposers.push(() => interaction.dispose());
+      const objects = places
+        ? createObjects({
+            scene: context.scene,
+            assets: context.assets,
+            points: places.objects,
+            settings: context.settings,
+            reducedMotion: reducedMotion(),
+            interaction,
+            shadows: lighting.shadows,
+          })
+        : null;
+      if (objects) {
+        disposers.push(
+          () => objects.dispose(),
+          sim.onSnapshot((snapshot) => objects.snapshot(snapshot)),
+        );
+        if (latest) objects.snapshot(latest);
+        const observer = context.scene.onBeforeRenderObservable.add(() => objects.update());
+        disposers.push(() => context.scene.onBeforeRenderObservable.remove(observer));
       }
       // Phase 17: villagers drawn from snapshots and events, walking where the sim sends them, with bubbles over them.
       const villagers =
@@ -228,6 +235,40 @@ export function createWorldState(context: GameContext): WorldGameState {
           sim.onSnapshot((snapshot) => villagers.snapshot(snapshot)),
           sim.onEvents((events) => villagers.events(events)),
           sim.onThinking((ids) => villagers.thinking(ids)),
+          () => context.scene.onBeforeRenderObservable.remove(observer),
+        );
+      }
+      const actorModels = new Map(
+        STARTER_NPCS.map((profile) => [profile.id, profile.look?.modelKey ?? ""]),
+      );
+      const held = createHeldItems({
+        scene: context.scene,
+        assets: context.assets,
+        settings: context.settings,
+        layer: villagers?.layer ?? null,
+        reducedMotion: reducedMotion(),
+        actor: (id) => {
+          if (id === "player")
+            return player ? { ...player, modelKey: PLAYER_MODEL_KEY, opacity: 1 } : undefined;
+          const actor = villagers?.actors.get(id as NpcId);
+          return actor ? { ...actor, modelKey: actorModels.get(id as NpcId) ?? "" } : undefined;
+        },
+      });
+      if (latest) held.snapshot(latest);
+      const heldObserver = context.scene.onBeforeRenderObservable.add(() => held.update());
+      disposers.push(
+        () => held.dispose(),
+        sim.onSnapshot((snapshot) => held.snapshot(snapshot)),
+        () => context.scene.onBeforeRenderObservable.remove(heldObserver),
+      );
+      if (objects) {
+        const hover = createObjectHover(context.scene, objects.models, villagers?.layer ?? null);
+        const observer = context.scene.onBeforeRenderObservable.add(() => {
+          hover.update();
+          villagers?.layer?.update();
+        });
+        disposers.push(
+          () => hover.dispose(),
           () => context.scene.onBeforeRenderObservable.remove(observer),
         );
       }
@@ -305,6 +346,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         places,
         player,
         villagers,
+        objects,
         interaction,
         setInputSuspended: (suspended) => input?.setSuspended(suspended),
         get latest() {

@@ -158,3 +158,12 @@
     opacity: 0.8;
   }
 }
+
+.held-item-icon {
+  width: calc(28px * var(--ui-scale, 1));
+  height: calc(28px * var(--ui-scale, 1));
+  object-fit: contain;
+  background: var(--bg-panel, #17233d);
+  border: 1.5px solid var(--trim-gold, #f2b840);
+  border-radius: 8px;
+}

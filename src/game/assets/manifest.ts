@@ -23,7 +23,15 @@ export interface AssetEntry {
 
 export type AssetManifest = readonly AssetEntry[];
 
+const OBJECT_URLS = import.meta.glob<string>("../../../assets/art/objects/*.glb", {
+  query: "?url", import: "default", eager: true,
+});
+export const OBJECT_MANIFEST: AssetManifest = Object.entries(OBJECT_URLS).map(([path, url]) => ({
+  key: path.split("/").at(-1)!.replace(/\.glb$/, ""), kind: "model", url,
+}));
+
 export const MANIFEST = [
+  ...OBJECT_MANIFEST,
   { key: "player", kind: "model", url: playerUrl },
   // Villagers (spec 238), by the `look.modelKey` on their profiles in src/content/npcs.
   { key: "villager-mara", kind: "model", url: villagerMaraUrl },

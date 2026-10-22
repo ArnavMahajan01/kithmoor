@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Kithmoor object preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: system-ui;
+        background: #17233d;
+        color: #fff8ec;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      header {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 2;
+        background: #17233ded;
+        padding: 12px;
+        border: 1px solid #f2b840;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 6px;
+      }
+      button {
+        background: #22325a;
+        color: #fff8ec;
+        border: 1px solid #3a5a8c;
+        border-radius: 8px;
+        padding: 6px;
+        margin: 3px;
+      }
+      button[aria-pressed="true"] {
+        border-color: #ffbf3c;
+      }
+      p {
+        font-size: 13px;
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="overlay"></div>
+    <header>
+      <h1>Objects in Kithmoor</h1>
+      <p>Scripted rendering preview. Hover a prop for its name. Drag to orbit.</p>
+      <div id="controls"></div>
+      <p id="status">Loading…</p>
+    </header>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

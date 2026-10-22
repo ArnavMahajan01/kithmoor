@@ -75,6 +75,8 @@ export const RenderSnapshotSchema = z.strictObject({
   actors: z.array(RenderActorSchema),
   /** Everything anyone could see, by id. Hidden things, things in closed containers and carried things are left out. */
   objects: z.array(RenderObjectSchema),
+  /** First non-hidden directly held item per actor, sorted by id. Separate from ground objects. */
+  heldObjects: z.array(RenderObjectSchema).optional(),
   player: RenderPlayerSchema,
   /** How the run ended, or null while it goes on. */
   outcome: z.enum(OUTCOMES).nullable(),
@@ -130,12 +132,34 @@ export function buildRenderSnapshot(world: WorldState, loop: LoopState): RenderS
     objects.push({ id, placement, properties });
   }
 
+  const heldObjects: RenderObject[] = [];
+  const shownHolders = new Set<string>();
+  for (const id of sortedKeys(world.placements)) {
+    const placement = world.placements[id];
+    const object = world.objects[id];
+    if (
+      !placement ||
+      !("heldBy" in placement) ||
+      !object ||
+      object.properties.hidden === true ||
+      shownHolders.has(placement.heldBy)
+    )
+      continue;
+    shownHolders.add(placement.heldBy);
+    const properties: RenderObject["properties"] = {};
+    for (const name of VISUAL_PROPERTIES) {
+      const value = object.properties[name];
+      if (typeof value === "boolean") properties[name] = value;
+    }
+    heldObjects.push({ id, placement, properties });
+  }
   return {
     time: world.time,
     speed: loop.speed,
     paused: loop.paused,
     actors,
     objects,
+    heldObjects,
     player: {
       location: world.player.location,
       activity: world.player.activity,

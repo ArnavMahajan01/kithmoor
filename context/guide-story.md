@@ -519,7 +519,7 @@ The player walks with blended animation, stays on navigation, reports named zone
 
 ### [16-player-movement/00-overview.md](../guides/16-player-movement/00-overview.md): The player in the village
 
-- Adds: A manifest-loaded character, idle/walk blending, camera-relative keyboard input, local navigation, zone reports, interaction intents and a shared target marker.
+- Adds: A manifest-loaded character, idle/walk blending, camera-relative keyboard input, local navigation, zone reports, interaction intents and a shared target marker. The reference-human iteration adds editable Blender sources, compatible detailed player/Tom exports and a four-character review page. The rendering follow-up adds a staged village view and separate new videos, preserving earlier footage.
 - Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [05-camera-water-and-daylight](../guides/15-maps/05-camera-water-and-daylight.md)
 - Changes: WorldServices.player exposes the actor; the camera reads its position. The checked setPlayerLocation command updates the sim without NPC travel time. InputState separates sampling from movement and interaction.
 - Leads to: [Villagers on screen](../guides/17-npc-rendering/00-overview.md) (237–251), object renderers (252 onward) and later action/UI routing.
@@ -530,7 +530,7 @@ The villagers appear in the village: they walk where the sim sends them, arrive 
 
 ### [17-npc-rendering/00-overview.md](../guides/17-npc-rendering/00-overview.md): Villagers on screen
 
-- Adds: One model per villager from a `look` on their profile, navmesh paths and a path cache, walks timed by a render-side game clock from `moved` / `arrived` events and snapshots, anchor assignment, doors and fading indoors, poses for talking and activities, and an HTML bubble layer with thinking and speech bubbles, a bubble queue, activity icons and name labels.
+- Adds: One model per villager from a `look` on their profile (Tom now uses the reference-human workwear model), navmesh paths and a path cache, walks timed by a render-side game clock from `moved` / `arrived` events and snapshots, anchor assignment, doors and fading indoors, poses for talking and activities, and an HTML bubble layer with thinking and speech bubbles, a bubble queue, activity icons and name labels.
 - Builds on: [16-player-movement/00-overview](../guides/16-player-movement/00-overview.md), [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
 - Changes: Profiles gain an optional `look` (rendering only). The animator gains poses and a time scale; spawn points gain doors; `WorldServices` gains `villagers`, which registers villagers as interaction targets. `@babylonjs/addons` becomes a direct dependency. Speech gets 5–12 seconds per page, covered queues retain their reading time, and visible speakers finish their speech before fading indoors.
 - Leads to: Object renderers (252 onward), the HUD and dialogue (phases 19–22), the Mind Inspector's thought bubbles (23) and performance with the model running (28).
@@ -594,3 +594,11 @@ Temporary developer tools, not the game. They help you watch the simulation, and
 - Builds on: [viewer](../guides/dev-tools/viewer.md)
 - Changes: Nothing in the game; source links in the guides now open in VS Code.
 - Leads to: Easier reading as more phases are added; every new guide gets a walkthrough and questions (a test checks).
+
+## 18-object-rendering: Object rendering
+
+### [18-object-rendering/00-overview.md](../guides/18-object-rendering/00-overview.md): Objects on screen
+- Adds: Validated object model keys and reversible property looks, then world and held representations, icons and hover.
+- Builds on: [17-npc-rendering/00-overview.md](../guides/17-npc-rendering/00-overview.md).
+- Changes: Object content carries rendering metadata; simulation rules remain unchanged.
+- Leads to: Inventory and interaction UI using the same models and icons.

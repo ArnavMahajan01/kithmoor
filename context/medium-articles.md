@@ -154,6 +154,11 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 | 25 | `15-maps/25-ground-with-surface-detail.md` | Giving the Village Ground Some Surface Detail | Terrain textures, curved grass, water and memory cost | `environment-detail-square.png`, `environment-detail-river.png` | draft |
 
+| 26 | `17-npc-rendering/26-four-references-four-humans.md` | Four References, Four Human Characters | Reference-based Blender humans, editable sources, renderer review and remaining refinement | `reference-human-in-babylon.png`, `reference-vest-villager-blender.png` | draft |
+
+| 27 | `17-npc-rendering/27-seeing-the-characters-in-the-village.md` | Seeing the Characters in the Village | Four-human village preview, camera focus and new videos preserving earlier footage | `twitter-reference-humans-village-cover.jpg` | draft |
+| 28 | `18-object-rendering/28-when-a-lantern-lights.md` | When a Lantern Lights: Giving the Village's Objects a Visible State | Model mappings, property effects, held items, icons and hover (252–257) | `objects.png`, `effects.png` | draft |
+
 ### Likely next articles
 
 Not written until the work exists. Each is its own article when it happens.

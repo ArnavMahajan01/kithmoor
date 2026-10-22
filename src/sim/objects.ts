@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ObjectLooksSchema } from "./object-look";
 import { idSchema } from "@shared/id-schemas";
 import { isKnownProperty, PropertyNameSchema, propertyKind } from "./properties";
 
@@ -19,6 +20,8 @@ export const MYSTERY_TAG = "mystery";
 export const ObjectSchema = z
   .strictObject({
     id: ObjectIdSchema,
+    modelKey: z.string().min(1).optional(),
+    looks: ObjectLooksSchema.optional(),
     name: z.string().trim().min(1),
     description: z.string().trim().min(1),
     tags: z.array(z.string().trim().min(1)),
