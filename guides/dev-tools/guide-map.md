@@ -84,7 +84,7 @@ The village is shared between guides: what you do on one guide is still there on
 - **A guide with more than 16 files** (the overviews, the file map) shows **folders** instead: one box per folder, an arrow where anything in one uses anything in the other. Click a folder to see its files.
 - **Zoom** with − / 100% / +.
 
-It is **built from the code** every time the page loads (and when a source file changes): `buildCodeGraph` reads every `.ts` file in `src/` and `tools/` (not tests) with the TypeScript parser, without type-checking, and records imports (following the path aliases and `export * from` chains), functions with their lines and first doc sentence, and which function calls which. Nothing is drawn by hand, so it can't go out of date. Calls through objects (`brain.think`) aren't followed, only calls to named functions.
+It is **built from the code** every time the page loads (and when a source file changes): `buildCodeGraph` reads every `.ts` and `.tsx` file in `src/` and `tools/` (not tests; the Preact overlay is `.tsx`) with the TypeScript parser, without type-checking, and records imports (following the path aliases and `export * from` chains), functions with their lines and first doc sentence, and which function calls which. Nothing is drawn by hand, so it can't go out of date. Calls through objects (`brain.think`) aren't followed, only calls to named functions.
 
 ## The Types & examples tab
 

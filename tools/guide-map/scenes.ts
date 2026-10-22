@@ -675,6 +675,31 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     notYet: ["Inventory panels and pickup commands belong to later UI phases."],
     tryThis: ["Read the walkthrough to validate the lantern's glow and reject malformed looks."],
   },
+  "19-ui-foundation/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "The game has an HTML layer over the canvas that takes no clicks of its own, with one scale, one palette and one set of fonts.",
+      "The overlay sees the village through a feed of snapshots and can send commands back.",
+      "Typing in a text field or opening a modal keeps the player still.",
+    ],
+    notYet: [
+      "No screens yet: the HUD, inventory, dialogue, journal and menus follow in phases 20 to 27, and the village map here has nothing to show for it.",
+    ],
+    tryThis: [
+      "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
+    ],
+  },
+  "19-ui-foundation/01-components-and-preview.md": {
+    unlocks: [],
+    helped: [
+      "Panel, Button, Modal, Tabs, Toast, TextInput, Tooltip, Chip, Slot and Icon, skinned with our own frames and icons.",
+      "A preview page shows them all, and a composed screen over the village, before any screen is built on them.",
+    ],
+    notYet: ["Nothing uses them yet but the toast stack and the preview page."],
+    tryThis: [
+      "npm run ui:preview, then press Tab inside the modal and the arrow keys in the tab strip.",
+    ],
+  },
   "15b-map-editor/00-overview.md": {
     unlocks: [],
     helped: [

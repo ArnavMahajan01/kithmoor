@@ -1,0 +1,196 @@
+/*
+ * Frame styles (spec 262c): one class per frame in assets/art/ui/. CSS supplies the fill, the inner shadow and the
+ * radius; the art supplies the trim as a `border-image` (only the trim is drawn and the middle of each edge stretches,
+ * so the corners keep their shape at any size). All sizes use `--u` (tokens.css), so changing `--ui-scale` keeps edges
+ * sharp: the art is vector, and the browser draws it at the final size.
+ *
+ * Without the art the same classes are a plain frame: the border and radius from ui-context.md (Borders and Radius).
+ * The art rules sit under `.ui-art`, a class the overlay root gets once the art has loaded (src/ui/styles/frame-art.ts),
+ * so a missing file, a test, or a first build still shows a readable panel.
+ *
+ * Slices: a slice of N units is drawn at the radius of the shape it follows, so a unit is radius / N pixels (see the
+ * notes in assets/art/ui/README.md). The class only frames; layout, padding and colour of the content are the
+ * component's.
+ */
+
+/* ---------- Fallback (no art) ---------- */
+
+.frame-ink,
+.frame-parchment,
+.frame-modal,
+.frame-button,
+.frame-button-pressed,
+.frame-slot,
+.frame-tab,
+.frame-chip {
+  position: relative;
+  box-sizing: border-box;
+  border: var(--border-width) solid var(--border-panel);
+}
+
+.frame-ink {
+  border-radius: var(--radius-panel);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-panel-raised) 92%, transparent),
+    color-mix(in srgb, var(--bg-panel) 94%, transparent)
+  );
+  box-shadow: var(--shadow-inner);
+  color: var(--text-primary);
+}
+
+.frame-parchment {
+  border-color: var(--border-parchment);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, var(--bg-parchment), var(--bg-parchment-shade));
+  box-shadow: var(--shadow-inner-parchment);
+  color: var(--text-ink);
+}
+
+.frame-modal {
+  border-width: var(--border-width-modal);
+  border-radius: var(--radius-modal);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-panel-raised) 96%, transparent),
+    var(--bg-panel)
+  );
+  box-shadow: var(--shadow-inner);
+  color: var(--text-primary);
+}
+
+.frame-modal-parchment {
+  border-color: var(--border-parchment);
+  background: linear-gradient(180deg, var(--bg-parchment), var(--bg-parchment-shade));
+  box-shadow: var(--shadow-inner-parchment);
+  color: var(--text-ink);
+}
+
+.frame-button,
+.frame-button-pressed {
+  border-color: var(--trim-gold-dark);
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--bg-panel-raised), var(--bg-panel));
+  color: var(--text-primary);
+}
+
+.frame-button-pressed,
+.frame-button:active {
+  background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-raised));
+}
+
+.frame-slot {
+  border-radius: var(--radius-control);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-inner);
+}
+
+.frame-tab {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  border-bottom-width: 0;
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+}
+
+.frame-chip {
+  border-color: var(--trim-gold-dark);
+  border-radius: var(--radius-control);
+  background: var(--bg-panel-raised);
+  color: var(--text-primary);
+}
+
+/* ---------- With the art ---------- */
+
+.ui-art .frame-ink {
+  border: calc(7.5 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/panel-ink.svg") 28 / calc(14 * var(--u)) stretch;
+  border-radius: var(--radius-panel);
+}
+
+.ui-art .frame-parchment {
+  border: calc(8 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/panel-parchment.svg") 28 / calc(14 * var(--u)) stretch;
+  background:
+    url("../../../assets/art/ui/parchment-grain.svg"),
+    radial-gradient(ellipse at 28% 18%, var(--bg-parchment), var(--bg-parchment-shade) 135%);
+}
+
+.ui-art .frame-modal {
+  border: calc(8 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/modal-ink.svg") 40 / calc(16 * var(--u)) stretch;
+  border-radius: var(--radius-modal);
+}
+
+.ui-art .frame-modal-parchment {
+  border-image-source: url("../../../assets/art/ui/modal-parchment.svg");
+  background:
+    url("../../../assets/art/ui/parchment-grain.svg"),
+    radial-gradient(ellipse at 28% 18%, var(--bg-parchment), var(--bg-parchment-shade) 135%);
+}
+
+.ui-art .frame-button,
+.ui-art .frame-button-pressed {
+  border: calc(3 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/button.svg") 16 / calc(8 * var(--u)) stretch;
+  border-radius: var(--radius-control);
+}
+
+.ui-art .frame-button-pressed,
+.ui-art .frame-button:active {
+  border-image-source: url("../../../assets/art/ui/button-pressed.svg");
+}
+
+.ui-art .frame-slot {
+  border: calc(2.5 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/slot.svg") 16 / calc(8 * var(--u)) stretch;
+}
+
+.ui-art .frame-tab {
+  border: calc(3 * var(--u)) solid transparent;
+  border-bottom-width: 0;
+  border-image: url("../../../assets/art/ui/tab-ink.svg") 16 16 0 16 / calc(8 * var(--u))
+    calc(8 * var(--u)) 0 calc(8 * var(--u)) stretch;
+}
+
+.ui-art .frame-tab-parchment {
+  border-image-source: url("../../../assets/art/ui/tab-parchment.svg");
+}
+
+.ui-art .frame-chip {
+  border: calc(2 * var(--u)) solid transparent;
+  border-image: url("../../../assets/art/ui/chip-ink.svg") 16 / calc(8 * var(--u)) stretch;
+}
+
+.ui-art .frame-chip-parchment {
+  border-image-source: url("../../../assets/art/ui/chip-parchment.svg");
+}
+
+/* The gem set into the top edge of a panel or modal: add `frame-gem` and, for another colour, a `frame-gem-*` class. */
+.ui-art .frame-gem::after {
+  content: "";
+  position: absolute;
+  top: calc(-13 * var(--u));
+  left: 50%;
+  width: calc(21 * var(--u));
+  height: calc(24 * var(--u));
+  transform: translateX(-50%);
+  background: url("../../../assets/art/ui/gem-gold.svg") center / contain no-repeat;
+  filter: drop-shadow(0 calc(1.5 * var(--u)) calc(1.5 * var(--u)) rgba(11, 22, 44, 0.5));
+  pointer-events: none;
+}
+
+.ui-art .frame-gem-mind::after {
+  background-image: url("../../../assets/art/ui/gem-mind.svg");
+}
+
+.ui-art .frame-gem-sim::after {
+  background-image: url("../../../assets/art/ui/gem-sim.svg");
+}
+
+.ui-art .frame-gem-verified::after {
+  background-image: url("../../../assets/art/ui/gem-verified.svg");
+}
+
+.ui-art .frame-gem-error::after {
+  background-image: url("../../../assets/art/ui/gem-error.svg");
+}

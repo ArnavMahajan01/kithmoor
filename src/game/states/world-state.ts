@@ -6,7 +6,7 @@ import { createPlayerInteraction, type PlayerInteraction } from "../interaction/
 import { createInteractHighlight } from "../interaction/interact-highlight";
 import { createPlayerZoneSync } from "../actors/player-zone-sync";
 import { MAX_MOVE_SECONDS } from "../actors/player-controller";
-import { createMovementInput } from "../input/movement-input";
+import { createMovementInput, isTextEntry } from "../input/movement-input";
 import { createPlayerController } from "../actors/player-controller";
 import { PREFABS } from "../map/prefab-files";
 import { createPlayerActor, PLAYER_MODEL_KEY, type PlayerActor } from "../actors/player-actor";
@@ -153,6 +153,8 @@ export function createWorldState(context: GameContext): WorldGameState {
 
       const ready = await sim.start(context.start);
       if (mine !== session) return; // exited while the worker was starting
+      context.ui?.setSimClient(sim);
+      disposers.push(() => context.ui?.setSimClient(null));
       context.logger.info(
         `sim ready: seed ${ready.seed}, ${ready.people.length} villagers, model ${ready.model}`,
       );
@@ -276,7 +278,14 @@ export function createWorldState(context: GameContext): WorldGameState {
         ? createInteractHighlight(context.scene, reducedMotion())
         : null;
       if (highlight) disposers.push(() => highlight.dispose());
-      const input = player ? createMovementInput() : null;
+      // The overlay (a text field with focus, an open modal) keeps the movement keys; so does any other text field.
+      const input = player
+        ? createMovementInput({
+            textFocused: () =>
+              (context.ui?.inputBlocked() ?? false) ||
+              isTextEntry(globalThis.document?.activeElement),
+          })
+        : null;
       if (input) disposers.push(() => input.dispose());
       if (player && input && places?.navmesh) {
         const controller = createPlayerController({

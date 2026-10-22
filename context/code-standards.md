@@ -71,9 +71,13 @@
 
 ## UI (`src/ui`)
 
-- Use tokens from `src/ui/styles/tokens.css` — no hardcoded colors.
-- Components render state and emit intents; no game logic in components.
-- Follow the radius and border rules in `ui-context.md`.
+- Use tokens from `src/ui/styles/tokens.css` — no hardcoded colors. Write sizes as `calc(N * var(--u))`, never a bare `px`, so `--ui-scale` scales them.
+- Components render state and emit intents; no game logic in components. They read the village only through the hooks in `src/ui/sim-context.tsx` and import sim code as types only.
+- UI state is `@preact/signals` in `src/ui/state.ts`; no game truth in it.
+- Follow the radius and border rules in `ui-context.md`. Panels, buttons, slots, tabs and chips are drawn with the frame classes in `frames.css`, not with ad-hoc borders.
+- Function props are properties (`onClose: () => void`), DOM types come from `preact` (not `JSX.*`), and cleanup that must run as a component goes uses `useLayoutEffect` (Preact 11 delays a passive effect's cleanup until after the next paint). See the `preact` skill.
+- Every control is keyboard-reachable with a visible focus ring and an accessible name; motion uses the `--motion-*` tokens so reduced motion turns it off.
+- Component tests opt in to happy-dom with `// @vitest-environment happy-dom` and use `src/ui/test-utils.tsx`.
 
 ## Testing
 
@@ -134,6 +138,9 @@ The guides explain how the finished code works, in plain language, for a reader 
 - `npm run art:check` — checks every catalog model: file, triangles and size, budget, credit, source
 - `npm run editor` — the map editor (dev only): edits `assets/maps/*.layout.json` with the game's renderer (phase 15b)
 - `npm run import:model -- inspect|commit <id>` — the editor's model import, run by the editor on files it staged in `assets/third-party/.incoming/<id>/` (spec 220j)
+- `npm run ui:preview` — dev-only page (`ui-preview.html`) showing every overlay component at two scales, the fonts and icons, and a composed sample screen over the village
+- `npm run ui:options` — dev-only page comparing the three frame-style options (spec 262b)
+- `npm run ui:art -- [--icons <game-icons checkout>] [--options]` — draws the UI frames (and recolours the icons, and writes the comparison art) into `assets/art/ui/` (`tools/ui-art/`)
 - `npm run worker:page` — dev-only browser page that starts the sim worker through the sim client and logs `ready`, snapshots, events and the thinking set to the console (never in the production build)
 - `npm run viewer` — dev-only browser page that draws the world and lets you poke it (temporary; never in the production build)
 - `npm run brain:ping` — asks the configured Ollama model for one structured reply (reads `.env`; starts Ollama if needed and stops it after)

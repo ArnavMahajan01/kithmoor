@@ -1,3 +1,4 @@
+import preact from "@preact/preset-vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { editorFileApi } from "./tools/editor/server/file-api.ts";
@@ -35,7 +36,7 @@ function codeGraph(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [codeGraph(), editorFileApi()],
+  plugins: [preact(), codeGraph(), editorFileApi()],
   resolve: {
     // Path aliases live in tsconfig.json; Vite and Vitest both read them from there.
     tsconfigPaths: true,

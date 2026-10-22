@@ -1,0 +1,229 @@
+/* Page chrome for the UI preview only. The look of the overlay itself is src/ui/styles/. */
+body {
+  margin: 0;
+  background: #e9eef6;
+  color: #1c2740;
+  font-family: system-ui, sans-serif;
+}
+
+.pv-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+.pv-page h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.pv-page h2 {
+  margin: 40px 0 12px;
+  padding-top: 12px;
+  border-top: 2px solid #c3cde0;
+  font-size: 20px;
+}
+
+.pv-page p.pv-note {
+  margin: 0 0 12px;
+  color: #50607f;
+  max-width: 80ch;
+}
+
+.pv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 12px 0 8px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 8px 12px;
+  background: rgba(233, 238, 246, 0.95);
+  border-bottom: 1px solid #c3cde0;
+}
+
+.pv-bar label {
+  font-size: 14px;
+}
+
+/* A stage the overlay is drawn on: the same village screenshot the real game gives, or a plain meadow. */
+.pv-stage {
+  position: relative;
+  padding: 28px;
+  border-radius: 12px;
+  background: #4e9a3c center / cover;
+}
+
+.pv-stage--village {
+  min-height: 600px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background-size: cover;
+}
+
+.pv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  align-items: flex-start;
+}
+
+.pv-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pv-caption {
+  font:
+    12px system-ui,
+    sans-serif;
+  color: #fff;
+  background: rgba(11, 22, 48, 0.7);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.pv-fonts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.pv-font-sample h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.pv-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pv-icon {
+  width: 84px;
+  padding: 8px 4px 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.pv-icon--gold {
+  background: #17233d;
+  color: #fff8ec;
+}
+
+.pv-icon--ink {
+  background: #fbecc6;
+  color: #3a2418;
+}
+
+/* The composed sample screen: HUD, action bar and the inventory panel over the village. */
+.pv-hud-clock {
+  position: absolute;
+  top: calc(16 * var(--u));
+  left: calc(16 * var(--u));
+}
+
+.pv-hud-place {
+  position: absolute;
+  top: calc(16 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pv-action-bar {
+  position: absolute;
+  bottom: calc(16 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.pv-inventory {
+  position: absolute;
+  top: 50%;
+  right: calc(32 * var(--u));
+  transform: translateY(-50%);
+  width: calc(300 * var(--u));
+}
+
+.pv-sample-toasts {
+  position: absolute;
+  top: calc(16 * var(--u));
+  right: calc(16 * var(--u));
+  width: calc(340 * var(--u));
+}
+
+.pv-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--glint);
+  text-shadow: 0 calc(2 * var(--u)) 0 rgba(11, 22, 48, 0.7);
+}
+
+.pv-slots {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.pv-hud-number {
+  font-family: var(--font-display);
+  font-size: var(--text-hud);
+  font-weight: 600;
+}
+
+.pv-label {
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+/* ?view=...: one part, full screen, no page chrome. */
+.pv-full {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #4e9a3c center / cover;
+}
+
+.pv-full--night {
+  background: #17233d;
+}
+
+.pv-full .pv-stage--village {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.pv-full__scroll {
+  position: absolute;
+  inset: 0;
+  padding: 28px 32px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}

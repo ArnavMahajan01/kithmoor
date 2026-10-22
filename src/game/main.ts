@@ -8,7 +8,7 @@ import { MANIFEST } from "./assets/manifest";
 import { configureEngine, configureScene, RENDER_CONFIG } from "./config";
 import { graphicsFromQuery } from "./graphics-settings";
 import { createBootState } from "./states/boot-state";
-import type { GameContext } from "./states/game-state";
+import type { GameContext, GameUiLink } from "./states/game-state";
 import { createLoadingState } from "./states/loading-state";
 import { createStateMachine } from "./states/state-machine";
 import { createTitleState } from "./states/title-state";
@@ -26,7 +26,12 @@ export interface RunningGame {
   stop(): void;
 }
 
-export function startGame(host: HTMLElement): RunningGame {
+export interface GameOptions {
+  /** The HTML overlay (src/ui), which the world state feeds with the sim and asks about text focus. */
+  readonly ui?: GameUiLink | undefined;
+}
+
+export function startGame(host: HTMLElement, options: GameOptions = {}): RunningGame {
   const logger = createLogger("game");
   const canvas = document.createElement("canvas");
   canvas.className = "game-canvas";
@@ -48,6 +53,7 @@ export function startGame(host: HTMLElement): RunningGame {
     engine,
     scene,
     overlay: host,
+    ui: options.ui,
     logger,
     settings,
     manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),

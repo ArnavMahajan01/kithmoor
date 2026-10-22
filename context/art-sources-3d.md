@@ -153,9 +153,9 @@ The free kits are low-poly and look like each other. To get our own look, recolo
 
 The HTML overlay (Preact) stays 2D, drawn over the 3D canvas. With the pixel-art plan gone, its frames are smooth vector art (`ui-context.md` → Visual Style):
 
-- **Frames:** our own SVG enamel and parchment frames with gold trim and gems, in the palette (spec 262b). Kenney's CC0 UI packs and the archived list in `art-sources-2d.md` are fine as references and starting shapes.
-- **Icons:** [game-icons.net](https://game-icons.net) — 4,000+ vector icons, CC BY 3.0 (credit them), recolourable; or render icons from our own models (spec 256) so they match the world's lighting
-- **Fonts:** a rounded OFL display face (Fredoka, Baloo 2 or Nunito; spec 262), Atkinson Hyperlegible for reading
+- **Frames:** our own SVG enamel and parchment frames with gold trim and gems, in the palette (spec 262b, drawn by `tools/ui-art`, chosen on 2026-10-22 over a lantern-rim style and a recoloured Kenney UI Pack Adventure). Kenney's CC0 UI packs and the archived list in `art-sources-2d.md` are fine as references and starting shapes.
+- **Icons:** [game-icons.net](https://game-icons.net) — 4,000+ vector icons, CC BY 3.0 (credit them), recolourable. 47 are used, recoloured by `tools/ui-art` (chosen 2026-10-22); inventory item icons are rendered from our own models (spec 256) so they match the world's lighting
+- **Fonts:** Fredoka (OFL, chosen over Baloo 2 and Nunito, spec 262) for titles, labels and HUD numbers, Atkinson Hyperlegible for reading, JetBrains Mono for debug
 - **Reference:** [Game UI Database](https://www.gameuidatabase.com/about.php) — HUDs and in-world labels over 3D scenes
 
 ---

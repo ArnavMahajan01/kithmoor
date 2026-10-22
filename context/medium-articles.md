@@ -158,6 +158,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 
 | 27 | `17-npc-rendering/27-seeing-the-characters-in-the-village.md` | Seeing the Characters in the Village | Four-human village preview, camera focus and new videos preserving earlier footage | `twitter-reference-humans-village-cover.jpg` | draft |
 | 28 | `18-object-rendering/28-when-a-lantern-lights.md` | When a Lantern Lights: Giving the Village's Objects a Visible State | Model mappings, property effects, held items, icons and hover (252–257) | `objects.png`, `effects.png` | draft |
+| 29 | `19-ui-foundation/29-giving-the-overlay-a-look.md` | Giving the Overlay a Look: Fonts, Frames and Ten Small Components | The UI foundation (258–272): the look chosen from three frame styles, one scale number, the game/overlay link, two surprises, the typing check in the real game | `ui-sample-screen.png`, `ui-frame-options.png`, `ui-live-bench.png` | draft |
 
 ### Likely next articles
 

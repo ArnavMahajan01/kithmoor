@@ -522,7 +522,7 @@ The player walks with blended animation, stays on navigation, reports named zone
 - Adds: A manifest-loaded character, idle/walk blending, camera-relative keyboard input, local navigation, zone reports, interaction intents and a shared target marker. The reference-human iteration adds editable Blender sources, compatible detailed player/Tom exports and a four-character review page. The rendering follow-up adds a staged village view and separate new videos, preserving earlier footage.
 - Builds on: [04-places-and-walking](../guides/15-maps/04-places-and-walking.md), [05-camera-water-and-daylight](../guides/15-maps/05-camera-water-and-daylight.md)
 - Changes: WorldServices.player exposes the actor; the camera reads its position. The checked setPlayerLocation command updates the sim without NPC travel time. InputState separates sampling from movement and interaction.
-- Leads to: [Villagers on screen](../guides/17-npc-rendering/00-overview.md) (237–251), object renderers (252 onward) and later action/UI routing.
+- Leads to: [Villagers on screen](../guides/17-npc-rendering/00-overview.md) (237–251), object renderers (252 onward) and later action/UI routing. The text-focus hook of its keyboard input is fed by the overlay ([19](../guides/19-ui-foundation/00-overview.md)).
 
 ## 17-npc-rendering: The villagers
 
@@ -601,4 +601,20 @@ Temporary developer tools, not the game. They help you watch the simulation, and
 - Adds: Validated object model keys and reversible property looks, then world and held representations, icons and hover.
 - Builds on: [17-npc-rendering/00-overview.md](../guides/17-npc-rendering/00-overview.md).
 - Changes: Object content carries rendering metadata; simulation rules remain unchanged.
-- Leads to: Inventory and interaction UI using the same models and icons.
+- Leads to: Inventory and interaction UI using the same models and icons, built on the overlay's foundation ([19](../guides/19-ui-foundation/00-overview.md)).
+
+## 19-ui-foundation: The overlay's foundation
+
+The HTML layer over the canvas gets its ground: a mount, the look (tokens, fonts, frame art, icons), a store, and a view of the sim. Then the small components every screen will be made of. No screen yet.
+
+### [19-ui-foundation/00-overview.md](../guides/19-ui-foundation/00-overview.md): The overlay's foundation
+- Adds: `mountUi` into `#ui` and the `GameUiLink` between the game and the overlay, the design tokens and `--ui-scale` (`uiScaleFor`), self-hosted Fredoka, Atkinson Hyperlegible and JetBrains Mono, our own SVG frames and the 47 recoloured game-icons.net icons (`tools/ui-art`), the frame classes with a plain fallback (`enableFrameArt`), the signal store (`createUiStore`), the sim feed and its hooks (`createSimFeed`, `useSnapshot`, `useSimEvents`, `useSend`), and the `preact` and `game-ui` skills.
+- Builds on: [00-overview](../guides/13-worker-bridge/00-overview.md), [01-engine-states-and-assets](../guides/14-babylon-bootstrap/01-engine-states-and-assets.md), [00-overview](../guides/18-object-rendering/00-overview.md)
+- Changes: `src/main.ts` mounts the overlay beside the game; the world state hands the overlay its sim client and asks it before reading movement keys (the text-focus stub from the player controls is now wired); the `src/ui` lint boundary now covers `.tsx`; the guide map's code graph reads `.tsx`.
+- Leads to: The components ([01](../guides/19-ui-foundation/01-components-and-preview.md)), then the HUD (20), the inventory (21), dialogue (22), the Mind Inspector (23), the journal (24), saves (25) and settings (26), which set the text scale and reduced motion.
+
+### [19-ui-foundation/01-components-and-preview.md](../guides/19-ui-foundation/01-components-and-preview.md): Components and the preview page
+- Adds: Panel, Button, Modal, Tabs, Toast, TextInput, Tooltip, Chip, Slot and Icon, the keyboard rules as plain functions (`trapTarget`, `tabTarget`), and the dev preview page with a composed sample screen over the village.
+- Builds on: [00-overview](../guides/19-ui-foundation/00-overview.md)
+- Changes: Typing in a text field or having a modal open now keeps the player still.
+- Leads to: Every later screen is built from these primitives and judged in the preview page first.

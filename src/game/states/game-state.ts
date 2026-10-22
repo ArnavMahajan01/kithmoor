@@ -19,6 +19,17 @@ export interface GameState {
   exit(): void;
 }
 
+/**
+ * What the game needs from the HTML overlay (spec 260-264, 270): the overlay hands itself over through this, so
+ * `src/game` never imports `src/ui`. Optional: tests and the dev tools run the world without an overlay.
+ */
+export interface GameUiLink {
+  /** Gives the overlay the sim client the world runs on, or null when that world stops. */
+  setSimClient(client: SimClient | null): void;
+  /** True while a text field has focus or a modal is open: movement keys must not move the player. */
+  inputBlocked(): boolean;
+}
+
 /** What the states share. Passed in, never a global. */
 export interface GameContext {
   readonly engine: AbstractEngine;
@@ -36,6 +47,8 @@ export interface GameContext {
   readonly assets: AssetStore;
   /** Makes the sim client; the world state calls it (spec 215). Tests pass an in-process one. */
   readonly createSimClient: () => SimClient;
+  /** The HTML overlay, when there is one. */
+  readonly ui?: GameUiLink | undefined;
   /** The world to start: seed and mystery. */
   readonly start: StartOptions;
   /** Switches state: exits the current one, then enters `name`. Calls made during a switch wait their turn. */

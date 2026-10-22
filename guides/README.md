@@ -176,6 +176,19 @@ Start with the overview, then read whichever topic you need.
 |---|---|
 | [00-overview.md](17-npc-rendering/00-overview.md) | One model per villager, paths and the path cache, timed walks, the render clock, clips, anchors, bubbles, icons, name labels, indoors, pause and speed |
 
+### [18-object-rendering/](18-object-rendering/00-overview.md) — objects on screen: model mappings, placement, property looks, held items, icons and hover (252–257)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](18-object-rendering/00-overview.md) | Model mappings, placement, property looks, held items, icons and hover |
+
+### [19-ui-foundation/](19-ui-foundation/00-overview.md) — the HTML overlay's foundation: mount, tokens, fonts, frame art, state, sim hooks and components (258–272)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](19-ui-foundation/00-overview.md) | **Start here.** How the overlay mounts and meets the game, the design tokens and scale, fonts, frame and icon art, frame styles, the UI store, and how it sees the sim |
+| [01-components-and-preview.md](19-ui-foundation/01-components-and-preview.md) | Panel, Button, Modal, Tabs, Toast, TextInput, Tooltip, Chip, Slot and Icon, the keyboard rules, the preview page and the tests |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |
@@ -195,4 +208,3 @@ The rule is in [code-standards.md](../context/code-standards.md) under "Guides".
 - [Map places and walking](15-maps/04-places-and-walking.md)
 - [Camera, water and daylight](15-maps/05-camera-water-and-daylight.md)
 
-- [18 — Objects on screen](18-object-rendering/00-overview.md): model mappings, placement, property looks, held items, icons and hover.

@@ -1,4 +1,5 @@
 import { OBJECT_RENDERING } from "./object-rendering";
+import { UI_FOUNDATION } from "./ui-foundation";
 // Every guide's walkthrough, by guide path (relative to guides/). One file per phase.
 import { PLAYER_MOVEMENT } from "./player-movement";
 import { NPC_RENDERING } from "./npc-rendering";
@@ -41,6 +42,7 @@ export const WALKTHROUGHS: Walkthroughs = {
   ...PLAYER_MOVEMENT,
   ...NPC_RENDERING,
   ...OBJECT_RENDERING,
+  ...UI_FOUNDATION,
   ...LOOK,
   ...MAP_EDITOR,
 };

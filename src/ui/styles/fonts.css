@@ -1,0 +1,87 @@
+/*
+ * Self-hosted fonts (spec 262), no CDN, so the desktop build works offline. All are SIL Open Font License 1.1; each
+ * folder in assets/fonts/ keeps its licence text. Latin subset only (the game's text is English for now). The faces are
+ * named here and used through --font-display, --font-reading and --font-mono in tokens.css.
+ */
+
+/* Display: titles, labels and HUD numbers */
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../assets/fonts/fredoka/fredoka-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../assets/fonts/fredoka/fredoka-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../assets/fonts/fredoka/fredoka-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../assets/fonts/fredoka/fredoka-latin-700-normal.woff2") format("woff2");
+}
+
+/* Reading: dialogue, journal, inspector (long text never uses the display face) */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../assets/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../assets/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-400-italic.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../assets/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-700-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../assets/fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-700-italic.woff2")
+    format("woff2");
+}
+
+/* Mono: debug and call logs */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../assets/fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../assets/fonts/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2")
+    format("woff2");
+}

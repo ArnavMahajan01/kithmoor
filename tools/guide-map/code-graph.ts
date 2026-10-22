@@ -64,7 +64,7 @@ const ALIASES: Record<string, string> = {
   "@ui/": "src/ui/",
 };
 
-/** Source files, not tests: `*.ts` under the scanned folders, skipping `*.test.ts` and `.d.ts`. */
+/** Source files, not tests: `*.ts` and `*.tsx` (the Preact overlay) under the scanned folders, skipping tests and `.d.ts`. */
 function sourceFiles(root: string): string[] {
   const found: string[] = [];
   const walk = (dir: string) => {
@@ -72,7 +72,7 @@ function sourceFiles(root: string): string[] {
       if (name === "node_modules" || name.startsWith(".")) continue;
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full);
-      else if (name.endsWith(".ts") && !name.endsWith(".test.ts") && !name.endsWith(".d.ts"))
+      else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) && !name.endsWith(".d.ts"))
         found.push(relative(root, full).split("\\").join("/"));
     }
   };
@@ -109,7 +109,13 @@ export function resolveImport(
     if (alias) base = `${ALIASES[alias]}${bare.slice(alias.length)}`;
   }
   if (base === null) return null;
-  for (const candidate of [base, `${base}.ts`, `${base}/index.ts`]) {
+  for (const candidate of [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}/index.ts`,
+    `${base}/index.tsx`,
+  ]) {
     if (known.has(candidate)) return candidate;
   }
   return null;
@@ -183,7 +189,8 @@ function hasExport(node: ts.Node): boolean {
 
 function parse(root: string, path: string, known: ReadonlySet<string>): Parsed {
   const text = readFileSync(join(root, path), "utf8");
-  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
   const bindings = new Map<string, { file: string; name: string }>();
   const defined = new Map<string, ts.Node>();
   const starExports: string[] = [];

@@ -63,7 +63,7 @@ Rules taken from the references: dense grass with colour variation (lighter and 
 
 | Role                         | Font                 | CSS Variable     |
 | ---------------------------- | -------------------- | ---------------- |
-| Titles, labels, HUD numbers  | A rounded display face (chosen in spec 262: Fredoka, Baloo 2 or Nunito) | `--font-display` |
+| Titles, labels, HUD numbers  | Fredoka (chosen in spec 262 from Fredoka, Baloo 2 and Nunito on 2026-10-22) | `--font-display` |
 | Dialogue, journal, inspector | Atkinson Hyperlegible | `--font-reading` |
 | Debug / call logs            | JetBrains Mono       | `--font-mono`    |
 
@@ -168,7 +168,7 @@ When any text input has focus, game keyboard input is suspended.
 
 ## Component Library
 
-No third-party component kit. Small Preact components in `src/ui/components/` (Panel, Button, Modal, Tabs, Tooltip, Toast, TextInput, Chip, Slot), skinned with the frame art above. Build new UI from these primitives, and look at the result in the UI preview page (`ui-preview.html`) before building the next screen on it.
+No third-party component kit. Small Preact components in `src/ui/components/` (Panel, Button, Modal, Tabs, Tooltip, Toast, TextInput, Chip, Slot, plus Icon), skinned with the frame art above. Build new UI from these primitives, and look at the result in the UI preview page (`ui-preview.html`) before building the next screen on it.
 
 ## Icons
 
@@ -216,3 +216,12 @@ The author requested natural human proportions and separate models for all four 
 ## Implemented objects (252–257)
 
 World objects use original low-poly Meadow-palette models at their fixed markers or numbered location slots. Visible open-container contents sit beside their container. Wet/dirty materials, warm lit emission, opening lids and removable broken details follow snapshot flags. Medium and High add local lights and small drip emitters; Low omits those costs. The first visible held item attaches at 65 percent scale to a mapped hand, with a 28 px icon above actors that lack one. Hover scene picking shows the object's name and a soft gold surface highlight. All fifteen starter items have static 128 px transparent PNG icons, generated from the same models. `npm run objects` provides a scripted rendering preview.
+
+## Implemented UI foundation (258–272)
+
+- **Mount and tokens.** The overlay mounts into `#ui` (`mountUi`), takes no clicks except on panels and controls, and reads every colour, radius, size and motion length from `src/ui/styles/tokens.css` (the colour table above is tested against it). Sizes are `calc(N * var(--u))`; `--ui-scale` is set from the window (1 at 1280 × 720) and the text-scale setting, clamped to 0.85–1.5.
+- **Fonts.** Fredoka for titles, labels and HUD numbers, Atkinson Hyperlegible for reading, JetBrains Mono for debug text. Latin subsets, self-hosted in `assets/fonts/`.
+- **Frames.** Style "enamel and gem", our own SVG (chosen 2026-10-22 over a thick "lantern rim" and a recoloured Kenney pack): ink panels with a bevelled gold band, a blue-steel line, four rivets, thin gold corner arcs and an accent-colour gem on top (gold for the player, violet for the model, teal for the sim); parchment with a stitched leather edge, a brass line and studs over a paper grain; buttons with a thin bevelled rim and a pressed variant; slots with gold corner brackets; tabs open at the bottom so the active one joins its panel; chips; a richer modal frame. Classes: `frame-ink`, `frame-parchment`, `frame-button`, `frame-button-pressed`, `frame-slot`, `frame-tab`, `frame-chip`, `frame-modal` (+ `frame-gem`). Without the art (`.ui-art` missing) they fall back to the plain border and radius above.
+- **Icons.** 47 game-icons.net icons recoloured to the palette (gold with a dark outline on ink panels, dark brown on parchment); item icons from spec 256 are separate.
+- **Components.** Panel (ink or parchment, optional gem, floating shadow), Button (primary, secondary, ghost; an 80 ms press, a glint sweep on hover, a gold focus ring), Modal (focus trap, `Esc`, focus returned, a stepped fade and 4 px rise over about 150 ms, game keys blocked while open), Tabs (arrow keys, Home/End, ARIA tab roles), Toast stack (top right, at most three, 4 s each, an icon and a coloured edge per kind), TextInput (sets `focusInText`, `Esc` returns focus to the game), Tooltip, Chip and Slot (a new item pops in). All motion is off under reduced motion (the setting or the OS preference).
+- **Preview.** `npm run ui:preview` opens every component at scale 1 and 1.5, with the frame art on or off, and one composed screen (HUD clock and place, an action bar, the inventory panel with six slots, a held-open tooltip and a toast) over a screenshot of the village. `npm run ui:options` shows the three frame-style options.

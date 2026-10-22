@@ -38,15 +38,20 @@
     "ollama:stop": "tsx tools/ollama-stop.ts",
     "check": "npm run typecheck && npm run lint && npm test",
     "icons": "tsx tools/icons/render.ts",
-    "objects": "vite --open /tools/object-preview/index.html"
+    "objects": "vite --open /tools/object-preview/index.html",
+    "ui:art": "tsx tools/ui-art/build.ts",
+    "ui:preview": "vite --open /ui-preview.html",
+    "ui:options": "vite --open /tools/ui-art/options.html"
   },
   "devDependencies": {
     "@babylonjs/inspector": "9.31.0",
     "@eslint/js": "^10.0.1",
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.3",
     "eslint": "^10.11.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-boundaries": "^7.2.0",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.9.9",
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",
@@ -58,9 +63,11 @@
     "@babylonjs/addons": "9.31.0",
     "@babylonjs/core": "9.31.0",
     "@babylonjs/loaders": "9.31.0",
+    "@preact/signals": "^2.11.3",
     "@recast-navigation/core": "0.43.0",
     "@recast-navigation/generators": "0.43.0",
     "meshoptimizer": "1.3.0",
+    "preact": "^11.0.1",
     "zod": "^4.6.5"
   }
 }

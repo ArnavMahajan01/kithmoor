@@ -42,7 +42,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/**/*.ts", "tools/**/*.ts"],
+    files: ["src/**/*.{ts,tsx}", "tools/**/*.ts"],
     plugins: { boundaries },
     settings: {
       "import/resolver": {

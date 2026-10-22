@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-21.
+Covers: specs 025–052e. Last updated: 2026-10-22.
 
 ## File map
 
@@ -97,6 +97,13 @@ See the [actions guide](../03-actions/00-overview.md): `types.ts`, `rejection.ts
 
 See [11-shared-helpers.md](11-shared-helpers.md).
 
+### `src/ui/` — the HTML overlay (phase 19)
+
+| File | Purpose |
+|---|---|
+| [mount.tsx](../../src/ui/mount.tsx), [app.tsx](../../src/ui/app.tsx), [debug-clock.tsx](../../src/ui/debug-clock.tsx), [state.ts](../../src/ui/state.ts), [sim-feed.ts](../../src/ui/sim-feed.ts), [sim-context.tsx](../../src/ui/sim-context.tsx), [icons.ts](../../src/ui/icons.ts), [styles/](../../src/ui/styles/tokens.css) | The mount, tokens, fonts, frame classes, UI store and sim hooks; see [19-ui-foundation](../19-ui-foundation/00-overview.md) |
+| [components/](../../src/ui/components/panel.tsx), [preview/](../../src/ui/preview/preview.tsx), [item-icons.ts](../../src/ui/item-icons.ts) | The component primitives and the dev preview page; see [components and preview](../19-ui-foundation/01-components-and-preview.md). Item icons: [phase 18](../18-object-rendering/00-overview.md) |
+
 ### `tools/` — terminal and browser tools
 
 | File | Purpose |
@@ -105,6 +112,7 @@ See [11-shared-helpers.md](11-shared-helpers.md).
 | [tools/worker-page/](../../tools/worker-page) | `npm run worker:page`: the dev page that starts the sim worker and logs what comes back ([worker bridge](../13-worker-bridge/01-worker-and-client.md)) |
 | [tools/demo/](../../tools/demo) | `npm run demo`: [demo.md](../dev-tools/demo.md) |
 | [tools/viewer/](../../tools/viewer) | `npm run viewer`: [viewer.md](../dev-tools/viewer.md) |
+| [tools/ui-art/](../../tools/ui-art/build.ts) | `npm run ui:art`: draws the UI frames and recolours the icons; `npm run ui:options`: the frame-style comparison page ([phase 19](../19-ui-foundation/00-overview.md)) |
 
 Player runtime: [input](../../src/game/input), [interaction](../../src/game/interaction), and [player location sync](../../src/sim/player/location.ts); see [phase 16](../16-player-movement/00-overview.md).
 
@@ -135,8 +143,10 @@ Player runtime: [input](../../src/game/input), [interaction](../../src/game/inte
 | **Result** | A return value that is either `{ ok: true, value }` or `{ ok: false, error }` |
 | **Schema** | A Zod description of what valid data looks like; also produces the TypeScript type |
 | **Seed** | A number that fixes the sequence of "random" numbers |
+| **Signal** | A small piece of UI state that re-renders whatever reads it when it changes (`@preact/signals`) |
 | **Snapshot** | A safe, separate copy of the world for something to read |
 | **Tick** | One step of the clock, advancing time by some minutes |
+| **Token (design)** | A named colour, size or motion length in `tokens.css` that every UI style uses instead of a literal value |
 | **Visible** | In the room, not `hidden`, and not inside a closed or hidden container |
 | **Zod** | The library used for schemas |
 

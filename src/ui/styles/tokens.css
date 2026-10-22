@@ -1,0 +1,119 @@
+/*
+ * Design tokens (spec 261): every colour, radius, font and size the overlay uses, from context/ui-context.md.
+ * Components use these names; no hex values in component styles. The palette is fixed (there is no light/dark mode).
+ * The fonts are declared in fonts.css, the frame classes in frames.css.
+ */
+:root {
+  /* Surfaces */
+  --bg-backdrop: rgba(10, 18, 32, 0.55);
+  --bg-panel: #17233d; /* night enamel */
+  --bg-panel-raised: #22325a;
+  --bg-parchment: #fbecc6; /* butter paper */
+  --bg-parchment-shade: #f0d59a;
+
+  /* Borders */
+  --border-panel: #3a5a8c; /* blue steel */
+  --border-parchment: #b4692f; /* warm leather */
+
+  /* Trim, drawn into the frame art; the tokens let CSS effects (focus rings, the shine sweep) match it */
+  --trim-gold: #f2b840;
+  --trim-gold-light: #ffe08a;
+  --trim-gold-dark: #a8621f;
+  --glint: #fffbe8;
+
+  /* Text */
+  --text-primary: #fff8ec;
+  --text-secondary: #c6d6f2;
+  --text-muted: #8ea3c4;
+  --text-ink: #3a2418; /* warm brown ink, for text on parchment */
+
+  /* Accents: who produced a thing */
+  --accent-player: #ffbf3c; /* lantern gold */
+  --accent-mind: #a07bff; /* amethyst violet: anything the model produced */
+  --accent-sim: #2ec4a0; /* river teal: game-code facts */
+
+  /* States */
+  --state-verified: #6fd34f; /* meadow green */
+  --state-rumor: #ffa23a;
+  --state-error: #ff5a4e; /* poppy red */
+
+  /* Fonts (self-hosted, fonts.css) */
+  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-reading: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Text sizes: reading text 16px, labels 14px, HUD numbers 18px (scaled by --ui-scale) */
+  --text-reading: calc(16 * var(--u));
+  --text-label: calc(14 * var(--u));
+  --text-hud: calc(18 * var(--u));
+
+  /*
+   * The UI scale (spec 262c): about 0.85 to 1.5, set by src/ui/styles/scale.ts from the window size and the text-scale
+   * setting. `--u` is one design pixel after scaling: write `calc(12 * var(--u))`, not `12px`, so that everything
+   * grows together and stays sharp (the frames are vector).
+   */
+  --ui-scale: 1;
+  --u: calc(1px * var(--ui-scale));
+
+  /* Borders and radius (the fallback style and the shapes the frames follow) */
+  --border-width: calc(1.5 * var(--u));
+  --border-width-modal: calc(2 * var(--u));
+  --radius-control: calc(8 * var(--u)); /* buttons, chips, slots */
+  --radius-panel: calc(14 * var(--u));
+  --radius-modal: calc(16 * var(--u));
+
+  /* Icon sizes: inline, action bar, inventory slot */
+  --icon-inline: calc(16 * var(--u));
+  --icon-bar: calc(24 * var(--u));
+  --icon-slot: calc(40 * var(--u));
+
+  /* Spacing */
+  --space-1: calc(4 * var(--u));
+  --space-2: calc(8 * var(--u));
+  --space-3: calc(12 * var(--u));
+  --space-4: calc(16 * var(--u));
+  --space-5: calc(24 * var(--u));
+
+  /* Depth: a soft cool-blue drop shadow so floating panels read over a bright meadow, and an inner shadow for enamel */
+  --shadow-float:
+    0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(11, 22, 44, 0.45),
+    0 calc(1.5 * var(--u)) calc(3 * var(--u)) rgba(11, 22, 44, 0.5);
+  --shadow-inner:
+    inset 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(5, 10, 24, 0.55),
+    inset 0 calc(-1 * var(--u)) 0 rgba(255, 255, 255, 0.05);
+  --shadow-inner-parchment:
+    inset 0 0 calc(18 * var(--u)) rgba(180, 105, 47, 0.35),
+    inset 0 calc(1 * var(--u)) 0 rgba(255, 251, 232, 0.7);
+
+  /* Motion: short and smooth, and off under reduced motion (the .ui-reduced-motion class and the media query) */
+  --motion-fast: 80ms; /* a button press */
+  --motion-panel: 150ms; /* a panel or modal opening */
+  --motion-toast: 220ms; /* a toast or a new slot popping in, with a small overshoot */
+  --motion-glint: 480ms; /* the shine sweeping across a hovered button */
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layers over the canvas */
+  --z-hud: 10;
+  --z-panel: 20;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+}
+
+/* Reduced motion: the setting (a class on the overlay root, set from the UI store) or the OS preference. */
+.ui-reduced-motion {
+  --motion-fast: 0ms;
+  --motion-panel: 0ms;
+  --motion-toast: 0ms;
+  --motion-glint: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-panel: 0ms;
+    --motion-toast: 0ms;
+    --motion-glint: 0ms;
+  }
+}

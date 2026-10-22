@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI frame options</title>
+    <link rel="stylesheet" href="/src/ui/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/ui/styles/fonts.css" />
+    <link rel="stylesheet" href="/src/ui/styles/frames.css" />
+    <style>
+      /* The shortlisted frame options (spec 262b), the same inventory panel over the same screenshot of the village. */
+      body {
+        margin: 0;
+        background: #17233d url("./village-backdrop.jpg") center / cover fixed;
+        font-family: var(--font-reading);
+        color: var(--text-primary);
+      }
+      .page {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        padding: 40px 28px;
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      .option {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .label {
+        font-family: var(--font-display);
+        font-size: 17px;
+        background: rgba(11, 22, 48, 0.78);
+        padding: 6px 14px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      .label small {
+        display: block;
+        font-family: var(--font-reading);
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .panel {
+        width: 360px;
+        padding: 18px 18px 16px;
+      }
+      .panel h2 {
+        margin: 0 0 12px;
+        font: 600 20px/1 var(--font-display);
+        letter-spacing: 0.02em;
+        color: var(--glint);
+        text-shadow: 0 2px 0 rgba(11, 22, 48, 0.7);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        justify-items: center;
+      }
+      .cell {
+        width: 80px;
+        height: 80px;
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .cell img {
+        width: 48px;
+        height: 48px;
+        filter: drop-shadow(0 2px 2px rgba(5, 10, 24, 0.6));
+      }
+      .cell b {
+        position: absolute;
+        right: 7px;
+        bottom: 5px;
+        font: 600 14px var(--font-display);
+        text-shadow: 0 1px 0 #0b1630;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        font: 500 14px var(--font-display);
+        color: var(--text-secondary);
+      }
+      .btn {
+        padding: 6px 22px;
+        font: 600 15px var(--font-display);
+        color: #3a2418;
+        background: linear-gradient(#ffe08a, #f2b840 60%, #d8962b);
+        border-radius: 8px;
+      }
+      .tip {
+        margin-top: 10px;
+        padding: 7px 12px;
+        font-size: 14px;
+      }
+
+      /* A: enamel (assets/art/ui/ through frames.css) */
+      .a .cell {
+      }
+      /* B: lantern */
+      .b .panel {
+        border: 6px solid transparent;
+        border-image: url("./options/b-lantern/panel.svg") 28 / 14px stretch;
+        border-radius: 14px;
+        background: radial-gradient(ellipse at 50% 0%, #2e3f6d, #17233d 70%);
+        box-shadow:
+          var(--shadow-inner),
+          0 8px 22px rgba(11, 22, 44, 0.5);
+      }
+      .b .cell {
+        border: 3px solid transparent;
+        border-image: url("./options/b-lantern/slot.svg") 16 / 8px stretch;
+        border-radius: 8px;
+        background: #101c35;
+        box-sizing: border-box;
+      }
+      .b .btn {
+        border: 3px solid transparent;
+        border-image: url("./options/b-lantern/button.svg") 16 / 8px stretch;
+        box-sizing: border-box;
+      }
+      .b .tip {
+        border: 3px solid transparent;
+        border-image: url("./options/b-lantern/slot.svg") 16 / 8px stretch;
+        background: #17233d;
+      }
+      /* C: Kenney UI Pack Adventure, recoloured */
+      .c .panel {
+        border: 8px solid transparent;
+        border-image: url("./options/c-kenney/panel.svg") 16 / 16px stretch;
+        background: #22325a;
+      }
+      .c .cell {
+        border: 6px solid transparent;
+        border-image: url("./options/c-kenney/slot.svg") 12 / 12px stretch;
+        box-sizing: border-box;
+        background: #0b1630;
+      }
+      .c .btn {
+        border: 6px solid transparent;
+        border-image: url("./options/c-kenney/button.svg") 8 / 8px stretch;
+        box-sizing: border-box;
+        background: #f2b840;
+      }
+      .c .tip {
+        border: 6px solid transparent;
+        border-image: url("./options/c-kenney/slot.svg") 12 / 12px stretch;
+        background: #0b1630;
+      }
+    </style>
+  </head>
+  <body class="ui-art" style="--ui-scale: 1">
+    <div class="page">
+      <div class="option a">
+        <div class="label">
+          A. Enamel and gem<small>our own SVG: gold bevel, rivets, gem, brackets on slots</small>
+        </div>
+        <div class="frame-ink frame-gem frame-gem-mind panel">
+          <h2>Satchel</h2>
+          <div class="grid">
+            <div class="frame-slot cell">
+              <img src="/assets/art/icons/bread.png" alt="" /><b>2</b>
+            </div>
+            <div class="frame-slot cell"><img src="/assets/art/icons/ale-mug.png" alt="" /></div>
+            <div class="frame-slot cell"><img src="/assets/art/icons/chapel-key.png" alt="" /></div>
+            <div class="frame-slot cell">
+              <img src="/assets/art/icons/candle.png" alt="" /><b>3</b>
+            </div>
+            <div class="frame-slot cell"><img src="/assets/art/icons/basket.png" alt="" /></div>
+            <div class="frame-slot cell"><img src="/assets/art/icons/bucket.png" alt="" /></div>
+          </div>
+          <div class="foot"><span>6 of 6</span><span class="frame-button btn">Close</span></div>
+          <div class="frame-ink tip" style="padding: 5px 12px">Chapel key</div>
+        </div>
+      </div>
+      <div class="option b">
+        <div class="label">
+          B. Lantern rim<small>our own SVG: one thick glossy gold tube, no gem</small>
+        </div>
+        <div class="panel">
+          <h2>Satchel</h2>
+          <div class="grid">
+            <div class="cell"><img src="/assets/art/icons/bread.png" alt="" /><b>2</b></div>
+            <div class="cell"><img src="/assets/art/icons/ale-mug.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/chapel-key.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/candle.png" alt="" /><b>3</b></div>
+            <div class="cell"><img src="/assets/art/icons/basket.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/bucket.png" alt="" /></div>
+          </div>
+          <div class="foot"><span>6 of 6</span><span class="btn">Close</span></div>
+          <div class="tip">Chapel key</div>
+        </div>
+      </div>
+      <div class="option c">
+        <div class="label">
+          C. Kenney UI Pack Adventure, recoloured<small
+            >CC0 vector pack, fills swapped to the palette</small
+          >
+        </div>
+        <div class="panel">
+          <h2>Satchel</h2>
+          <div class="grid">
+            <div class="cell"><img src="/assets/art/icons/bread.png" alt="" /><b>2</b></div>
+            <div class="cell"><img src="/assets/art/icons/ale-mug.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/chapel-key.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/candle.png" alt="" /><b>3</b></div>
+            <div class="cell"><img src="/assets/art/icons/basket.png" alt="" /></div>
+            <div class="cell"><img src="/assets/art/icons/bucket.png" alt="" /></div>
+          </div>
+          <div class="foot"><span>6 of 6</span><span class="btn">Close</span></div>
+          <div class="tip">Chapel key</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

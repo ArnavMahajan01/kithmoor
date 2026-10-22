@@ -29,7 +29,16 @@ describe("the code graph", () => {
   it("has every source file, not the tests", () => {
     expect(graph.files["src/sim/scheduler.ts"]).toBeDefined();
     expect(graph.files["tools/sim-cli/runner.ts"]).toBeDefined();
-    expect(Object.keys(graph.files).some((p) => p.endsWith(".test.ts"))).toBe(false);
+    expect(Object.keys(graph.files).some((p) => /\.test\.tsx?$/.test(p))).toBe(false);
+  });
+
+  it("reads Preact components too (.tsx), and follows imports of them", () => {
+    const panel = graph.files["src/ui/components/panel.tsx"];
+    expect(panel?.functions.map((f) => f.name)).toContain("Panel");
+    const known = new Set(Object.keys(graph.files));
+    expect(resolveImport("src/ui/app.tsx", "./components/toast", known)).toBe(
+      "src/ui/components/toast.tsx",
+    );
   });
 
   it("resolves relative imports and path aliases to files", () => {
