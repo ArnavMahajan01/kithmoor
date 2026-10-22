@@ -27,6 +27,7 @@ import { groundUrl, modelUrl } from "@game/map/model-urls";
 import { PREFABS } from "@game/map/prefab-files";
 import { readVillagePlaces } from "@game/map/village-places";
 import { createLogger } from "@shared/logger";
+import { addCharacterReview } from "./characters";
 
 if (!import.meta.env.DEV) throw new Error("The showcase is a local development tool.");
 const params = new URLSearchParams(location.search);
@@ -80,11 +81,16 @@ const lighting = addLighting(scene, {
   receivers: [...village.scenery, ...groundMeshes],
 });
 village.freezeMaterials();
+const characters =
+  params.has("characters") && places.navmesh
+    ? await addCharacterReview(scene, assets, places.navmesh, lighting.shadows)
+    : null;
+if (characters) scene.activeCamera = characters.camera;
 look = addLook(
   scene,
-  follow.camera,
+  characters?.camera ?? follow.camera,
   settings,
-  Vector3.Distance(follow.camera.position, follow.camera.getTarget()),
+  characters?.camera.radius ?? Vector3.Distance(follow.camera.position, follow.camera.getTarget()),
 );
 const environment = addEnvironment(scene, village, {
   settings,
@@ -105,6 +111,7 @@ const daylight = addDayNight(scene, lighting, {
   onNight: (amount) => look?.setNight(amount),
 });
 const clockObserver = scene.onBeforeRenderObservable.add(() => {
+  if (characters) look?.setFocus(characters.camera.radius);
   minute = (minute + (speed * engine.getDeltaTime()) / 1000) % 1440;
 });
 let ready = false;
@@ -116,6 +123,7 @@ await scene.whenReadyAsync();
 ready = true;
 document.body.dataset.ready = "1";
 const api = {
+  characters,
   minute(value: number) {
     minute = value;
     daylight.update(10);
@@ -146,6 +154,18 @@ declare global {
 }
 window.__showcase = api;
 document.getElementById("controls")!.hidden = params.get("ui") === "0";
+document.getElementById("character-controls")!.hidden = !characters;
+document.getElementById("preview-label")!.textContent = characters
+  ? "Four characters in the village. Staged animation preview."
+  : "Environment render preview.";
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-pose]"))
+  button.onclick = () => {
+    const pose = button.dataset.pose;
+    if (pose === "idle" || pose === "walk" || pose === "talk" || pose === "sit")
+      characters?.pose(pose);
+  };
+document.querySelector<HTMLSelectElement>("#character-focus")!.onchange = (event) =>
+  characters?.focus(Number((event.target as HTMLSelectElement).value));
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-minute]"))
   button.onclick = () => {
     speed = 0;
@@ -163,6 +183,7 @@ window.addEventListener(
     window.removeEventListener("resize", resize);
     scene.onBeforeRenderObservable.remove(clockObserver);
     daylight.dispose();
+    characters?.dispose();
     environment.dispose();
     look?.dispose();
     lighting.dispose();

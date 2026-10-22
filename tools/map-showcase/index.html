@@ -40,7 +40,19 @@
   <body>
     <canvas id="view"></canvas>
     <nav id="controls">
-      <p>Render preview. No actors yet.</p>
+      <p id="preview-label">Loading the renderer preview…</p>
+      <div id="character-controls" hidden>
+        <select id="character-focus" aria-label="Character to follow">
+          <option value="-1">All four characters</option>
+          <option value="0">Cloaked traveler</option>
+          <option value="1">Woodcutter</option>
+          <option value="2">Long-tunic traveler</option>
+          <option value="3">Vest villager</option>
+        </select>
+        <button data-pose="idle">Idle</button><button data-pose="walk">Walk</button>
+        <button data-pose="talk">Talk</button><button data-pose="sit">Sit</button>
+        <p>Drag to orbit. Scroll to zoom.</p>
+      </div>
       <button data-minute="720">Noon</button><button data-minute="1100">Dusk</button
       ><button data-minute="0">Night</button><button id="cycle">Accelerate clock</button>
       <p>Wheel or + / - to zoom. ?ui=0 hides this panel.</p>

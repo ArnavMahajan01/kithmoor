@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kithmoor · Human character review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #18212a;
+        color: #f8edda;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      header,
+      footer {
+        padding: 14px 20px;
+        background: #202d38;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 12px 0 0;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #314452;
+        border: 1px solid #68818e;
+        border-radius: 5px;
+        padding: 6px 12px;
+      }
+      button:hover {
+        background: #486071;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        min-height: 0;
+        outline: 0;
+      }
+      #status {
+        margin-left: auto;
+        color: #c9d6d9;
+      }
+      footer {
+        font-size: 13px;
+        color: #c9d6d9;
+      }
+      a {
+        color: #f4c46b;
+      }
+      #error {
+        color: #ffb8aa;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Human character review</h1>
+      <select id="character" aria-label="Character">
+        <option value="cloaked-traveler">Cloaked traveler</option>
+        <option value="woodcutter">Woodcutter</option>
+        <option value="tunic-traveler">Long-tunic traveler</option>
+        <option value="vest-villager">Vest and shirt villager</option></select
+      ><button id="idle">Idle</button><button id="walk">Walk</button><button id="talk">Talk</button
+      ><button id="full">Full body</button><button id="face">Face</button
+      ><span id="status">Loading…</span>
+    </header>
+    <canvas id="view" aria-label="Orbit the character with drag, zoom with scroll"></canvas>
+    <footer>
+      <span
+        >Drag to orbit · Scroll to zoom · Original Blender models inspired by the four supplied
+        references</span
+      ><span id="error" role="alert"></span>
+    </footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
