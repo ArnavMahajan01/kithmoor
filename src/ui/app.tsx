@@ -1,4 +1,5 @@
 import { ToastHost } from "./components/toast";
+import { Inventory } from "./inventory";
 import { Hud } from "./hud";
 import { DevBench } from "./dev-bench";
 
@@ -7,6 +8,7 @@ export function App() {
   return (
     <>
       <Hud />
+      <Inventory />
       {import.meta.env.DEV && location.search.includes("uibench") && <DevBench />}
       <ToastHost />
     </>

@@ -1,4 +1,5 @@
 import { signal, type Signal } from "@preact/signals";
+import type { WorldInteraction } from "@bridge/world-interaction";
 import type { NpcId } from "@shared/ids";
 import type { ModelStatus } from "@bridge/model-status";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
@@ -11,6 +12,9 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  readonly things: ReadonlyMap<string, Ready["things"][number]>;
+  readonly people: ReadonlyMap<string, string>;
+  readonly interaction: Signal<WorldInteraction | null>;
   readonly places: ReadonlyMap<string, string>;
   pause(): void;
   resume(): void;
@@ -35,6 +39,14 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   const thinking = signal<readonly NpcId[]>([]);
   const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
   const stops = [
+    client.onEvents((events) => {
+      for (const event of events) {
+        if (event.actorId === "player" && event.type === "action_rejected")
+          ui.toast(event.reason, "warning");
+        if (event.actorId === "player" && event.type === "used") ui.toast(event.result);
+        if (event.actorId === "player" && event.type === "narrated") ui.toast(event.text);
+      }
+    }),
     client.onModelStatus((status) => {
       modelStatus.value = status;
     }),
@@ -51,6 +63,9 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    things: new Map(ready?.things.map((thing) => [thing.id, thing])),
+    people: new Map(ready?.people.map(({ id, name }) => [id, name])),
+    interaction: signal<WorldInteraction | null>(null),
     places: new Map(ready?.places.map(({ id, name }) => [id, name])),
     pause: () => {
       if (!disposed) client.pause();

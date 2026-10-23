@@ -214,3 +214,7 @@ The rule is in [code-standards.md](../context/code-standards.md) under "Guides".
 - [Map places and walking](15-maps/04-places-and-walking.md)
 - [Camera, water and daylight](15-maps/05-camera-water-and-daylight.md)
 
+
+### [21-inventory](21-inventory/00-overview.md) — the satchel and item transfers
+
+Six slots, pickup, drop, give and open-container placement. Use targets self, a highlighted object or the current location.

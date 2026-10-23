@@ -1,6 +1,6 @@
 import { createObjectHover } from "../objects/object-hover";
 import { createHeldItems } from "../objects/held-items";
-import type { NpcId } from "@shared/ids";
+import type { NpcId, ObjectId } from "@shared/ids";
 import { createObjects, type Objects } from "../objects/objects";
 import { createPlayerInteraction, type PlayerInteraction } from "../interaction/player-interaction";
 import { createInteractHighlight } from "../interaction/interact-highlight";
@@ -187,6 +187,27 @@ export function createWorldState(context: GameContext): WorldGameState {
         ? createPlayerInteraction({ position: player.position, yaw: () => player.root.rotation.y })
         : null;
       if (interaction) disposers.push(() => interaction.dispose());
+      if (interaction) {
+        const target = () => {
+          interaction.update();
+          const selected = interaction.selected;
+          if (!selected) return null;
+          return selected.kind === "npc"
+            ? { kind: "npc" as const, targetId: selected.id as NpcId }
+            : { kind: "object" as const, targetId: selected.id as ObjectId };
+        };
+        context.ui?.setWorldInteraction?.({
+          selected: target,
+          request: () => interaction.request(),
+          onInteract: (listener) =>
+            interaction.onInteract(() => {
+              const selected = target();
+              if (selected) listener(selected);
+            }),
+        });
+        disposers.push(() => context.ui?.setWorldInteraction?.(null));
+      }
+
       const objects = places
         ? createObjects({
             scene: context.scene,

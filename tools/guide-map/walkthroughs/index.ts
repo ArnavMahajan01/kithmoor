@@ -1,3 +1,4 @@
+import { INVENTORY } from "./inventory";
 import { OBJECT_RENDERING } from "./object-rendering";
 import { UI_FOUNDATION } from "./ui-foundation";
 import { HUD } from "./hud";
@@ -24,6 +25,7 @@ import { REFEREE } from "./referee";
 import { WORLD_MODEL } from "./world-model";
 
 export const WALKTHROUGHS: Walkthroughs = {
+  ...INVENTORY,
   ...WORLD_MODEL,
   ...ACTIONS,
   ...BRAIN,

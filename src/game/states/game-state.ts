@@ -1,3 +1,4 @@
+import type { WorldInteraction } from "@bridge/world-interaction";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
 import type { Scene } from "@babylonjs/core/scene";
 import type { Ready, SimClient, StartOptions } from "@bridge/sim-client";
@@ -25,6 +26,7 @@ export interface GameState {
  */
 export interface GameUiLink {
   /** Gives the overlay the sim client the world runs on, or null when that world stops. */
+  setWorldInteraction?(interaction: WorldInteraction | null): void;
   setSimClient(client: SimClient | null, ready?: Ready): void;
   /** True while a text field has focus or a modal is open: movement keys must not move the player. */
   inputBlocked(): boolean;

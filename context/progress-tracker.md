@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Inventory (2026-10-23):** 280–285 built on `feature/21-inventory`, preserving existing UI design. 283 resolved with the author’s go-ahead: self/highlighted object/current location, using existing sim rules. [Verification](progress/21-inventory-verification.md).
+
 - **HUD (2026-10-23):** phase 20 (273–279) built on `feature/20-hud`; checks recorded in [HUD verification](progress/20-hud-verification.md). 279 was paused for missing rules, then finished with the author's go-ahead on the thresholds. Existing UI art preserved.
 
 - **Phase 0 — Headless Simulation** (`00-project-setup` through `12-sim-harness`, specs 001–197): done; the gate (197) passed with known issues on 2026-10-17.
@@ -324,6 +326,12 @@ Update this file whenever the current phase, active feature, or implementation s
 | 277 | [Speed Controls](progress/277-speed-controls.md) | 1×/2×/4× commands through the feed, selected state from snapshots. Existing villager renderer already follows snapshot speed. | ✅ Built | 2026-10-23 |
 | 278 | [Sim Error Toasts](progress/278-sim-error-toasts.md) | Worker error subscription through the feed; existing warning toast, full development message and generic production message; subscription disposed with the feed. | ✅ Built | 2026-10-23 |
 | 279 | [Model Status Indicator](progress/279-brain-status-indicator.md) | A dot by the speed buttons: green, amber, red or grey, from the brain queue's own numbers plus a health probe; `modelStatus` every 2 s; checked against real Ollama on and off. | ✅ Done | 2026-10-23 |
+| 280 | [Inventory Panel](progress/280-inventory-panel.md) | Six snapshot-driven slots in the existing satchel design, I toggle, item icons and name/description tooltips. | ✅ Built | 2026-10-23 |
+| 281 | [Pick Up from the World](progress/281-pick-up-interaction.md) | Existing world interaction sends pick_up; player action_rejected events show the exact sim reason. | ✅ Built | 2026-10-23 |
+| 282 | [Drop Item](progress/282-drop-item.md) | Selecting a held item offers Drop; the command and subsequent snapshot move it to the ground. | ✅ Built | 2026-10-23 |
+| 283 | [Use Item on Target](progress/283-use-item.md) | Use on self, highlighted object or current location; sim result/refusal toasts. | ✅ Built | 2026-10-23 |
+| 284 | [Give Item](progress/284-give-item.md) | G near the selected NPC opens the slot picker; selection sends give after rechecking the physical target. | ✅ Built | 2026-10-23 |
+| 285 | [Put Into Container](progress/285-put-in-container.md) | Open containers offer Pick up or Put…; the picker sends drop with into and the sim validates capacity/open state. | ✅ Built | 2026-10-23 |
 
 | art | [Reference-based human characters](progress/reference-human-characters.md) | Four editable Blender humans, game exports, player/Tom replacements and local animation review. | ✅ Done | 2026-10-20 |
 
@@ -333,18 +341,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-| # | Spec | What it does | Status |
-|---|------|--------------|--------|
-| 280 | [Inventory Panel](feature-specs/21-inventory/280-inventory-panel.md) | Open with I. | ⬜ Not started |
-| 281 | [Pick Up from the World](feature-specs/21-inventory/281-pick-up-interaction.md) | Interact with an object to take it. | ⬜ Not started |
-| 282 | [Drop Item](feature-specs/21-inventory/282-drop-item.md) | Put something down. | ⬜ Not started |
-| 283 | [Use Item on Target](feature-specs/21-inventory/283-use-item.md) | The player uses one thing on another. | ⬜ Not started |
-| 284 | [Give Item](feature-specs/21-inventory/284-give-item.md) | Hand something to an NPC. | ⬜ Not started |
+- Phase 21 inventory (280–285) complete. Phase 22 dialogue is next when requested.
 
 ## Follow-ups
 
 - **HUD (20):** the model dot's numbers (3 failed calls, 30 s quiet before a probe, 10 s probes while down, amber at 3 waiting calls or over 10 s average) are first choices and were checked against a real Ollama on and off (red 13 to 23 s after stopping, green 7 to 13 s after starting, in two runs), not tuned on a long run. The probe is a real model call (16 tokens) every 30 s of quiet, so it can briefly delay a villager's turn at the model; measure with the phase 28 performance work. The cloud brain (32) has no queue stats and would show as offline until it provides them. The dot is not in the production-build performance numbers yet.
-- **UI foundation (19):** the overlay now has the HUD and pause menu (273–278); the model indicator is paused pending policy. No sounds on controls (29), and nothing sets the text scale or reduced motion except the preview page until the settings panel (26). `--ui-scale` is set from the window size, so a very small window (below 1280 × 720) gets the 0.85 floor and panels may not fit: phase 28 (performance and small screens) should look. The tooltip has no positioning engine (a fixed side of its wrapper). The mood icons (a rainbow star and a tear-streaked face) are stand-ins: game-icons.net has no plain smiley. Fonts are Latin subsets: add `latin-ext` before translating. The Preact 11 passive-effect cleanup arrives after the next paint: use `useLayoutEffect` for cleanup that must be immediate (see the `preact` skill). The app entry grew from 330.73 kB to 543.70 kB (147.59 kB gzip) with Preact, the inlined icons and frame SVGs; the phase 28 bundle review should include the icons (47 × 2 tones).
+- **UI foundation (19):** the overlay now has the full HUD (273–279) and inventory (280–285). No sounds on controls (29), and nothing sets the text scale or reduced motion except the preview page until the settings panel (26). `--ui-scale` is set from the window size, so a very small window (below 1280 × 720) gets the 0.85 floor and panels may not fit: phase 28 (performance and small screens) should look. The tooltip has no positioning engine (a fixed side of its wrapper). The mood icons (a rainbow star and a tear-streaked face) are stand-ins: game-icons.net has no plain smiley. Fonts are Latin subsets: add `latin-ext` before translating. The Preact 11 passive-effect cleanup arrives after the next paint: use `useLayoutEffect` for cleanup that must be immediate (see the `preact` skill). The app entry grew from 330.73 kB to 543.70 kB (147.59 kB gzip) with Preact, the inlined icons and frame SVGs; the phase 28 bundle review should include the icons (47 × 2 tones).
 - **Villagers on screen (17):** with the browser's default `mock` brain villagers stay home all day (their routine activity at home, hidden indoors), so nothing walks unless the build uses Ollama (`VITE_BRAIN_PROVIDER=ollama`, `VITE_OLLAMA_MODEL`, `OLLAMA_ORIGINS`). At the default speed sim walks of 5–20 minutes over 20–50 m are fast (walk clip capped at 3×). The tavern and other indoor places have 2 anchors for 3 villagers (hidden at the door since 250, so it doesn't show). `sit` plays on bare ground (no seats). No fishing or sleeping clips in the pack. Frame cost of the villagers and bubble layer beside a running model is unmeasured (phase 28). Phase 18 now registers rendered objects with `interaction`.
 - **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is cached for scenery and refreshed for the animated player (230); phase 242 will include villagers.
 - **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
@@ -389,7 +391,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
-- **2026-10-23 — Phase 20:** resolved. 279 was paused for a missing reachability rule and busy threshold; the author told me to go ahead with my proposal (red after 3 unreachable calls in a row or a failed health probe, amber at 3 waiting calls or calls over 10 s, grey for the offline mock and while checking) and it is built. Save/Load/Settings/Quit and the action-bar handlers remain stubs as permitted by 275/276.
+- **2026-10-23 — Phase 20:** resolved. 279 was paused for a missing reachability rule and busy threshold; the author told me to go ahead with my proposal (red after 3 unreachable calls in a row or a failed health probe, amber at 3 waiting calls or calls over 10 s, grey for the offline mock and while checking) and it is built. Save/Load/Settings/Quit, Talk and Journal remain stubs; inventory actions are implemented in phase 21.
 
 - 249: "talk range" isn't defined in the context files; name labels use the existing 1.5 m interaction range (`INTERACT_RADIUS`). Confirm or give a talk range in `ui-context.md`.
 - 220o/220q: ui-context has no numeric whole-scene triangle budget or metres-per-sim-minute conversion. Report scene cost and per-edge distance/time for review; enforce catalog category budgets. Phase 28 will establish measured scene budgets.
@@ -424,6 +426,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
+
+- 2026-10-24: Added two inventory video demos in the existing HUD/UI template, each in landscape and vertical. Real UI/simulation, scripted setup and targets, static village backdrop, no model calls. Local T95–T96/I19–I20 drafts. [Video verification](progress/inventory-videos.md). No game code or UI design changes, publication or commit.
+
+- 2026-10-23: Phase 21 complete (280–285). Use targeting resolved under the author’s go-ahead. All 2,231 tests pass. Article 31 and T94/R36/I18 with inspected scripted-fixture screenshots are local drafts in ignored `socials/21-inventory/`; no publication or commit.
 
 - 2026-10-23: Phase 20 finished. 279 (the model status dot) was paused for missing rules, then built with the author's go-ahead on my proposed thresholds; checked against a real Ollama (red 13 to 23 s after stopping it, green 7 to 13 s after starting it). Guide `guides/20-hud/`, article 30 (`socials/20-hud/30-a-dot-that-tells-the-truth.md`), T91–T93, R35, I16–I17 and four videos are local drafts. Nothing published or committed.
 

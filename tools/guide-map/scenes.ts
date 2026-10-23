@@ -689,6 +689,18 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "21-inventory/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "Six inventory slots now reflect the player's held items, with pickup, drop, give, container placement and rule-driven use.",
+    ],
+    notYet: [
+      "There is no drag-and-drop, crafting menu or player model-referee fallback. The visual map here is schematic.",
+    ],
+    tryThis: [
+      "Open the satchel with I. Select a bucket, choose Use, then the current river location. The walkthrough shows real pickup and drop commands.",
+    ],
+  },
   "20-hud/00-overview.md": {
     unlocks: [],
     helped: [

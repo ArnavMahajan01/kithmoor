@@ -66,3 +66,7 @@ The preview page ([npm run ui:preview](../19-ui-foundation/01-components-and-pre
 ## What isn't built
 
 The action bar and the Save, Load, Settings and Quit entries are stubs until the inventory, journal, dialogue, save and settings phases. The dot's thresholds (3 failures, 30 s, 3 waiting, 10 s) are first choices, not measured on a long real run. The cloud brain (phase 32) has no queue numbers yet, so it would show as offline until it is given them.
+
+## Inventory integration (phase 21)
+
+Inventory, Interact and Give now route to [the satchel and item transfers](../21-inventory/00-overview.md). Talk and Journal remain stubs. Escape closes the satchel before opening Pause. The E shortcut still stops duplicate world-key handling, then requests the existing world interaction through the UI port.

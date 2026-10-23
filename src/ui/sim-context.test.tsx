@@ -77,7 +77,7 @@ describe("the sim feed", () => {
     feed.send(command);
     expect(fake.sent).toEqual([command]);
     feed.onEvents(() => {});
-    expect(fake.listeners()).toBe(3);
+    expect(fake.listeners()).toBe(4);
     feed.dispose();
     expect(fake.listeners()).toBe(1);
   });

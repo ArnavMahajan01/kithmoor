@@ -8,6 +8,7 @@ import { describeModelStatus, type ModelState } from "@bridge/model-status";
 import type { IconName } from "./icons";
 import { formatGameTime } from "./debug-clock";
 import { useSimFeed, useSnapshot } from "./sim-context";
+import { inventoryAction } from "./inventory";
 import { ui } from "./state";
 import "./styles/hud.css";
 
@@ -59,7 +60,8 @@ export function Hud() {
         return;
       if (event.key === "Escape") {
         event.preventDefault();
-        setMenu(true);
+        if (ui.openPanel.peek() === "inventory") ui.close();
+        else setMenu(true);
         return;
       }
       const action = ACTIONS.find(({ key }) => key === event.key.toUpperCase());
@@ -67,7 +69,7 @@ export function Hud() {
       event.preventDefault();
       // Keep E from also reaching the world's existing interaction listener on window.
       event.stopPropagation();
-      unavailable(action.label);
+      if (!inventoryAction(feed, action.label)) unavailable(action.label);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -114,7 +116,9 @@ export function Hud() {
             <Button
               icon={action.icon}
               aria-label={`${action.label} (${action.key})`}
-              onClick={() => unavailable(action.label)}
+              onClick={() => {
+                if (!inventoryAction(feed, action.label)) unavailable(action.label);
+              }}
             >
               <kbd>{action.key}</kbd>
             </Button>

@@ -337,7 +337,12 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         name: world.graph.locations[id]?.name ?? id,
       })),
       people: castList(cast).map((profile) => ({ id: profile.id, name: profile.name })),
-      things: sortedKeys(world.objects).map((id) => ({ id, name: world.objects[id]?.name ?? id })),
+      things: sortedKeys(world.objects).map((id) => ({
+        id,
+        name: world.objects[id]?.name ?? id,
+        description: world.objects[id]?.description ?? "",
+        container: world.objects[id]?.tags.includes("container") ?? false,
+      })),
     });
     flush(world);
     postSnapshot(world);

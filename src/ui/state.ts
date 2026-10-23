@@ -1,5 +1,5 @@
 import { signal, type Signal } from "@preact/signals";
-import type { NpcId } from "@shared/ids";
+import type { NpcId, ObjectId } from "@shared/ids";
 
 // UI state (spec 263): what the overlay itself needs to remember, as signals. Never game truth: the sim's world comes
 // in as snapshots (sim-feed.ts), and the player's actions leave as commands. A component that reads `.value` in its
@@ -29,7 +29,14 @@ export interface Toast {
 export const TOAST_MS = 4000;
 export const MAX_VISIBLE_TOASTS = 3;
 
+export type InventoryRequest =
+  | { kind: "use"; objectId: ObjectId }
+  | { kind: "give"; targetId: NpcId }
+  | { kind: "put" | "container"; targetId: ObjectId }
+  | null;
+
 export interface UiStore {
+  readonly inventoryRequest: Signal<InventoryRequest>;
   /** The open panel, or null when none is. */
   readonly openPanel: Signal<PanelId | null>;
   /** The villager the player has picked (for the inspector and dialogue), or null. */
@@ -66,6 +73,7 @@ export const TEXT_SCALE_MIN = 0.9;
 export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
+  const inventoryRequest = signal<InventoryRequest>(null);
   const openPanel = signal<PanelId | null>(null);
   const selectedNpc = signal<NpcId | null>(null);
   const focusInText = signal(false);
@@ -82,6 +90,7 @@ export function createUiStore(): UiStore {
   }
 
   return {
+    inventoryRequest,
     openPanel,
     selectedNpc,
     focusInText,
@@ -122,6 +131,7 @@ export function createUiStore(): UiStore {
       toasts.value = promoted ? [...remaining, promoted] : remaining;
     },
     reset() {
+      inventoryRequest.value = null;
       openPanel.value = null;
       selectedNpc.value = null;
       focusInText.value = false;
@@ -142,3 +152,6 @@ export function prefersReducedMotion(store: UiStore = ui): boolean {
   if (store.reducedMotion.value) return true;
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/** Only the open picker intent; item ownership stays in the sim snapshot. */
+export const inventoryRequest = ui.inventoryRequest;

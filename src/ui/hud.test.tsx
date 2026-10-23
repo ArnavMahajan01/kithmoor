@@ -43,6 +43,9 @@ function fixture(paused = false) {
       inFlight: 0,
       averageLatencyMs: 0,
     }),
+    things: new Map(),
+    people: new Map(),
+    interaction: signal(null),
     places: new Map([
       ["loc:square", "Village Square"],
       ["loc:well", "The Well"],
@@ -83,13 +86,13 @@ it("updates clock, location and selected speed from snapshots", async () => {
   expect(feed.setSpeed).toHaveBeenCalledWith(2);
 });
 
-it("routes all five shortcuts to stubs, keeps typing and modifier keys untouched", async () => {
+it("keeps remaining stub shortcuts and typing guards, keeps typing and modifier keys untouched", async () => {
   mounted = await mount(
     <SimProvider feed={fixture()}>
       <Hud />
     </SimProvider>,
   );
-  for (const letter of ["e", "t", "g", "i", "j"]) {
+  for (const letter of ["t", "j"]) {
     ui.reset();
     await mounted.act(() => {
       key(document, letter);
@@ -172,6 +175,7 @@ it("shows worker errors and unsubscribes when the feed is disposed", () => {
       listener = next;
       return stop;
     },
+    onEvents: () => () => {},
     onSnapshot: () => () => {},
     onThinking: () => () => {},
     onModelStatus: () => () => {},
@@ -259,6 +263,7 @@ it("follows the worker's status messages and stops when the feed is disposed", (
   const stop = vi.fn();
   const client = {
     onError: () => () => {},
+    onEvents: () => () => {},
     onSnapshot: () => () => {},
     onThinking: () => () => {},
     onModelStatus: (next: (status: ModelStatus) => void) => {
@@ -267,7 +272,12 @@ it("follows the worker's status messages and stops when the feed is disposed", (
     },
     requestSnapshot: vi.fn(),
   } as unknown as SimClient;
-  const feed = createSimFeed(client, { model: "qwen2.5:1.5b", places: [] } as unknown as Ready);
+  const feed = createSimFeed(client, {
+    model: "qwen2.5:1.5b",
+    places: [],
+    things: [],
+    people: [],
+  } as unknown as Ready);
   expect(feed.modelStatus.value.state).toBe("checking");
   listener!({ ...MODEL, state: "down" });
   expect(feed.modelStatus.value.state).toBe("down");

@@ -160,6 +160,7 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 28 | `18-object-rendering/28-when-a-lantern-lights.md` | When a Lantern Lights: Giving the Village's Objects a Visible State | Model mappings, property effects, held items, icons and hover (252–257) | `objects.png`, `effects.png` | draft |
 | 29 | `19-ui-foundation/29-giving-the-overlay-a-look.md` | Giving the Overlay a Look: Fonts, Frames and Ten Small Components | The UI foundation (258–272): the look chosen from three frame styles, one scale number, the game/overlay link, two surprises, the typing check in the real game | `ui-sample-screen.png`, `ui-frame-options.png`, `ui-live-bench.png` | draft |
 | 30 | `20-hud/30-a-dot-that-tells-the-truth.md` | A Dot That Tells the Truth About the Model: Building Kithmoor's HUD | The HUD (273–279), the spec that stopped, the model status rules and a check against real Ollama | `hud-in-game.png`, `hud-dot-states.png` | draft |
+| 31 | `21-inventory/31-a-bucket-at-the-river.md` | A Bucket at the River: Giving Kithmoor’s Inventory Something to Do | Inventory, current-location targeting and rule-driven use (280–285) | `use-targets.png` | draft |
 
 ### Likely next articles
 

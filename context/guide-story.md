@@ -628,3 +628,11 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [00-overview](../guides/19-ui-foundation/00-overview.md), [01-components-and-preview](../guides/19-ui-foundation/01-components-and-preview.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
 - Changes: `setSimClient` also receives the `ready` message; the sim feed gains `setSpeed`, `pause`, `resume`, error toasts and a `modelStatus` signal; the worker protocol gains `modelStatus`; the worker host takes the brain's provider and queue stats; `QueueStats` gains two fields.
 - Leads to: The inventory panel and item interactions (21), dialogue (22), the Mind Inspector (23) and the journal (24), which the action bar will open. The real action handlers replace the stubs; save and settings (25, 26) replace the other stubs.
+
+## 21-inventory: The satchel and item transfers
+
+### [21-inventory/00-overview.md](../guides/21-inventory/00-overview.md): The satchel and item transfers
+- Adds: Six snapshot-driven slots, descriptions, pickup/drop/give and open-container placement.
+- Builds on: [HUD](../guides/20-hud/00-overview.md), [player commands](../guides/10-player-in-sim/01-commands-and-conversations.md).
+- Changes: Ready-message item metadata and a main-thread interaction port connect existing world highlights to the overlay. The sim still owns every transfer.
+- Leads to: Dialogue (22), built on the complete inventory controls.

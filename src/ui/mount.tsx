@@ -1,3 +1,4 @@
+import type { WorldInteraction } from "@bridge/world-interaction";
 import { effect, signal } from "@preact/signals";
 import { render } from "preact";
 import type { Ready, SimClient } from "@bridge/sim-client";
@@ -18,6 +19,7 @@ import "./styles/components.css";
 
 export interface UiHandle {
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
+  setWorldInteraction?(interaction: WorldInteraction | null): void;
   setSimClient(client: SimClient | null, ready?: Ready): void;
   /** True while a text field has focus or a modal is open: the game must not read movement keys (spec 270). */
   inputBlocked(): boolean;
@@ -57,6 +59,10 @@ export function mountUi(host: HTMLElement): UiHandle {
     setSimClient(client, ready) {
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready) : null;
+    },
+    setWorldInteraction(interaction) {
+      const current = feed.peek();
+      if (current) current.interaction.value = interaction;
     },
     inputBlocked: () => ui.inputBlocked(),
     dispose() {

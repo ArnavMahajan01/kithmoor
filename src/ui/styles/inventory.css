@@ -1,0 +1,33 @@
+/* The satchel layout from the existing UI preview, using the shared frames and slots. */
+.ui-panel.inventory-panel {
+  position: absolute;
+  top: 50%;
+  right: var(--space-5);
+  transform: translateY(-50%);
+  width: calc(300 * var(--u));
+  max-width: calc(100% - var(--space-5));
+  max-height: calc(100% - 180 * var(--u));
+}
+.inventory-header,
+.inventory-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.inventory-header h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-hud);
+}
+.inventory-slots {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.inventory-detail {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

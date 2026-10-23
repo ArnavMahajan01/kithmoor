@@ -60,7 +60,12 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
     time: GameTimeSchema,
     places: z.array(NamedSchema(LocationIdSchema)),
     people: z.array(NamedSchema(idSchema("npc"))),
-    things: z.array(NamedSchema(ObjectIdSchema)),
+    things: z.array(
+      NamedSchema(ObjectIdSchema).extend({
+        description: z.string().optional(),
+        container: z.boolean().optional(),
+      }),
+    ),
   }),
   /** What rendering needs, four times a second while running (spec 203). */
   z.strictObject({ type: z.literal("snapshot"), snapshot: RenderSnapshotSchema }),
