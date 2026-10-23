@@ -1,0 +1,96 @@
+/* Layout follows the phase 19 sample. Frames, colours and typography remain shared. */
+.hud-clock-group {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+.hud-clock,
+.hud-speed,
+.ui-panel.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hud-clock,
+.ui-panel.hud-place {
+  font-family: var(--font-display);
+  font-size: var(--text-hud);
+  font-weight: 600;
+}
+.hud-speed,
+.ui-panel.hud-actions {
+  padding: var(--space-2) var(--space-3);
+}
+.ui-panel.hud-place {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--space-5));
+}
+.hud-place-name {
+  display: block;
+  animation: hud-place-in var(--motion-panel) ease-out;
+}
+.ui-panel.hud-actions {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--space-4));
+}
+.hud-model {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  border: var(--border-width) solid var(--trim-gold-dark);
+  border-radius: 50%;
+  background: var(--model-color, var(--text-muted));
+  box-shadow: var(--shadow-inner);
+  transition: background var(--motion-panel) ease-out;
+}
+.hud-model--ready {
+  --model-color: var(--state-verified);
+}
+.hud-model--busy {
+  --model-color: var(--state-rumor);
+}
+.hud-model--down {
+  --model-color: var(--state-error);
+}
+.hud-model--offline,
+.hud-model--checking {
+  --model-color: var(--bg-panel-raised);
+}
+.hud-actions kbd {
+  font: inherit;
+  font-size: var(--text-label);
+}
+.hud-pause .ui-modal__body {
+  display: grid;
+  gap: var(--space-2);
+}
+@keyframes hud-place-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .ui-panel.hud-place {
+    top: calc(170 * var(--u));
+  }
+  .ui-panel.hud-actions {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+  .hud-actions .ui-btn {
+    padding: var(--space-2);
+  }
+}

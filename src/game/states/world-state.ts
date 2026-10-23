@@ -153,7 +153,7 @@ export function createWorldState(context: GameContext): WorldGameState {
 
       const ready = await sim.start(context.start);
       if (mine !== session) return; // exited while the worker was starting
-      context.ui?.setSimClient(sim);
+      context.ui?.setSimClient(sim, ready);
       disposers.push(() => context.ui?.setSimClient(null));
       context.logger.info(
         `sim ready: seed ${ready.seed}, ${ready.people.length} villagers, model ${ready.model}`,

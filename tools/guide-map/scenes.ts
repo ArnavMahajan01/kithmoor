@@ -689,6 +689,20 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "20-hud/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "The game now shows a clock with the part of the day, the place name, speed buttons, a pause menu and an action bar over the village.",
+      "A dot beside the speed buttons says whether the language model answers and how busy it is, from the brain queue and a tiny health probe.",
+      "The worker's errors show as toasts.",
+    ],
+    notYet: [
+      "The action bar and the Save, Load, Settings and Quit entries are stubs. The map here has nothing to show for the HUD, and the offline brain shows a grey dot.",
+    ],
+    tryThis: [
+      "npm run dev with the Ollama brain (VITE_BRAIN_PROVIDER=ollama), then stop Ollama: the dot turns red. The walkthrough runs the same rules on a made-up server.",
+    ],
+  },
   "19-ui-foundation/01-components-and-preview.md": {
     unlocks: [],
     helped: [

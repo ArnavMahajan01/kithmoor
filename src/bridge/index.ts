@@ -3,5 +3,6 @@
 
 export * from "./protocol";
 export * from "./render-snapshot";
+export * from "./model-status";
 export * from "./npc-mind";
 export * from "./sim-client";

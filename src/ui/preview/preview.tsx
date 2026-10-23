@@ -10,8 +10,13 @@ import { Tabs } from "../components/tabs";
 import { TextInput } from "../components/text-input";
 import { Toast, ToastHost } from "../components/toast";
 import { Tooltip } from "../components/tooltip";
+import { signal } from "@preact/signals";
+import type { ModelState, ModelStatus } from "@bridge/model-status";
+import { ModelDot } from "../hud";
 import { ICON_NAMES } from "../icon-names";
 import { iconFor } from "../item-icons";
+import { SimProvider } from "../sim-context";
+import type { SimFeed } from "../sim-feed";
 import { ui } from "../state";
 import { enableFrameArt } from "../styles/frame-art";
 import { applyUiScale } from "../styles/scale";
@@ -327,6 +332,36 @@ function FontSpecimen() {
   );
 }
 
+const DOT_STATES: readonly ModelStatus[] = [
+  { state: "ready", model: "qwen2.5:1.5b", queued: 0, inFlight: 1, averageLatencyMs: 2400 },
+  { state: "busy", model: "qwen2.5:1.5b", queued: 4, inFlight: 1, averageLatencyMs: 12400 },
+  { state: "down", model: "qwen2.5:1.5b", queued: 0, inFlight: 0, averageLatencyMs: 0 },
+  { state: "checking", model: "qwen2.5:1.5b", queued: 0, inFlight: 0, averageLatencyMs: 0 },
+  { state: "offline", model: "mock", queued: 0, inFlight: 0, averageLatencyMs: 0 },
+];
+
+/** The HUD's model status dot in each of its five states (spec 279), made-up numbers; hover one for its words. */
+function DotStates() {
+  return (
+    <div class="pv-grid">
+      {DOT_STATES.map((status) => {
+        const feed = { modelStatus: signal<ModelStatus>(status) } as unknown as SimFeed;
+        const state: ModelState = status.state;
+        return (
+          <Panel key={state} floating style={{ width: "calc(210 * var(--u))" }}>
+            <div class="pv-row">
+              <SimProvider feed={feed}>
+                <ModelDot />
+              </SimProvider>
+              <span class="pv-label">{state}</span>
+            </div>
+          </Panel>
+        );
+      })}
+    </div>
+  );
+}
+
 function IconSheet() {
   return (
     <div class="pv-icons">
@@ -480,6 +515,16 @@ function PreviewPage() {
       <Scope scale={1.5} art={art} class="pv-stage" style={{ marginTop: "16px" }}>
         <PlainFrames />
       </Scope>
+
+      <h2>The model status dot</h2>
+      <p class="pv-note">
+        The HUD's dot in its five states, with made-up numbers. Hover or tab to one for its words.
+      </p>
+      <div id="dot-states">
+        <Scope scale={1.5} art class="pv-stage">
+          <DotStates />
+        </Scope>
+      </div>
 
       <h2>Icons</h2>
       <p class="pv-note">

@@ -61,6 +61,8 @@ describe("mountUi", () => {
       onSnapshot: () => (listeners++, () => listeners--),
       onEvents: () => () => {},
       onThinking: () => (listeners++, () => listeners--),
+      onError: () => () => {},
+      onModelStatus: () => () => {},
       send: () => {},
     } as unknown as SimClient;
     handle.setSimClient(client);

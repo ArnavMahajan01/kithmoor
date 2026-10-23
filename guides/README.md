@@ -189,6 +189,12 @@ Start with the overview, then read whichever topic you need.
 | [00-overview.md](19-ui-foundation/00-overview.md) | **Start here.** How the overlay mounts and meets the game, the design tokens and scale, fonts, frame and icon art, frame styles, the UI store, and how it sees the sim |
 | [01-components-and-preview.md](19-ui-foundation/01-components-and-preview.md) | Panel, Button, Modal, Tabs, Toast, TextInput, Tooltip, Chip, Slot and Icon, the keyboard rules, the preview page and the tests |
 
+### [20-hud/](20-hud/00-overview.md) — the heads-up display: clock, place, speed, pause menu, action bar, errors and the model status dot (273–279)
+
+| File | Topic |
+|---|---|
+| [00-overview.md](20-hud/00-overview.md) | The HUD parts, how the pause and speed buttons work, and how the model status dot decides green, amber, red or grey |
+
 ### [dev-tools/](dev-tools/viewer.md) — the temporary tools for seeing the world
 
 | File | Topic |

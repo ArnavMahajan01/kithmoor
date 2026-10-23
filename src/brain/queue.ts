@@ -7,6 +7,8 @@ import { PRIORITIES, type Brain, type Priority } from "./types";
 // same priority, first come first served.
 
 const LATENCY_WINDOW = 50;
+/** Errors that mean the server did not answer (as opposed to answering badly, or the caller cancelling). */
+const UNREACHABLE_KINDS: ReadonlySet<BrainError["kind"]> = new Set(["network", "timeout", "http"]);
 const DEFAULT_MAX_CONCURRENT = 1;
 
 /** A piece of model work (a chat call, an embeddings request) that waits in the queue. */
@@ -31,6 +33,13 @@ export interface QueueStats {
   readonly averageLatencyMs: number;
   /** Jobs that finished with an error (since the queue was created). */
   readonly failures: number;
+  /**
+   * Jobs in a row, most recent first, that failed because the server could not be reached or did not answer
+   * (`network`, `timeout`, `http`). A job that got an answer, good or bad, resets it to 0; a cancelled one leaves it.
+   */
+  readonly unreachableStreak: number;
+  /** The queue's clock when the last job succeeded, or null if none has yet. */
+  readonly lastSuccessAt: number | null;
 }
 
 export interface QueueOptions {
@@ -54,7 +63,7 @@ interface Waiting {
    * Runs the job. `onFinished` is called with the outcome first, and only then is the caller's promise settled, so
    * anyone who awaits the result and then reads `stats()` sees the job as finished.
    */
-  execute(onFinished: (succeeded: boolean) => void): Promise<void>;
+  execute(onFinished: (result: Result<unknown, BrainError>) => void): Promise<void>;
 }
 
 /** A first-in-first-out line with O(1) push and take; cancelled entries are skipped when reached. */
@@ -103,6 +112,8 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
   };
   let inFlight = 0;
   let failures = 0;
+  let unreachableStreak = 0;
+  let lastSuccessAt: number | null = null;
   const latencies: number[] = [];
   let latencyNext = 0;
   let latencySum = 0;
@@ -134,9 +145,17 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
       inFlight += 1;
       const startedAt = now();
       void waiting
-        .execute((succeeded) => {
+        .execute((result) => {
           recordLatency(now() - startedAt);
-          if (!succeeded) failures += 1;
+          if (!result.ok) failures += 1;
+          if (result.ok) {
+            unreachableStreak = 0;
+            lastSuccessAt = now();
+          } else if (UNREACHABLE_KINDS.has(result.error.kind)) {
+            unreachableStreak += 1;
+          } else if (result.error.kind !== "aborted") {
+            unreachableStreak = 0;
+          }
           inFlight -= 1;
         })
         .then(pump);
@@ -160,7 +179,7 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
           } catch (thrown) {
             result = err(brainError("internal", `a queued model call threw: ${messageOf(thrown)}`));
           }
-          onFinished(result.ok);
+          onFinished(result);
           resolve(result);
         },
       };
@@ -191,6 +210,8 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
       inFlight,
       averageLatencyMs: latencies.length === 0 ? 0 : latencySum / latencies.length,
       failures,
+      unreachableStreak,
+      lastSuccessAt,
     }),
   };
 }

@@ -1,0 +1,190 @@
+import { useLayoutEffect, useState } from "preact/hooks";
+import { Button } from "./components/button";
+import { Icon } from "./components/icon";
+import { Modal } from "./components/modal";
+import { Panel } from "./components/panel";
+import { Tooltip } from "./components/tooltip";
+import { describeModelStatus, type ModelState } from "@bridge/model-status";
+import type { IconName } from "./icons";
+import { formatGameTime } from "./debug-clock";
+import { useSimFeed, useSnapshot } from "./sim-context";
+import { ui } from "./state";
+import "./styles/hud.css";
+
+const ACTIONS = [
+  { label: "Interact", key: "E", icon: "interact" },
+  { label: "Talk", key: "T", icon: "talk" },
+  { label: "Give", key: "G", icon: "give" },
+  { label: "Inventory", key: "I", icon: "inventory" },
+  { label: "Journal", key: "J", icon: "journal" },
+] as const;
+
+/** Placeholder handlers required by 275/276; do not send invented game actions. */
+function unavailable(label: string): void {
+  ui.toast(`${label} is not available yet.`);
+}
+
+/** Uses the existing sim day boundaries; UI imports sim types only. */
+export function clockIcon(minute: number): IconName {
+  if (minute < 300 || minute >= 1260) return "moon";
+  if (minute < 420) return "dawn";
+  if (minute >= 1080) return "dusk";
+  return "sun";
+}
+
+function typing(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && !!target.closest("input, textarea, select, [contenteditable]")
+  );
+}
+
+export function Hud() {
+  const feed = useSimFeed();
+  const snapshot = useSnapshot();
+  const [menu, setMenu] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!feed) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        typing(event.target) ||
+        typing(document.activeElement) ||
+        ui.inputBlocked()
+      )
+        return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenu(true);
+        return;
+      }
+      const action = ACTIONS.find(({ key }) => key === event.key.toUpperCase());
+      if (!action) return;
+      event.preventDefault();
+      // Keep E from also reaching the world's existing interaction listener on window.
+      event.stopPropagation();
+      unavailable(action.label);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [feed]);
+
+  useLayoutEffect(() => {
+    setMenu(false);
+  }, [feed]);
+
+  if (!feed || !snapshot) return null;
+  const place = feed.places.get(snapshot.player.location);
+  return (
+    <>
+      <div class="hud-clock-group">
+        <Panel floating class="hud-clock" aria-label="Game time">
+          <Icon name={clockIcon(snapshot.time.minute)} size="bar" />
+          <span>{formatGameTime(snapshot.time).replace(", ", " · ")}</span>
+        </Panel>
+        <Panel floating class="hud-speed" aria-label="Game speed">
+          {[1, 2, 4].map((speed) => (
+            <Button
+              key={speed}
+              pressed={snapshot.speed === speed}
+              onClick={() => feed.setSpeed(speed)}
+              aria-label={`Speed ${speed}×`}
+            >
+              {speed}×
+            </Button>
+          ))}
+          <Button icon="pause" aria-label="Pause menu" onClick={() => setMenu(true)} />
+          <ModelDot />
+        </Panel>
+      </div>
+      {place && (
+        <Panel floating class="hud-place" aria-label="Current location">
+          <span key={snapshot.player.location} class="hud-place-name">
+            {place}
+          </span>
+        </Panel>
+      )}
+      <Panel floating class="hud-actions" aria-label="Actions">
+        {ACTIONS.map((action) => (
+          <Tooltip key={action.key} text={`${action.label} (${action.key})`}>
+            <Button
+              icon={action.icon}
+              aria-label={`${action.label} (${action.key})`}
+              onClick={() => unavailable(action.label)}
+            >
+              <kbd>{action.key}</kbd>
+            </Button>
+          </Tooltip>
+        ))}
+      </Panel>
+      {menu && <PauseMenu onClose={() => setMenu(false)} />}
+    </>
+  );
+}
+
+const MODEL_ICON: Record<ModelState, IconName> = {
+  offline: "mind",
+  checking: "info",
+  ready: "verified",
+  busy: "clock",
+  down: "alert",
+};
+
+/**
+ * The model status dot (spec 279): green when the language model is ready, amber when calls are waiting or slow, red when
+ * it is not answering, grey when it is offline or being checked. The state is an icon as well as a colour, and the
+ * text on hover and for screen readers says it in words with the queue.
+ */
+export function ModelDot() {
+  const feed = useSimFeed();
+  if (!feed) return null;
+  const status = feed.modelStatus.value;
+  const text = describeModelStatus(status);
+  return (
+    <Tooltip text={text} placement="bottom">
+      <span
+        class={`hud-model hud-model--${status.state}`}
+        role="img"
+        tabIndex={0}
+        aria-label={`Language model status: ${text}`}
+      >
+        <Icon name={MODEL_ICON[status.state]} size="inline" />
+      </span>
+    </Tooltip>
+  );
+}
+
+function PauseMenu({ onClose }: { onClose: () => void }) {
+  const feed = useSimFeed();
+  useLayoutEffect(() => {
+    if (!feed) return undefined;
+    const alreadyPaused = feed.snapshot.peek()?.paused ?? true;
+    feed.pause();
+    return () => {
+      if (!alreadyPaused) feed.resume();
+    };
+  }, [feed]);
+  return (
+    <Modal open title="Paused" onClose={onClose} class="hud-pause">
+      <Button variant="primary" icon="play" onClick={onClose}>
+        Resume
+      </Button>
+      <Button icon="save" onClick={() => unavailable("Save")}>
+        Save
+      </Button>
+      <Button icon="load" onClick={() => unavailable("Load")}>
+        Load
+      </Button>
+      <Button icon="settings" onClick={() => unavailable("Settings")}>
+        Settings
+      </Button>
+      <Button icon="exit" onClick={() => unavailable("Quit to Title")}>
+        Quit to Title
+      </Button>
+    </Modal>
+  );
+}

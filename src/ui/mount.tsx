@@ -1,6 +1,6 @@
 import { effect, signal } from "@preact/signals";
 import { render } from "preact";
-import type { SimClient } from "@bridge/sim-client";
+import type { Ready, SimClient } from "@bridge/sim-client";
 import { App } from "./app";
 import { SimProvider } from "./sim-context";
 import { createSimFeed, type SimFeed } from "./sim-feed";
@@ -18,7 +18,7 @@ import "./styles/components.css";
 
 export interface UiHandle {
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
-  setSimClient(client: SimClient | null): void;
+  setSimClient(client: SimClient | null, ready?: Ready): void;
   /** True while a text field has focus or a modal is open: the game must not read movement keys (spec 270). */
   inputBlocked(): boolean;
   /** Removes the overlay and stops listening. */
@@ -54,9 +54,9 @@ export function mountUi(host: HTMLElement): UiHandle {
   render(<Root />, root);
 
   return {
-    setSimClient(client) {
+    setSimClient(client, ready) {
       feed.peek()?.dispose();
-      feed.value = client ? createSimFeed(client) : null;
+      feed.value = client ? createSimFeed(client, ready) : null;
     },
     inputBlocked: () => ui.inputBlocked(),
     dispose() {

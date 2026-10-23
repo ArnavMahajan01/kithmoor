@@ -205,6 +205,35 @@ describe("createBrainQueue stats", () => {
     expect(queue.stats().inFlight).toBe(0);
   });
 
+  it("counts jobs in a row that could not reach the server, and when the last job succeeded", async () => {
+    let clock = 100;
+    const queue = createBrainQueue({ now: () => clock });
+    const finishing = (
+      outcome:
+        ReturnType<typeof ok<string>> | ReturnType<typeof err<ReturnType<typeof brainError>>>,
+    ) => queue.run({ priority: "near", start: () => Promise.resolve(outcome) });
+    expect(queue.stats()).toMatchObject({ unreachableStreak: 0, lastSuccessAt: null });
+    await finishing(err(brainError("network", "down")));
+    await finishing(err(brainError("timeout", "slow")));
+    await finishing(err(brainError("http", "503", { status: 503 })));
+    expect(queue.stats()).toMatchObject({ unreachableStreak: 3, lastSuccessAt: null, failures: 3 });
+    clock = 250;
+    await finishing(ok("answered"));
+    expect(queue.stats()).toMatchObject({ unreachableStreak: 0, lastSuccessAt: 250 });
+  });
+
+  it("resets the streak when the server answered badly, and ignores cancelled jobs", async () => {
+    const queue = createBrainQueue();
+    const finishing = (error: ReturnType<typeof brainError>) =>
+      queue.run({ priority: "near", start: () => Promise.resolve(err(error)) });
+    await finishing(brainError("network", "down"));
+    await finishing(brainError("network", "down"));
+    await finishing(brainError("aborted", "cancelled"));
+    expect(queue.stats().unreachableStreak).toBe(2);
+    await finishing(brainError("invalid_output", "not json"));
+    expect(queue.stats().unreachableStreak).toBe(0);
+  });
+
   it("averages the latency of the last 50 finished jobs", async () => {
     let clock = 0;
     const durations: number[] = [];

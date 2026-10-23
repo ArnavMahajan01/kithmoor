@@ -42,6 +42,10 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
   snapshot: { type: "snapshot", snapshot: buildRenderSnapshot(world, { speed: 1, paused: false }) },
   events: { type: "events", events: world.events.slice(0, 3) },
   thinking: { type: "thinking", npcIds: [MARA] },
+  modelStatus: {
+    type: "modelStatus",
+    status: { state: "ready", model: "qwen2.5:1.5b", queued: 0, inFlight: 0, averageLatencyMs: 0 },
+  },
   error: { type: "error", message: "boom", stopped: false },
   saved: { type: "saved", data: "{}" },
   npcMind: { type: "npcMind", npcId: MARA, mind: inspectNpc(world, MARA) },
@@ -71,6 +75,7 @@ function labelFrom(message: FromWorker): string {
     case "snapshot":
     case "events":
     case "thinking":
+    case "modelStatus":
     case "error":
     case "saved":
     case "npcMind":

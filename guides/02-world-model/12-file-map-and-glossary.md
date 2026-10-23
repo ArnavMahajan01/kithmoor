@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-22.
+Covers: specs 025–052e. Last updated: 2026-10-23.
 
 ## File map
 
@@ -102,6 +102,7 @@ See [11-shared-helpers.md](11-shared-helpers.md).
 | File | Purpose |
 |---|---|
 | [mount.tsx](../../src/ui/mount.tsx), [app.tsx](../../src/ui/app.tsx), [debug-clock.tsx](../../src/ui/debug-clock.tsx), [state.ts](../../src/ui/state.ts), [sim-feed.ts](../../src/ui/sim-feed.ts), [sim-context.tsx](../../src/ui/sim-context.tsx), [icons.ts](../../src/ui/icons.ts), [styles/](../../src/ui/styles/tokens.css) | The mount, tokens, fonts, frame classes, UI store and sim hooks; see [19-ui-foundation](../19-ui-foundation/00-overview.md) |
+| [hud.tsx](../../src/ui/hud.tsx), [styles/hud.css](../../src/ui/styles/hud.css) | The HUD (phase 20): clock, place, speed, pause menu, action bar, the model status dot; see [20-hud](../20-hud/00-overview.md). The status rules are in [bridge/model-status.ts](../../src/bridge/model-status.ts) |
 | [components/](../../src/ui/components/panel.tsx), [preview/](../../src/ui/preview/preview.tsx), [item-icons.ts](../../src/ui/item-icons.ts) | The component primitives and the dev preview page; see [components and preview](../19-ui-foundation/01-components-and-preview.md). Item icons: [phase 18](../18-object-rendering/00-overview.md) |
 
 ### `tools/` — terminal and browser tools

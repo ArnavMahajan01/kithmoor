@@ -2,6 +2,7 @@ import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import type { WorldEvent } from "@sim/events";
 import type { PlayerCommand } from "@sim/player/commands";
+import type { ModelStatus } from "./model-status";
 import type { NpcMind } from "./npc-mind";
 import { describeIssues, FromWorkerSchema, type FromWorker, type ToWorker } from "./protocol";
 import type { RenderSnapshot } from "./render-snapshot";
@@ -50,6 +51,8 @@ export interface SimClient {
   onSnapshot(listener: (snapshot: RenderSnapshot) => void): () => void;
   onEvents(listener: (events: readonly WorldEvent[]) => void): () => void;
   onThinking(listener: (npcIds: readonly NpcId[]) => void): () => void;
+  /** Whether the language model is reachable and how busy it is, every 2 seconds (spec 279). */
+  onModelStatus(listener: (status: ModelStatus) => void): () => void;
   onError(listener: (error: SimError) => void): () => void;
   /** Stops the worker. Pending requests are rejected. */
   stop(): void;
@@ -91,6 +94,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   const events = listeners<readonly WorldEvent[]>();
   const thinking = listeners<readonly NpcId[]>();
   const errors = listeners<SimError>();
+  const modelStatuses = listeners<ModelStatus>();
   const minds: Waiting<NpcMind | null>[] = [];
   const saves: Waiting<string>[] = [];
   let starting: Waiting<Ready> | null = null;
@@ -119,6 +123,9 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         return;
       case "thinking":
         thinking.emit(message.npcIds);
+        return;
+      case "modelStatus":
+        modelStatuses.emit(message.status);
         return;
       case "error":
         fail({ message: message.message, stopped: message.stopped });
@@ -186,6 +193,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
     onSnapshot: (listener) => snapshots.add(listener),
     onEvents: (listener) => events.add(listener),
     onThinking: (listener) => thinking.add(listener),
+    onModelStatus: (listener) => modelStatuses.add(listener),
     onError: (listener) => errors.add(listener),
     stop() {
       worker?.terminate();

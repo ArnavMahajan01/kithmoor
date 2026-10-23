@@ -61,6 +61,7 @@ The full list, in posting order with each post's folder and status, is generated
 | `14-babylon-bootstrap` | T66–T71, R24, R25: article 19, the same moment drawn twice, JavaScript and Steam, Babylon.js or Godot, article 20, render scale, the Kenney packs, the first frame |
 | `17-npc-rendering` | T78, T79, T81, R29, I05, I07: article 24, a walk is a path plus two times, the villagers walking, thinking and talking (video), timing NPC walks from a simulation with no coordinates, the villagers in the village, a morning with the villagers (reel) |
 | `19-ui-foundation` | T88–T90, R34, I14–I15: article 29, a tour of the overlay (video), the overlay and the live game (video, new template), the overlay in Preact over Babylon.js |
+| `20-hud` | T91–T93, R35, I16–I17: article 30, the dot turns red when Ollama stops (video), the HUD in the running game (video), telling a quiet local model from a dead one |
 
 ### Likely next posts
 

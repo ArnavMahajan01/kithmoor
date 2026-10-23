@@ -5,6 +5,7 @@ import { WorldEventSchema } from "@sim/events";
 import { LocationIdSchema } from "@sim/locations";
 import { ObjectIdSchema } from "@sim/objects";
 import { PlayerCommandSchema } from "@sim/player/commands";
+import { ModelStatusSchema } from "./model-status";
 import { NpcMindSchema } from "./npc-mind";
 import { RenderSnapshotSchema } from "./render-snapshot";
 
@@ -67,6 +68,8 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("events"), events: z.array(WorldEventSchema) }),
   /** The villagers waiting on a model call now, by id; sent whenever that changes. */
   z.strictObject({ type: z.literal("thinking"), npcIds: z.array(idSchema("npc")) }),
+  /** Whether the language model is reachable and how busy it is (spec 279); sent every 2 seconds, also while paused. */
+  z.strictObject({ type: z.literal("modelStatus"), status: ModelStatusSchema }),
   /**
    * Something went wrong in the worker (spec 206). `stopped` is true if the loop paused because of it (the same step
    * kept failing); otherwise it carries on.

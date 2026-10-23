@@ -70,6 +70,22 @@ describe("sim client (spec 202)", () => {
     expect(snapshots).toHaveLength(seen);
   });
 
+  it("hands on the model status and stops when the listener is removed (spec 279)", async () => {
+    const { client, worker } = setup();
+    const statuses: string[] = [];
+    const remove = client.onModelStatus((status) =>
+      statuses.push(`${status.state}:${status.model}`),
+    );
+    await client.start({ seed: 1, mystery: "stolen-relic" });
+    // The first status goes out with `ready`; the next two seconds later (20 steps), also while paused.
+    expect(statuses).toEqual(["offline:mock"]);
+    for (let i = 0; i < 20; i += 1) worker.host.step();
+    expect(statuses).toHaveLength(2);
+    remove();
+    for (let i = 0; i < 20; i += 1) worker.host.step();
+    expect(statuses).toHaveLength(2);
+  });
+
   it("answers inspectNpc and save", async () => {
     const { client } = setup();
     await client.start({ seed: 1, mystery: "stolen-relic" });

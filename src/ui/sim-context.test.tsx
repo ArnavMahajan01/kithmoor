@@ -18,6 +18,7 @@ function fakeClient() {
   const sent: PlayerCommand[] = [];
   const requested = vi.fn();
   const client = {
+    onError: () => () => {},
     send: (command: PlayerCommand) => void sent.push(command),
     requestSnapshot: requested,
     onSnapshot: (l: (s: RenderSnapshot) => void) => {
@@ -28,6 +29,7 @@ function fakeClient() {
       eventListeners.add(l);
       return () => eventListeners.delete(l);
     },
+    onModelStatus: () => () => {},
     onThinking: (l: (ids: readonly ReturnType<typeof npcId>[]) => void) => {
       thinkingListeners.add(l);
       return () => thinkingListeners.delete(l);

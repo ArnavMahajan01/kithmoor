@@ -1,7 +1,9 @@
 import { signal, type Signal } from "@preact/signals";
 import type { NpcId } from "@shared/ids";
+import type { ModelStatus } from "@bridge/model-status";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
-import type { SimClient } from "@bridge/sim-client";
+import type { Ready, SimClient } from "@bridge/sim-client";
+import { ui } from "./state";
 import type { WorldEvent } from "@sim/events";
 
 // What the overlay sees of the sim (spec 264): the newest snapshot as a signal, the thinking set, and a way to listen to
@@ -9,10 +11,16 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  readonly places: ReadonlyMap<string, string>;
+  pause(): void;
+  resume(): void;
+  setSpeed(speed: number): void;
   /** The newest render snapshot (about four a second), or null before the first one. */
   readonly snapshot: Signal<RenderSnapshot | null>;
   /** The villagers waiting on a model call. */
   readonly thinking: Signal<readonly NpcId[]>;
+  /** Whether the language model is reachable and how busy it is (spec 279); updated every 2 seconds. */
+  readonly modelStatus: Signal<ModelStatus>;
   /** Calls `listener` with each batch of events; returns a function that stops listening. */
   onEvents(listener: (events: readonly WorldEvent[]) => void): () => void;
   /** Sends a player command. */
@@ -21,10 +29,18 @@ export interface SimFeed {
   dispose(): void;
 }
 
-export function createSimFeed(client: SimClient): SimFeed {
+export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
+  let disposed = false;
   const snapshot = signal<RenderSnapshot | null>(null);
   const thinking = signal<readonly NpcId[]>([]);
+  const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
   const stops = [
+    client.onModelStatus((status) => {
+      modelStatus.value = status;
+    }),
+    client.onError((error) => {
+      ui.toast(simErrorMessage(error.message, import.meta.env.DEV), "warning");
+    }),
     client.onSnapshot((next) => {
       snapshot.value = next;
     }),
@@ -35,12 +51,44 @@ export function createSimFeed(client: SimClient): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    places: new Map(ready?.places.map(({ id, name }) => [id, name])),
+    pause: () => {
+      if (!disposed) client.pause();
+    },
+    resume: () => {
+      if (!disposed) client.resume();
+    },
+    setSpeed: (speed) => {
+      if (!disposed) client.setSpeed(speed);
+    },
     snapshot,
     thinking,
+    modelStatus,
     onEvents: (listener) => client.onEvents(listener),
     send: (command) => client.send(command),
     dispose() {
+      disposed = true;
       for (const stop of stops) stop();
     },
+  };
+}
+
+export function simErrorMessage(message: string, dev: boolean): string {
+  return dev ? message : "Something went wrong in the village simulation.";
+}
+
+/**
+ * What the dot shows until the first status message from the worker arrives (it is sent with `ready`, before the feed
+ * exists): the offline brains are offline, anything else is being checked.
+ */
+export function startingModelStatus(ready: Ready | undefined): ModelStatus {
+  const model = ready?.model ?? "mock";
+  const offline = model === "mock" || model === "replay";
+  return {
+    state: offline ? "offline" : "checking",
+    model,
+    queued: 0,
+    inFlight: 0,
+    averageLatencyMs: 0,
   };
 }

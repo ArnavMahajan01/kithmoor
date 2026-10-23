@@ -618,3 +618,13 @@ The HTML layer over the canvas gets its ground: a mount, the look (tokens, fonts
 - Builds on: [00-overview](../guides/19-ui-foundation/00-overview.md)
 - Changes: Typing in a text field or having a modal open now keeps the player still.
 - Leads to: Every later screen is built from these primitives and judged in the preview page first.
+
+## 20-hud: The HUD
+
+The first real screen on the overlay: what the player sees all the time.
+
+### [20-hud/00-overview.md](../guides/20-hud/00-overview.md): The HUD
+- Adds: The clock with a part-of-the-day icon, the place name from the `ready` message, speed buttons and a pause modal that pause and resume the worker, an action bar with E/T/G/I/J stubs, worker errors as toasts, and the model status dot: the brain queue's `unreachableStreak` and `lastSuccessAt`, the `modelStatus` message every 2 seconds, a health probe after 30 quiet seconds, and the rules in `assessModelStatus` and `shouldProbe`.
+- Builds on: [00-overview](../guides/19-ui-foundation/00-overview.md), [01-components-and-preview](../guides/19-ui-foundation/01-components-and-preview.md), [01-worker-and-client](../guides/13-worker-bridge/01-worker-and-client.md)
+- Changes: `setSimClient` also receives the `ready` message; the sim feed gains `setSpeed`, `pause`, `resume`, error toasts and a `modelStatus` signal; the worker protocol gains `modelStatus`; the worker host takes the brain's provider and queue stats; `QueueStats` gains two fields.
+- Leads to: The inventory panel and item interactions (21), dialogue (22), the Mind Inspector (23) and the journal (24), which the action bar will open. The real action handlers replace the stubs; save and settings (25, 26) replace the other stubs.

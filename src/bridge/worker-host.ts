@@ -1,4 +1,6 @@
 import { createBrain } from "@brain/factory";
+import { checkBrainHealth } from "@brain/health";
+import type { QueueStats } from "@brain/queue";
 import type { Brain } from "@brain/types";
 import { STARTER_NPCS } from "@content/npcs";
 import { castList, createCast } from "@minds/cast";
@@ -20,6 +22,12 @@ import { applyPlayerCommand, playerSay, type PlayerCommand } from "@sim/player/c
 import { tick as simTick } from "@sim/scheduler";
 import { finishThinking } from "@sim/thinking";
 import type { WorldState } from "@sim/world";
+import {
+  assessModelStatus,
+  shouldProbe,
+  STATUS_EVERY_STEPS,
+  type ProbeResult,
+} from "./model-status";
 import { inspectNpc } from "./npc-mind";
 import {
   DEFAULT_SPEED,
@@ -56,8 +64,21 @@ export const MAX_FAILED_STEPS = 3;
 export interface WorkerHostOptions {
   /** Sends a message to the main thread. */
   readonly post: (message: FromWorker) => void;
-  /** Builds the brain. Defaults to `createBrain` from the env (`mock` unless the build sets `VITE_BRAIN_PROVIDER`). */
-  readonly createBrain?: ((runId: string) => { brain: Brain; model: string }) | undefined;
+  /**
+   * Builds the brain. Defaults to `createBrain` from the env (`mock` unless the build sets `VITE_BRAIN_PROVIDER`).
+   * `provider` and `stats` (the queue's numbers) let the worker report the model's status (spec 279); a brain that
+   * has neither is reported as offline.
+   */
+  readonly createBrain?:
+    | ((runId: string) => {
+        brain: Brain;
+        model: string;
+        provider?: string | undefined;
+        stats?: (() => QueueStats) | undefined;
+      })
+    | undefined;
+  /** A millisecond clock for the health probe. Tests replace it. Defaults to `performance.now`. */
+  readonly now?: (() => number) | undefined;
   /** The world `init` starts from. Tests replace it to set a scene. Defaults to `startingWorld`. */
   readonly startingWorld?: ((seed: number, mystery: string | null) => WorldState) | undefined;
   /** The clock. Tests replace it to make a step fail. Defaults to the sim's `tick`. */
@@ -81,6 +102,9 @@ export interface WorkerHost {
 interface Running {
   readonly ref: WorldRef;
   readonly brain: Brain;
+  readonly model: string;
+  readonly provider: string | null;
+  readonly stats: (() => QueueStats) | null;
   readonly seed: number;
   readonly mystery: string | null;
 }
@@ -91,10 +115,10 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function defaultBrain(runId: string, logger: Logger): { brain: Brain; model: string } {
+function defaultBrain(runId: string, logger: Logger) {
   const env = loadEnv();
   const brain = createBrain(env, { runId, logger });
-  return { brain, model: brain.model };
+  return { brain, model: brain.model, provider: brain.provider, stats: brain.stats };
 }
 
 export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
@@ -119,6 +143,11 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   let roundRunning = false;
   let backgroundMinute = -Infinity;
   const work = new Set<Promise<void>>();
+  const clock = options.now ?? ((): number => performance.now());
+  /** The last health probe, and whether one is out now (spec 279). */
+  let probe: ProbeResult | null = null;
+  let probing = false;
+  let statusSteps = 0;
 
   function post(message: FromWorker): void {
     // Our own messages are checked in dev and tests, so a bad one is caught here rather than on the main thread.
@@ -151,6 +180,28 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       lastThinking = key;
       post({ type: "thinking", npcIds: thinking });
     }
+  }
+
+  /** The model status for the HUD, and a health probe if the model has been quiet (spec 279). */
+  function postModelStatus(state: Running): void {
+    const input = {
+      provider: state.provider,
+      model: state.model,
+      stats: state.stats?.() ?? null,
+      probe,
+    };
+    post({ type: "modelStatus", status: assessModelStatus(input) });
+    if (!shouldProbe({ ...input, now: clock(), probing })) return;
+    probing = true;
+    background(async () => {
+      try {
+        const health = await checkBrainHealth(state.brain);
+        probe = { ok: health.ok, at: clock() };
+      } finally {
+        probing = false;
+      }
+      postModelStatus(state);
+    });
   }
 
   function postSnapshot(world: WorldState): void {
@@ -218,7 +269,14 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
 
   function step(): void {
     const state = running;
-    if (!state || paused) return;
+    if (!state) return;
+    // The model's status goes out every two seconds, also while the game is paused.
+    statusSteps += 1;
+    if (statusSteps >= STATUS_EVERY_STEPS) {
+      statusSteps = 0;
+      postModelStatus(state);
+    }
+    if (paused) return;
     try {
       for (let command = commands.shift(); command; command = commands.shift()) {
         carryOut(state, command);
@@ -256,10 +314,18 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       return;
     }
     const world = (options.startingWorld ?? startingWorld)(message.seed, message.mystery);
-    const { brain, model } = (options.createBrain ?? ((id) => defaultBrain(id, logger)))(
-      `game-${message.seed}`,
-    );
-    running = { ref: worldRef(world), brain, seed: message.seed, mystery: message.mystery };
+    const { brain, model, provider, stats } = (
+      options.createBrain ?? ((id) => defaultBrain(id, logger))
+    )(`game-${message.seed}`);
+    running = {
+      ref: worldRef(world),
+      brain,
+      model,
+      provider: provider ?? null,
+      stats: stats ?? null,
+      seed: message.seed,
+      mystery: message.mystery,
+    };
     post({
       type: "ready",
       seed: message.seed,
@@ -275,6 +341,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     });
     flush(world);
     postSnapshot(world);
+    postModelStatus(running);
   }
 
   function handle(message: ToWorker): void {

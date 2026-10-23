@@ -1,5 +1,5 @@
 Covers: 258–264, 262b, 262c
-Last updated: 2026-10-22
+Last updated: 2026-10-23
 
 # The overlay's foundation
 
@@ -20,7 +20,7 @@ The game is drawn in 3D, but everything the player reads and clicks (the clock, 
 
 ## Mounting (260)
 
-[mountUi](../../src/ui/mount.tsx#mountUi) puts one element, `.ui-root`, inside `#ui`, renders the app into it, and returns a handle. The root fills the screen but has `pointer-events: none`: a click goes through to the world unless it lands on something that takes it back (a panel, a button, a modal backdrop; listed in [components.css](../../src/ui/styles/components.css)). The app ([app.tsx](../../src/ui/app.tsx)) holds only the toast stack and, in development, a small clock panel; screens are later phases. Preact 11 does the rendering, with the Vite preset (`preact()` in `vite.config.ts`) for the JSX transform and hot reload.
+[mountUi](../../src/ui/mount.tsx#mountUi) puts one element, `.ui-root`, inside `#ui`, renders the app into it, and returns a handle. The root fills the screen but has `pointer-events: none`: a click goes through to the world unless it lands on something that takes it back (a panel, a button, a modal backdrop; listed in [components.css](../../src/ui/styles/components.css)). The app ([app.tsx](../../src/ui/app.tsx)) now holds the live HUD and toast stack, plus the optional development bench. Preact 11 does the rendering, with the Vite preset (`preact()` in `vite.config.ts`) for the JSX transform and hot reload.
 
 The root also follows two settings: `--ui-scale` (below) and the reduced-motion class. Both are read inside an `effect`, so changing the signal changes the page.
 
@@ -66,4 +66,6 @@ The overlay gets the village from [createSimFeed](../../src/ui/sim-feed.ts#creat
 
 ## What isn't built
 
-No HUD, dialogue, inventory, journal, inspector or menu yet (phases 20–27); no sound on buttons (phase 29); no settings screen to change the text scale or reduced motion (phase 26), so those signals only change in code and the preview page.
+The HUD and pause menu are built; dialogue, inventory, journal, inspector, save/load and settings content remain later phases; no sound on buttons (phase 29); no settings screen to change the text scale or reduced motion (phase 26), so those signals only change in code and the preview page.
+
+The live HUD built on this foundation is in [the HUD guide](../20-hud/00-overview.md).
