@@ -119,6 +119,7 @@ The guides explain how the finished code works, in plain language, for a reader 
 
 ## Scripts
 
+- `npm run demo:live` — full 3D inspector/dialogue demonstration with scripted brains, real worker, navmesh and actors (dev only)
 - `npm run dev` — Vite dev server
 - `npm run build` — production web build
 - `npm run typecheck` — `tsc --noEmit`

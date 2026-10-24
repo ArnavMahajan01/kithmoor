@@ -41,7 +41,8 @@
     "objects": "vite --open /tools/object-preview/index.html",
     "ui:art": "tsx tools/ui-art/build.ts",
     "ui:preview": "vite --open /ui-preview.html",
-    "ui:options": "vite --open /tools/ui-art/options.html"
+    "ui:options": "vite --open /tools/ui-art/options.html",
+    "demo:live": "vite --open '/tools/live-demo/index.html?graphics=medium'"
   },
   "devDependencies": {
     "@babylonjs/inspector": "9.31.0",

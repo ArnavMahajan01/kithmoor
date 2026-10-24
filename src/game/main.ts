@@ -1,7 +1,7 @@
 import { playtestManifest } from "./map/playtest";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
-import { createSimClient, type StartOptions } from "@bridge/sim-client";
+import { createSimClient, type SimClient, type StartOptions } from "@bridge/sim-client";
 import { createLogger } from "@shared/logger";
 import { createAssetStore } from "./assets/asset-store";
 import { MANIFEST } from "./assets/manifest";
@@ -27,6 +27,8 @@ export interface RunningGame {
 }
 
 export interface GameOptions {
+  /** Host-supplied sim for dev demos and integration tests; the normal game uses its bundled worker. */
+  readonly createSimClient?: (() => SimClient) | undefined;
   /** The HTML overlay (src/ui), which the world state feeds with the sim and asks about text focus. */
   readonly ui?: GameUiLink | undefined;
 }
@@ -58,7 +60,7 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     settings,
     manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),
     assets,
-    createSimClient: () => createSimClient(),
+    createSimClient: options.createSimClient ?? (() => createSimClient()),
     start: DEFAULT_START,
     go: (name) => machine.go(name),
   };

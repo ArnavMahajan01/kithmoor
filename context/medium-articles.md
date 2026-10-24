@@ -175,3 +175,5 @@ Not written until the work exists. Each is its own article when it happens.
 | The village scene (15) | Building the village in Blender: named markers, the navmesh, and the first look |
 
 | 33 | [Looking Inside a Villager’s Mind](../socials/23-mind-inspector/33-looking-inside-a-villager.md) | Phase 23, specs 298–305 | Draft |
+
+| 34 | [The Village Keeps Running Behind the UI](../socials/23-mind-inspector/34-the-village-keeps-running.md) | Live 3D demos for phases 22–23 | Draft |

@@ -32,7 +32,7 @@ export function createThoughtBubbles(options: {
         element.className = "bubble bubble--thought";
         element.textContent = event.text;
         element.setAttribute("aria-label", `Thought: ${event.text}`);
-        const pin = options.layer.pin(element, () => actor.position.add(new Vector3(0, 2.5, 0)), {
+        const pin = options.layer.pin(element, () => actor.position.add(new Vector3(0, 4.2, 0)), {
           side: "above",
           shrink: true,
         });

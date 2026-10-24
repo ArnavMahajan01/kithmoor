@@ -159,3 +159,7 @@ Villager names, speech, and object names are **data**. Every such string goes th
 - Plans can be added to and cleared, not edited step by step.
 - The world restarts on every reload; there is no saving.
 - It is plain, unstyled-by-design CSS in `index.html`: no design system, by intent.
+
+## Live 3D UI demos
+
+`npm run demo:live` opens `tools/live-demo/index.html`, a development page for repeatable inspector and dialogue captures in the full renderer. It injects a sim-client factory into `startGame`, using the game's actual worker host with scripted brains, navigation, movement, actor animation and conversations. The page's capture controls follow Tom with the real player/camera and expose observed events and actor coordinates for verification. Its staged starting positions and replies are labelled. The ordinary game still uses its normal sim-worker factory.

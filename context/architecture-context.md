@@ -182,3 +182,7 @@ The panel's final-line delay is three real seconds, suspended while an offer is 
 ## Mind Inspector (phase 23)
 
 The ready message carries roles. Scene selection passes only an NPC id through GameUiLink; the overlay polls checked inspectNpc responses while open. Minds expose an optional observation callback after a decision prompt is built: the worker retains at most eight actual prompt memories per NPC outside WorldState. A dropped memory block yields an empty display, not an importance-ranked substitute. This is transient inspection metadata, cleared with the worker and never a simulation mutation or a new model call. Prompt text/version and game behavior remain unchanged.
+
+## Live 3D demonstrations
+
+`tools/live-demo/` runs the actual game through an optional GameOptions sim-client factory. The ordinary game retains its default worker. The dev page provides a real dedicated worker hosting the standard simulation/minds loop with labelled scripted brains and staged initial positions. It records observed events and rendered actor coordinates, and uses the actual interaction port for dialogue. This replaces backdrop-only footage for current inspector/dialogue media while preserving those component fixtures. It does not enter the production build.

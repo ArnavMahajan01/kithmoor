@@ -23,3 +23,7 @@ Relationships reuse the prompt’s `feelingWords` bands, supplied as phrases by 
 The inspector has Now, Goals, Memories and People tabs. Development builds add Debug with the selected villager’s last decision prompt, raw response, latency, prompt version and recent claim results. `onDebug` observes the existing decision call after it completes. Production builds neither capture these calls nor render the Debug tab. Inspection never starts a new call.
 
 The `inspectorAccess` UI setting defaults to `always`. `off` hides and closes the panel and disables its key. `item` also locks it until a later spec defines and implements the mind-reading item. No item is invented here. The setting will be persisted and exposed by phase 26.
+
+## Live 3D demonstration
+
+Open `/tools/live-demo/index.html?graphics=medium`. This uses `startGame` and a real Web Worker, the village map, navmesh, actor animation, conversation simulation, bubbles and overlay. The initial positions and brains are scripted for repeatable footage. Villagers walk from the square to the well and converse while inspection remains open. This differs from the earlier backdrop-only UI fixture, which is retained. `?manual` leaves the worker paused until the capture tool starts it. The inspector's thought clouds now pin higher above the head so live speech remains legible.

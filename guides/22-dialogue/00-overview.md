@@ -40,3 +40,7 @@ The worker keeps the last 20 NPC speech events heard at the player's location, f
 - Tests in [streaming.test.ts](../../src/brain/streaming.test.ts), [dialogue.test.ts](../../src/bridge/dialogue.test.ts), [offers.test.ts](../../src/sim/player/offers.test.ts) and [dialogue.test.tsx](../../src/ui/dialogue.test.tsx) cover split streams, private-field exclusion, cancellation, gifts, transfer validation, input, auto-close and rumor navigation.
 
 Small-model suggestions can still be awkward. The previously deferred secret guard, busy-villager behavior and claim-support fixes are not resolved by this phase. Portraits remain placeholders. No streaming of decisions, thoughts or background calls was added.
+
+## Live village capture
+
+The author requested running villagers behind the dialogue footage. `/tools/live-demo/index.html?graphics=medium&panel=none` runs the full game with a real worker and explicitly scripted brains. Villagers walk to the well and speak to each other through ordinary conversation rules. The player then faces Tom within the real 1.5 m interaction range to talk, give a rope or accept a rod. The game keeps rendering and simulating around the panel. No fixed interaction target or screenshot background is used by this page. The earlier `/ui-preview.html?dialogue` remains a component fixture.
