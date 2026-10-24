@@ -1,0 +1,1712 @@
+{
+  "version": 1,
+  "savedAt": "2026-10-24T00:00:00.000Z",
+  "world": {
+    "time": {
+      "day": 1,
+      "minute": 360
+    },
+    "graph": {
+      "locations": {
+        "loc:square": {
+          "id": "loc:square",
+          "name": "Village Square",
+          "description": "The trampled green at the heart of the village, where every path meets.",
+          "tags": [
+            "public",
+            "outdoors",
+            "gathering"
+          ],
+          "indoors": false,
+          "aliases": [
+            "square",
+            "the green",
+            "village green",
+            "town square"
+          ]
+        },
+        "loc:tavern": {
+          "id": "loc:tavern",
+          "name": "The Tavern",
+          "description": "A low, smoky taproom off the square where villagers drink and trade gossip.",
+          "tags": [
+            "public",
+            "gathering",
+            "food"
+          ],
+          "indoors": true,
+          "aliases": [
+            "pub",
+            "inn",
+            "taproom"
+          ]
+        },
+        "loc:river": {
+          "id": "loc:river",
+          "name": "The River",
+          "description": "The slow river below the village, where people fish, wash, and draw water.",
+          "tags": [
+            "outdoors",
+            "water",
+            "fishing"
+          ],
+          "indoors": false,
+          "aliases": [
+            "riverbank",
+            "the bank"
+          ]
+        },
+        "loc:well": {
+          "id": "loc:well",
+          "name": "The Well",
+          "description": "The old stone well on the lane down to the river, a common place to stop and talk.",
+          "tags": [
+            "public",
+            "outdoors",
+            "water"
+          ],
+          "indoors": false,
+          "aliases": [
+            "the old well"
+          ]
+        },
+        "loc:chapel": {
+          "id": "loc:chapel",
+          "name": "The Chapel",
+          "description": "A small stone chapel at the top of the square, quiet except on feast days.",
+          "tags": [
+            "public",
+            "quiet",
+            "worship"
+          ],
+          "indoors": true,
+          "aliases": [
+            "church"
+          ]
+        },
+        "loc:farm": {
+          "id": "loc:farm",
+          "name": "The Farm",
+          "description": "Fields and a barn on the village's edge that feed most of the households.",
+          "tags": [
+            "outdoors",
+            "work",
+            "food"
+          ],
+          "indoors": false,
+          "aliases": [
+            "fields",
+            "barn"
+          ]
+        },
+        "loc:forest-edge": {
+          "id": "loc:forest-edge",
+          "name": "Forest Edge",
+          "description": "Where the fields give way to dark trees that villagers rarely go past.",
+          "tags": [
+            "outdoors",
+            "wild",
+            "remote"
+          ],
+          "indoors": false,
+          "aliases": [
+            "forest",
+            "the woods",
+            "woods"
+          ]
+        },
+        "loc:cottage-mara": {
+          "id": "loc:cottage-mara",
+          "name": "Mara's Cottage",
+          "description": "Mara's small thatched cottage beside the chapel, close enough to hear its bell.",
+          "tags": [
+            "home",
+            "private"
+          ],
+          "indoors": true,
+          "aliases": [
+            "mara's house",
+            "mara's home"
+          ]
+        },
+        "loc:cottage-tom": {
+          "id": "loc:cottage-tom",
+          "name": "Tom's Cottage",
+          "description": "Tom's cottage on the riverbank, with fishing nets drying along its wall.",
+          "tags": [
+            "home",
+            "private"
+          ],
+          "indoors": true,
+          "aliases": [
+            "tom's house",
+            "tom's home"
+          ]
+        },
+        "loc:cottage-elda": {
+          "id": "loc:cottage-elda",
+          "name": "Elda's Cottage",
+          "description": "Elda's cottage tucked behind the tavern, with a back door into its kitchen.",
+          "tags": [
+            "home",
+            "private"
+          ],
+          "indoors": true,
+          "aliases": [
+            "elda's house",
+            "elda's home"
+          ]
+        }
+      },
+      "neighbors": {
+        "loc:square": [
+          {
+            "to": "loc:chapel",
+            "minutes": 8
+          },
+          {
+            "to": "loc:farm",
+            "minutes": 15
+          },
+          {
+            "to": "loc:tavern",
+            "minutes": 5
+          },
+          {
+            "to": "loc:well",
+            "minutes": 5
+          }
+        ],
+        "loc:tavern": [
+          {
+            "to": "loc:cottage-elda",
+            "minutes": 5
+          },
+          {
+            "to": "loc:square",
+            "minutes": 5
+          }
+        ],
+        "loc:river": [
+          {
+            "to": "loc:cottage-tom",
+            "minutes": 5
+          },
+          {
+            "to": "loc:forest-edge",
+            "minutes": 12
+          },
+          {
+            "to": "loc:well",
+            "minutes": 10
+          }
+        ],
+        "loc:well": [
+          {
+            "to": "loc:cottage-tom",
+            "minutes": 8
+          },
+          {
+            "to": "loc:river",
+            "minutes": 10
+          },
+          {
+            "to": "loc:square",
+            "minutes": 5
+          }
+        ],
+        "loc:chapel": [
+          {
+            "to": "loc:cottage-mara",
+            "minutes": 5
+          },
+          {
+            "to": "loc:square",
+            "minutes": 8
+          }
+        ],
+        "loc:farm": [
+          {
+            "to": "loc:forest-edge",
+            "minutes": 10
+          },
+          {
+            "to": "loc:square",
+            "minutes": 15
+          }
+        ],
+        "loc:forest-edge": [
+          {
+            "to": "loc:farm",
+            "minutes": 10
+          },
+          {
+            "to": "loc:river",
+            "minutes": 12
+          }
+        ],
+        "loc:cottage-mara": [
+          {
+            "to": "loc:chapel",
+            "minutes": 5
+          }
+        ],
+        "loc:cottage-tom": [
+          {
+            "to": "loc:river",
+            "minutes": 5
+          },
+          {
+            "to": "loc:well",
+            "minutes": 8
+          }
+        ],
+        "loc:cottage-elda": [
+          {
+            "to": "loc:tavern",
+            "minutes": 5
+          }
+        ]
+      }
+    },
+    "objects": {
+      "obj:relic": {
+        "id": "obj:relic",
+        "modelKey": "item-relic",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Saint's Relic",
+        "description": "A palm-sized silver charm said to hold a bone of the chapel's saint.",
+        "tags": [
+          "small",
+          "valuable",
+          "sacred",
+          "mystery"
+        ],
+        "properties": {
+          "value": 100,
+          "hidden": true
+        },
+        "aliases": [
+          "relic",
+          "silver charm",
+          "charm"
+        ]
+      },
+      "obj:reliquary": {
+        "id": "obj:reliquary",
+        "modelKey": "item-reliquary",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "open": {
+            "node": "lid",
+            "rotation": [
+              1.25,
+              0,
+              0
+            ]
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Reliquary",
+        "description": "A heavy iron-banded chest on the chapel altar, where the relic is kept.",
+        "tags": [
+          "container",
+          "furniture",
+          "sacred",
+          "mystery"
+        ],
+        "properties": {
+          "locked": true,
+          "open": false,
+          "heavy": true
+        },
+        "capacity": 2,
+        "aliases": [
+          "chest",
+          "altar chest"
+        ]
+      },
+      "obj:chapel-key": {
+        "id": "obj:chapel-key",
+        "modelKey": "item-chapel-key",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Chapel Key",
+        "description": "A long iron key that opens the reliquary.",
+        "tags": [
+          "key",
+          "small",
+          "mystery"
+        ],
+        "properties": {},
+        "aliases": [
+          "key",
+          "church key"
+        ]
+      },
+      "obj:fishing-rod": {
+        "id": "obj:fishing-rod",
+        "modelKey": "item-fishing-rod",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Fishing Rod",
+        "description": "A willow rod with a line of braided flax, worn smooth by use.",
+        "tags": [
+          "tool",
+          "fishing"
+        ],
+        "properties": {
+          "length_m": 3
+        },
+        "aliases": [
+          "rod",
+          "fishing pole",
+          "pole"
+        ]
+      },
+      "obj:rope": {
+        "id": "obj:rope",
+        "modelKey": "item-rope",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Rope",
+        "description": "A coil of rough hemp rope, about three paces long.",
+        "tags": [
+          "tool",
+          "rope"
+        ],
+        "properties": {
+          "tieable": true,
+          "length_m": 3
+        }
+      },
+      "obj:bucket": {
+        "id": "obj:bucket",
+        "modelKey": "item-bucket",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Bucket",
+        "description": "A wooden bucket with an iron handle, dry and ready to fill.",
+        "tags": [
+          "tool",
+          "vessel"
+        ],
+        "properties": {
+          "wet": false,
+          "tieable": true
+        }
+      },
+      "obj:lantern": {
+        "id": "obj:lantern",
+        "modelKey": "item-lantern",
+        "looks": {
+          "lit": {
+            "colour": "#ffbf3c",
+            "intensity": 0.7,
+            "range": 3
+          },
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Lantern",
+        "description": "A tin lantern with a horn window, not lit at the moment.",
+        "tags": [
+          "tool",
+          "light"
+        ],
+        "properties": {
+          "flammable": true,
+          "lit": false
+        },
+        "aliases": [
+          "lamp"
+        ]
+      },
+      "obj:basket": {
+        "id": "obj:basket",
+        "modelKey": "item-basket",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "open": {
+            "node": "lid",
+            "rotation": [
+              1.25,
+              0,
+              0
+            ]
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Basket",
+        "description": "A woven basket with a flat lid that never quite closes.",
+        "tags": [
+          "container",
+          "household"
+        ],
+        "properties": {},
+        "capacity": 4
+      },
+      "obj:bread": {
+        "id": "obj:bread",
+        "modelKey": "item-bread",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Loaf of Bread",
+        "description": "A round loaf, still warm from the tavern oven.",
+        "tags": [
+          "food"
+        ],
+        "properties": {
+          "edible": true
+        },
+        "aliases": [
+          "bread",
+          "loaf"
+        ]
+      },
+      "obj:ale-mug": {
+        "id": "obj:ale-mug",
+        "modelKey": "item-ale-mug",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Ale Mug",
+        "description": "A dented pewter mug with a sticky rim.",
+        "tags": [
+          "drink",
+          "household"
+        ],
+        "properties": {},
+        "aliases": [
+          "mug",
+          "ale",
+          "tankard"
+        ]
+      },
+      "obj:knife": {
+        "id": "obj:knife",
+        "modelKey": "item-knife",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Kitchen Knife",
+        "description": "A short, well-honed knife used for bread and cheese.",
+        "tags": [
+          "tool",
+          "household"
+        ],
+        "properties": {
+          "sharp": true
+        },
+        "aliases": [
+          "knife"
+        ]
+      },
+      "obj:shovel": {
+        "id": "obj:shovel",
+        "modelKey": "item-shovel",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Shovel",
+        "description": "A farm shovel crusted with dried earth.",
+        "tags": [
+          "tool",
+          "farm",
+          "digging"
+        ],
+        "properties": {
+          "dirty": true
+        },
+        "aliases": [
+          "spade"
+        ]
+      },
+      "obj:ring": {
+        "id": "obj:ring",
+        "modelKey": "item-ring",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Child's Ring",
+        "description": "A tiny tin ring a child lost in the shallows, glinting only when the water is still.",
+        "tags": [
+          "small",
+          "lost"
+        ],
+        "properties": {
+          "hidden": true,
+          "value": 5
+        },
+        "aliases": [
+          "ring"
+        ]
+      },
+      "obj:candle": {
+        "id": "obj:candle",
+        "modelKey": "item-candle",
+        "looks": {
+          "lit": {
+            "colour": "#ffbf3c",
+            "intensity": 0.7,
+            "range": 3
+          },
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Candle",
+        "description": "A tallow candle burning on the chapel's windowsill.",
+        "tags": [
+          "light"
+        ],
+        "properties": {
+          "flammable": true,
+          "lit": true,
+          "uses_left": 12
+        }
+      },
+      "obj:prayer-book": {
+        "id": "obj:prayer-book",
+        "modelKey": "item-prayer-book",
+        "looks": {
+          "wet": {
+            "tint": "#93a3b5",
+            "roughness": 0.22
+          },
+          "dirty": {
+            "tint": "#9c6a45"
+          },
+          "open": {
+            "node": "lid",
+            "rotation": [
+              1.25,
+              0,
+              0
+            ]
+          },
+          "broken": {
+            "node": "breakable",
+            "hidden": true
+          }
+        },
+        "name": "Prayer Book",
+        "description": "A thin, well-thumbed book of prayers kept on the chapel bench.",
+        "tags": [
+          "book",
+          "sacred"
+        ],
+        "properties": {
+          "flammable": true
+        },
+        "aliases": [
+          "book"
+        ]
+      }
+    },
+    "placements": {
+      "obj:relic": {
+        "at": "loc:well"
+      },
+      "obj:reliquary": {
+        "at": "loc:chapel"
+      },
+      "obj:chapel-key": {
+        "heldBy": "npc:mara"
+      },
+      "obj:fishing-rod": {
+        "at": "loc:cottage-tom"
+      },
+      "obj:rope": {
+        "at": "loc:farm"
+      },
+      "obj:bucket": {
+        "at": "loc:well"
+      },
+      "obj:lantern": {
+        "at": "loc:cottage-mara"
+      },
+      "obj:basket": {
+        "at": "loc:tavern"
+      },
+      "obj:bread": {
+        "inside": "obj:basket"
+      },
+      "obj:ale-mug": {
+        "at": "loc:tavern"
+      },
+      "obj:knife": {
+        "at": "loc:tavern"
+      },
+      "obj:shovel": {
+        "at": "loc:farm"
+      },
+      "obj:ring": {
+        "at": "loc:river"
+      },
+      "obj:candle": {
+        "at": "loc:chapel"
+      },
+      "obj:prayer-book": {
+        "at": "loc:chapel"
+      }
+    },
+    "npcs": {
+      "npc:mara": {
+        "id": "npc:mara",
+        "location": "loc:cottage-mara",
+        "activity": "idle",
+        "busyUntil": null,
+        "pending": null,
+        "energy": 80,
+        "hunger": 20,
+        "mood": "calm",
+        "currentIntent": null,
+        "lastThought": null,
+        "goals": [
+          "Keep the relic safe until you decide what's right",
+          "Open the chapel and tend its candles",
+          "Keep the chapel in good order",
+          "Keep the village's trust"
+        ],
+        "pinnedGoals": [
+          "Keep the relic safe until you decide what's right"
+        ],
+        "opinionOfPlayer": "",
+        "recentIntents": [],
+        "inConversation": null,
+        "thinking": false,
+        "thinkingSince": null,
+        "fallbacks": 0,
+        "plan": [],
+        "watchFor": [],
+        "heardUpTo": 0,
+        "nextThinkAt": {
+          "day": 1,
+          "minute": 360
+        }
+      },
+      "npc:tom": {
+        "id": "npc:tom",
+        "location": "loc:cottage-tom",
+        "activity": "idle",
+        "busyUntil": null,
+        "pending": null,
+        "energy": 80,
+        "hunger": 20,
+        "mood": "calm",
+        "currentIntent": null,
+        "lastThought": null,
+        "goals": [
+          "Pay the miller back before Sunday",
+          "Catch enough fish to sell in the square",
+          "Chat with whoever comes by the river",
+          "Keep an eye on who comes and goes"
+        ],
+        "pinnedGoals": [
+          "Pay the miller back before Sunday"
+        ],
+        "opinionOfPlayer": "",
+        "recentIntents": [],
+        "inConversation": null,
+        "thinking": false,
+        "thinkingSince": null,
+        "fallbacks": 0,
+        "plan": [],
+        "watchFor": [],
+        "heardUpTo": 0,
+        "nextThinkAt": {
+          "day": 1,
+          "minute": 360
+        }
+      },
+      "npc:elda": {
+        "id": "npc:elda",
+        "location": "loc:cottage-elda",
+        "activity": "idle",
+        "busyUntil": null,
+        "pending": null,
+        "energy": 80,
+        "hunger": 20,
+        "mood": "calm",
+        "currentIntent": null,
+        "lastThought": null,
+        "goals": [
+          "Find out what happened to the chapel's relic",
+          "Keep the tavern busy and the ale flowing",
+          "Hear the latest gossip",
+          "Look after the regulars"
+        ],
+        "pinnedGoals": [
+          "Find out what happened to the chapel's relic"
+        ],
+        "opinionOfPlayer": "",
+        "recentIntents": [],
+        "inConversation": null,
+        "thinking": false,
+        "thinkingSince": null,
+        "fallbacks": 0,
+        "plan": [],
+        "watchFor": [],
+        "heardUpTo": 0,
+        "nextThinkAt": {
+          "day": 1,
+          "minute": 360
+        }
+      }
+    },
+    "player": {
+      "id": "player",
+      "location": "loc:square",
+      "activity": "idle",
+      "busyUntil": null,
+      "pending": null
+    },
+    "useRules": [
+      {
+        "id": "light-source-on",
+        "when": {
+          "objectTags": [
+            "light"
+          ],
+          "objectProps": {
+            "lit": false
+          }
+        },
+        "effects": [
+          {
+            "on": "object",
+            "set": "lit",
+            "value": true
+          }
+        ],
+        "minutes": 1,
+        "message": "You light {object}."
+      },
+      {
+        "id": "light-source-off",
+        "when": {
+          "objectTags": [
+            "light"
+          ],
+          "objectProps": {
+            "lit": true
+          }
+        },
+        "effects": [
+          {
+            "on": "object",
+            "set": "lit",
+            "value": false
+          }
+        ],
+        "minutes": 1,
+        "message": "You snuff out {object}."
+      },
+      {
+        "id": "fill-vessel",
+        "when": {
+          "objectTags": [
+            "vessel"
+          ],
+          "objectProps": {
+            "wet": false
+          },
+          "targetTags": [
+            "water"
+          ]
+        },
+        "effects": [
+          {
+            "on": "object",
+            "set": "wet",
+            "value": true
+          }
+        ],
+        "minutes": 2,
+        "message": "You fill {object} at {target}."
+      },
+      {
+        "id": "tie-rope",
+        "when": {
+          "objectTags": [
+            "rope"
+          ],
+          "targetProps": {
+            "tieable": true
+          }
+        },
+        "effects": [],
+        "minutes": 2,
+        "message": "You tie {object} firmly around {target}."
+      },
+      {
+        "id": "dig-farmland",
+        "when": {
+          "objectTags": [
+            "digging"
+          ],
+          "targetTags": [
+            "work"
+          ]
+        },
+        "effects": [
+          {
+            "on": "here",
+            "set": "hidden",
+            "value": false
+          }
+        ],
+        "minutes": 10,
+        "message": "You dig through the soil with {object}."
+      },
+      {
+        "id": "dig-wilds",
+        "when": {
+          "objectTags": [
+            "digging"
+          ],
+          "targetTags": [
+            "wild"
+          ]
+        },
+        "effects": [
+          {
+            "on": "here",
+            "set": "hidden",
+            "value": false
+          }
+        ],
+        "minutes": 10,
+        "message": "You turn over the ground at {target} with {object}."
+      },
+      {
+        "id": "rake-shallows",
+        "when": {
+          "objectTags": [
+            "digging"
+          ],
+          "targetTags": [
+            "water",
+            "fishing"
+          ]
+        },
+        "effects": [
+          {
+            "on": "here",
+            "set": "hidden",
+            "value": false
+          }
+        ],
+        "minutes": 10,
+        "message": "You rake the shallows with {object}."
+      },
+      {
+        "id": "cast-line",
+        "when": {
+          "objectTags": [
+            "fishing"
+          ],
+          "targetTags": [
+            "water"
+          ]
+        },
+        "effects": [],
+        "minutes": 5,
+        "message": "You cast {object} into the water and wait for a bite."
+      },
+      {
+        "id": "unlock-container",
+        "when": {
+          "objectTags": [
+            "key"
+          ],
+          "targetTags": [
+            "container"
+          ],
+          "targetProps": {
+            "locked": true
+          }
+        },
+        "effects": [
+          {
+            "on": "target",
+            "set": "locked",
+            "value": false
+          }
+        ],
+        "minutes": 1,
+        "message": "You unlock {target} with {object}."
+      },
+      {
+        "id": "lock-container",
+        "when": {
+          "objectTags": [
+            "key"
+          ],
+          "targetTags": [
+            "container"
+          ],
+          "targetProps": {
+            "locked": false,
+            "open": false
+          }
+        },
+        "effects": [
+          {
+            "on": "target",
+            "set": "locked",
+            "value": true
+          }
+        ],
+        "minutes": 1,
+        "message": "You lock {target} with {object}."
+      },
+      {
+        "id": "open-container",
+        "when": {
+          "objectTags": [
+            "container"
+          ],
+          "objectProps": {
+            "locked": false,
+            "open": false
+          }
+        },
+        "effects": [
+          {
+            "on": "object",
+            "set": "open",
+            "value": true
+          }
+        ],
+        "minutes": 1,
+        "message": "You open {object}."
+      },
+      {
+        "id": "close-container",
+        "when": {
+          "objectTags": [
+            "container"
+          ],
+          "objectProps": {
+            "open": true
+          }
+        },
+        "effects": [
+          {
+            "on": "object",
+            "set": "open",
+            "value": false
+          }
+        ],
+        "minutes": 1,
+        "message": "You close {object}."
+      },
+      {
+        "id": "eat-food",
+        "when": {
+          "objectProps": {
+            "edible": true
+          },
+          "targetTags": [
+            "self"
+          ]
+        },
+        "effects": [],
+        "needs": {
+          "hunger": -40
+        },
+        "consumes": true,
+        "minutes": 2,
+        "message": "You eat {object}."
+      }
+    ],
+    "events": [],
+    "counters": {
+      "evt": 0,
+      "mem": 0,
+      "fact": 0,
+      "conv": 0,
+      "rumor": 0
+    },
+    "refereeCalls": {},
+    "memories": {},
+    "observedUpTo": 0,
+    "reflections": {},
+    "relationships": {
+      "npc:mara": {
+        "npc:tom": {
+          "trust": 1,
+          "affection": 1,
+          "note": "Means well, but tells everyone everything he sees."
+        },
+        "npc:elda": {
+          "trust": -1,
+          "affection": 0,
+          "note": "Asks too many questions."
+        },
+        "player": {
+          "trust": 0,
+          "affection": 0,
+          "note": "A stranger who has just arrived in the village."
+        }
+      },
+      "npc:tom": {
+        "npc:mara": {
+          "trust": 2,
+          "affection": 1,
+          "note": "Keeps the chapel keys and keeps to herself."
+        },
+        "npc:elda": {
+          "trust": 2,
+          "affection": 3,
+          "note": "Pours a fair drink and always wants my news."
+        },
+        "player": {
+          "trust": 0,
+          "affection": 0,
+          "note": "A stranger who has just arrived in the village."
+        }
+      },
+      "npc:elda": {
+        "npc:mara": {
+          "trust": 1,
+          "affection": 0,
+          "note": "Proud, and tells me nothing."
+        },
+        "npc:tom": {
+          "trust": 1,
+          "affection": 3,
+          "note": "One of my regulars. Talks a lot, sees a lot."
+        },
+        "player": {
+          "trust": 0,
+          "affection": 0,
+          "note": "A stranger who has just arrived in the village."
+        }
+      }
+    },
+    "facts": {
+      "fact:mara-took-relic": {
+        "id": "fact:mara-took-relic",
+        "statement": "Mara took the relic from the chapel.",
+        "subjects": [
+          "npc:mara",
+          "obj:relic"
+        ],
+        "truth": true,
+        "importance": 10,
+        "clue": true,
+        "witnessedBy": [
+          {
+            "type": "picked_up",
+            "actorId": "npc:mara",
+            "objectId": "obj:relic"
+          }
+        ],
+        "cues": [
+          "took",
+          "take",
+          "taken",
+          "taking",
+          "stole",
+          "steal",
+          "stolen",
+          "stealing",
+          "thief",
+          "theft",
+          "nicked",
+          "pinched"
+        ]
+      },
+      "fact:relic-under-well": {
+        "id": "fact:relic-under-well",
+        "statement": "The relic is hidden under the loose stone of the old well.",
+        "subjects": [
+          "obj:relic",
+          "loc:well"
+        ],
+        "truth": true,
+        "importance": 9,
+        "clue": true,
+        "witnessedBy": [
+          {
+            "type": "picked_up",
+            "locationId": "loc:well",
+            "objectId": "obj:relic"
+          }
+        ],
+        "cues": [
+          "hidden",
+          "hid",
+          "hide",
+          "hiding",
+          "under",
+          "beneath",
+          "buried",
+          "bury",
+          "stone"
+        ]
+      },
+      "fact:lantern-at-well": {
+        "id": "fact:lantern-at-well",
+        "statement": "Someone carried a lantern near the old well at midnight.",
+        "subjects": [
+          "obj:lantern",
+          "loc:well"
+        ],
+        "truth": true,
+        "importance": 7,
+        "clue": true,
+        "cues": [
+          "midnight",
+          "night",
+          "carried",
+          "carrying",
+          "carry"
+        ]
+      },
+      "fact:mara-argued-agent": {
+        "id": "fact:mara-argued-agent",
+        "statement": "Mara argued with the bishop's agent last week.",
+        "subjects": [
+          "npc:mara"
+        ],
+        "truth": true,
+        "importance": 7,
+        "clue": true,
+        "cues": [
+          "argued",
+          "argue",
+          "arguing",
+          "argument",
+          "quarrel",
+          "quarrelled",
+          "shouted",
+          "shouting",
+          "fought",
+          "fight"
+        ]
+      },
+      "fact:key-on-maras-belt": {
+        "id": "fact:key-on-maras-belt",
+        "statement": "The chapel key is always on Mara's belt.",
+        "subjects": [
+          "npc:mara",
+          "obj:chapel-key"
+        ],
+        "truth": true,
+        "importance": 6,
+        "clue": true,
+        "cues": [
+          "belt",
+          "keeps",
+          "keep",
+          "wears",
+          "carries",
+          "hangs"
+        ]
+      },
+      "fact:mara-fears-sale": {
+        "id": "fact:mara-fears-sale",
+        "statement": "Mara believes the chapel means to sell the relic to pay its debts.",
+        "subjects": [
+          "npc:mara",
+          "obj:relic"
+        ],
+        "truth": true,
+        "importance": 8,
+        "clue": true,
+        "cues": [
+          "sell",
+          "sold",
+          "sale",
+          "selling",
+          "debt",
+          "debts"
+        ]
+      },
+      "fact:agent-came-to-value": {
+        "id": "fact:agent-came-to-value",
+        "statement": "The bishop's agent came to value the relic for a sale.",
+        "subjects": [
+          "obj:relic",
+          "loc:chapel"
+        ],
+        "truth": true,
+        "importance": 7,
+        "clue": false,
+        "cues": [
+          "value",
+          "valued",
+          "valuing",
+          "sale",
+          "sell",
+          "selling",
+          "worth",
+          "price"
+        ]
+      },
+      "fact:tom-owes-miller": {
+        "id": "fact:tom-owes-miller",
+        "statement": "Tom owes the miller money.",
+        "subjects": [
+          "npc:tom"
+        ],
+        "truth": true,
+        "importance": 4,
+        "clue": false,
+        "cues": [
+          "owes",
+          "owe",
+          "owed",
+          "owing",
+          "debt",
+          "money",
+          "miller"
+        ]
+      },
+      "fact:tom-near-chapel": {
+        "id": "fact:tom-near-chapel",
+        "statement": "Tom was near the chapel that evening.",
+        "subjects": [
+          "npc:tom",
+          "loc:chapel"
+        ],
+        "truth": true,
+        "importance": 5,
+        "clue": false,
+        "cues": [
+          "near",
+          "nearby",
+          "around",
+          "outside",
+          "evening"
+        ]
+      },
+      "fact:mara-never-touched": {
+        "id": "fact:mara-never-touched",
+        "statement": "Mara never touched the relic.",
+        "subjects": [
+          "npc:mara",
+          "obj:relic"
+        ],
+        "truth": false,
+        "importance": 6,
+        "clue": false,
+        "contradicts": [
+          "fact:mara-took-relic"
+        ],
+        "cues": [
+          "touched",
+          "touch",
+          "took",
+          "take",
+          "taken",
+          "stole",
+          "steal",
+          "stolen"
+        ]
+      },
+      "fact:tom-took-relic": {
+        "id": "fact:tom-took-relic",
+        "statement": "Tom took the relic.",
+        "subjects": [
+          "npc:tom",
+          "obj:relic"
+        ],
+        "truth": false,
+        "importance": 7,
+        "clue": false,
+        "contradicts": [
+          "fact:mara-took-relic"
+        ],
+        "cues": [
+          "took",
+          "take",
+          "taken",
+          "taking",
+          "stole",
+          "steal",
+          "stolen",
+          "stealing",
+          "thief",
+          "theft",
+          "nicked",
+          "pinched"
+        ]
+      }
+    },
+    "knowledge": {
+      "npc:mara": {
+        "fact:mara-took-relic": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:relic-under-well": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:mara-fears-sale": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:mara-argued-agent": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:key-on-maras-belt": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        }
+      },
+      "npc:tom": {
+        "fact:lantern-at-well": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:key-on-maras-belt": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:tom-owes-miller": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:tom-near-chapel": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        }
+      },
+      "npc:elda": {
+        "fact:mara-argued-agent": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:key-on-maras-belt": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        },
+        "fact:tom-near-chapel": {
+          "learnedAt": {
+            "day": 1,
+            "minute": 360
+          },
+          "source": "seed",
+          "believed": true
+        }
+      }
+    },
+    "secrets": {
+      "npc:mara": {
+        "fact:mara-took-relic": "will_lie",
+        "fact:relic-under-well": "will_lie",
+        "fact:mara-fears-sale": "guarded"
+      },
+      "npc:tom": {
+        "fact:tom-owes-miller": "shame"
+      }
+    },
+    "rumors": [],
+    "lies": [],
+    "claimCounts": {
+      "valid": 0,
+      "hallucinated": 0,
+      "lie": 0,
+      "mistaken": 0,
+      "unverified": 0
+    },
+    "claimsCheckedUpTo": 0,
+    "conversations": {},
+    "conversationCooldowns": {},
+    "journal": {
+      "visitedPlaces": [
+        "loc:square"
+      ],
+      "metPeople": [],
+      "clues": [],
+      "rumors": [],
+      "notes": []
+    },
+    "mystery": {
+      "seedId": "stolen-relic",
+      "title": "The Stolen Relic",
+      "premise": "The night before the newcomer arrives, the saint's relic vanishes from the chapel's locked reliquary. The lock is unbroken, and the only key is the chapel keeper's.",
+      "solution": {
+        "culprit": "npc:mara",
+        "requiredFactIds": [
+          "fact:lantern-at-well",
+          "fact:mara-argued-agent",
+          "fact:key-on-maras-belt",
+          "fact:relic-under-well"
+        ]
+      },
+      "timeline": [
+        {
+          "id": "agent-arrives",
+          "at": {
+            "day": 3,
+            "minute": 600
+          },
+          "kind": "arrive",
+          "locationId": "loc:tavern",
+          "text": "A stranger in the grey coat of the bishop's household comes into the tavern and asks after the chapel."
+        },
+        {
+          "id": "agent-asks",
+          "at": {
+            "day": 3,
+            "minute": 605
+          },
+          "kind": "say",
+          "locationId": "loc:tavern",
+          "text": "I've come about the chapel's relic. The bishop wants it valued before the sale. Where is the keeper?",
+          "speaker": "The bishop's agent",
+          "teaches": [
+            "fact:agent-came-to-value"
+          ]
+        }
+      ],
+      "timelineDone": [],
+      "nudges": [
+        {
+          "kind": "reveal",
+          "factId": "fact:relic-under-well",
+          "locationId": "loc:well",
+          "change": {
+            "objectId": "obj:relic",
+            "property": "hidden",
+            "value": false
+          },
+          "text": "After the night's rain, a loose stone at the foot of the old well has shifted, and something silver glints beneath it."
+        },
+        {
+          "kind": "approach",
+          "factId": "fact:lantern-at-well",
+          "npc": "npc:tom"
+        },
+        {
+          "kind": "approach",
+          "factId": "fact:mara-argued-agent",
+          "npc": "npc:elda"
+        },
+        {
+          "kind": "approach",
+          "factId": "fact:key-on-maras-belt",
+          "npc": "npc:elda"
+        }
+      ],
+      "nudgeLog": [],
+      "directorPins": [],
+      "personaNotes": {
+        "npc:mara": "You took the relic, and the guilt sits heavy on you. It grows when someone you trust asks you about it directly."
+      },
+      "progress": []
+    },
+    "outcome": null,
+    "rngState": [
+      4033074370,
+      1052955323,
+      3091851518,
+      3034809382
+    ]
+  },
+  "rngState": [
+    4033074370,
+    1052955323,
+    3091851518,
+    3034809382
+  ],
+  "meta": {
+    "day": 1,
+    "location": "loc:square",
+    "mysteryId": "stolen-relic"
+  }
+}

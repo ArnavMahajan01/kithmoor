@@ -41,6 +41,7 @@ export type InspectorAccess = "always" | "item" | "off";
 export type JournalTab = "clues" | "rumors" | "people" | "places" | "notes" | "accuse";
 
 export interface UiStore {
+  readonly worldRevision: Signal<number>;
   readonly gameActions: Signal<GameFlowActions | null>;
   readonly journalUnread: Signal<boolean>;
   readonly journalTab: Signal<JournalTab>;
@@ -83,6 +84,7 @@ export const TEXT_SCALE_MIN = 0.9;
 export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
+  const worldRevision = signal(0);
   const gameActions = signal<GameFlowActions | null>(null);
   const journalUnread = signal(false);
   const journalTab = signal<JournalTab>("clues");
@@ -105,6 +107,7 @@ export function createUiStore(): UiStore {
   }
 
   return {
+    worldRevision,
     gameActions,
     journalUnread,
     journalTab,
@@ -153,6 +156,7 @@ export function createUiStore(): UiStore {
       toasts.value = promoted ? [...remaining, promoted] : remaining;
     },
     reset() {
+      worldRevision.value++;
       gameActions.value = null;
       journalUnread.value = false;
       journalTab.value = "clues";

@@ -165,3 +165,7 @@ Villager names, speech, and object names are **data**. Every such string goes th
 `npm run demo:live` opens `tools/live-demo/index.html`, a development page for repeatable inspector and dialogue captures in the full renderer. It injects a sim-client factory into `startGame`, using the game's actual worker host with scripted brains, navigation, movement, actor animation and conversations. The page's capture controls follow Tom with the real player/camera and expose observed events and actor coordinates for verification. Its staged starting positions and replies are labelled. The ordinary game still uses its normal sim-worker factory.
 
 For future live UI captures, add `&relaxed` to the live-demo URL. It uses normal 1× simulation speed and longer scripted conversation waits, and sends Mara to the chapel separately while Tom and Elda meet at the well. `&journal` seeds player clues and a rumor for the journal walkthrough. These remain explicitly scripted fixtures. Existing video files are preserved.
+
+The live demo uses its own `kithmoor-live-demo-saves` IndexedDB database, keeping scripted fixture saves separate from ordinary games. Its capture port exposes save/load and accepts a `storage` query override for isolated browser checks. Closing a demo terminates its client and storage connection.
+
+`&dawn` starts the scripted fixture at Day 2 05:58 so a normal-speed run crosses the actual 06:00 autosave point within a few seconds. It changes only the demonstration start, not the production clock or autosave rule.

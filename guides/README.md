@@ -226,3 +226,5 @@ Live history, streaming, suggestions, gifts, deferred offers, and overheard rumo
 - [Mind Inspector](23-mind-inspector/00-overview.md): select a villager and open their mind panel.
 
 - [The player's journal](24-journal/00-overview.md): the investigation book and its worker query.
+
+- [Saving an investigation safely](25-save-load/00-overview.md): checked browser slots, worker restoration, dawn autosaves and JSON transfer.

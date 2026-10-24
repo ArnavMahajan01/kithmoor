@@ -179,3 +179,5 @@ Not written until the work exists. Each is its own article when it happens.
 | 34 | [The Village Keeps Running Behind the UI](../socials/23-mind-inspector/34-the-village-keeps-running.md) | Live 3D demos for phases 22–23 | Draft |
 
 | 35 | `24-journal/35-the-investigation-book.md` | Keeping the Investigation in a Book | Player journal, private notes, accusations and final endings (306–314) | skipped at author request, videos only | draft |
+
+| 36 | `25-save-load/36-a-save-is-a-whole-village.md` | A Save Is a Whole Village | Full-world saves, late-answer isolation and checked file transfer (315–325) | skipped at author request, videos only | draft |

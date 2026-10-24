@@ -689,6 +689,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "25-save-load/00-overview.md": {
+    unlocks: [],
+    helped: ["A checked save envelope preserves the complete world and RNG."],
+    notYet: ["Storage and worker loading follow in this phase."],
+    tryThis: ["Run the walkthrough to see valid and rejected save envelopes."],
+  },
   "24-journal/00-overview.md": {
     unlocks: [],
     helped: ["The player has a six-tab investigation book."],

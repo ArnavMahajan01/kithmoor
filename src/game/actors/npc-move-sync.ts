@@ -73,6 +73,8 @@ interface Mover {
 }
 
 export interface NpcMoveSync {
+  /** Rebuild movement from a loaded world, with the existing model bodies. */
+  reset(actors: readonly RenderActor[], minute: number): void;
   /** Adds a villager, standing at their place from the snapshot (or walking, if it says so). */
   add(actor: RenderActor, body: MovingBody, minute: number): void;
   /** Applies a snapshot: walks the sim started that no event announced, places changed, walks ended. */
@@ -200,7 +202,47 @@ export function createNpcMoveSync(options: {
     return centre ? yawToward(mover.body.position, centre) : null;
   }
 
-  return {
+  const sync: NpcMoveSync = {
+    reset(actors, minute) {
+      const bodies = new Map([...movers].map(([id, mover]) => [id, mover.body]));
+      movers.clear();
+      lastRate = 0;
+      // Assign all starting anchors together before moving any occupant to its destination.
+      for (const actor of actors) {
+        const body = bodies.get(actor.id);
+        if (body)
+          sync.add(
+            { ...actor, location: actor.walking?.from ?? actor.location, walking: null },
+            body,
+            minute,
+          );
+      }
+      const starts = assignedSpots();
+      for (const mover of movers.values()) {
+        const start = starts.get(mover.id);
+        if (start) place(mover, start);
+      }
+      for (const actor of actors) {
+        const mover = movers.get(actor.id);
+        if (mover && actor.walking) mover.location = actor.walking.to;
+      }
+      const destinations = assignedSpots();
+      for (const actor of actors) {
+        const mover = movers.get(actor.id),
+          to = destinations.get(actor.id);
+        if (!mover || !to) continue;
+        if (actor.walking) {
+          mover.body.setOpacity(1);
+          walkTo(
+            mover,
+            to,
+            actor.walking.startedMinute ?? minute,
+            absoluteMinutes(actor.walking.arrivesAt),
+            true,
+          );
+        } else place(mover, to);
+      }
+    },
     add(actor, body, minute) {
       const location = actor.walking?.to ?? actor.location;
       const from = actor.walking ? actor.walking.from : actor.location;
@@ -227,7 +269,14 @@ export function createNpcMoveSync(options: {
       if (actor.walking) {
         mover.location = location;
         const to = assignedSpots().get(actor.id);
-        if (to) walkTo(mover, to, minute, absoluteMinutes(actor.walking.arrivesAt), true);
+        if (to)
+          walkTo(
+            mover,
+            to,
+            actor.walking.startedMinute ?? minute,
+            absoluteMinutes(actor.walking.arrivesAt),
+            true,
+          );
       }
       reassign(minute, lastRate);
     },
@@ -241,7 +290,14 @@ export function createNpcMoveSync(options: {
           // A walk no event announced (the first snapshot, a dropped batch): from here, ending when the sim says.
           mover.location = wanted;
           const to = assignedSpots().get(actor.id);
-          if (to) walkTo(mover, to, minute, absoluteMinutes(actor.walking.arrivesAt), true);
+          if (to)
+            walkTo(
+              mover,
+              to,
+              actor.walking.startedMinute ?? minute,
+              absoluteMinutes(actor.walking.arrivesAt),
+              true,
+            );
         } else if (!actor.walking && (mover.location !== wanted || mover.simWalk)) {
           // The sim has them standing at `wanted`: finish any walk on the spot, or step back to a place they never left.
           const arrived = mover.location === wanted;
@@ -358,4 +414,5 @@ export function createNpcMoveSync(options: {
       return movers.get(id)?.location ?? null;
     },
   };
+  return sync;
 }

@@ -29,3 +29,16 @@ it("syncs spawn immediately, debounces edge flicker and retains location on unzo
   expect(sync.location).toBe(chapel);
   expect(send).toHaveBeenCalledTimes(2);
 });
+
+it("restores a loaded location without sending a new arrival command (320)", () => {
+  const square = locationId("loc:square"),
+    send = vi.fn();
+  const sync = createPlayerZoneSync(
+    [{ locationId: square, centre: Vector3.Zero(), half: { x: 2, z: 2 }, yaw: 0 }],
+    send,
+  );
+  sync.reset(square);
+  sync.update(Vector3.Zero(), 1);
+  expect(sync.location).toBe(square);
+  expect(send).not.toHaveBeenCalled();
+});

@@ -1,3 +1,4 @@
+import { tick } from "@sim/scheduler";
 import { learn } from "@sim/knowledge/knowledge";
 import { spreadRumor } from "@sim/knowledge/rumors";
 import { LANTERN_AT_MIDNIGHT, MARA_ARGUED_AGENT } from "@content/mysteries/stolen-relic";
@@ -7,12 +8,14 @@ import { locationId, npcId, objectId } from "@shared/ids";
 import { addMemory } from "@sim/memory/store";
 import { createDemoBrain } from "./brain";
 const scope = self as unknown as DedicatedWorkerGlobalScope;
-const relaxed = new URLSearchParams(scope.location.search).has("relaxed");
+const parameters = new URLSearchParams(scope.location.search);
+const relaxed = parameters.has("relaxed");
 const host = createWorkerHost({
   post: (message) => scope.postMessage(message),
   createBrain: () => ({ brain: createDemoBrain(relaxed), model: "scripted-live-demo" }),
   startingWorld(seed, mystery) {
-    const initial = startingWorld(seed, mystery);
+    const base = startingWorld(seed, mystery);
+    const initial = parameters.has("dawn") ? tick(base, 1438) : base;
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
     let world = addMemory(initial, {

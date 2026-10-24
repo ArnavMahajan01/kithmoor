@@ -271,6 +271,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         );
         disposers.push(
           sim.onSnapshot((snapshot) => villagers.snapshot(snapshot)),
+          sim.onLoaded((snapshot) => villagers.reset(snapshot)),
           sim.onEvents((events) => villagers.events(events)),
           sim.onThinking((ids) => villagers.thinking(ids)),
           () => context.scene.onBeforeRenderObservable.remove(observer),
@@ -347,6 +348,17 @@ export function createWorldState(context: GameContext): WorldGameState {
           sim.send({ type: "setPlayerLocation", locationId }),
         );
         zoneSync.update(player.position, 0);
+        disposers.push(
+          sim.onLoaded((snapshot) => {
+            const location = snapshot.player.location;
+            const point =
+              places.spawns.anchors.get(location)?.[0]?.position ??
+              places.zones.find((zone) => zone.locationId === location)?.centre;
+            if (point) player.position.copyFrom(places.navmesh?.closestPoint(point, 4) ?? point);
+            player.update(0, 0);
+            zoneSync.reset(location);
+          }),
+        );
         const observer = context.scene.onBeforeRenderObservable.add(() => {
           const dt = Math.min(MAX_MOVE_SECONDS, Math.max(0, context.engine.getDeltaTime() / 1000));
           const state = input.read();

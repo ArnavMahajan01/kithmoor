@@ -47,3 +47,5 @@ Component tests run in happy-dom (`// @vitest-environment happy-dom` on the firs
 The real dialogue fixture is available at `/ui-preview.html?dialogue`, with `&scale=1.5` and `&noart` variants. It uses scripted replies through the real worker and sim. Scale-derived tokens are now resolved on each `.ui-root`, so overriding its scale recomputes inherited sizes. See [dialogue](../22-dialogue/00-overview.md).
 
 The Modal primitive also supports `closable={false}` for the final ending screen. It keeps focus trapping and movement blocking, hides the close control and ignores Escape/backdrop dismissal. The ordinary default remains closable.
+
+Save-slot browser checks (322) exposed that a percentage modal max-height can grow with the grid's intrinsic row at larger text scales. Modals now use an explicit dynamic-viewport height minus their outer spacing, keeping the header in view and the body scrollable.

@@ -47,3 +47,14 @@ describe("render-side game clock (241, 251)", () => {
     expect(clock.minutes(2000)).toBeCloseTo(605);
   });
 });
+
+it("rewinds only for an explicit loaded world (320)", () => {
+  const clock = createGameClock();
+  clock.observe(state(900), 0);
+  expect(clock.minutes(500)).toBeGreaterThan(900);
+  clock.observe(state(360, 1, true), 1000);
+  expect(clock.minutes(1000)).toBeGreaterThan(900);
+  clock.reset(state(360, 1, true), 1100);
+  expect(clock.minutes(2000)).toBe(360);
+  expect(clock.rate).toBe(0);
+});

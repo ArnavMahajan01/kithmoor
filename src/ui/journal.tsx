@@ -26,6 +26,7 @@ export function Journal() {
   const [confirmation, setConfirmation] = useState<{ npc: NpcId; factIds: FactId[] } | null>(null);
   const [accuseDraft, setAccuseDraft] = useState<{ npc: NpcId; factIds: FactId[] } | null>(null);
   const confirmationPanel = useRef<HTMLDivElement>(null);
+  const revision = ui.worldRevision.value;
   const open = ui.openPanel.value === "journal";
   const journal = useJournal(feed, open);
   useLayoutEffect(() => {
@@ -35,7 +36,7 @@ export function Journal() {
     setNote("");
     setConfirmation(null);
     setAccuseDraft(null);
-  }, [feed]);
+  }, [feed, revision]);
   useLayoutEffect(() => {
     if (confirmation)
       confirmationPanel.current?.querySelector<HTMLButtonElement>("button")?.focus();

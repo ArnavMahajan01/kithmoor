@@ -660,3 +660,15 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [Dialogue](../guides/22-dialogue/00-overview.md), [Mind Inspector](../guides/23-mind-inspector/00-overview.md).
 - Changes: The overheard log routes to the book; journal state retains meetings/visits; quick-replies@2 excludes private notes; snapshots carry entry counts and reveal ending truth only after a final outcome.
 - Leads to: Saving/restoring the investigation (25), persisted settings (26) and the title/new-game flow (31).
+
+## 25-save-load: Saving an investigation safely
+
+### [25-save-load/00-overview.md](../guides/25-save-load/00-overview.md): Saving an investigation safely
+- Adds: A versioned save envelope validating the complete world, RNG, optional cache and metadata, plus JSON round trips that preserve the world hash and a checked IndexedDB storage interface. Worker save points pause and apply earlier commands before serialization, with persistence committed on the main thread.
+- Builds on: [The journal](../guides/24-journal/00-overview.md) and [the worker bridge](../guides/13-worker-bridge/00-overview.md).
+- Changes: Persistence composes existing sim schemas and runs cross-record invariants before accepting external state.
+- Slot picker: The pause menu opens a padded four-slot modal, showing checked metadata and committing saves before reporting success. Loads resynchronize and resume unfinished games.
+- Recovery: Version migrations run before full validation. Damaged slots export unchanged or delete after confirmation. Manual slots import checked JSON without automatically loading it.
+- Leads to: Persisted settings (26) and title-screen Continue (31).
+- Autosave: The first tick crossing 06:00 writes auto without pausing play, including when high-speed ticks skip the exact minute.
+- Restoration: A new worker generation isolates late model results, resets transient display state and synchronizes the scene to the saved world.

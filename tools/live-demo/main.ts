@@ -1,3 +1,5 @@
+import { createSaveStore } from "@persistence/idb-store";
+import type { SaveSlot } from "@persistence/save-slot";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
 import { EngineStore } from "@babylonjs/core/Engines/engineStore";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -25,10 +27,12 @@ function makeClient(): SimClient {
   latest = null;
   events.length = 0;
   const next = createSimClient({
+    saveStore: createSaveStore(parameters.get("storage") ?? "kithmoor-live-demo-saves"),
     createWorker: () => {
       const url = new URL("./worker.ts", import.meta.url);
       if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
       if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
+      if (parameters.has("dawn")) url.searchParams.set("dawn", "1");
       return new Worker(url, { type: "module" });
     },
   });
@@ -80,6 +84,8 @@ export interface DemoControls {
   snapshot: () => RenderSnapshot | null;
   positions: () => Record<string, number[]>;
   start: () => void;
+  save: (slot: SaveSlot) => Promise<string>;
+  load: (slot: SaveSlot) => Promise<void>;
   ready: () => boolean;
   events: () => readonly string[];
   follow: (id: string | null) => void;
@@ -103,6 +109,8 @@ window.liveVillageDemo = {
     client?.setSpeed(demoSpeed);
     client?.resume();
   },
+  save: (slot) => (client ? client.save(slot) : Promise.reject(new Error("Demo not ready"))),
+  load: (slot) => (client ? client.load(slot) : Promise.reject(new Error("Demo not ready"))),
   ready: () => ready,
   events: () => events,
   follow: (id) => {

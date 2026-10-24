@@ -25,12 +25,14 @@ const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
   pause: { type: "pause" },
   resume: { type: "resume" },
   requestSnapshot: { type: "requestSnapshot" },
-  save: { type: "save" },
+  save: { type: "save", slot: "manual-1" },
   load: { type: "load", data: "{}" },
   inspectNpc: { type: "inspectNpc", npcId: MARA },
 };
 
 const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }> } = {
+  loaded: { type: "loaded", snapshot: buildRenderSnapshot(world, { speed: 1, paused: true }) },
+  loadFailed: { type: "loadFailed", message: "Invalid save" },
   journal: { type: "journal", journal: getJournal(world) },
   ready: {
     type: "ready",
@@ -50,7 +52,9 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
     status: { state: "ready", model: "qwen2.5:1.5b", queued: 0, inFlight: 0, averageLatencyMs: 0 },
   },
   error: { type: "error", message: "boom", stopped: false },
-  saved: { type: "saved", data: "{}" },
+  saved: { type: "saved", slot: "manual-1", data: "{}" },
+  autosaved: { type: "autosaved", slot: "auto", data: "{}" },
+  saveFailed: { type: "saveFailed", slot: "manual-1", message: "Invalid save" },
   npcMind: { type: "npcMind", npcId: MARA, mind: inspectNpc(world, MARA) },
 };
 
@@ -82,7 +86,11 @@ function labelFrom(message: FromWorker): string {
     case "thinking":
     case "modelStatus":
     case "error":
+    case "loaded":
+    case "loadFailed":
     case "saved":
+    case "saveFailed":
+    case "autosaved":
     case "npcMind":
       return message.type;
     default:

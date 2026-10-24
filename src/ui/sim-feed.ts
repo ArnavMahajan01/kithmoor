@@ -12,6 +12,12 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  listSaves?: SimClient["listSaves"];
+  deleteSave?: SimClient["deleteSave"];
+  exportSave?: SimClient["exportSave"];
+  importSave?: SimClient["importSave"];
+  save?: SimClient["save"];
+  load?: SimClient["load"];
   getJournal?: SimClient["getJournal"];
   inspectNpc?: SimClient["inspectNpc"];
   readonly things: ReadonlyMap<string, Ready["things"][number]>;
@@ -42,7 +48,17 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   const snapshot = signal<RenderSnapshot | null>(null);
   const thinking = signal<readonly NpcId[]>([]);
   const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
+  const loaded = client.onLoaded?.((restored) => {
+    snapshot.value = restored;
+    journalCounts = restored.journalCounts;
+    thinking.value = [];
+    ui.journalUnread.value = false;
+    ui.selectedRumor.value = null;
+    ui.worldRevision.value++;
+    ui.close();
+  });
   const stops = [
+    ...(loaded ? [loaded] : []),
     client.onEvents((events) => {
       for (const event of events) {
         if (event.actorId === "player" && event.type === "action_rejected")
@@ -77,6 +93,12 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    listSaves: () => client.listSaves(),
+    deleteSave: (slot) => client.deleteSave(slot),
+    exportSave: (slot) => client.exportSave(slot),
+    importSave: (slot, json) => client.importSave(slot, json),
+    save: (slot) => client.save(slot),
+    load: (slot) => client.load(slot),
     getJournal: () => client.getJournal(),
     inspectNpc: (id) => client.inspectNpc(id),
     things: new Map(ready?.things.map((thing) => [thing.id, thing])),

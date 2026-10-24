@@ -1,3 +1,4 @@
+import { SAVES } from "./saves";
 import { JOURNAL } from "./journal";
 import { INSPECTOR } from "./inspector";
 import { DIALOGUE } from "./dialogue";
@@ -28,6 +29,7 @@ import { REFEREE } from "./referee";
 import { WORLD_MODEL } from "./world-model";
 
 export const WALKTHROUGHS: Walkthroughs = {
+  ...SAVES,
   ...JOURNAL,
   ...INSPECTOR,
   ...INVENTORY,

@@ -1,3 +1,7 @@
+import { crossedSaveDawn } from "./autosave";
+import { buildLoadedSnapshot, restoreSavedWorld } from "./restore-save";
+import type { CachedEmbedder, EmbeddingCacheData } from "@brain/embeddings/cache";
+import { deserializeSave, serializeSave } from "@persistence/serialize";
 import { getJournal } from "./journal-view";
 import type { DecisionDebug } from "@minds/decide/decide";
 import type { MemoryRecord } from "@sim/memory/types";
@@ -67,6 +71,7 @@ export const BACKGROUND_EVERY_MINUTES = 10;
 export const MAX_FAILED_STEPS = 3;
 
 export interface WorkerHostOptions {
+  readonly embeddingCache?: CachedEmbedder;
   /** Sends a message to the main thread. */
   readonly post: (message: FromWorker) => void;
   /**
@@ -105,6 +110,8 @@ export interface WorkerHost {
 }
 
 interface Running {
+  readonly controller: AbortController;
+  readonly embeddingCache?: EmbeddingCacheData;
   readonly ref: WorldRef;
   readonly brain: Brain;
   readonly model: string;
@@ -134,7 +141,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const decisionDebug = inspectorDebugEnabled ? new Map<NpcId, DecisionDebug>() : null;
   const recalled = new Map<NpcId, readonly MemoryRecord[]>();
 
-  const dialogue = createDialogueState();
+  let dialogue = createDialogueState();
   let replyController: AbortController | null = null;
   let replySession: ConversationId | null = null;
   let suggestionVersion = 0;
@@ -179,6 +186,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
 
   /** Sends every event since the last batch, oldest first, and the thinking villagers if they changed. */
   function flush(world: WorldState): void {
+    if (running && world !== running.ref.get()) return;
     if (replyController && activeConversationOf(world, PLAYER)?.id !== replySession) {
       replyController.abort();
       replyController = null;
@@ -218,15 +226,16 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     background(async () => {
       try {
         const health = await checkBrainHealth(state.brain);
-        probe = { ok: health.ok, at: clock() };
+        if (running === state) probe = { ok: health.ok, at: clock() };
       } finally {
-        probing = false;
+        if (running === state) probing = false;
       }
-      postModelStatus(state);
+      if (running === state) postModelStatus(state);
     });
   }
 
   function postSnapshot(world: WorldState): void {
+    if (running && world !== running.ref.get()) return;
     post({
       type: "snapshot",
       snapshot: { ...buildRenderSnapshot(world, { speed, paused }), ...dialogue.snapshot(world) },
@@ -252,22 +261,28 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       try {
         await runMindStepOn(ref, brain, {
           ...minds,
+          signal: state.controller.signal,
           onDebug: inspectorDebugEnabled
             ? (id, debug) => {
-                decisionDebug?.set(id, debug);
+                if (running === state) decisionDebug?.set(id, debug);
               }
             : undefined,
-          onMemories: (id, memories) => recalled.set(id, memories.slice(0, 8)),
+          onMemories: (id, memories) => {
+            if (running === state) recalled.set(id, memories.slice(0, 8));
+          },
           onThinking: (world) => flush(world),
         });
+        if (running !== state) return;
         flush(ref.get());
-        await runConversationStepOn(ref, brain, minds);
+        await runConversationStepOn(ref, brain, { ...minds, signal: state.controller.signal });
+        if (running !== state) return;
         flush(ref.get());
         if (withBackground) {
-          await runBackgroundWorkOn(ref, brain, minds);
+          await runBackgroundWorkOn(ref, brain, { ...minds, signal: state.controller.signal });
           flush(ref.get());
         }
       } catch (error) {
+        if (running !== state) return;
         let world = ref.get();
         for (const [id, npc] of entriesOf(world.npcs)) {
           if (npc.thinking) world = finishThinking(world, id, false);
@@ -276,7 +291,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         flush(world);
         throw error;
       } finally {
-        roundRunning = false;
+        if (running === state) roundRunning = false;
       }
     });
   }
@@ -332,6 +347,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
                 justReceived: received,
                 onSay: (text) => {
                   if (
+                    running !== state ||
                     controller.signal.aborted ||
                     activeConversationOf(state.ref.get(), PLAYER)?.id !== conversation.id
                   )
@@ -358,6 +374,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
               flush(state.ref.get());
               postSnapshot(state.ref.get());
             }
+            if (running !== state) return;
             const current = state.ref.get().conversations[conversation.id];
             if (
               !controller.signal.aborted &&
@@ -422,7 +439,14 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       const minutes = Math.floor(owedMs / 1000);
       if (minutes > 0) {
         owedMs -= minutes * 1000;
+        const before = state.ref.get().time;
         state.ref.set(tick(state.ref.get(), minutes));
+        if (crossedSaveDawn(before, state.ref.get().time)) {
+          const cache = options.embeddingCache?.serialize() ?? state.embeddingCache;
+          const saved = serializeSave(state.ref.get(), cache ? { embeddingCache: cache } : {});
+          if (saved.ok) post({ type: "autosaved", slot: "auto", data: saved.value });
+          else reportError(new Error(`Autosave failed: ${saved.error}`));
+        }
         failedSteps = 0;
       }
     } catch (error) {
@@ -455,6 +479,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       options.createBrain ?? ((id) => defaultBrain(id, logger))
     )(`game-${message.seed}`);
     running = {
+      controller: new AbortController(),
       ref: worldRef(world),
       brain,
       model,
@@ -522,12 +547,75 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       case "getJournal":
         post({ type: "journal", journal: getJournal(state.ref.get()) });
         return;
-      case "save":
-        post({ type: "saved", data: JSON.stringify(state.ref.get()) });
+      case "save": {
+        paused = true;
+        // Commands received before save are part of the save point, even before the next tick.
+        for (let command = commands.shift(); command; command = commands.shift())
+          carryOut(state, command);
+        const world = state.ref.get();
+        flush(world);
+        postSnapshot(world);
+        const cache = options.embeddingCache?.serialize() ?? state.embeddingCache;
+        const saved = serializeSave(world, cache ? { embeddingCache: cache } : {});
+        if (saved.ok) post({ type: "saved", slot: message.slot, data: saved.value });
+        else post({ type: "saveFailed", slot: message.slot, message: saved.error });
         return;
-      case "load":
-        reportError(new Error("Loading a save is not supported yet (phase 25-save-load)"));
+      }
+      case "load": {
+        const parsed = deserializeSave(message.data);
+        if (!parsed.ok) {
+          post({ type: "loadFailed", message: parsed.error });
+          return;
+        }
+        const save = parsed.value;
+        if (save.embeddingCache && options.embeddingCache) {
+          const restored = options.embeddingCache.restore(save.embeddingCache);
+          if (!restored.ok) {
+            post({ type: "loadFailed", message: restored.error });
+            return;
+          }
+        }
+        // Each generation has its own ref. Late model answers can only touch the abandoned one.
+        state.controller.abort();
+        replyController?.abort();
+        replyController = null;
+        replySession = null;
+        suggestionVersion++;
+        gifts = [];
+        commands.length = 0;
+        dialogue = createDialogueState();
+        recalled.clear();
+        decisionDebug?.clear();
+        const world = restoreSavedWorld(save);
+        running = {
+          ...state,
+          controller: new AbortController(),
+          ref: worldRef(world),
+          mystery: world.mystery?.seedId ?? null,
+          ...(save.embeddingCache ? { embeddingCache: save.embeddingCache } : {}),
+        };
+        paused = true;
+        owedMs = 0;
+        sinceSnapshotMs = 0;
+        failedSteps = 0;
+        sentUpTo = world.counters.evt ?? 0;
+        lastThinking = "";
+        roundRunning = false;
+        roundMinute = -1;
+        backgroundMinute = -Infinity;
+        probe = null;
+        probing = false;
+        statusSteps = 0;
+        const snapshot = {
+          ...buildLoadedSnapshot(world, { speed, paused }),
+          ...dialogue.snapshot(world),
+        };
+        post({ type: "loaded", snapshot });
+        postSnapshot(world);
+        post({ type: "thinking", npcIds: [] });
+        postModelStatus(running);
         return;
+      }
       case "inspectNpc": {
         const world = state.ref.get();
         const mind = inspectNpc(world, message.npcId, recalled.get(message.npcId));

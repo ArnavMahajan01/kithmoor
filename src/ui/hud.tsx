@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from "preact/hooks";
+import { SaveSlots } from "./save-slots";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Button } from "./components/button";
 import { Icon } from "./components/icon";
 import { Modal } from "./components/modal";
@@ -44,6 +45,7 @@ export function Hud() {
   const feed = useSimFeed();
   const snapshot = useSnapshot();
   const [menu, setMenu] = useState(false);
+  const revision = ui.worldRevision.value;
 
   useLayoutEffect(() => {
     if (!feed) return undefined;
@@ -79,7 +81,7 @@ export function Hud() {
 
   useLayoutEffect(() => {
     setMenu(false);
-  }, [feed]);
+  }, [feed, revision]);
 
   if (!feed || !snapshot) return null;
   const place = feed.places.get(snapshot.player.location);
@@ -172,23 +174,39 @@ export function ModelDot() {
 
 function PauseMenu({ onClose }: { onClose: () => void }) {
   const feed = useSimFeed();
+  const [view, setView] = useState<"pause" | "save" | "load">("pause");
+  const wasPaused = useRef(true);
   useLayoutEffect(() => {
     if (!feed) return undefined;
     const alreadyPaused = feed.snapshot.peek()?.paused ?? true;
+    wasPaused.current = alreadyPaused;
+    const revision = ui.worldRevision.peek();
     feed.pause();
     return () => {
-      if (!alreadyPaused) feed.resume();
+      if (
+        (!alreadyPaused || revision !== ui.worldRevision.peek()) &&
+        !feed.snapshot.peek()?.outcome
+      )
+        feed.resume();
     };
   }, [feed]);
+  if (view !== "pause") return <SaveSlots mode={view} onClose={() => setView("pause")} />;
   return (
     <Modal open title="Paused" onClose={onClose} class="hud-pause">
-      <Button variant="primary" icon="play" onClick={onClose}>
+      <Button
+        variant="primary"
+        icon="play"
+        onClick={() => {
+          if (wasPaused.current) feed?.resume();
+          onClose();
+        }}
+      >
         Resume
       </Button>
-      <Button icon="save" onClick={() => unavailable("Save")}>
+      <Button icon="save" onClick={() => setView("save")}>
         Save
       </Button>
-      <Button icon="load" onClick={() => unavailable("Load")}>
+      <Button icon="load" onClick={() => setView("load")}>
         Load
       </Button>
       <Button icon="settings" onClick={() => unavailable("Settings")}>

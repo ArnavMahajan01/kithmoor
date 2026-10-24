@@ -29,6 +29,7 @@ export interface SpokenLine {
 }
 
 export interface BubbleQueue {
+  clear(): void;
   /** Who is waiting on a model call now (the whole set). */
   setThinking(ids: Iterable<NpcId>): void;
   say(line: SpokenLine): void;
@@ -72,6 +73,12 @@ export function createBubbleQueue(): BubbleQueue {
   }
 
   return {
+    clear() {
+      queues.clear();
+      showing.clear();
+      thinking.clear();
+      nextOrder = 0;
+    },
     setThinking(ids) {
       thinking = new Set(ids);
     },

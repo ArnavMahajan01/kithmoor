@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Save/load (2026-10-25):** specs 315–325 complete on `feature/25-save-load`; [verification](progress/25-save-load-verification.md), article 36 and two minute-long videos.
+
 - **Journal (2026-10-24):** 306–314 complete, including long live media and verification, on `feature/24-journal`, starting from local phase 23 commit `147effa`.
 
 - **Mind Inspector (2026-10-24):** specs 298–305 complete; [verification](progress/23-mind-inspector-verification.md), article 33 and two local social videos on `feature/23-mind-inspector`. Authorized range: phases 23–31, separate phase branches, preserve existing history, videos only for social media assets.
@@ -368,22 +370,34 @@ Update this file whenever the current phase, active feature, or implementation s
 | 295 | [Give from Dialogue](progress/295-give-from-dialogue.md) | Give opens held-item slots, rechecks the current nearby target, and sends give | ✅ Done | 2026-10-24 |
 | 296 | [NPC Offers](progress/296-npc-offer-ui.md) | The graphical worker defers valid offers into session state | ✅ Done | 2026-10-24 |
 | 297 | [Overheard Speech Log](progress/297-overheard-log.md) | A collapsed log keeps the last 20 NPC lines heard at the player location | ✅ Done | 2026-10-24 |
-
 | art | [Reference-based human characters](progress/reference-human-characters.md) | Four editable Blender humans, game exports, player/Tom replacements and local animation review. | ✅ Done | 2026-10-20 |
+| 315 | [Skill: IndexedDB saves](progress/315-skill-indexeddb-saves.md) | Project-local save/load skill, official links and validation | ✅ Done | 2026-10-24 |
+| 316 | [Save schema](progress/316-save-schema.md) | Versioned world, RNG, cache and metadata checks | ✅ Done | 2026-10-24 |
+| 317 | [Serialize and deserialize](progress/317-serialize-and-deserialize.md) | Checked JSON round trips preserve the world hash and next RNG draws | ✅ Done | 2026-10-24 |
+| 318 | [IndexedDB store](progress/318-indexeddb-store.md) | Main-thread idb CRUD, committed transactions and storage error handling | ✅ Done | 2026-10-24 |
+| 319 | [Save from the worker](progress/319-save-from-the-worker.md) | Paused worker save point commits to the requested browser slot | ✅ Done | 2026-10-24 |
+| 320 | [Load into the worker](progress/320-load-into-the-worker.md) | Whole-world restore isolates late model results and resets the scene | ✅ Done | 2026-10-24 |
+| 321 | [Autosave at dawn](progress/321-autosave-at-dawn.md) | First tick crossing 06:00 commits auto without pausing play | ✅ Done | 2026-10-24 |
+| 322 | [Save slots UI](progress/322-save-slots-ui.md) | Padded four-slot modal, checked metadata and pause-menu save/load | ✅ Done | 2026-10-25 |
+| 323 | [Save migrations](progress/323-save-migrations.md) | Version-step dispatcher, future-version rejection and immutable v1 fixture | ✅ Done | 2026-10-25 |
+| 324 | [Corrupt save handling](progress/324-corrupt-save-handling.md) | Original-data export and confirmed deletion for unloadable slots | ✅ Done | 2026-10-25 |
+
+| 325 | [Export and import saves](progress/325-export-import-save.md) | Checked JSON file transfer preserves existing slots on invalid import | ✅ Done | 2026-10-25 |
 
 ## In Progress
 
-- Phase 24 complete. Phase 25 save/load is next, starting at spec 315.
+- Phase 26 settings follows the completed save/load phase; begin spec 326 on its own branch.
+- Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 315 | Skill: IndexedDB saves |
-| 316 | Save schema |
-| 317 | Serialize and deserialize |
-| 318 | IndexedDB store |
-| 319 | Save from the worker |
+| 326 | Settings store |
+| 327 | Settings modal |
+| 328 | Model provider setting |
+| 329 | Ollama settings |
+| 330 | Performance preset |
 
 ## Follow-ups
 
@@ -392,7 +406,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Villagers on screen (17):** with the browser's default `mock` brain villagers stay home all day (their routine activity at home, hidden indoors), so nothing walks unless the build uses Ollama (`VITE_BRAIN_PROVIDER=ollama`, `VITE_OLLAMA_MODEL`, `OLLAMA_ORIGINS`). At the default speed sim walks of 5–20 minutes over 20–50 m are fast (walk clip capped at 3×). The tavern and other indoor places have 2 anchors for 3 villagers (hidden at the door since 250, so it doesn't show). `sit` plays on bare ground (no seats). No fishing or sleeping clips in the pack. Frame cost of the villagers and bubble layer beside a running model is unmeasured (phase 28). Phase 18 now registers rendered objects with `interaction`.
 - **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is cached for scenery and refreshed for the animated player (230); phase 242 will include villagers.
 - **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
-- **Worker bridge (13):** `load` answers with an error until the save phase (25), which must also clear villagers left `thinking` in a save; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
+- **Worker bridge (13):** phase 25 now restores checked saves and clears pending thinking with generation isolation; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
 - **Phase 0 gate fixes (deferred from 197; due before phase 22, at the latest before 30), then re-run the 10 × 30 batch:** (1) Mara's secret guard, (2) busy villagers and Elda's missing clue, (3) things-only facts must name all their things in the claim support check. Details in the 197 record; the re-run needs a big GPU (`notes/remote-gpu-runs.md`).
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
 - `decision@6`, `turn@2` and `reply@2` (the persona note, 175) were bumped without a harness before/after run; add them to the `prompt-change` comparison.
@@ -544,3 +558,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Prompt privacy (311):** quick-replies@1 → @2 removes private journal notes. Same-seed three-day mock comparison unchanged: 302 calls, no fallbacks/stalls, hash 0da69ff2bcb291. Focused prompt snapshot/test confirms exclusion; headless harness does not generate quick replies.
 
 - **Readable live captures (2026-10-24):** author approved about-minute videos, normal speed and longer reading pauses, leaving existing exports untouched. Inspector padding increased and checked on all tabs at scales 1/1.5. Relaxed scripted demo sends Mara to chapel separately. Phase 24 final regression: 271 files, 2,272 tests pass, typecheck/lint/build pass. Article 35 and T102–T103/R40/I26–I27 added as local drafts. Details: `context/progress/phase24-verification.md`.
+
+- **Twitter voice (2026-10-25):** refreshed 18 unposted drafts against the early posts, retaining posted text, statuses and media. Future posts use distinct concrete stories instead of stock renderer/AI-assistance endings. [Verification](progress/twitter-copy-refresh.md).
+
+- **Phase 25 (2026-10-25):** 315–325 complete, 2,302 tests plus type/lint/build pass. Article 36 and T104–T105/R41/I28 drafts with 60.37-second landscape/portrait videos, no images or uploads. [Verification](progress/25-save-load-verification.md).

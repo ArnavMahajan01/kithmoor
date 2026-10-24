@@ -1,3 +1,7 @@
+import { deserializeSave } from "@persistence/serialize";
+import { listSaveSlots, type SaveSlotSummary } from "./save-slots";
+import { createSaveStore, type SaveStore } from "@persistence/idb-store";
+import type { SaveSlot } from "@persistence/save-slot";
 import type { JournalView } from "./journal-view";
 import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
@@ -48,7 +52,13 @@ export interface SimClient {
   /** One villager's mind (spec 205); null if there is no such villager. */
   inspectNpc(npcId: NpcId): Promise<NpcMind | null>;
   /** The world as JSON. */
-  save(): Promise<string>;
+  save(slot?: SaveSlot): Promise<string>;
+  load(slot: SaveSlot): Promise<void>;
+  listSaves(): Promise<SaveSlotSummary[]>;
+  deleteSave(slot: SaveSlot): Promise<void>;
+  exportSave(slot: SaveSlot): Promise<string>;
+  importSave(slot: SaveSlot, json: string): Promise<void>;
+  onLoaded(listener: (snapshot: RenderSnapshot) => void): () => void;
   /** Each listener method returns a function that removes the listener. */
   onSnapshot(listener: (snapshot: RenderSnapshot) => void): () => void;
   onEvents(listener: (events: readonly WorldEvent[]) => void): () => void;
@@ -61,6 +71,8 @@ export interface SimClient {
 }
 
 export interface SimClientOptions {
+  /** Main-thread storage; tests may supply an isolated database. */
+  readonly saveStore?: SaveStore;
   /** Defaults to the real sim worker, bundled by Vite. */
   readonly createWorker?: (() => WorkerLike) | undefined;
   readonly logger?: Logger | undefined;
@@ -91,8 +103,11 @@ interface Waiting<T> {
 }
 
 export function createSimClient(options: SimClientOptions = {}): SimClient {
+  const saveStore = options.saveStore ?? createSaveStore();
   const logger = options.logger ?? createLogger("sim-client");
   const snapshots = listeners<RenderSnapshot>();
+  const loaded = listeners<RenderSnapshot>();
+  const loads: Waiting<void>[] = [];
   const events = listeners<readonly WorldEvent[]>();
   const thinking = listeners<readonly NpcId[]>();
   const errors = listeners<SimError>();
@@ -138,6 +153,29 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         return;
       case "saved":
         saves.shift()?.resolve(message.data);
+        return;
+      case "loaded":
+        loaded.emit(message.snapshot);
+        loads.shift()?.resolve();
+        return;
+      case "loadFailed":
+        loads.shift()?.reject(new Error(message.message));
+        return;
+      case "autosaved":
+        void saveStore
+          .put("auto", message.data)
+          .then((stored) => {
+            if (!stored.ok) fail({ message: `Autosave failed: ${stored.error}`, stopped: false });
+          })
+          .catch((error: unknown) =>
+            fail({
+              message: `Autosave failed: ${error instanceof Error ? error.message : String(error)}`,
+              stopped: false,
+            }),
+          );
+        return;
+      case "saveFailed":
+        saves.shift()?.reject(new Error(message.message));
         return;
       case "npcMind":
         minds.shift()?.resolve(message.mind);
@@ -196,19 +234,63 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
     requestSnapshot: () => post({ type: "requestSnapshot" }),
     inspectNpc: (npcId) => request(minds, { type: "inspectNpc", npcId }),
     getJournal: () => request(journals, { type: "getJournal" }),
-    save: () => request(saves, { type: "save" }),
+    async save(slot = "manual-1") {
+      const data = await request(saves, { type: "save", slot });
+      const stored = await saveStore.put(slot, data);
+      if (!stored.ok) throw new Error(stored.error);
+      return data;
+    },
+    async importSave(slot, json) {
+      const checked = deserializeSave(json);
+      if (!checked.ok) throw new Error(checked.error);
+      const stored = await saveStore.put(slot, JSON.stringify(checked.value));
+      if (!stored.ok) throw new Error(stored.error);
+    },
+    async deleteSave(slot) {
+      const removed = await saveStore.delete(slot);
+      if (!removed.ok) throw new Error(removed.error);
+    },
+    async exportSave(slot) {
+      const stored = await saveStore.get(slot);
+      if (!stored.ok) throw new Error(stored.error);
+      if (stored.value === undefined) throw new Error("This slot is empty.");
+      const json = typeof stored.value === "string" ? stored.value : JSON.stringify(stored.value);
+      if (typeof json !== "string") throw new Error("This save could not be exported.");
+      return json;
+    },
+    async listSaves() {
+      const listed = await listSaveSlots(saveStore);
+      if (!listed.ok) throw new Error(listed.error);
+      return listed.value;
+    },
+    async load(slot) {
+      const stored = await saveStore.get(slot);
+      if (!stored.ok) throw new Error(stored.error);
+      if (typeof stored.value !== "string")
+        throw new Error("This save can't be loaded: missing or invalid slot.");
+      await request(loads, { type: "load", data: stored.value });
+    },
+    onLoaded: (listener) => loaded.add(listener),
     onSnapshot: (listener) => snapshots.add(listener),
     onEvents: (listener) => events.add(listener),
     onThinking: (listener) => thinking.add(listener),
     onModelStatus: (listener) => modelStatuses.add(listener),
     onError: (listener) => errors.add(listener),
     stop() {
+      void saveStore
+        .close()
+        .catch((error: unknown) => logger.warn("Closing save storage failed", error));
       worker?.terminate();
       worker = null;
       const stopped = new Error("The sim client stopped");
       starting?.reject(stopped);
       starting = null;
-      for (const waiting of [...minds.splice(0), ...saves.splice(0), ...journals.splice(0)])
+      for (const waiting of [
+        ...minds.splice(0),
+        ...saves.splice(0),
+        ...journals.splice(0),
+        ...loads.splice(0),
+      ])
         waiting.reject(stopped);
     },
   };

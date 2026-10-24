@@ -45,6 +45,7 @@ export interface Villagers {
   readonly paths: PathCache;
   readonly layer: BubbleLayer | null;
   snapshot(snapshot: RenderSnapshot): void;
+  reset(snapshot: RenderSnapshot): void;
   events(events: readonly WorldEvent[]): void;
   /** Who waits on a model call (the sim client's thinking set). */
   thinking(ids: readonly NpcId[]): void;
@@ -226,6 +227,21 @@ export function createVillagers(options: {
     clock,
     paths,
     layer,
+    reset(snapshot) {
+      clock.reset(snapshot, options.now());
+      paths.clear();
+      bubbles.clear();
+      latest.clear();
+      const minute = clock.minutes(options.now());
+      for (const actor of snapshot.actors) {
+        latest.set(actor.id, actor);
+        if (!actors.has(actor.id) && looks.has(actor.id)) addVillager(actor);
+      }
+      moves.reset(snapshot.actors, minute);
+      bubbles.setThinking(
+        snapshot.actors.filter((actor) => actor.thinking).map((actor) => actor.id),
+      );
+    },
     snapshot(snapshot) {
       clock.observe(snapshot, options.now());
       const minute = clock.minutes(options.now());

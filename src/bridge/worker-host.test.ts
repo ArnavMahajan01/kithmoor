@@ -1,3 +1,4 @@
+import { deserializeSave } from "@persistence/serialize";
 import { describe, expect, it } from "vitest";
 import { createMockBrain, type MockHandler } from "@brain/adapters/mock";
 import type { Brain } from "@brain/types";
@@ -311,4 +312,87 @@ describe("render-side player location (233)", () => {
         ),
     ).toBe(true);
   });
+});
+
+describe("worker save (319)", () => {
+  it("pauses and serializes earlier queued commands into a checked save envelope", () => {
+    const { host, of, steps } = setup();
+    host.receive(INIT);
+    host.receive({
+      type: "command",
+      command: { type: "addNote", text: "Follow the lantern clue." },
+    });
+    host.receive({ type: "save", slot: "manual-3" });
+    const message = of("saved").at(-1);
+    expect(message?.slot).toBe("manual-3");
+    const saved = deserializeSave(message?.data ?? "");
+    expect(saved.ok && saved.value.world.journal.notes).toEqual(["Follow the lantern clue."]);
+    expect(of("snapshot").at(-1)?.snapshot.paused).toBe(true);
+    steps(30);
+    expect(host.world()?.time).toEqual({ day: 1, minute: 360 });
+  });
+  it("reports a serialization failure with the requested slot", () => {
+    const world = startingWorld(1, "stolen-relic"),
+      { host, of } = setup({ world: { ...world, rngState: [] } });
+    host.receive(INIT);
+    host.receive({ type: "save", slot: "manual-1" });
+    expect(of("saved")).toEqual([]);
+    expect(of("saveFailed").at(-1)?.slot).toBe("manual-1");
+  });
+});
+
+describe("worker load (320)", () => {
+  it("restores a complete world and rejects a corrupt load without replacing it", () => {
+    const { host, of } = setup();
+    host.receive(INIT);
+    host.receive({
+      type: "command",
+      command: { type: "addNote", text: "Keep this investigation." },
+    });
+    host.receive({ type: "save", slot: "manual-1" });
+    const data = of("saved").at(-1)?.data ?? "";
+    host.receive({ type: "load", data });
+    expect(of("loaded").at(-1)?.snapshot.time).toEqual({ day: 1, minute: 360 });
+    expect(host.world()?.journal.notes).toEqual(["Keep this investigation."]);
+    const restored = host.world();
+    host.receive({ type: "load", data: "corrupt" });
+    expect(host.world()).toBe(restored);
+    expect(of("loadFailed").at(-1)?.message).toContain("can't be loaded");
+  });
+  it("clears saved thinking state and ignores late results from the abandoned generation", async () => {
+    const gate = gated(createMockBrain(greeter));
+    const { host, of, steps } = setup({ brain: gate.brain });
+    host.receive(INIT);
+    steps(10);
+    await Promise.resolve();
+    expect(Object.values(host.world()?.npcs ?? {}).some((npc) => npc.thinking)).toBe(true);
+    host.receive({ type: "save", slot: "manual-1" });
+    const data = of("saved").at(-1)?.data ?? "";
+    host.receive({ type: "load", data });
+    const loaded = host.world();
+    expect(
+      Object.values(loaded?.npcs ?? {}).every((npc) => !npc.thinking && npc.thinkingSince === null),
+    ).toBe(true);
+    const snapshots = of("snapshot").length;
+    gate.open();
+    await host.idle();
+    expect(host.world()).toBe(loaded);
+    expect(of("snapshot")).toHaveLength(snapshots);
+  });
+});
+
+it("autosaves once on the first tick crossing 06:00 without pausing play (321)", () => {
+  const world = tick(startingWorld(42, "stolen-relic"), 1439),
+    { host, of, steps } = setup({ world });
+  host.receive(INIT);
+  expect(of("autosaved")).toEqual([]);
+  steps(10);
+  expect(of("autosaved")).toHaveLength(1);
+  const data = of("autosaved")[0]?.data ?? "",
+    saved = deserializeSave(data);
+  expect(saved.ok && saved.value.world.time).toEqual({ day: 2, minute: 360 });
+  expect(of("snapshot").at(-1)?.snapshot.paused).toBe(false);
+  steps(10);
+  expect(of("autosaved")).toHaveLength(1);
+  expect(host.world()?.time).toEqual({ day: 2, minute: 361 });
 });

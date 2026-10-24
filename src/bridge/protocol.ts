@@ -1,3 +1,4 @@
+import { SaveSlotSchema } from "@persistence/save-slot";
 import { JournalViewSchema } from "./journal-view";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
@@ -40,7 +41,7 @@ export const ToWorkerSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("requestSnapshot") }),
   z.strictObject({ type: z.literal("getJournal") }),
   /** Answered with `saved`. */
-  z.strictObject({ type: z.literal("save") }),
+  z.strictObject({ type: z.literal("save"), slot: SaveSlotSchema.default("manual-1") }),
   /** Replace the world with a saved one. Answered with an error until saves exist (phase `25-save-load`). */
   z.strictObject({ type: z.literal("load"), data: z.string().min(1) }),
   /** Answered with `npcMind` (spec 205). */
@@ -84,7 +85,11 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("error"), message: z.string(), stopped: z.boolean() }),
   z.strictObject({ type: z.literal("journal"), journal: JournalViewSchema }),
   /** The world as JSON, answering `save`. */
-  z.strictObject({ type: z.literal("saved"), data: z.string() }),
+  z.strictObject({ type: z.literal("saved"), slot: SaveSlotSchema, data: z.string() }),
+  z.strictObject({ type: z.literal("autosaved"), slot: z.literal("auto"), data: z.string() }),
+  z.strictObject({ type: z.literal("saveFailed"), slot: SaveSlotSchema, message: z.string() }),
+  z.strictObject({ type: z.literal("loaded"), snapshot: RenderSnapshotSchema }),
+  z.strictObject({ type: z.literal("loadFailed"), message: z.string() }),
   /** Answering `inspectNpc`; null if there is no such villager. */
   z.strictObject({
     type: z.literal("npcMind"),

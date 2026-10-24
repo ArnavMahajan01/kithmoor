@@ -319,3 +319,38 @@ describe("indoor places (250)", () => {
     expect(elda.alpha).toBe(0);
   });
 });
+
+it("rebuilds loaded movement at its saved progress instead of retaining the old walk (320)", () => {
+  const { sync } = setup(),
+    model = body();
+  sync.add(actor(MARA, WELL), model, 800);
+  sync.reset(
+    [
+      actor(MARA, SQUARE, {
+        walking: { from: SQUARE, to: WELL, arrivesAt: at(380), startedMinute: 360 },
+      }),
+    ],
+    370,
+  );
+  sync.update(0, 370, 0, () => null);
+  expect(model.position.z).toBeCloseTo(10);
+  sync.reset([actor(MARA, SQUARE)], 360);
+  sync.update(0, 360, 0, () => null);
+  expect(model.position.z).toBeCloseTo(0);
+  expect(sync.isWalking(MARA)).toBe(false);
+});
+
+it("assigns all loaded starting anchors before advancing any walker (320)", () => {
+  const { sync } = setup(),
+    bodies = new Map([ELDA, MARA, TOM].map((id) => [id, body()]));
+  const walkers = [ELDA, MARA, TOM].map((id) =>
+    actor(id, SQUARE, {
+      walking: { from: SQUARE, to: WELL, arrivesAt: at(380), startedMinute: 360 },
+    }),
+  );
+  for (const a of walkers) sync.add(actor(a.id, SQUARE), bodies.get(a.id)!, 360);
+  sync.reset(walkers, 370);
+  sync.update(0, 370, 0, () => null);
+  expect(bodies.get(MARA)?.position.x).toBeCloseTo(2);
+  expect(bodies.get(MARA)?.position.z).toBeCloseTo(10);
+});

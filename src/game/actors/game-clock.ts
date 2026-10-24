@@ -21,6 +21,8 @@ export interface ClockState {
 }
 
 export interface GameClock {
+  /** A deliberate save load may rewind, unlike ordinary late snapshots. */
+  reset(state: ClockState, nowMs: number): void;
   /** A snapshot's time and loop settings, received at real time `nowMs`. */
   observe(state: ClockState, nowMs: number): void;
   /** Game minutes since day 1 began, now, with fractions. 0 before the first snapshot. */
@@ -43,6 +45,15 @@ export function createGameClock(): GameClock {
   let started = false;
   let shown = 0; // the latest time handed out, so it never goes back
   return {
+    reset(state, nowMs) {
+      base = absoluteMinutes(state.time);
+      shown = base;
+      baseMs = nowMs;
+      lastSnapshotMs = nowMs;
+      speed = state.speed;
+      paused = state.paused;
+      started = true;
+    },
     observe(state, nowMs) {
       const minute = absoluteMinutes(state.time);
       if (!started || minute !== base || state.paused !== paused || state.speed !== speed) {

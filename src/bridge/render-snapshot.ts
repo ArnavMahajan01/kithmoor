@@ -34,7 +34,12 @@ const VisualPropertiesSchema = z.partialRecord(z.enum(VISUAL_PROPERTIES), z.bool
 
 /** A walk in progress: from where, to where, and the game time it ends. Null when the actor is standing still. */
 const WalkSchema = z
-  .strictObject({ from: LocationIdSchema, to: LocationIdSchema, arrivesAt: GameTimeSchema })
+  .strictObject({
+    from: LocationIdSchema,
+    to: LocationIdSchema,
+    arrivesAt: GameTimeSchema,
+    startedMinute: z.number().nonnegative().optional(),
+  })
   .nullable();
 
 export const RenderActorSchema = z.strictObject({
