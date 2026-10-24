@@ -148,3 +148,72 @@ describe("decide", () => {
     });
   });
 });
+
+it("reports exactly the memories present in the decision prompt", async () => {
+  const { addMemory } = await import("@sim/memory/store");
+  let state = world();
+  state = addMemory(state, {
+    npcId: mara,
+    time: state.time,
+    kind: "observation",
+    text: "A distinctive remembered bell.",
+    importance: 7,
+    subjects: [],
+    sourceEventIds: [],
+  });
+  const brain = recording(createMockBrain({ [DECISION_PURPOSE]: [good] }));
+  const reported: string[] = [];
+  await decide(state, mara, brain, {
+    cast,
+    onMemories: (id, memories) => {
+      expect(id).toBe(mara);
+      reported.push(...memories.map((m) => m.text));
+    },
+  });
+  expect(reported).toContain("A distinctive remembered bell.");
+  for (const text of reported)
+    expect(brain.requests[0]?.messages.map((m) => m.content).join("\n")).toContain(text);
+});
+
+it("reports no memories when budgeting drops the memory block", async () => {
+  const { addMemory } = await import("@sim/memory/store");
+  let state = world();
+  for (let i = 0; i < 8; i += 1)
+    state = addMemory(state, {
+      npcId: mara,
+      time: state.time,
+      kind: "reflection",
+      text: `${i}: ${"A very long recollection of the village. ".repeat(30)}`,
+      importance: 7,
+      subjects: [],
+      sourceEventIds: [],
+    });
+  const brain = recording(createMockBrain({ [DECISION_PURPOSE]: [good] }));
+  let count = -1;
+  await decide(state, mara, brain, {
+    cast,
+    onMemories: (_id, memories) => {
+      count = memories.length;
+    },
+  });
+  expect(count).toBe(0);
+  expect(brain.requests[0]?.messages.map((m) => m.content).join("\n")).not.toContain(
+    "What you remember",
+  );
+});
+
+it("observes the completed decision call without changing its result", async () => {
+  const brain = recording(createMockBrain({ [DECISION_PURPOSE]: [good] }));
+  const observed: import("./decide").DecisionDebug[] = [];
+  const result = await decide(world(), mara, brain, {
+    cast,
+    onDebug: (id, debug) => {
+      expect(id).toBe(mara);
+      observed.push(debug);
+    },
+  });
+  expect(result).toEqual({ ok: true, value: good });
+  expect(observed[0]?.promptVersion).toBe(PROMPT_VERSION);
+  expect(observed[0]?.prompt).toContain(brain.requests[0]?.system);
+  expect(observed[0]?.raw).toContain(good.thought);
+});

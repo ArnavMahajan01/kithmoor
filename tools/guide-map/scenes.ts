@@ -689,6 +689,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "23-mind-inspector/00-overview.md": {
+    unlocks: [],
+    helped: ["Select a villager and toggle their mind panel with M."],
+    notYet: ["The read-minds item remains a design question; item access is locked."],
+    tryThis: ["In the game, click Tom and press M, or use the panel selector."],
+  },
   "22-dialogue/00-overview.md": {
     unlocks: [],
     helped: ["The player types, reads streamed replies, gives items and decides on NPC offers."],

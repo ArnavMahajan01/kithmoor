@@ -35,7 +35,10 @@ export type InventoryRequest =
   | { kind: "put" | "container"; targetId: ObjectId }
   | null;
 
+export type InspectorAccess = "always" | "item" | "off";
+
 export interface UiStore {
+  readonly inspectorAccess: Signal<InspectorAccess>;
   readonly inventoryRequest: Signal<InventoryRequest>;
   /** The open panel, or null when none is. */
   readonly openPanel: Signal<PanelId | null>;
@@ -73,6 +76,7 @@ export const TEXT_SCALE_MIN = 0.9;
 export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
+  const inspectorAccess = signal<InspectorAccess>("always");
   const inventoryRequest = signal<InventoryRequest>(null);
   const openPanel = signal<PanelId | null>(null);
   const selectedNpc = signal<NpcId | null>(null);
@@ -90,6 +94,7 @@ export function createUiStore(): UiStore {
   }
 
   return {
+    inspectorAccess,
     inventoryRequest,
     openPanel,
     selectedNpc,
@@ -131,6 +136,7 @@ export function createUiStore(): UiStore {
       toasts.value = promoted ? [...remaining, promoted] : remaining;
     },
     reset() {
+      inspectorAccess.value = "always";
       inventoryRequest.value = null;
       openPanel.value = null;
       selectedNpc.value = null;

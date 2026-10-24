@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Mind Inspector (2026-10-24):** specs 298–305 complete; [verification](progress/23-mind-inspector-verification.md), article 33 and two local social videos on `feature/23-mind-inspector`. Authorized range: phases 23–31, separate phase branches, preserve existing history, videos only for social media assets.
+
 - **Dialogue (2026-10-24):** 286–297 implemented on `feature/22-dialogue`; final verification and records in [dialogue verification](progress/22-dialogue-verification.md). Includes the approved 1.5 m range, three-second closing delay, final-offer wait and minimal rumor details.
 
 - **Inventory (2026-10-23):** 280–285 built on `feature/21-inventory`, preserving existing UI design. 283 resolved with the author’s go-ahead: self/highlighted object/current location, using existing sim rules. [Verification](progress/21-inventory-verification.md).
@@ -21,6 +23,14 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status | Date |
 |---|------|--------------|--------|------|
+| 305 | [Inspector Access](progress/305-inspector-game-mode.md) | Always/item/off access, default always; item design deferred. | ✅ Done | 2026-10-24 |
+| 304 | [Inspector Debug](progress/304-inspector-debug-tab.md) | Dev-only prompt/output/timing/version/claim view. | ✅ Done | 2026-10-24 |
+| 303 | [Thought Bubbles](progress/303-inspector-thought-bubbles.md) | Inspector-only visible event thoughts with pin cleanup. | ✅ Done | 2026-10-24 |
+| 302 | [Relationships](progress/302-inspector-relationships.md) | Opinion of the player and relationship phrases. | ✅ Done | 2026-10-24 |
+| 301 | [Top Memories](progress/301-inspector-memories.md) | Eight actual prompt memories, relative time and importance. | ✅ Done | 2026-10-24 |
+| 300 | [Goals and Needs](progress/300-inspector-goals.md) | Read-only pinned goals, mood, energy and hunger. | ✅ Done | 2026-10-24 |
+| 299 | [Current Thought and Intent](progress/299-inspector-current.md) | Live on-demand mind view with stale-response protection. | ✅ Done | 2026-10-24 |
+| 298 | [Inspector Panel Shell](progress/298-inspector-panel.md) | M toggle, scene/keyboard selection, name and role. | ✅ Done | 2026-10-24 |
 | 001 | [Initialize the Repository](progress/001-init-repo.md) | Create the empty project so every later spec has a place to land. | ✅ Done | 2026-09-26 |
 | 002 | [TypeScript Strict Config](progress/002-typescript-config.md) | TypeScript with strict settings shared by the web build, the worker, and Node tools. | ✅ Done | 2026-09-26 |
 | 003 | [Vite Dev Server](progress/003-vite-setup.md) | Vite gives the browser build a dev server and bundler from day one. | ✅ Done | 2026-09-26 |
@@ -355,7 +365,13 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Phase 22 dialogue (286–297) implemented. Phase 23 Mind Inspector is next when requested.
+| # | Spec |
+|---|---|
+| 306 | Journal shell |
+| 307 | Clues tab |
+| 308 | Rumors tab |
+| 309 | People tab |
+| 310 | Places tab |
 
 ## Follow-ups
 
@@ -506,3 +522,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Four-human village videos (2026-10-20):** `npm run render` now shows all four reference humans together with staged navmesh walks, poses and close orbit views. New 30-second landscape/portrait H.264/AAC videos and article 27/T83/R32/I09 drafts. All 26 earlier MP4s hash-checked unchanged. Typecheck/lint/build, 16 relevant tests and browser/video checks pass. [Verification](progress/reference-human-videos.md). No publication or commit.
 
 - **Phase 18 complete (2026-10-21):** 252–257, original props, property effects, held items, generated icons and hover. [Verification](progress/18-object-rendering-verification.md). Article 28 and T84/R33/I10 are local drafts in ignored `socials/18-object-rendering/`; nothing published or committed.
+
+- **Open design question (305):** What grants the read-minds item, which villagers can it inspect, and what cost or duration should it have? `item` access remains locked until scheduled item implementation.
+
+- **Phase 23 (2026-10-24):** Mind Inspector specs 298–305, article 33, T100/R38/I24 local drafts and landscape/vertical videos. Social images skipped at author request. Socials are gitignored.

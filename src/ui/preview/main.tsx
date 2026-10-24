@@ -12,7 +12,11 @@ import "./preview.css";
 
 const host = document.querySelector<HTMLElement>("#app");
 if (!host) throw new Error("ui-preview.html has no #app element");
-if (new URLSearchParams(location.search).has("dialogue")) {
+if (new URLSearchParams(location.search).has("inspector")) {
+  void import("../../../tools/ui-art/inspector-preview").then(({ mountInspectorPreview }) =>
+    mountInspectorPreview(host),
+  );
+} else if (new URLSearchParams(location.search).has("dialogue")) {
   void import("../../../tools/ui-art/dialogue-preview").then(({ mountDialoguePreview }) =>
     mountDialoguePreview(host),
   );

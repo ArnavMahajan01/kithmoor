@@ -54,7 +54,7 @@ After each change (a step, a round's part, a reply) the host sends every event a
 
 ## A villager's mind (spec 205)
 
-`inspectNpc { npcId }` is answered with `npcMind`: the villager's last thought and intent, today's goals, their `TOP_MEMORIES` (5) most important memories (newest first among equals), their opinion of the player, and how they feel about each person (trust, affection, note). It is built on request by `inspectNpc` in [npc-mind.ts](../../src/bridge/npc-mind.ts) and never put in a snapshot. The Mind Inspector panel (phase 23) will show it.
+`inspectNpc { npcId }` is answered with `npcMind`: the villager's last thought and intent, today's goals, their `TOP_MEMORIES` (8) memories from the last decision prompt (chronological prompt order), their opinion of the player, and how they feel about each person (trust, affection, note). It is built on request by `inspectNpc` in [npc-mind.ts](../../src/bridge/npc-mind.ts) and never put in a snapshot. The Mind Inspector panel (phase 23) shows it, alongside plan, thinking state, pinned goals and needs. The worker retains recalled prompt memories separately from world state; before a decision or after a dropped memory block the list is empty.
 
 ## Errors (spec 206)
 

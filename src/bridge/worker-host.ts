@@ -1,3 +1,5 @@
+import type { DecisionDebug } from "@minds/decide/decide";
+import type { MemoryRecord } from "@sim/memory/types";
 import { createDialogueState } from "./dialogue-state";
 import { generateQuickReplies } from "@minds/prompts/quick-replies";
 import { createBrain } from "@brain/factory";
@@ -127,6 +129,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const logger = options.logger ?? createLogger("bridge");
   const tick = options.tick ?? simTick;
   const minds = { cast, logger };
+  const inspectorDebugEnabled = import.meta.env?.DEV ?? isDevBuild();
+  const decisionDebug = inspectorDebugEnabled ? new Map<NpcId, DecisionDebug>() : null;
+  const recalled = new Map<NpcId, readonly MemoryRecord[]>();
 
   const dialogue = createDialogueState();
   let replyController: AbortController | null = null;
@@ -244,7 +249,16 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     const { ref, brain } = state;
     background(async () => {
       try {
-        await runMindStepOn(ref, brain, { ...minds, onThinking: (world) => flush(world) });
+        await runMindStepOn(ref, brain, {
+          ...minds,
+          onDebug: inspectorDebugEnabled
+            ? (id, debug) => {
+                decisionDebug?.set(id, debug);
+              }
+            : undefined,
+          onMemories: (id, memories) => recalled.set(id, memories.slice(0, 8)),
+          onThinking: (world) => flush(world),
+        });
         flush(ref.get());
         await runConversationStepOn(ref, brain, minds);
         flush(ref.get());
@@ -458,7 +472,11 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         id,
         name: world.graph.locations[id]?.name ?? id,
       })),
-      people: castList(cast).map((profile) => ({ id: profile.id, name: profile.name })),
+      people: castList(cast).map((profile) => ({
+        id: profile.id,
+        name: profile.name,
+        role: profile.role,
+      })),
       things: sortedKeys(world.objects).map((id) => ({
         id,
         name: world.objects[id]?.name ?? id,
@@ -506,13 +524,27 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       case "load":
         reportError(new Error("Loading a save is not supported yet (phase 25-save-load)"));
         return;
-      case "inspectNpc":
-        post({
-          type: "npcMind",
-          npcId: message.npcId,
-          mind: inspectNpc(state.ref.get(), message.npcId),
-        });
+      case "inspectNpc": {
+        const world = state.ref.get();
+        const mind = inspectNpc(world, message.npcId, recalled.get(message.npcId));
+        if (inspectorDebugEnabled && mind) {
+          const debug = decisionDebug?.get(message.npcId);
+          if (debug)
+            mind.debug = {
+              ...debug,
+              claims: world.events
+                .filter(
+                  (event) => event.type === "claim_checked" && event.actorId === message.npcId,
+                )
+                .slice(-10)
+                .map((event) =>
+                  event.type === "claim_checked" ? `${event.category}: ${event.statement}` : "",
+                ),
+            };
+        }
+        post({ type: "npcMind", npcId: message.npcId, mind });
         return;
+      }
       default:
         assertNever(message);
     }

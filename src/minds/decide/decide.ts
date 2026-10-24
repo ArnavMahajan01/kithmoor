@@ -1,3 +1,4 @@
+import type { MemoryRecord } from "@sim/memory/types";
 import type { Brain } from "@brain/types";
 import type { BrainError } from "@brain/errors";
 import type { Priority } from "@brain/types";
@@ -25,7 +26,16 @@ export const DECISION_PURPOSE = "decision";
 /** Room for a short thought, an intent, something to say, and five steps. */
 export const DECISION_MAX_TOKENS = 450;
 
+export interface DecisionDebug {
+  readonly prompt: string;
+  readonly raw: string;
+  readonly latencyMs: number;
+  readonly promptVersion: string;
+}
+
 export interface DecideContext {
+  readonly onDebug?: ((id: NpcId, debug: DecisionDebug) => void) | undefined;
+  readonly onMemories?: ((npcId: NpcId, memories: readonly MemoryRecord[]) => void) | undefined;
   readonly cast: Cast;
   /** Who is waiting on the answer. Defaults to `far` until distance priority exists. */
   readonly priority?: Priority | undefined;
@@ -81,6 +91,8 @@ export async function decide(
     notes: isRepeating(state) ? [REPEAT_WARNING] : [],
   });
 
+  context.onMemories?.(npcId, prompt.dropped.includes("memories") ? [] : memories);
+
   const result = await brain.think({
     purpose: DECISION_PURPOSE,
     promptVersion: PROMPT_VERSION,
@@ -90,6 +102,12 @@ export async function decide(
     priority: context.priority ?? "far",
     signal: context.signal,
     maxTokens: DECISION_MAX_TOKENS,
+  });
+  context.onDebug?.(npcId, {
+    prompt: [prompt.system, ...prompt.messages.map((message) => message.content)].join("\n\n"),
+    raw: result.ok ? result.value.raw : (result.error.raw ?? result.error.message),
+    latencyMs: result.ok ? result.value.latencyMs : 0,
+    promptVersion: PROMPT_VERSION,
   });
   return result.ok ? { ok: true, value: result.value.value } : result;
 }

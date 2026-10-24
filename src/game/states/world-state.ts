@@ -1,3 +1,5 @@
+import { createThoughtBubbles } from "../bubbles/thought-bubbles";
+import { createNpcSelection } from "../interaction/npc-selection";
 import { createObjectHover } from "../objects/object-hover";
 import { createHeldItems } from "../objects/held-items";
 import type { NpcId, ObjectId } from "@shared/ids";
@@ -250,6 +252,10 @@ export function createWorldState(context: GameContext): WorldGameState {
           : null;
       if (villagers) {
         disposers.push(() => villagers.dispose());
+        const selection = createNpcSelection(context.scene, villagers.actors, (id) =>
+          context.ui?.selectNpc?.(id),
+        );
+        disposers.push(selection);
         if (latest) villagers.snapshot(latest);
         const observer = context.scene.onBeforeRenderObservable.add(() =>
           villagers.update(Math.min(0.25, Math.max(0, context.engine.getDeltaTime() / 1000))),
@@ -258,6 +264,20 @@ export function createWorldState(context: GameContext): WorldGameState {
           sim.onSnapshot((snapshot) => villagers.snapshot(snapshot)),
           sim.onEvents((events) => villagers.events(events)),
           sim.onThinking((ids) => villagers.thinking(ids)),
+          () => context.scene.onBeforeRenderObservable.remove(observer),
+        );
+      }
+      if (villagers?.layer) {
+        const thoughts = createThoughtBubbles({
+          layer: villagers.layer,
+          actors: villagers.actors,
+          enabled: () => context.ui?.inspectorOpen?.() ?? false,
+          now: () => performance.now(),
+        });
+        const observer = context.scene.onBeforeRenderObservable.add(() => thoughts.update());
+        disposers.push(
+          () => thoughts.dispose(),
+          sim.onEvents((events) => thoughts.events(events)),
           () => context.scene.onBeforeRenderObservable.remove(observer),
         );
       }

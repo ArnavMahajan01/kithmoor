@@ -644,3 +644,11 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [Inventory](../guides/21-inventory/00-overview.md), [worker](../guides/13-worker-bridge/01-worker-and-client.md), [player conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [model calls](../guides/04-brain/02-asking-a-model.md).
 - Changes: Reply-only streaming passes through the queue and call log; snapshots carry player-facing dialogue; sessions can hold a pending reply or deferred offer; reply@3 includes gift context and quick-replies@1 reads only player-visible information.
 - Leads to: The Mind Inspector (23) and the full Journal (24), extending the minimal rumor destination without exposing hidden knowledge in dialogue.
+
+## 23-mind-inspector: Looking inside a villager's mind
+
+### [23-mind-inspector/00-overview.md](../guides/23-mind-inspector/00-overview.md): Looking inside a villager's mind
+- Adds: A right-side mind panel with thoughts, plans, goals, needs, actual prompt memories and relationship phrases, plus inspector-only thought clouds.
+- Builds on: [UI foundation](../guides/19-ui-foundation/00-overview.md), [dialogue](../guides/22-dialogue/00-overview.md).
+- Changes: Ready metadata includes roles; the game passes selection through GameUiLink. The worker retains actual prompt memories and dev-only call observations separately from world state.
+- Leads to: The player journal, persisted inspector access in settings, and a future read-minds item design.

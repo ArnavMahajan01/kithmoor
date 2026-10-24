@@ -239,3 +239,7 @@ World objects use original low-poly Meadow-palette models at their fixed markers
 Talk uses the existing 1.5 m facing selection and opens after sim confirmation. The parchment panel has a portrait placeholder, live turn history, 280-character input/counter, Send, Give and Goodbye. Thinking dots and provisional spoken text share the history; only final validated speech commits. Suggested replies are keyboard-accessible chips. Movement is suspended while the panel is visible; Escape ends even from the input. Reduced motion disables the dots.
 
 An NPC's final line remains for three seconds. An unresolved item offer keeps the panel open until Accept or Decline, including when the NPC wishes to end. Goodbye dismisses both. Gift selection rechecks the nearby target. The collapsed overheard log retains 20 NPC lines and links known rumors to an unverified-rumor detail panel. J opens that minimal list pending phase 24. Approved 2026-10-24.
+
+## Mind Inspector (298–305)
+
+M toggles a right-side ink panel with a violet name/role header. Click a visible villager or use the keyboard selector. Now, Goals, Memories and People tabs show current thought/intent/plan, pinned goals and needs, up to eight actual prompt memories, and relationship phrases. Debug exists only in development. Thought clouds appear on visible NPC thought events only while inspecting and last six real seconds. Access defaults to always, with off and reserved item modes locked. Phase 26 supplies the persisted controls.

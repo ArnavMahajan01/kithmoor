@@ -59,7 +59,7 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
     model: z.string(),
     time: GameTimeSchema,
     places: z.array(NamedSchema(LocationIdSchema)),
-    people: z.array(NamedSchema(idSchema("npc"))),
+    people: z.array(NamedSchema(idSchema("npc")).extend({ role: z.string().optional() })),
     things: z.array(
       NamedSchema(ObjectIdSchema).extend({
         description: z.string().optional(),

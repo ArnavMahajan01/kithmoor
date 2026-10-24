@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { npcId } from "@shared/ids";
-import { addMemory } from "@sim/memory/store";
+import { memoriesOf, addMemory } from "@sim/memory/store";
 import { inspectNpc, NpcMindSchema, TOP_MEMORIES } from "./npc-mind";
 import { startingWorld } from "./starting-world";
 
@@ -14,14 +14,19 @@ describe("inspectNpc", () => {
     expect(mind).not.toBeNull();
     expect(NpcMindSchema.parse(mind)).toEqual(mind);
     expect(mind?.goals).toEqual(world.npcs[MARA]?.goals);
+    expect(mind?.pinnedGoals).toEqual(world.npcs[MARA]?.pinnedGoals);
+    expect(mind?.energy).toBe(world.npcs[MARA]?.energy);
+    expect(mind?.hunger).toBe(world.npcs[MARA]?.hunger);
+    expect(mind?.mood).toBe(world.npcs[MARA]?.mood);
     expect(mind?.relationships.map((r) => r.with)).toContain("player");
+    expect(mind?.relationships.every((r) => typeof r.phrase === "string")).toBe(true);
   });
 
   it("returns null for someone who isn't there", () => {
     expect(inspectNpc(world, npcId("npc:nobody"))).toBeNull();
   });
 
-  it("lists the most important memories first, at most TOP_MEMORIES", () => {
+  it("uses only the supplied recalled memories, capped at eight", () => {
     let remembered = world;
     for (let importance = 1; importance <= TOP_MEMORIES + 2; importance += 1) {
       remembered = addMemory(remembered, {
@@ -34,11 +39,30 @@ describe("inspectNpc", () => {
         sourceEventIds: [],
       });
     }
-    const top = inspectNpc(remembered, MARA)?.topMemories ?? [];
+    expect(inspectNpc(remembered, MARA)?.topMemories).toEqual([]);
+    const recalled = memoriesOf(remembered, MARA).slice(0, TOP_MEMORIES);
+    const top = inspectNpc(remembered, MARA, recalled)?.topMemories ?? [];
     expect(top).toHaveLength(TOP_MEMORIES);
-    expect(top.map((memory) => memory.importance)).toEqual(
-      [...top.map((memory) => memory.importance)].sort((a, b) => b - a),
+    expect(new Set(top.map((memory) => memory.text))).toEqual(
+      new Set(recalled.map((memory) => memory.text)),
     );
-    expect(top[0]?.importance).toBe(TOP_MEMORIES + 2);
+    expect(top.every((memory) => memory.relativeTime === "just now")).toBe(true);
   });
+});
+
+it("copies current plan and thinking state from the simulation", () => {
+  const world = startingWorld(1, "stolen-relic");
+  const npc = world.npcs[MARA];
+  if (!npc) throw new Error("Missing Mara");
+  const changed: typeof world = {
+    ...world,
+    npcs: {
+      ...world.npcs,
+      [MARA]: { ...npc, thinking: true, plan: [{ type: "wait" as const, minutes: 10 }] },
+    },
+  };
+  const mind = inspectNpc(changed, MARA);
+  expect(mind?.thinking).toBe(true);
+  expect(mind?.plan).toEqual(changed.npcs[MARA]?.plan);
+  expect(mind?.plan).not.toBe(changed.npcs[MARA]?.plan);
 });

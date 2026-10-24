@@ -1,0 +1,54 @@
+.ui-panel.mind-inspector {
+  position: absolute;
+  right: var(--space-5);
+  top: calc(90 * var(--u));
+  width: calc(340 * var(--u));
+  max-width: calc(100% - 2 * var(--space-5));
+  max-height: calc(100% - 180 * var(--u));
+  overflow: auto;
+}
+.inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.inspector-header h2 {
+  color: var(--accent-mind);
+  font-size: var(--text-hud);
+}
+.inspector-role {
+  color: var(--text-secondary);
+}
+.mind-inspector select {
+  width: 100%;
+  padding: var(--space-2);
+  margin-block: var(--space-2);
+  background: var(--bg-panel-raised);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.inspector-content {
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.inspector-content h3 {
+  margin-top: var(--space-3);
+  color: var(--accent-mind);
+}
+.inspector-content meter {
+  width: calc(140 * var(--u));
+  accent-color: var(--accent-mind);
+}
+
+.inspector-debug pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+.mind-inspector .ui-tabs__list {
+  flex-wrap: wrap;
+}

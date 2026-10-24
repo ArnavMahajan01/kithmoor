@@ -1,6 +1,6 @@
 # Recall: Choosing What a Villager Remembers Now
 
-Covers: specs 126–130. Last updated: 2026-10-12.
+Covers: specs 126–130. Last updated: 2026-10-24.
 
 A villager may hold 400 memories, and a prompt has room for about eight. Recall picks those eight.
 
@@ -73,3 +73,7 @@ The heuristic can't judge what a conversation meant or how big a belief is, so c
 - `runImportanceScoring` does one batch for each villager in id order. A failure is logged and the memories keep their old score until next time.
 
 None of this ever holds up a decision. It runs inside `runBackgroundWork` ([03](03-reflection.md)).
+
+## Inspector observation
+
+`decide` optionally reports the recalled records through `onMemories` after fitting the prompt budget. If fitting dropped the memories block it reports an empty list. The graphical worker stores this transient observation for the Mind Inspector, without retrieving again, changing world state or changing the prompt.

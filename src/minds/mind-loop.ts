@@ -10,7 +10,7 @@ import { finishThinking, startThinking } from "@sim/thinking";
 import type { WorldState } from "@sim/world";
 import { castList, type Cast } from "./cast";
 import { analyzeDecision, applyDecision, type RefereeAnswer } from "./decide/apply";
-import { decide } from "./decide/decide";
+import { decide, type DecideContext } from "./decide/decide";
 import { applyFallback } from "./decide/fallback";
 import type { RecallOptions } from "./memory/recall";
 import { refereeCallsLeft, resolveRefereeConfig, type RefereeConfig } from "./referee/budget";
@@ -24,6 +24,8 @@ import { onPrivateWorld, type WorldRef } from "./world-ref";
 // so the same replies always give the same world however the calls happen to finish.
 
 export interface MindStepOptions {
+  readonly onDebug?: DecideContext["onDebug"];
+  readonly onMemories?: DecideContext["onMemories"];
   readonly cast: Cast;
   /** Who is waiting on the answers. Defaults to `far` until distance priority exists. */
   readonly priority?: Priority | undefined;
@@ -102,6 +104,8 @@ export async function runMindStepOn(
         signal: options.signal,
         perception: perceptions.get(id),
         memory: options.memory,
+        onMemories: options.onMemories,
+        onDebug: options.onDebug,
       }),
     ),
   );

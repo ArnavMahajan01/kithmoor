@@ -1,3 +1,4 @@
+import type { NpcId } from "@shared/ids";
 import type { WorldInteraction } from "@bridge/world-interaction";
 import { effect, signal } from "@preact/signals";
 import { render } from "preact";
@@ -19,6 +20,8 @@ import "./styles/components.css";
 
 export interface UiHandle {
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
+  inspectorOpen?(): boolean;
+  selectNpc?(id: NpcId): void;
   setWorldInteraction?(interaction: WorldInteraction | null): void;
   setSimClient(client: SimClient | null, ready?: Ready): void;
   /** True while a text field has focus or a modal is open: the game must not read movement keys (spec 270). */
@@ -59,6 +62,11 @@ export function mountUi(host: HTMLElement): UiHandle {
     setSimClient(client, ready) {
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready) : null;
+    },
+    inspectorOpen: () =>
+      ui.inspectorAccess.peek() === "always" && ui.openPanel.peek() === "inspector",
+    selectNpc: (id) => {
+      ui.selectNpc(id);
     },
     setWorldInteraction(interaction) {
       const current = feed.peek();

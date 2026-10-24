@@ -167,3 +167,16 @@
   border: 1.5px solid var(--trim-gold, #f2b840);
   border-radius: 8px;
 }
+
+/* Inspector thoughts use the shared mind token and disappear when inspection closes. */
+.bubble--thought {
+  max-width: calc(260 * var(--u));
+  padding: var(--space-3);
+  border-radius: calc(22 * var(--u));
+  border-color: var(--accent-mind);
+  color: var(--accent-mind);
+  background: var(--bg-panel);
+  font: italic var(--text-reading) var(--font-reading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

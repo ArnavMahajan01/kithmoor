@@ -1,3 +1,4 @@
+import { MindInspector } from "./mind-inspector";
 import { ToastHost } from "./components/toast";
 import { Inventory } from "./inventory";
 import { Dialogue, OverheardLog } from "./dialogue";
@@ -10,6 +11,7 @@ export function App() {
     <>
       <Hud />
       <Inventory />
+      <MindInspector />
       <Dialogue />
       <OverheardLog />
       {import.meta.env.DEV && location.search.includes("uibench") && <DevBench />}

@@ -173,3 +173,5 @@ Not written until the work exists. Each is its own article when it happens.
 | `12-sim-harness` done (the phase 0 gate) | Running the village for days on a real model: what it did |
 | A bigger model tried | Qwen against Llama on the same 22 cases |
 | The village scene (15) | Building the village in Blender: named markers, the navmesh, and the first look |
+
+| 33 | [Looking Inside a Villager’s Mind](../socials/23-mind-inspector/33-looking-inside-a-villager.md) | Phase 23, specs 298–305 | Draft |

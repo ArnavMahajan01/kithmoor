@@ -1,3 +1,4 @@
+import { addMemory } from "../../src/sim/memory/store";
 import { createMockBrain } from "../../src/brain/adapters/mock";
 import type { Brain } from "../../src/brain/types";
 import { createSimClient, type WorkerLike } from "../../src/bridge/sim-client";
@@ -26,6 +27,13 @@ export async function mountDialoguePreview(host: HTMLElement): Promise<void> {
     "Here, you can borrow my fishing rod. Bring it back when you're done.",
   ];
   const mock = createMockBrain((call) => {
+    if (new URLSearchParams(location.search).has("inspector") && call.purpose === "decision")
+      return {
+        thought: "The river should be quiet enough to fish.",
+        intent: "Go fishing",
+        say: null,
+        plan: [{ type: "wait", minutes: 30, activity: "fishing" }],
+      };
     if (call.purpose === "reply")
       return {
         say: lines[Math.min(turn++, 1)],
@@ -65,7 +73,18 @@ export async function mountDialoguePreview(host: HTMLElement): Promise<void> {
     logger,
     createBrain: () => ({ brain, model: "scripted-preview" }),
     startingWorld: () => {
-      const world = startingWorld(42, "stolen-relic");
+      const initial = startingWorld(42, "stolen-relic");
+      const world = new URLSearchParams(location.search).has("inspector")
+        ? addMemory(initial, {
+            npcId: tom,
+            time: initial.time,
+            kind: "observation",
+            text: "The river was quiet this morning.",
+            importance: 4,
+            subjects: [],
+            sourceEventIds: [],
+          })
+        : initial;
       const npc = world.npcs[tom];
       if (!npc) throw new Error("No Tom");
       return {
@@ -86,7 +105,8 @@ export async function mountDialoguePreview(host: HTMLElement): Promise<void> {
     request() {},
     onInteract: () => () => {},
   });
-  client.send({ type: "talk", to: tom });
+  if (!new URLSearchParams(location.search).has("inspector"))
+    client.send({ type: "talk", to: tom });
   const timer = setInterval(() => sim.step(), 100);
   const params = new URLSearchParams(location.search);
   const root = host.querySelector<HTMLElement>(".ui-root");

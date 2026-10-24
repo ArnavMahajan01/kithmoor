@@ -12,7 +12,9 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  inspectNpc?: SimClient["inspectNpc"];
   readonly things: ReadonlyMap<string, Ready["things"][number]>;
+  readonly roles?: ReadonlyMap<string, string>;
   readonly people: ReadonlyMap<string, string>;
   readonly interaction: Signal<WorldInteraction | null>;
   readonly places: ReadonlyMap<string, string>;
@@ -63,7 +65,9 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    inspectNpc: (id) => client.inspectNpc(id),
     things: new Map(ready?.things.map((thing) => [thing.id, thing])),
+    roles: new Map(ready?.people.map(({ id, role }) => [id, role ?? "Villager"])),
     people: new Map(ready?.people.map(({ id, name }) => [id, name])),
     interaction: signal<WorldInteraction | null>(null),
     places: new Map(ready?.places.map(({ id, name }) => [id, name])),
