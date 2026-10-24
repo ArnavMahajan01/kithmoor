@@ -1,3 +1,7 @@
+import type { KeyBindings } from "@bridge/key-bindings";
+import type { AccessibilityPreferences } from "@bridge/accessibility-preferences";
+import type { GamePreferences } from "@bridge/game-preferences";
+import type { PerformancePreset } from "@bridge/performance-preset";
 import type { GameFlowActions } from "@bridge/game-flow";
 import type { NpcId } from "@shared/ids";
 import type { WorldInteraction } from "@bridge/world-interaction";
@@ -27,6 +31,11 @@ export interface GameState {
  * `src/game` never imports `src/ui`. Optional: tests and the dev tools run the world without an overlay.
  */
 export interface GameUiLink {
+  keyBindings?(): KeyBindings;
+  accessibility?(): AccessibilityPreferences;
+  gamePreferences?(): GamePreferences;
+  graphicsPreset?(): PerformancePreset;
+  setTitleVisible?(visible: boolean): void;
   /** Gives the overlay the sim client the world runs on, or null when that world stops. */
   setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;

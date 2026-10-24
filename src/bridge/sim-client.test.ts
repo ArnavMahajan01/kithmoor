@@ -234,3 +234,36 @@ it("queries only the player's journal through the checked protocol", async () =>
   expect(journal).not.toBe(worker.host.world()?.journal);
   client.stop();
 });
+
+it("acknowledges a model configuration without restarting the worker world", async () => {
+  const { client, worker } = setup();
+  await client.start({ seed: 7, mystery: "stolen-relic" });
+  const before = worker.host.world();
+  await expect(
+    client.configureBrain({
+      provider: "ollama",
+      ollamaUrl: "http://localhost:11434",
+      ollamaModel: "replacement",
+    }),
+  ).resolves.toBe("mock");
+  expect(worker.host.world()).toBe(before);
+});
+
+it("rejects malformed model configuration before queuing a worker request", async () => {
+  const { client } = setup();
+  await client.start({ seed: 1, mystery: null });
+  await expect(
+    client.configureBrain({
+      provider: "ollama",
+      ollamaUrl: "file:///tmp/model",
+      ollamaModel: "test",
+    }),
+  ).rejects.toThrow("Invalid model configuration");
+  await expect(
+    client.configureBrain({
+      provider: "ollama",
+      ollamaUrl: "http://localhost:11434",
+      ollamaModel: "test",
+    }),
+  ).resolves.toBe("mock");
+});

@@ -396,3 +396,83 @@ it("autosaves once on the first tick crossing 06:00 without pausing play (321)",
   expect(of("autosaved")).toHaveLength(1);
   expect(host.world()?.time).toEqual({ day: 2, minute: 361 });
 });
+
+it("rebuilds the configured brain between calls while the clock keeps moving", async () => {
+  const held = gated(createMockBrain(greeter));
+  const posted: FromWorker[] = [];
+  const configurations: string[] = [];
+  const host = createWorkerHost({
+    post: (message) => posted.push(message),
+    logger: quiet,
+    createBrain: (_id, configuration) => {
+      configurations.push(configuration?.ollamaModel ?? "initial");
+      return {
+        brain: configuration ? createMockBrain(greeter) : held.brain,
+        model: configuration?.ollamaModel ?? "initial",
+      };
+    },
+  });
+  host.receive(INIT);
+  host.step();
+  host.receive({
+    type: "configureBrain",
+    configuration: {
+      provider: "ollama",
+      ollamaUrl: "http://localhost:11434",
+      ollamaModel: "replacement",
+    },
+  });
+  for (let i = 0; i < 30; i++) host.step();
+  expect(configurations).toEqual(["initial"]);
+  expect(toTotalMinutes(host.world()!.time)).toBeGreaterThan(360);
+  held.open();
+  await host.idle();
+  expect(configurations).toEqual(["initial", "replacement"]);
+  expect(posted).toContainEqual({ type: "brainConfigured", model: "replacement" });
+  host.step();
+  await host.idle();
+});
+it("keeps the old world and brain when a replacement cannot be built", () => {
+  const posted: FromWorker[] = [];
+  const host = createWorkerHost({
+    post: (message) => posted.push(message),
+    logger: quiet,
+    createBrain: (_id, config) => {
+      if (config) throw Error("unavailable provider");
+      return { brain: createMockBrain(greeter), model: "initial" };
+    },
+  });
+  host.receive(INIT);
+  const before = host.world();
+  host.receive({
+    type: "configureBrain",
+    configuration: {
+      provider: "cloud",
+      ollamaUrl: "http://localhost:11434",
+      ollamaModel: "unused",
+    },
+  });
+  expect(host.world()).toBe(before);
+  expect(posted).toContainEqual({ type: "brainConfigureFailed", message: "unavailable provider" });
+});
+
+it("acknowledges preset values without changing the current world", () => {
+  const { host, of } = setup();
+  host.receive(INIT);
+  const before = host.world();
+  host.receive({ type: "configurePerformance", preset: "low" });
+  expect(host.world()).toBe(before);
+  expect(of("performanceConfigured").at(-1)).toEqual({
+    type: "performanceConfigured",
+    profile: { memories: 4, thinkGapMinutes: 60, conversationTurns: 4, quickReplies: false },
+  });
+});
+
+it("publishes a speed change immediately while paused without advancing time", () => {
+  const { host, of } = setup();
+  host.receive(INIT);
+  host.receive({ type: "pause" });
+  const before = host.world()!.time;
+  host.receive({ type: "setSpeed", minutesPerSecond: 2 });
+  expect(of("snapshot").at(-1)?.snapshot).toMatchObject({ speed: 2, paused: true, time: before });
+});

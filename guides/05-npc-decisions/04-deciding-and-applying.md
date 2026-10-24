@@ -1,6 +1,6 @@
 # Deciding and Applying
 
-Covers: specs 103, 104, 105, 109, 110, and `cast.ts`. Files: [decide/decide.ts](../../src/minds/decide/decide.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [decide/fallback.ts](../../src/minds/decide/fallback.ts), [decide/repeat-guard.ts](../../src/minds/decide/repeat-guard.ts), [cast.ts](../../src/minds/cast.ts). Tests beside each. Last updated: 2026-10-11.
+Covers: specs 103, 104, 105, 109, 110, and `cast.ts`. Files: [decide/decide.ts](../../src/minds/decide/decide.ts), [decide/apply.ts](../../src/minds/decide/apply.ts), [decide/fallback.ts](../../src/minds/decide/fallback.ts), [decide/repeat-guard.ts](../../src/minds/decide/repeat-guard.ts), [cast.ts](../../src/minds/cast.ts). Tests beside each. Last updated: 2026-10-25.
 
 ## The cast
 
@@ -46,3 +46,5 @@ A test shows a villager who is never answered going to bed at 21:30 and everyone
 ## The repeat guard (spec 110)
 
 A villager can get stuck in a loop. Each villager remembers their last three intents (`recentIntents`). When all three are the same (ignoring case, spacing, and a leading "the"), the next prompt gets a notice: **"You have been doing this for a while."** There is no hard block: the villager decides what to do about it. A test runs four rounds against a scripted brain that always says the same thing, and the warning appears only in the fourth prompt.
+
+Spec 330 adds optional `ApplyOptions.thinkGapMinutes`, forwarded to `scheduleNextThink` when an empty decision needs rescheduling. The default remains 30 minutes and non-thought interruption reasons remain immediate.

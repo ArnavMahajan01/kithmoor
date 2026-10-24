@@ -1,3 +1,5 @@
+import { eventCode } from "@bridge/key-bindings";
+import { settings } from "./settings";
 import { Tabs } from "./components/tabs";
 import { describePlanStep } from "./inspector-plan";
 import { useNpcMind } from "./use-npc-mind";
@@ -39,7 +41,7 @@ export function MindInspector() {
         event.target.closest("input,textarea,select,[contenteditable]")
       )
         return;
-      if (event.key.toLowerCase() === "m") {
+      if (eventCode(event) === settings.value.peek().keyBindings.inspector) {
         event.preventDefault();
         ui.toggle("inspector");
       } else if (event.key === "Escape" && ui.openPanel.peek() === "inspector") {

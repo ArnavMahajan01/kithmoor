@@ -37,13 +37,19 @@ export function scheduleNextThink(
   world: WorldState,
   npcId: NpcId,
   reason: ThinkReason,
+  thoughtGapMinutes: number = THINK_SCHEDULE.gapMinutes.thought,
 ): WorldState {
+  if (!Number.isFinite(thoughtGapMinutes) || thoughtGapMinutes < 0)
+    throw new RangeError("Invalid think gap");
   const npc = world.npcs[npcId];
   if (!npc) throw new RangeError(`Unknown villager ${npcId}`);
 
   const updated: NpcState = {
     ...npc,
-    nextThinkAt: advanceTime(world.time, THINK_SCHEDULE.gapMinutes[reason]),
+    nextThinkAt: advanceTime(
+      world.time,
+      reason === "thought" ? thoughtGapMinutes : THINK_SCHEDULE.gapMinutes[reason],
+    ),
   };
   return { ...world, npcs: { ...world.npcs, [npcId]: updated } };
 }

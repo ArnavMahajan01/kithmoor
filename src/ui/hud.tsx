@@ -1,3 +1,6 @@
+import { eventCode, keyLabel } from "@bridge/key-bindings";
+import { settings } from "./settings";
+import { SettingsModal } from "./settings-modal";
 import { SaveSlots } from "./save-slots";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Button } from "./components/button";
@@ -14,6 +17,13 @@ import { inventoryAction } from "./inventory";
 import { ui } from "./state";
 import "./styles/hud.css";
 
+const CONTROL_ACTIONS = {
+  Interact: "interact",
+  Talk: "talk",
+  Give: "give",
+  Inventory: "inventory",
+  Journal: "journal",
+} as const;
 const ACTIONS = [
   { label: "Interact", key: "E", icon: "interact" },
   { label: "Talk", key: "T", icon: "talk" },
@@ -67,7 +77,8 @@ export function Hud() {
         else setMenu(true);
         return;
       }
-      const action = ACTIONS.find(({ key }) => key === event.key.toUpperCase());
+      const keys = settings.value.peek().keyBindings;
+      const action = ACTIONS.find(({ label }) => keys[CONTROL_ACTIONS[label]] === eventCode(event));
       if (!action) return;
       event.preventDefault();
       // Keep E from also reaching the world's existing interaction listener on window.
@@ -84,6 +95,7 @@ export function Hud() {
   }, [feed, revision]);
 
   if (!feed || !snapshot) return null;
+  const keys = settings.value.value.keyBindings;
   const place = feed.places.get(snapshot.player.location);
   return (
     <>
@@ -116,16 +128,19 @@ export function Hud() {
       )}
       <Panel floating class="hud-actions" aria-label="Actions">
         {ACTIONS.map((action) => (
-          <Tooltip key={action.key} text={`${action.label} (${action.key})`}>
+          <Tooltip
+            key={action.key}
+            text={`${action.label} (${keyLabel(keys[CONTROL_ACTIONS[action.label]])})`}
+          >
             <Button
               icon={action.icon}
-              aria-label={`${action.label} (${action.key})`}
+              aria-label={`${action.label} (${keyLabel(keys[CONTROL_ACTIONS[action.label]])})`}
               onClick={() => {
                 if (!dialogueAction(feed, action.label) && !inventoryAction(feed, action.label))
                   unavailable(action.label);
               }}
             >
-              <kbd>{action.key}</kbd>
+              <kbd>{keyLabel(keys[CONTROL_ACTIONS[action.label]])}</kbd>
               {action.label === "Journal" && ui.journalUnread.value && (
                 <span class="journal-new" role="img" aria-label="New journal entries">
                   ✦
@@ -174,7 +189,7 @@ export function ModelDot() {
 
 function PauseMenu({ onClose }: { onClose: () => void }) {
   const feed = useSimFeed();
-  const [view, setView] = useState<"pause" | "save" | "load">("pause");
+  const [view, setView] = useState<"pause" | "save" | "load" | "settings">("pause");
   const wasPaused = useRef(true);
   useLayoutEffect(() => {
     if (!feed) return undefined;
@@ -190,6 +205,7 @@ function PauseMenu({ onClose }: { onClose: () => void }) {
         feed.resume();
     };
   }, [feed]);
+  if (view === "settings") return <SettingsModal onClose={() => setView("pause")} />;
   if (view !== "pause") return <SaveSlots mode={view} onClose={() => setView("pause")} />;
   return (
     <Modal open title="Paused" onClose={onClose} class="hud-pause">
@@ -209,7 +225,7 @@ function PauseMenu({ onClose }: { onClose: () => void }) {
       <Button icon="load" onClick={() => setView("load")}>
         Load
       </Button>
-      <Button icon="settings" onClick={() => unavailable("Settings")}>
+      <Button icon="settings" onClick={() => setView("settings")}>
         Settings
       </Button>
       <Button icon="exit" onClick={() => unavailable("Quit to Title")}>

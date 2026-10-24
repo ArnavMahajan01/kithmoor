@@ -1,6 +1,6 @@
 # Turns, Gossip, Memories, and Overhearing
 
-Covers: specs 157, 158, 160, 161, 162. Files: [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts), [minds/prompts/blocks/conversation.ts](../../src/minds/prompts/blocks/conversation.ts), [sim/conversation/gossip.ts](../../src/sim/conversation/gossip.ts), [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts). Last updated: 2026-10-17.
+Covers: specs 157, 158, 160, 161, 162. Files: [minds/conversation/turns.ts](../../src/minds/conversation/turns.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts), [minds/prompts/blocks/conversation.ts](../../src/minds/prompts/blocks/conversation.ts), [sim/conversation/gossip.ts](../../src/sim/conversation/gossip.ts), [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts). Last updated: 2026-10-25.
 
 ## The turn prompt (spec 157)
 
@@ -62,3 +62,5 @@ Later lines only add to that memory's sources and time (`rememberOverheard`, key
 ## On the live world (phase 13)
 
 `runConversationStepOn(ref, …)` is the same round for the game's worker: the lines are asked for from the world as it was, and each is said into the world as it is when the answers come back. A conversation that ended meanwhile (someone walked away, it went quiet) gets no line, because the round checks it is still `active` first. `runConversationStep` wraps it for the harness and tests ([the mind loop](../05-npc-decisions/05-the-mind-loop.md)).
+
+Spec 330 adds optional `TurnOptions.maxTurns` for villager rounds. `applyLine` uses that cap when supplied; player replies and callers without it retain their existing limits. This changes scheduling, not the prompt contract.

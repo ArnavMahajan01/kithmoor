@@ -98,3 +98,13 @@ export function graphicsFromQuery(search: string): GraphicsSettings {
     scale === null ? undefined : Number(scale),
   );
 }
+
+/** A player's preset, with explicit development URL overrides taking precedence. */
+export function graphicsForPreferences(preset: GraphicsPreset, search = ""): GraphicsSettings {
+  const params = new URLSearchParams(search);
+  const override = params.get("graphics");
+  const chosen =
+    override === "low" || override === "medium" || override === "high" ? override : preset;
+  const scale = params.get("scale");
+  return graphicsSettings(chosen, scale === null ? undefined : Number(scale));
+}

@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Settings (2026-10-25):** specs 326–333 complete on `feature/26-settings`; [verification](progress/26-settings-verification.md), article 37 and two 71.73-second videos.
+
 - **Save/load (2026-10-25):** specs 315–325 complete on `feature/25-save-load`; [verification](progress/25-save-load-verification.md), article 36 and two minute-long videos.
 
 - **Journal (2026-10-24):** 306–314 complete, including long live media and verification, on `feature/24-journal`, starting from local phase 23 commit `147effa`.
@@ -384,20 +386,36 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 325 | [Export and import saves](progress/325-export-import-save.md) | Checked JSON file transfer preserves existing slots on invalid import | ✅ Done | 2026-10-25 |
 
+| 326 | [Settings Store](progress/326-settings-store.md) | Validated browser preferences with defaults and session fallback | ✅ Done | 2026-10-25 |
+
+| 327 | [Settings Modal](progress/327-settings-modal.md) | Four-tab settings modal with pause and title entries | ✅ Done | 2026-10-25 |
+
+| 328 | [Model Provider Setting](progress/328-model-provider-setting.md) | Live model configuration swaps between calls without restarting the world | ✅ Done | 2026-10-25 |
+
+| 329 | [Ollama Settings](progress/329-ollama-settings.md) | Ollama drafts, measured connection checks and browser-origin help | ✅ Done | 2026-10-25 |
+
+| 330 | [Performance Preset](progress/330-performance-preset.md) | One preset tunes worker costs and next-entry graphics quality | ✅ Done | 2026-10-25 |
+
+| 331 | [Game Settings](progress/331-game-settings.md) | Live bubble reading preferences, speed and inspector access | ✅ Done | 2026-10-25 |
+
+| 332 | [Accessibility Settings](progress/332-accessibility-settings.md) | Live accessibility across overlay, bubbles and scene motion | ✅ Done | 2026-10-25 |
+
+| 333 | [Key Remapping](progress/333-key-remapping.md) | Conflict-safe live keyboard remapping and reset | ✅ Done | 2026-10-25 |
+
 ## In Progress
 
-- Phase 26 settings follows the completed save/load phase; begin spec 326 on its own branch.
+- Phase 26-settings on `feature/26-settings`: spec 333 complete, 334 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 326 | Settings store |
-| 327 | Settings modal |
-| 328 | Model provider setting |
-| 329 | Ollama settings |
-| 330 | Performance preset |
+| 334 | Skill: LLM Safety |
+| 335 | Safety Types |
+| 336 | Blocklist Filter |
+| 337 | Player Input Filter |
+| 338 | NPC Output Filter |
 
 ## Follow-ups
 
@@ -562,3 +580,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Twitter voice (2026-10-25):** refreshed 18 unposted drafts against the early posts, retaining posted text, statuses and media. Future posts use distinct concrete stories instead of stock renderer/AI-assistance endings. [Verification](progress/twitter-copy-refresh.md).
 
 - **Phase 25 (2026-10-25):** 315–325 complete, 2,302 tests plus type/lint/build pass. Article 36 and T104–T105/R41/I28 drafts with 60.37-second landscape/portrait videos, no images or uploads. [Verification](progress/25-save-load-verification.md).
+
+- **Ongoing authority (2026-10-25):** the author reiterated completion through phase 31 without stopping between phases. Later feedback extends the same task. Routine implementation choices, local phase commits and successor branches remain authorized; preserve existing branches/history and media, skip social image generation, create readable videos and varied social copy.
+
+- **Phase 26 (2026-10-25):** 326–333 complete with 2,324 implementation tests, 152 guide checks, 5 type-example checks and type/lint/build passing. Article 37/T106–T107/R42/I29 with landscape/portrait videos. Live browser controls verified, temporary Ollama stopped, no uploads. [Verification](progress/26-settings-verification.md).

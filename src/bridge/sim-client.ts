@@ -1,3 +1,5 @@
+import type { PerformancePreset, PerformanceProfile } from "./performance-preset";
+import { BrainConfigurationSchema, type BrainConfiguration } from "./brain-configuration";
 import { deserializeSave } from "@persistence/serialize";
 import { listSaveSlots, type SaveSlotSummary } from "./save-slots";
 import { createSaveStore, type SaveStore } from "@persistence/idb-store";
@@ -40,6 +42,8 @@ export interface SimError {
 }
 
 export interface SimClient {
+  configurePerformance(preset: PerformancePreset): Promise<PerformanceProfile>;
+  configureBrain(configuration: BrainConfiguration): Promise<string>;
   getJournal(): Promise<JournalView>;
   /** Starts the worker and the world. Resolves on `ready`; rejects if the worker fails first. Call once. */
   start(options: StartOptions): Promise<Ready>;
@@ -108,6 +112,8 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   const snapshots = listeners<RenderSnapshot>();
   const loaded = listeners<RenderSnapshot>();
   const loads: Waiting<void>[] = [];
+  const performanceRequests: Waiting<PerformanceProfile>[] = [];
+  const configurations: Waiting<string>[] = [];
   const events = listeners<readonly WorldEvent[]>();
   const thinking = listeners<readonly NpcId[]>();
   const errors = listeners<SimError>();
@@ -129,6 +135,15 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
 
   function receive(message: FromWorker): void {
     switch (message.type) {
+      case "performanceConfigured":
+        performanceRequests.shift()?.resolve(message.profile);
+        return;
+      case "brainConfigured":
+        configurations.shift()?.resolve(message.model);
+        return;
+      case "brainConfigureFailed":
+        configurations.shift()?.reject(new Error(message.message));
+        return;
       case "ready":
         starting?.resolve(message);
         starting = null;
@@ -227,6 +242,13 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         started.postMessage({ type: "init", seed, mystery });
       });
     },
+    configurePerformance: (preset) =>
+      request(performanceRequests, { type: "configurePerformance", preset }),
+    async configureBrain(configuration) {
+      const checked = BrainConfigurationSchema.safeParse(configuration);
+      if (!checked.success) throw new Error("Invalid model configuration");
+      return request(configurations, { type: "configureBrain", configuration: checked.data });
+    },
     send: (command) => post({ type: "command", command }),
     setSpeed: (minutesPerSecond) => post({ type: "setSpeed", minutesPerSecond }),
     pause: () => post({ type: "pause" }),
@@ -290,6 +312,8 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         ...saves.splice(0),
         ...journals.splice(0),
         ...loads.splice(0),
+        ...performanceRequests.splice(0),
+        ...configurations.splice(0),
       ])
         waiting.reject(stopped);
     },

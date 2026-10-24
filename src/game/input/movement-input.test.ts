@@ -69,3 +69,26 @@ it("E and Space trigger once per press, consume once and respect text focus (234
   expect(input.read().interact).toBe(false);
   input.dispose();
 });
+
+it("uses remapped movement/interact keys live while retaining documented alternatives", async () => {
+  const { DEFAULT_KEY_BINDINGS } = await import("@bridge/key-bindings");
+  let bindings = { ...DEFAULT_KEY_BINDINGS, moveUp: "KeyY", interact: "KeyF" };
+  const target = new EventTarget(),
+    input = createMovementInput({ target, keyBindings: () => bindings });
+  key(target, "keydown", "KeyW");
+  expect(input.read().y).toBe(0);
+  key(target, "keydown", "KeyY");
+  expect(input.read().y).toBe(1);
+  key(target, "keyup", "KeyY");
+  key(target, "keydown", "KeyF");
+  expect(input.read().interact).toBe(true);
+  key(target, "keyup", "KeyF");
+  key(target, "keydown", "Space");
+  expect(input.read().interact).toBe(true);
+  bindings = { ...bindings, moveUp: "KeyZ" };
+  key(target, "keydown", "KeyY");
+  expect(input.read().y).toBe(0);
+  key(target, "keydown", "KeyZ");
+  expect(input.read().y).toBe(1);
+  input.dispose();
+});

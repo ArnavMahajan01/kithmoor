@@ -98,6 +98,7 @@ export function turnContext(
 }
 
 export interface TurnOptions {
+  readonly maxTurns?: number | undefined;
   readonly cast: Cast;
   /** Who is waiting on the answers. Defaults to `far` until distance priority exists (spec 158). */
   readonly priority?: Priority | undefined;
@@ -189,13 +190,14 @@ export function applyLine(
   conversationId: ConversationId,
   speaker: NpcId,
   reply: TurnReply,
+  maxTurns?: number,
 ): { world: WorldState; end: EndReason | null } {
   const spoken = speakInConversation(world, conversationId, speaker, reply.say);
   if (!spoken.ok) return { world, end: "no_reply" };
   const next = recordThought(spoken.value.world, speaker, reply.thought);
   const conversation = next.conversations[conversationId];
   if (reply.endConversation) return { world: next, end: "finished" };
-  if (conversation && conversation.lineCount >= maxTurnsFor(conversation)) {
+  if (conversation && conversation.lineCount >= (maxTurns ?? maxTurnsFor(conversation))) {
     return { world: next, end: "max_turns" };
   }
   return { world: next, end: null };
@@ -271,7 +273,7 @@ export async function runConversationStepOn(
       toEnd.push({ id: conversation.id, reason: "no_reply" });
       continue;
     }
-    const applied = applyLine(current, conversation.id, speaker, answer.value);
+    const applied = applyLine(current, conversation.id, speaker, answer.value, options.maxTurns);
     ref.set(applied.world);
     if (applied.end !== null) toEnd.push({ id: conversation.id, reason: applied.end });
   }

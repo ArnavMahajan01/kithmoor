@@ -181,3 +181,5 @@ Not written until the work exists. Each is its own article when it happens.
 | 35 | `24-journal/35-the-investigation-book.md` | Keeping the Investigation in a Book | Player journal, private notes, accusations and final endings (306–314) | skipped at author request, videos only | draft |
 
 | 36 | `25-save-load/36-a-save-is-a-whole-village.md` | A Save Is a Whole Village | Full-world saves, late-answer isolation and checked file transfer (315–325) | skipped at author request, videos only | draft |
+
+| 37 | `26-settings/37-making-room-for-the-player.md` | Making Room for the Player | Model, performance, game, accessibility and controls (326–333) | skipped at author request, videos only | draft |

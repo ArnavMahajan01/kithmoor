@@ -1,3 +1,8 @@
+import type { KeyBindings } from "@bridge/key-bindings";
+import type { AccessibilityPreferences } from "@bridge/accessibility-preferences";
+import type { GamePreferences } from "@bridge/game-preferences";
+import type { PerformancePreset } from "@bridge/performance-preset";
+import { settings } from "./settings";
 import type { GameFlowActions } from "@bridge/game-flow";
 import type { NpcId } from "@shared/ids";
 import type { WorldInteraction } from "@bridge/world-interaction";
@@ -20,7 +25,12 @@ import "./styles/components.css";
 // player can still click through to the world. The game owns the sim client; it hands it over with `setSimClient`.
 
 export interface UiHandle {
+  keyBindings?(): KeyBindings;
+  accessibility?(): AccessibilityPreferences;
+  gamePreferences?(): GamePreferences;
+  graphicsPreset?(): PerformancePreset;
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
+  setTitleVisible?(visible: boolean): void;
   setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;
   selectNpc?(id: NpcId): void;
@@ -45,6 +55,13 @@ export function mountUi(host: HTMLElement): UiHandle {
     applyUiScale(root, uiScaleFor(window.innerWidth, window.innerHeight, ui.textScale.value));
   window.addEventListener("resize", rescale);
   // The text-scale setting and the reduced-motion setting are signals, so the root follows them.
+  const stopPreferences = effect(() => {
+    const value = settings.value.value;
+    ui.textScale.value = value.textScale;
+    ui.reducedMotion.value = value.reducedMotion;
+    ui.inspectorAccess.value = value.inspectorAccess;
+    root.classList.toggle("ui-reading-spacing", value.readingSpacing);
+  });
   const stopEffects = effect(() => {
     rescale();
     root.classList.toggle("ui-reduced-motion", prefersReducedMotion());
@@ -61,9 +78,36 @@ export function mountUi(host: HTMLElement): UiHandle {
   render(<Root />, root);
 
   return {
+    accessibility: () => ({ ...settings.value.peek(), reducedMotion: prefersReducedMotion() }),
+    keyBindings: () => settings.value.peek().keyBindings,
+    gamePreferences: () => settings.value.peek(),
+    graphicsPreset: () => settings.value.peek().preset,
+    setTitleVisible: (visible) => {
+      ui.titleVisible.value = visible;
+    },
     setSimClient(client, ready) {
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready) : null;
+      if (client && ready) client.setSpeed(settings.value.peek().gameSpeed);
+      if (client?.configurePerformance && ready)
+        void client
+          .configurePerformance(settings.value.peek().preset)
+          .catch(() => ui.toast("Performance settings could not be applied.", "warning"));
+      if (client?.configureBrain && ready) {
+        const value = settings.value.peek();
+        void client
+          .configureBrain({
+            provider: value.provider,
+            ollamaUrl: value.ollamaUrl,
+            ollamaModel: value.ollamaModel,
+          })
+          .catch(() =>
+            ui.toast(
+              "The selected model could not be configured. Open Settings to try again.",
+              "warning",
+            ),
+          );
+      }
     },
     setGameActions: (actions) => {
       ui.gameActions.value = actions;
@@ -83,6 +127,7 @@ export function mountUi(host: HTMLElement): UiHandle {
       feed.peek()?.dispose();
       feed.value = null;
       stopEffects();
+      stopPreferences();
       stopArt();
       window.removeEventListener("resize", rescale);
       root.remove();

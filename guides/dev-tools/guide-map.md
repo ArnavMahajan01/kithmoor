@@ -155,3 +155,5 @@ They are tested in [story.test.ts](../../tools/guide-map/story.test.ts), [render
 So adding, renaming or removing a guide without updating the story breaks the build. Whether the words still describe the code correctly is the part a test can't check: when a change alters how parts fit together, update the matching entries in the same change (the rule is in [code-standards.md](../../context/code-standards.md) under "Guides").
 
 The story's format is fixed so the page can read it: a `## folder: Title` heading per guide folder with a short paragraph, then a `### [path](../guides/path): Title` heading per guide with `- Adds:`, `- Builds on:`, `- Changes:` and `- Leads to:` lines.
+
+The settings guide unlocks a Preferences and controls panel with actual preset values, a checked conflicting-key example and a link to the scripted live 3D demo. Its executable walkthrough uses isolated storage rather than changing browser preferences.

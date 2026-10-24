@@ -638,3 +638,10 @@
   font-family: var(--font-mono);
   font-size: var(--text-label);
 }
+
+/* Reading text keeps its familiar font, with optional extra spacing. */
+.ui-root.ui-reading-spacing :is(p, textarea, input, .journal-note) {
+  letter-spacing: 0.06em;
+  word-spacing: 0.12em;
+  line-height: 1.65;
+}

@@ -1,3 +1,6 @@
+import { DEFAULT_KEY_BINDINGS } from "@bridge/key-bindings";
+import { applyBubbleAccessibility } from "../bubbles/bubble-accessibility";
+import { configureEngine } from "../config";
 import { createThoughtBubbles } from "../bubbles/thought-bubbles";
 import { createNpcSelection } from "../interaction/npc-selection";
 import { createObjectHover } from "../objects/object-hover";
@@ -73,6 +76,8 @@ const NO_VILLAGE = {
 };
 
 export function createWorldState(context: GameContext): WorldGameState {
+  const systemMotion = reducedMotion();
+  const motion = () => systemMotion() || (context.ui?.accessibility?.().reducedMotion ?? false);
   let services: WorldServices | null = null;
   let disposers: (() => void)[] = [];
   let session = 0;
@@ -139,6 +144,7 @@ export function createWorldState(context: GameContext): WorldGameState {
       return services;
     },
     async enter() {
+      configureEngine(context.engine, context.settings);
       const mine = ++session;
       const sim = context.createSimClient();
       disposers.push(() => sim.stop());
@@ -191,7 +197,7 @@ export function createWorldState(context: GameContext): WorldGameState {
       const follow = createFollowCamera(context.scene, {
         bounds: village ? { ...village.bounds, north: village.north } : NO_VILLAGE,
         target: () => player?.position ?? places?.spawns.playerStart.position ?? Vector3.Zero(),
-        reducedMotion: reducedMotion(),
+        reducedMotion: motion,
         onDistance: (metres) => look?.setFocus(metres),
       });
       const interaction = player
@@ -225,7 +231,7 @@ export function createWorldState(context: GameContext): WorldGameState {
             assets: context.assets,
             points: places.objects,
             settings: context.settings,
-            reducedMotion: reducedMotion(),
+            reducedMotion: motion,
             interaction,
             shadows: lighting.shadows,
           })
@@ -243,6 +249,9 @@ export function createWorldState(context: GameContext): WorldGameState {
       const villagers =
         places && village
           ? createVillagers({
+              bubblePreferences: context.ui?.gamePreferences
+                ? () => context.ui!.gamePreferences!()
+                : undefined,
               scene: context.scene,
               assets: context.assets,
               logger: context.logger,
@@ -255,7 +264,7 @@ export function createWorldState(context: GameContext): WorldGameState {
               profiles: STARTER_NPCS,
               player: () => player?.position ?? null,
               interaction,
-              reducedMotion: reducedMotion(),
+              reducedMotion: motion,
               now: () => performance.now(),
             })
           : null;
@@ -299,7 +308,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         assets: context.assets,
         settings: context.settings,
         layer: villagers?.layer ?? null,
-        reducedMotion: reducedMotion(),
+        reducedMotion: motion,
         actor: (id) => {
           if (id === "player")
             return player ? { ...player, modelKey: PLAYER_MODEL_KEY, opacity: 1 } : undefined;
@@ -308,7 +317,15 @@ export function createWorldState(context: GameContext): WorldGameState {
         },
       });
       if (latest) held.snapshot(latest);
-      const heldObserver = context.scene.onBeforeRenderObservable.add(() => held.update());
+      const heldObserver = context.scene.onBeforeRenderObservable.add(() => {
+        held.update();
+        const preferences = context.ui?.accessibility?.();
+        if (preferences && villagers?.layer)
+          applyBubbleAccessibility(villagers.layer.element, {
+            ...preferences,
+            reducedMotion: motion(),
+          });
+      });
       disposers.push(
         () => held.dispose(),
         sim.onSnapshot((snapshot) => held.snapshot(snapshot)),
@@ -325,13 +342,12 @@ export function createWorldState(context: GameContext): WorldGameState {
           () => context.scene.onBeforeRenderObservable.remove(observer),
         );
       }
-      const highlight = interaction
-        ? createInteractHighlight(context.scene, reducedMotion())
-        : null;
+      const highlight = interaction ? createInteractHighlight(context.scene, motion) : null;
       if (highlight) disposers.push(() => highlight.dispose());
       // The overlay (a text field with focus, an open modal) keeps the movement keys; so does any other text field.
       const input = player
         ? createMovementInput({
+            keyBindings: () => context.ui?.keyBindings?.() ?? DEFAULT_KEY_BINDINGS,
             textFocused: () =>
               (context.ui?.inputBlocked() ?? false) ||
               isTextEntry(globalThis.document?.activeElement),
@@ -380,7 +396,6 @@ export function createWorldState(context: GameContext): WorldGameState {
       );
       disposers.push(() => look?.dispose());
       if (village) {
-        const motion = reducedMotion();
         const layout = readLayoutVillage(context.assets, PREFABS);
         const descriptor = layout?.ok ? layout.value.layout.ground : undefined;
         const decoded =

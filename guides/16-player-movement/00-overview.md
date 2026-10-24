@@ -1,6 +1,6 @@
 # The player in the village
 
-Covers: 229–236. Last updated: 2026-10-20.
+Covers: 229–236. Last updated: 2026-10-25.
 
 The player walks with WASD or arrows, blends idle and walk, stays on the navigation mesh and reports named location changes to the simulation. E/Space emits an interaction intent for the same target shown by the gold marker. This covers the whole phase.
 
@@ -67,3 +67,5 @@ E or Space emits one `InteractEvent` per press through `interaction.onInteract`.
 The phase is complete. Phase 17's villagers register themselves as live `npc` targets with this interaction system ([villagers on screen](../17-npc-rendering/00-overview.md)); loose-object renderers in phase 18 will do the same.
 
 The supplementary `src/game/assets/reference-humans.test.ts` loads all four current exports and checks embedded textures, clip names, skinning, scale, feet and forward facing. `npm run characters` opens a dev-only orbit viewer of the actual exports with Idle/Walk/Talk and a face view. `npm run art:characters` rebuilds editable sources and compressed exports.
+
+Spec 333 passes validated live key bindings through GameUiLink into movement input. Remapped primary movement/interact keys replace the originals; arrows and Space remain alternatives. The source still clears held keys on focus loss and respects overlay ownership.

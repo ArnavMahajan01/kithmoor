@@ -1,3 +1,5 @@
+import { PERFORMANCE_PROFILES, type PerformancePreset } from "./performance-preset";
+import type { BrainConfiguration } from "./brain-configuration";
 import { crossedSaveDawn } from "./autosave";
 import { buildLoadedSnapshot, restoreSavedWorld } from "./restore-save";
 import type { CachedEmbedder, EmbeddingCacheData } from "@brain/embeddings/cache";
@@ -80,7 +82,10 @@ export interface WorkerHostOptions {
    * has neither is reported as offline.
    */
   readonly createBrain?:
-    | ((runId: string) => {
+    | ((
+        runId: string,
+        configuration?: BrainConfiguration,
+      ) => {
         brain: Brain;
         model: string;
         provider?: string | undefined;
@@ -127,9 +132,18 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function defaultBrain(runId: string, logger: Logger) {
+function defaultBrain(runId: string, logger: Logger, configuration?: BrainConfiguration) {
   const env = loadEnv();
-  const brain = createBrain(env, { runId, logger });
+  const brain = createBrain(
+    configuration
+      ? {
+          BRAIN_PROVIDER: configuration.provider,
+          OLLAMA_URL: configuration.ollamaUrl,
+          OLLAMA_MODEL: configuration.ollamaModel,
+        }
+      : env,
+    { runId, logger },
+  );
   return { brain, model: brain.model, provider: brain.provider, stats: brain.stats };
 }
 
@@ -149,6 +163,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   let running: Running | null = null;
   let paused = false;
   let speed = DEFAULT_SPEED;
+  let performancePreset: PerformancePreset | null = null;
+  const lastThinkStarted = new Map<NpcId, number>();
   /** Game time built up but not yet ticked, in game milliseconds (less than a minute after each step). Whole numbers
    * at whole-number speeds, so steps add up exactly. */
   let owedMs = 0;
@@ -163,6 +179,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   let roundRunning = false;
   let backgroundMinute = -Infinity;
   const work = new Set<Promise<void>>();
+  const configurations: BrainConfiguration[] = [];
   const clock = options.now ?? ((): number => performance.now());
   /** The last health probe, and whether one is out now (spec 279). */
   let probe: ProbeResult | null = null;
@@ -221,7 +238,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       probe,
     };
     post({ type: "modelStatus", status: assessModelStatus(input) });
-    if (!shouldProbe({ ...input, now: clock(), probing })) return;
+    if (configurations.length || !shouldProbe({ ...input, now: clock(), probing })) return;
     probing = true;
     background(async () => {
       try {
@@ -242,11 +259,44 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     });
   }
 
+  /** Configuration waits for all old calls. Ticks continue while the old work settles. */
+  function applyConfigurations(): void {
+    if (work.size || !running) return;
+    for (
+      let configuration = configurations.shift();
+      configuration;
+      configuration = configurations.shift()
+    ) {
+      try {
+        const state: Running = running;
+        const next = options.createBrain
+          ? options.createBrain(`game-${state.seed}`, configuration)
+          : defaultBrain(`game-${state.seed}`, logger, configuration);
+        running = {
+          ...state,
+          brain: next.brain,
+          model: next.model,
+          provider: next.provider ?? null,
+          stats: next.stats ?? null,
+        };
+        probe = null;
+        probing = false;
+        post({ type: "brainConfigured", model: next.model });
+      } catch (error) {
+        post({ type: "brainConfigureFailed", message: messageOf(error) });
+      }
+    }
+    if (running) postModelStatus(running);
+  }
+
   /** Runs `job` beside the loop: tracked for `idle`, errors reported, never awaited by the loop. */
   function background(job: () => Promise<void>): void {
     const promise = job()
       .catch((error: unknown) => reportError(error))
-      .finally(() => work.delete(promise));
+      .finally(() => {
+        work.delete(promise);
+        if (configurations.length) applyConfigurations();
+      });
     work.add(promise);
   }
 
@@ -257,10 +307,17 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     const withBackground = minute - backgroundMinute >= BACKGROUND_EVERY_MINUTES;
     if (withBackground) backgroundMinute = minute;
     const { ref, brain } = state;
+    const profile = PERFORMANCE_PROFILES[performancePreset ?? "medium"];
     background(async () => {
       try {
         await runMindStepOn(ref, brain, {
           ...minds,
+          memory: { k: profile.memories },
+          thinkGapMinutes: profile.thinkGapMinutes,
+          allowThink: (world, id) =>
+            performancePreset === null ||
+            toTotalMinutes(world.time) - (lastThinkStarted.get(id) ?? -Infinity) >=
+              profile.thinkGapMinutes,
           signal: state.controller.signal,
           onDebug: inspectorDebugEnabled
             ? (id, debug) => {
@@ -270,11 +327,19 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
           onMemories: (id, memories) => {
             if (running === state) recalled.set(id, memories.slice(0, 8));
           },
-          onThinking: (world) => flush(world),
+          onThinking: (world) => {
+            for (const [id, npc] of entriesOf(world.npcs))
+              if (npc.thinking) lastThinkStarted.set(id, toTotalMinutes(world.time));
+            flush(world);
+          },
         });
         if (running !== state) return;
         flush(ref.get());
-        await runConversationStepOn(ref, brain, { ...minds, signal: state.controller.signal });
+        await runConversationStepOn(ref, brain, {
+          ...minds,
+          maxTurns: profile.conversationTurns,
+          signal: state.controller.signal,
+        });
         if (running !== state) return;
         flush(ref.get());
         if (withBackground) {
@@ -377,6 +442,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
             if (running !== state) return;
             const current = state.ref.get().conversations[conversation.id];
             if (
+              PERFORMANCE_PROFILES[performancePreset ?? "medium"].quickReplies &&
               !controller.signal.aborted &&
               current?.status === "active" &&
               !current.pendingOffer?.endsConversation
@@ -431,7 +497,11 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     }
     if (paused) return;
     try {
-      for (let command = commands.shift(); command; command = commands.shift()) {
+      for (
+        let command = configurations.length ? undefined : commands.shift();
+        command;
+        command = commands.shift()
+      ) {
         carryOut(state, command);
         flush(state.ref.get());
       }
@@ -459,7 +529,13 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     const world = state.ref.get();
     flush(world);
     const minute = toTotalMinutes(world.time);
-    if (!paused && !roundRunning && minute !== roundMinute && world.outcome === null) {
+    if (
+      !paused &&
+      !configurations.length &&
+      !roundRunning &&
+      minute !== roundMinute &&
+      world.outcome === null
+    ) {
       startRound(state, minute);
     }
     sinceSnapshotMs += STEP_MS;
@@ -526,11 +602,28 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       return;
     }
     switch (message.type) {
+      case "configurePerformance":
+        performancePreset = message.preset;
+        if (!PERFORMANCE_PROFILES[performancePreset ?? "medium"].quickReplies) {
+          dialogue.options = [];
+          suggestionVersion++;
+        }
+        post({
+          type: "performanceConfigured",
+          profile: PERFORMANCE_PROFILES[performancePreset ?? "medium"],
+        });
+        postSnapshot(state.ref.get());
+        return;
+      case "configureBrain":
+        configurations.push(message.configuration);
+        applyConfigurations();
+        return;
       case "command":
         commands.push(message.command);
         return;
       case "setSpeed":
         speed = message.minutesPerSecond;
+        postSnapshot(state.ref.get());
         return;
       case "pause":
         paused = true;
@@ -584,6 +677,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         gifts = [];
         commands.length = 0;
         dialogue = createDialogueState();
+        lastThinkStarted.clear();
         recalled.clear();
         decisionDebug?.clear();
         const world = restoreSavedWorld(save);

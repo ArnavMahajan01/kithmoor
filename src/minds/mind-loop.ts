@@ -24,6 +24,8 @@ import { onPrivateWorld, type WorldRef } from "./world-ref";
 // so the same replies always give the same world however the calls happen to finish.
 
 export interface MindStepOptions {
+  readonly thinkGapMinutes?: number | undefined;
+  readonly allowThink?: ((world: WorldState, id: NpcId) => boolean) | undefined;
   readonly onDebug?: DecideContext["onDebug"];
   readonly onMemories?: DecideContext["onMemories"];
   readonly cast: Cast;
@@ -80,7 +82,7 @@ export async function runMindStepOn(
   options: MindStepOptions,
 ): Promise<void> {
   const start = ref.get();
-  const due: NpcId[] = dueThinkers(start);
+  const due: NpcId[] = dueThinkers(start).filter((id) => options.allowThink?.(start, id) ?? true);
   const config = resolveRefereeConfig(options.referee);
   const logger = options.logger ?? createLogger("referee");
   const perceptions = new Map<NpcId, Perception>();
@@ -145,6 +147,7 @@ export async function runMindStepOn(
     ref.set(
       applyDecision(current, id, decision, options.cast, {
         referee: judged,
+        thinkGapMinutes: options.thinkGapMinutes,
         onIgnored: (ignored) =>
           logger.warn(
             `${id}: ignored the referee's change to "${ignored.change.object}": ${ignored.why}`,

@@ -1,3 +1,6 @@
+import { defaultSettings } from "@ui/settings";
+import { PERFORMANCE_PROFILES } from "@bridge/performance-preset";
+import { DEFAULT_KEY_BINDINGS, remapKey } from "@bridge/key-bindings";
 // Draws the visual village for one step of the story: a sketch of the map and the panels that step has switched on.
 // Pure: a lab, the switched-on features and the page's own choices in, an HTML string out. Buttons carry `data-op`
 // (and `data-arg`) attributes that main.ts turns into calls on the lab.
@@ -669,9 +672,24 @@ function mysteryPanel(lab: Lab, on: On, focus: On): string {
   return panel(on, focus, "mystery", "The mystery", body, ["director", "accuse"]);
 }
 
+function settingsPanel(on: On, focus: On): string {
+  if (!on.has("settings")) return "";
+  const preferences = defaultSettings();
+  const rows = Object.entries(PERFORMANCE_PROFILES)
+    .map(
+      ([name, value]) =>
+        `<tr><td>${esc(name)}</td><td>${value.memories}</td><td>${value.thinkGapMinutes} min</td><td>${value.conversationTurns}</td></tr>`,
+    )
+    .join("");
+  const conflict = remapKey(DEFAULT_KEY_BINDINGS, "journal", "KeyW");
+  const body = `<p>Preferences live outside the investigation. Default text scale: ${preferences.textScale * 100}%.</p><table><tr><th>Preset</th><th>Memories</th><th>Think gap</th><th>NPC lines</th></tr>${rows}</table><p>Try assigning Journal to W: ${esc(conflict.ok ? "accepted" : conflict.error)}</p><p><a href="/tools/live-demo/index.html?panel=none&relaxed" target="_blank" rel="noopener">Open the live 3D demo</a>, then choose Escape and Settings. The demo villagers use scripted decisions.</p>`;
+  return panel(on, focus, "settings", "Preferences and controls", body);
+}
+
 /** The whole visual village for the features switched on so far, with the step's new ones outlined. */
 export function renderStage(lab: Lab, on: On, focus: On, ui: StageUi): string {
   const right = [
+    settingsPanel(on, focus),
     mysteryPanel(lab, on, focus),
     selectedPanel(lab, on, focus),
     placePanel(lab, on, focus, ui),

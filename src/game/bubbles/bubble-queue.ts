@@ -1,3 +1,4 @@
+import type { GamePreferences } from "@bridge/game-preferences";
 import type { NpcId } from "@shared/ids";
 import { pageSeconds, paginate } from "./speech-text";
 
@@ -48,11 +49,20 @@ interface Item {
   readonly pages: readonly (readonly string[])[];
   page: number;
   left: number;
+  elapsed: number;
+  revealed: number;
 }
 
 const THINKING: BubbleView = { kind: "thinking" };
 
-export function createBubbleQueue(): BubbleQueue {
+export function createBubbleQueue(
+  preferences?: () => Pick<GamePreferences, "textSpeed" | "bubbleDuration">,
+): BubbleQueue {
+  function duration(page: readonly string[]): number {
+    if (!preferences) return pageSeconds(page);
+    const prefs = preferences();
+    return Math.max(prefs.bubbleDuration, page.join("\n").length / prefs.textSpeed + 2);
+  }
   const queues = new Map<string, Item[]>();
   const showing = new Map<NpcId, Item>();
   let thinking = new Set<NpcId>();
@@ -92,7 +102,9 @@ export function createBubbleQueue(): BubbleQueue {
         key,
         order: nextOrder++,
         page: 0,
-        left: pageSeconds(pages[0] ?? []),
+        left: duration(pages[0] ?? []),
+        elapsed: 0,
+        revealed: 0,
       });
       // Drop the oldest waiting lines (never the one showing) beyond the limit.
       while (queue.length > MAX_WAITING + 1) queue.splice(1, 1);
@@ -101,6 +113,9 @@ export function createBubbleQueue(): BubbleQueue {
     },
     update(dtSeconds) {
       let time = Math.max(0, dtSeconds);
+      if (preferences)
+        for (const item of showing.values())
+          item.left = Math.max(0, duration(item.pages[item.page] ?? []) - item.elapsed);
       // Advance the active pages together to the next page boundary. A newly unblocked line only spends the
       // remainder of this frame, never the time it spent covered by another queue.
       while (time > 0 && showing.size > 0) {
@@ -109,10 +124,14 @@ export function createBubbleQueue(): BubbleQueue {
         time -= spent;
         for (const item of showing.values()) {
           item.left -= spent;
+          item.elapsed += spent;
+          item.revealed += spent * (preferences?.().textSpeed ?? 0);
           if (item.left > 0) continue;
           if (item.page + 1 < item.pages.length) {
             item.page += 1;
-            item.left = pageSeconds(item.pages[item.page] ?? []);
+            item.left = duration(item.pages[item.page] ?? []);
+            item.elapsed = 0;
+            item.revealed = 0;
           } else {
             const queue = queues.get(item.key)!;
             queue.shift();
@@ -127,7 +146,12 @@ export function createBubbleQueue(): BubbleQueue {
       if (item)
         return {
           kind: "speech",
-          lines: item.pages[item.page] ?? [],
+          lines: preferences
+            ? (item.pages[item.page] ?? [])
+                .join("\n")
+                .slice(0, Math.floor(item.revealed))
+                .split("\n")
+            : (item.pages[item.page] ?? []),
           page: item.page + 1,
           pages: item.pages.length,
         };

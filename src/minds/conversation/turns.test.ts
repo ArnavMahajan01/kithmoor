@@ -144,3 +144,21 @@ describe("overhearing (spec 162)", () => {
     );
   });
 });
+
+it("uses a configured villager conversation cap", async () => {
+  const { world: initial, conversationId } = talking();
+  const brain = createMockBrain((call) =>
+    call.purpose === TURN_PURPOSE ? line("Good morning.") : undefined,
+  );
+  let current = initial;
+  for (let i = 0; i < 8; i++) {
+    current = await runConversationStep(tick(current, 1), brain, {
+      cast,
+      maxTurns: 4,
+      logger: captureLogger(),
+    });
+    if (current.conversations[conversationId]?.status === "ended") break;
+  }
+  expect(current.conversations[conversationId]?.status).toBe("ended");
+  expect(current.conversations[conversationId]?.lineCount).toBe(4);
+});

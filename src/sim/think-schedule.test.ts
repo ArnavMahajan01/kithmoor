@@ -92,3 +92,11 @@ describe("scheduleNextThink", () => {
     );
   });
 });
+
+it("accepts a configured thought gap without delaying interruptions", () => {
+  const base = starterWorld();
+  expect(scheduleNextThink(base, mara, "thought", 60).npcs[mara]?.nextThinkAt.minute).toBe(420);
+  expect(scheduleNextThink(base, mara, "thought", 15).npcs[mara]?.nextThinkAt.minute).toBe(375);
+  expect(scheduleNextThink(base, mara, "interrupted", 60).npcs[mara]?.nextThinkAt.minute).toBe(360);
+  expect(() => scheduleNextThink(base, mara, "thought", -1)).toThrow("Invalid think gap");
+});

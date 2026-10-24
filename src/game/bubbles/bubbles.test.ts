@@ -168,3 +168,19 @@ describe("activity icons (248)", () => {
     expect(ACTIVITY_ICON_SVG.sleep).toContain("M4 9h7l-7 9h7");
   });
 });
+
+it("applies live text speed and bubble duration without rewinding revealed text", () => {
+  let preferences = { textSpeed: 5, bubbleDuration: 20 };
+  const queue = createBubbleQueue(() => preferences);
+  queue.say({ speaker: MARA, text: "Hello world", conversationId: null });
+  queue.update(1);
+  expect(queue.view(MARA)).toMatchObject({ kind: "speech", lines: ["Hello"] });
+  preferences = { textSpeed: 10, bubbleDuration: 20 };
+  queue.update(0.5);
+  expect(queue.view(MARA)).toMatchObject({ lines: ["Hello worl"] });
+  queue.update(5);
+  expect(queue.view(MARA)).toMatchObject({ lines: ["Hello world"] });
+  preferences = { textSpeed: 10, bubbleDuration: 2 };
+  queue.update(0.1);
+  expect(queue.view(MARA)).toBeNull();
+});

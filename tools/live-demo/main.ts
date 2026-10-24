@@ -83,6 +83,7 @@ const check = setInterval(() => {
 export interface DemoControls {
   snapshot: () => RenderSnapshot | null;
   positions: () => Record<string, number[]>;
+  graphics: () => { hardwareScale: number | null; meshes: number };
   start: () => void;
   save: (slot: SaveSlot) => Promise<string>;
   load: (slot: SaveSlot) => Promise<void>;
@@ -98,9 +99,13 @@ declare global {
 }
 window.liveVillageDemo = {
   snapshot: () => latest,
+  graphics: () => ({
+    hardwareScale: EngineStore.LastCreatedEngine?.getHardwareScalingLevel() ?? null,
+    meshes: EngineStore.LastCreatedScene?.meshes.length ?? 0,
+  }),
   positions: () =>
     Object.fromEntries(
-      ["npc:mara", "npc:tom", "npc:elda"].map((id) => {
+      ["npc:mara", "npc:tom", "npc:elda", "player"].map((id) => {
         const p = EngineStore.LastCreatedScene?.getTransformNodeByName(id)?.position;
         return [id, p ? [p.x, p.y, p.z] : []];
       }),

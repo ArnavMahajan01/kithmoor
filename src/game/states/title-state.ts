@@ -7,8 +7,11 @@ export function createTitleState(context: GameContext): GameState {
   return {
     name: "title",
     enter() {
+      context.ui?.setTitleVisible?.(true);
       context.logger.debug("title screen: nothing here yet");
     },
-    exit() {},
+    exit() {
+      context.ui?.setTitleVisible?.(false);
+    },
   };
 }

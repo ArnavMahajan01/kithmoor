@@ -1,3 +1,4 @@
+import { TitleSettingsEntry } from "./settings-modal";
 import { EndingScreen } from "./ending";
 import { Journal } from "./journal";
 import { MindInspector } from "./mind-inspector";
@@ -11,6 +12,7 @@ import { DevBench } from "./dev-bench";
 export function App() {
   return (
     <>
+      <TitleSettingsEntry />
       <Hud />
       <Inventory />
       <MindInspector />

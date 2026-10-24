@@ -1,3 +1,4 @@
+import type { GamePreferences } from "@bridge/game-preferences";
 import type { Camera } from "@babylonjs/core/Cameras/camera";
 import type { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
@@ -66,6 +67,8 @@ function debugPaths(): { all: boolean; between: [string, string] | null } {
 }
 
 export function createVillagers(options: {
+  readonly bubblePreferences?:
+    (() => Pick<GamePreferences, "textSpeed" | "bubbleDuration">) | undefined;
   readonly scene: Scene;
   readonly assets: AssetStore;
   readonly logger: Logger;
@@ -90,7 +93,7 @@ export function createVillagers(options: {
   const clock = createGameClock();
   const paths = createPathCache(places.navmesh ?? { path: () => [], closestPoint: () => null });
   const indoors = new Set<LocationId>(starterLocations.filter((l) => l.indoors).map((l) => l.id));
-  const bubbles = createBubbleQueue();
+  const bubbles = createBubbleQueue(options.bubblePreferences);
   const moves = createNpcMoveSync({
     places: {
       anchors: places.spawns.anchors,

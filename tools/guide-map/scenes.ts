@@ -46,6 +46,7 @@ export const FEATURES = [
   "mystery",
   "director",
   "accuse",
+  "settings",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -840,6 +841,14 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     notYet: ["The gate only counts on the dev model, and a 30-day batch takes hours."],
     tryThis: [
       "npm run sim:batch -- --seeds 1..10 --days 30 --brain mock, then npm run sim -- --replay <a run folder>.",
+    ],
+  },
+  "26-settings/00-overview.md": {
+    unlocks: ["settings"],
+    helped: ["Checked browser preferences survive restarts and storage failures."],
+    notYet: ["Cloud, safety preferences and audio controls follow their scheduled phases."],
+    tryThis: [
+      "Compare preset values, try the walkthrough key conflict, or open the live demo and choose Escape then Settings.",
     ],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------

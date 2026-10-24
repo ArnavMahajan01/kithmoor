@@ -82,6 +82,7 @@ function reportSteps(
 }
 
 export interface ApplyOptions {
+  readonly thinkGapMinutes?: number | undefined;
   /**
    * The referee's answer for this decision. Used only if the plan really has a step for the referee; otherwise
    * ignored. Without it, an unsettled step is just shown as ✗.
@@ -173,5 +174,7 @@ export function applyDecision(
     ...added,
   ];
   const planned = setPlan(judgedWorld, npcId, plan);
-  return plan.length === 0 ? scheduleNextThink(planned, npcId, "thought") : planned;
+  return plan.length === 0
+    ? scheduleNextThink(planned, npcId, "thought", options.thinkGapMinutes)
+    : planned;
 }

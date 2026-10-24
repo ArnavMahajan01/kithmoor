@@ -1,3 +1,5 @@
+import { PerformancePresetSchema, PerformanceProfileSchema } from "./performance-preset";
+import { BrainConfigurationSchema } from "./brain-configuration";
 import { SaveSlotSchema } from "@persistence/save-slot";
 import { JournalViewSchema } from "./journal-view";
 import { z } from "zod";
@@ -22,6 +24,8 @@ export const MAX_SPEED = 60;
 
 /** Main thread → worker. */
 export const ToWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("configurePerformance"), preset: PerformancePresetSchema }),
+  z.strictObject({ type: z.literal("configureBrain"), configuration: BrainConfigurationSchema }),
   /** Build the world and the brain, then answer `ready`. Sent once. */
   z.strictObject({
     type: z.literal("init"),
@@ -53,6 +57,9 @@ const NamedSchema = <S extends z.ZodType>(id: S) => z.strictObject({ id, name: z
 
 /** Worker → main thread. */
 export const FromWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("performanceConfigured"), profile: PerformanceProfileSchema }),
+  z.strictObject({ type: z.literal("brainConfigured"), model: z.string() }),
+  z.strictObject({ type: z.literal("brainConfigureFailed"), message: z.string() }),
   /** The world exists and the loop runs. Carries the names that never change, so snapshots can leave them out. */
   z.strictObject({
     type: z.literal("ready"),

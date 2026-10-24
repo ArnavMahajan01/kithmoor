@@ -6,7 +6,7 @@ import { createLogger } from "@shared/logger";
 import { createAssetStore } from "./assets/asset-store";
 import { MANIFEST } from "./assets/manifest";
 import { configureEngine, configureScene, RENDER_CONFIG } from "./config";
-import { graphicsFromQuery } from "./graphics-settings";
+import { graphicsForPreferences } from "./graphics-settings";
 import { createBootState } from "./states/boot-state";
 import type { GameContext, GameUiLink } from "./states/game-state";
 import { createLoadingState } from "./states/loading-state";
@@ -39,7 +39,12 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
   canvas.className = "game-canvas";
   host.append(canvas);
 
-  const settings = import.meta.env.DEV ? graphicsFromQuery(location.search) : graphicsFromQuery("");
+  const currentGraphics = () =>
+    graphicsForPreferences(
+      options.ui?.graphicsPreset?.() ?? "medium",
+      import.meta.env.DEV ? location.search : "",
+    );
+  const settings = currentGraphics();
   const engine = new Engine(canvas, RENDER_CONFIG.antialias, {
     // Hardware scaling (the render scale) is set by hand; the device pixel ratio is applied through it.
     adaptToDeviceRatio: true,
@@ -57,7 +62,9 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     overlay: host,
     ui: options.ui,
     logger,
-    settings,
+    get settings() {
+      return currentGraphics();
+    },
     manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),
     assets,
     createSimClient: options.createSimClient ?? (() => createSimClient()),

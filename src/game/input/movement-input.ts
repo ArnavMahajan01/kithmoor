@@ -1,17 +1,5 @@
+import { DEFAULT_KEY_BINDINGS, type KeyBindings } from "@bridge/key-bindings";
 import type { InputSource } from "./input-state";
-
-const KEYS = new Set([
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "ArrowUp",
-  "ArrowLeft",
-  "ArrowDown",
-  "ArrowRight",
-  "KeyE",
-  "Space",
-]);
 
 export function isTextEntry(target: EventTarget | null | undefined): boolean {
   return (
@@ -25,11 +13,13 @@ export function isTextEntry(target: EventTarget | null | undefined): boolean {
 export function createMovementInput(
   options: {
     readonly target?: EventTarget | null;
+    readonly keyBindings?: () => KeyBindings;
     readonly textFocused?: () => boolean;
   } = {},
 ): InputSource {
   const target =
     options.target === undefined ? (typeof window === "undefined" ? null : window) : options.target;
+  const bindings = () => options.keyBindings?.() ?? DEFAULT_KEY_BINDINGS;
   const held = new Set<string>();
   let suspended = false;
   let interact = false;
@@ -41,13 +31,28 @@ export function createMovementInput(
   };
   const keydown = (event: Event) => {
     const e = event as KeyboardEvent;
-    if (!KEYS.has(e.code)) return;
+    const keys = bindings();
+    if (
+      ![
+        keys.moveUp,
+        keys.moveDown,
+        keys.moveLeft,
+        keys.moveRight,
+        keys.interact,
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "Space",
+      ].includes(e.code)
+    )
+      return;
     if (blocked() || isTextEntry(e.target) || e.ctrlKey || e.metaKey || e.altKey) {
       clear();
       return;
     }
     e.preventDefault();
-    if ((e.code === "KeyE" || e.code === "Space") && !e.repeat && !held.has(e.code))
+    if ((e.code === keys.interact || e.code === "Space") && !e.repeat && !held.has(e.code))
       interact = true;
     held.add(e.code);
   };
@@ -61,8 +66,9 @@ export function createMovementInput(
     read() {
       if (blocked()) clear();
       const down = (a: string, b: string) => (held.has(a) || held.has(b) ? 1 : 0);
-      const x = down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft");
-      const y = down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown");
+      const keys = bindings();
+      const x = down(keys.moveRight, "ArrowRight") - down(keys.moveLeft, "ArrowLeft");
+      const y = down(keys.moveUp, "ArrowUp") - down(keys.moveDown, "ArrowDown");
       const length = Math.hypot(x, y) || 1;
       const pending = interact;
       interact = false;

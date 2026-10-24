@@ -672,3 +672,17 @@ The first real screen on the overlay: what the player sees all the time.
 - Leads to: Persisted settings (26) and title-screen Continue (31).
 - Autosave: The first tick crossing 06:00 writes auto without pausing play, including when high-speed ticks skip the exact minute.
 - Restoration: A new worker generation isolates late model results, resets transient display state and synchronizes the scene to the saved world.
+
+## 26-settings: Preferences outside the investigation
+
+### [26-settings/00-overview.md](../guides/26-settings/00-overview.md): Preferences outside the investigation
+- Adds: Validated, versioned browser settings with safe defaults and session-only operation when storage fails.
+- Builds on: [UI foundation](../guides/19-ui-foundation/00-overview.md), [save/load](../guides/25-save-load/00-overview.md).
+- Changes: Player preferences have their own signal store and localStorage key, separate from WorldState and IndexedDB save slots.
+- Changes: A four-tab modal replaces pause-menu contents without releasing pause ownership. The title state exposes an overlay entry through a plain UI port.
+- Changes: Model preferences travel through a checked configureBrain port. Backend replacement waits between jobs while the clock keeps ticking, and failure preserves the old runtime.
+- Changes: Performance profiles configure worker decision costs live and select the renderer quality for the next village entry, preserving its resource lifecycle.
+- Changes: GamePreferences reaches the renderer through its UI port, applying bubble reveal/reading settings live. Default speed and inspector access use existing game controls.
+- Changes: Accessibility preferences reach both overlay and scene, including the separate bubble DOM and live motion callbacks.
+- Changes: One validated binding map drives movement, HUD shortcuts/labels and the inspector shortcut, with conflict-safe capture and reset.
+- Leads to: Safety preferences, audio volumes and the full title menu.

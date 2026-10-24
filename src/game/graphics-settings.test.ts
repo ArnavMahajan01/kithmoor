@@ -40,3 +40,13 @@ describe("graphics settings (spec 210)", () => {
     expect(graphicsFromQuery("?graphics=ultra")).toBe(GRAPHICS_PRESETS[DEFAULT_GRAPHICS_PRESET]);
   });
 });
+
+it("takes the player's preset while retaining explicit development overrides", async () => {
+  const { graphicsForPreferences } = await import("./graphics-settings");
+  expect(graphicsForPreferences("low")).toEqual(GRAPHICS_PRESETS.low);
+  expect(graphicsForPreferences("high")).toEqual(GRAPHICS_PRESETS.high);
+  expect(graphicsForPreferences("high", "?graphics=medium&scale=0.5")).toEqual({
+    ...GRAPHICS_PRESETS.medium,
+    renderScale: 0.5,
+  });
+});

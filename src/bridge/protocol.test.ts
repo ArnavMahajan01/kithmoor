@@ -18,6 +18,11 @@ const MARA = npcId("npc:mara");
 
 // One example per message type. The mapped types make a new message type a compile error until it has an example.
 const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
+  configureBrain: {
+    type: "configureBrain",
+    configuration: { provider: "ollama", ollamaUrl: "http://localhost:11434", ollamaModel: "test" },
+  },
+  configurePerformance: { type: "configurePerformance", preset: "low" },
   getJournal: { type: "getJournal" },
   init: { type: "init", seed: 1, mystery: "stolen-relic" },
   command: { type: "command", command: { type: "talk", to: MARA } },
@@ -31,6 +36,12 @@ const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
 };
 
 const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }> } = {
+  brainConfigured: { type: "brainConfigured", model: "test" },
+  brainConfigureFailed: { type: "brainConfigureFailed", message: "Unavailable" },
+  performanceConfigured: {
+    type: "performanceConfigured",
+    profile: { memories: 4, thinkGapMinutes: 60, conversationTurns: 4, quickReplies: false },
+  },
   loaded: { type: "loaded", snapshot: buildRenderSnapshot(world, { speed: 1, paused: true }) },
   loadFailed: { type: "loadFailed", message: "Invalid save" },
   journal: { type: "journal", journal: getJournal(world) },
@@ -61,6 +72,8 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
 /** A switch over every message type, as the worker and the client have; the test checks it handles each one. */
 function labelTo(message: ToWorker): string {
   switch (message.type) {
+    case "configureBrain":
+    case "configurePerformance":
     case "getJournal":
     case "init":
     case "command":
@@ -79,6 +92,9 @@ function labelTo(message: ToWorker): string {
 
 function labelFrom(message: FromWorker): string {
   switch (message.type) {
+    case "brainConfigured":
+    case "brainConfigureFailed":
+    case "performanceConfigured":
     case "journal":
     case "ready":
     case "snapshot":

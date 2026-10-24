@@ -1,3 +1,6 @@
+import { defaultSettings } from "@ui/settings";
+import { PERFORMANCE_PROFILES } from "@bridge/performance-preset";
+import { DEFAULT_KEY_BINDINGS } from "@bridge/key-bindings";
 import { starterObjects, LANTERN } from "@content/objects";
 import { createDialogueState } from "@bridge/dialogue-state";
 import { startConversation } from "@sim/conversation/session";
@@ -149,6 +152,21 @@ async function buildSamples(): Promise<Record<string, unknown>> {
   );
   const dialogue = createDialogueState().snapshot(dialogueSession.world).dialogue;
   const s: Record<string, unknown> = {
+    "src/ui/settings.ts#Settings": defaultSettings(),
+    "src/bridge/key-bindings.ts#KeyBindings": DEFAULT_KEY_BINDINGS,
+    "src/bridge/performance-preset.ts#PerformanceProfile": PERFORMANCE_PROFILES.low,
+    "src/bridge/game-preferences.ts#GamePreferences": {
+      textSpeed: 30,
+      bubbleDuration: 6,
+      gameSpeed: 1,
+      inspectorAccess: "always",
+    },
+    "src/bridge/accessibility-preferences.ts#AccessibilityPreferences": {
+      textScale: 1,
+      reducedMotion: false,
+      highContrastBubbles: false,
+      readingSpacing: false,
+    },
     "src/bridge/dialogue-state.ts#DialogueView": dialogue,
     // --- the world ---
     "src/sim/world.ts#WorldState": w,

@@ -1,6 +1,6 @@
 # The Mind Loop, Thinking, and Transcripts
 
-Covers: specs 106, 107, 111, and the live-world form from 201. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [world-ref.ts](../../src/minds/world-ref.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-17.
+Covers: specs 106, 107, 111, and the live-world form from 201. Files: [mind-loop.ts](../../src/minds/mind-loop.ts), [world-ref.ts](../../src/minds/world-ref.ts), [thinking.ts](../../src/sim/thinking.ts), [event-text.ts](../../src/sim/event-text.ts). Tests: [mind-loop.test.ts](../../src/minds/mind-loop.test.ts), [mind-run.test.ts](../../src/minds/mind-run.test.ts), [thinking.test.ts](../../src/sim/thinking.test.ts), [event-text.test.ts](../../src/sim/event-text.test.ts). Last updated: 2026-10-25.
 
 ## One round: `runMindStep`
 
@@ -82,3 +82,5 @@ Notice that the ✓/✗ are the world's own verdicts, in its own words. They are
 
 - The test [mind-run.test.ts](../../src/minds/mind-run.test.ts) runs 48 rounds (a day) and checks the world is sound after every one.
 - The viewer's event list uses `describeEvent`, so decisions will show there once something calls `runMindStep`; nothing in the viewer does yet.
+
+Runtime controls added in spec 330: optional `allowThink` filters otherwise due villagers, `memory.k` sets decision recall count, and `thinkGapMinutes` selects the empty-plan reschedule gap. Unspecified options preserve the existing behavior. The worker owns minimum time between decision starts outside WorldState.
