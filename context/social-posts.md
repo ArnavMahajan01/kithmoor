@@ -62,6 +62,8 @@ The full list, in posting order with each post's folder and status, is generated
 | `17-npc-rendering` | T78, T79, T81, R29, I05, I07: article 24, a walk is a path plus two times, the villagers walking, thinking and talking (video), timing NPC walks from a simulation with no coordinates, the villagers in the village, a morning with the villagers (reel) |
 | `19-ui-foundation` | T88–T90, R34, I14–I15: article 29, a tour of the overlay (video), the overlay and the live game (video, new template), the overlay in Preact over Babylon.js |
 | `20-hud` | T91–T93, R35, I16–I17: article 30, the dot turns red when Ollama stops (video), the HUD in the running game (video), telling a quiet local model from a dead one |
+| `21-inventory` | T94–T96, R36, I18–I20: article 31, a bucket at the river, the satchel and the use chooser (two videos) |
+| `22-dialogue` | T97–T99, R37, I21–I23: article 32, waiting for an answer, talking to Tom and Tom offers a fishing rod (two videos) |
 
 ### Likely next posts
 

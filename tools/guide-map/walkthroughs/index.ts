@@ -1,3 +1,4 @@
+import { DIALOGUE } from "./dialogue";
 import { INVENTORY } from "./inventory";
 import { OBJECT_RENDERING } from "./object-rendering";
 import { UI_FOUNDATION } from "./ui-foundation";
@@ -26,6 +27,7 @@ import { WORLD_MODEL } from "./world-model";
 
 export const WALKTHROUGHS: Walkthroughs = {
   ...INVENTORY,
+  ...DIALOGUE,
   ...WORLD_MODEL,
   ...ACTIONS,
   ...BRAIN,

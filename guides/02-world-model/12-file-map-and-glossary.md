@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-23.
+Covers: specs 025–052e. Last updated: 2026-10-24.
 
 ## File map
 
@@ -154,3 +154,8 @@ Player runtime: [input](../../src/game/input), [interaction](../../src/game/inte
 Map editor additions: [shared checks](../../src/game/map/checks), [linked prefabs](../../src/game/map/prefabs.ts), and [draft play-test URLs](../../src/game/map/playtest.ts); see [Edit the village](../15b-map-editor/04-edit-the-village.md).
 
 Editor environment preview: [viewport.ts](../../tools/editor/viewport/viewport.ts) owns the shared effects, and [meadow-surface.ts](../../tools/editor/viewport/meadow-surface.ts) supplies a blocker-footprint sampler for decorative grass. See [the editor](../15b-map-editor/02-the-editor.md).
+
+
+## Dialogue additions
+
+See [phase 22](../22-dialogue/00-overview.md) for `src/ui/dialogue.tsx`, `src/bridge/dialogue-state.ts`, `src/sim/player/offers.ts`, `src/brain/partial-say.ts`, streaming in `openai-compatible-client.ts`, and `src/minds/prompts/quick-replies.ts`. Pending offers are proposals retained in a conversation until the player resolves them.

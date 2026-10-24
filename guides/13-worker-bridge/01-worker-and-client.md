@@ -1,6 +1,6 @@
 # The Worker and the Client
 
-Covers: specs 199–206. Files: [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts), [world-ref.ts](../../src/minds/world-ref.ts). Tests: the `*.test.ts` beside each. Last updated: 2026-10-18.
+Covers: specs 199–206. Files: [protocol.ts](../../src/bridge/protocol.ts), [render-snapshot.ts](../../src/bridge/render-snapshot.ts), [npc-mind.ts](../../src/bridge/npc-mind.ts), [worker-host.ts](../../src/bridge/worker-host.ts), [sim-worker.ts](../../src/bridge/sim-worker.ts), [sim-client.ts](../../src/bridge/sim-client.ts), [world-ref.ts](../../src/minds/world-ref.ts). Tests: the `*.test.ts` beside each. Last updated: 2026-10-24.
 
 ## The messages (spec 199)
 
@@ -82,3 +82,8 @@ Every message from the worker is parsed with `FromWorkerSchema` before a listene
 ## Trying it: the worker page
 
 `npm run worker:page` opens [tools/worker-page/](../../tools/worker-page), a dev-only page (never in the production build) that starts the real worker through the client. It logs `ready`, every snapshot (with its size), every event batch and the thinking set to the browser console, and shows the latest snapshot. Buttons pause, resume, change the speed and ask for Mara's mind. In a headless browser it showed the clock moving from 06:03 to 06:07 in four seconds, at about 4 snapshots a second of 1450 bytes each.
+
+
+## Dialogue integration (phase 22)
+
+Snapshots now optionally include player-facing dialogue, the last 20 heard lines and journal rumors. `createDialogueState` filters these fields. Reply progress runs beside ticks; duplicate sends and stale suggestions are guarded, and Goodbye cancels pending replies. See [dialogue](../22-dialogue/00-overview.md). The earlier 1.4 KB figure predates these additions.

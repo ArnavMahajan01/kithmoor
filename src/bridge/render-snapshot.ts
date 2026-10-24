@@ -1,3 +1,4 @@
+import { DialogueViewSchema, HeardLineSchema, JournalRumorSchema } from "./dialogue-state";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import type { ObjectId } from "@shared/ids";
@@ -67,6 +68,9 @@ export const RenderPlayerSchema = z.strictObject({
 export type RenderPlayer = z.infer<typeof RenderPlayerSchema>;
 
 export const RenderSnapshotSchema = z.strictObject({
+  dialogue: DialogueViewSchema.nullable().optional(),
+  overheard: z.array(HeardLineSchema).max(20).optional(),
+  journalRumors: z.array(JournalRumorSchema).optional(),
   time: GameTimeSchema,
   /** Game minutes per real second. */
   speed: z.number().positive(),

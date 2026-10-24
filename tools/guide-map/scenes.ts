@@ -689,6 +689,16 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "22-dialogue/00-overview.md": {
+    unlocks: [],
+    helped: ["The player types, reads streamed replies, gives items and decides on NPC offers."],
+    notYet: [
+      "The full journal and finished portraits come later; the guide uses scripted replies.",
+    ],
+    tryThis: [
+      "Run the walkthrough to offer Tom's fishing rod and accept it through the simulation.",
+    ],
+  },
   "21-inventory/00-overview.md": {
     unlocks: [],
     helped: [

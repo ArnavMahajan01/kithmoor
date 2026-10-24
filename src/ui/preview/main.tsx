@@ -10,6 +10,10 @@ import "./preview.css";
 // icon set, and one composed screen over the village, so the whole look can be judged and not just single parts.
 // Open it with `npm run ui:preview`.
 
-const host = document.querySelector("#app");
+const host = document.querySelector<HTMLElement>("#app");
 if (!host) throw new Error("ui-preview.html has no #app element");
-render(<Preview />, host);
+if (new URLSearchParams(location.search).has("dialogue")) {
+  void import("../../../tools/ui-art/dialogue-preview").then(({ mountDialoguePreview }) =>
+    mountDialoguePreview(host),
+  );
+} else render(<Preview />, host);

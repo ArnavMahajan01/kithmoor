@@ -41,6 +41,14 @@ export type Turn = z.infer<typeof TurnSchema>;
 
 export const ConversationSchema = z.strictObject({
   id: idSchema("conv"),
+  replyPending: z.boolean().optional(),
+  pendingOffer: z
+    .strictObject({
+      npcId: idSchema("npc"),
+      objectId: idSchema("obj"),
+      endsConversation: z.boolean(),
+    })
+    .optional(),
   /** Who is in it, in the order they joined: the one who started it first. At least two, all different. */
   participants: z.array(ActorIdSchema).min(2),
   locationId: LocationIdSchema,

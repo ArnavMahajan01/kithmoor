@@ -1,5 +1,5 @@
 Covers: 265–272
-Last updated: 2026-10-22
+Last updated: 2026-10-24
 
 # Components and the preview page
 
@@ -40,3 +40,8 @@ Every screen in the game is put together from a handful of small Preact componen
 ## Testing
 
 Component tests run in happy-dom (`// @vitest-environment happy-dom` on the first line) with helpers in [test-utils.tsx](../../src/ui/test-utils.tsx). They check roles, keys, focus and the store, not pixels: a modal traps and returns focus, tabs follow the arrow keys, toasts expire after four seconds with fake timers, a text field sets and clears `focusInText`, and (with the real movement input) typing `w` in a field does not move the player. Style tests check that the tokens match `ui-context.md`, that the CSS only names files that exist, and that every icon name has both files.
+
+
+## Dialogue integration (phase 22)
+
+The real dialogue fixture is available at `/ui-preview.html?dialogue`, with `&scale=1.5` and `&noart` variants. It uses scripted replies through the real worker and sim. Scale-derived tokens are now resolved on each `.ui-root`, so overriding its scale recomputes inherited sizes. See [dialogue](../22-dialogue/00-overview.md).

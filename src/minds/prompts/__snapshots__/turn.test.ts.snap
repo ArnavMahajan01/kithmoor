@@ -5,10 +5,10 @@ exports[`buildReplyPrompt (spec 167) > quotes the player's words and says they a
 
 ## How to reply
 Reply with one JSON object and nothing else, with these keys:
-- "say": what you say to the newcomer, one or two sentences, in your own voice
+- "say": write this key FIRST; what you say to the newcomer, one or two sentences, in your own voice
 - "endConversation": true if this is your last line, otherwise false
 - "thought": what you privately think, in one short sentence
-- "offer": the name of something you carry that you hand to the newcomer now, or null
+- "offer": the name of something in your carrying list that you offer to the newcomer (they choose Accept or Decline), or null
 
 --- user ---
 

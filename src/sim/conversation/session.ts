@@ -227,6 +227,13 @@ export function endConversation(
     endReason: reason,
     endedAt: world.time,
   });
+  const ended = next.conversations[conversationId];
+  if (ended) {
+    const cleared = { ...ended };
+    delete cleared.pendingOffer;
+    delete cleared.replyPending;
+    next = withConversation(next, cleared);
+  }
   next = appendEvent(next, {
     type: "conversation_ended",
     time: world.time,

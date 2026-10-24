@@ -6,6 +6,8 @@ import { assertNever } from "@shared/assert-never";
 import type { ConversationId, FactId, NpcId } from "@shared/ids";
 import { err, ok, type Result } from "@shared/result";
 import { PLAYER } from "../actors";
+import { resolvePlayerOffer } from "./offers";
+import { endConversation } from "../conversation/session";
 import { emit } from "../actions/common";
 import { performAction, type PerformOutcome } from "../actions/executor";
 import { reject, type Rejection } from "../actions/rejection";
@@ -26,6 +28,17 @@ import type { WorldState } from "../world";
 
 export const PlayerCommandSchema = z.union([
   ActionSchema,
+  z.strictObject({
+    type: z.literal("playerSay"),
+    conversationId: idSchema("conv"),
+    text: z.string().trim().min(1).max(280),
+  }),
+  z.strictObject({ type: z.literal("endConversation"), conversationId: idSchema("conv") }),
+  z.strictObject({
+    type: z.literal("resolveOffer"),
+    conversationId: idSchema("conv"),
+    accept: z.boolean(),
+  }),
   /** Main-thread walking reports the zone, bypassing NPC travel-time actions (233). */
   z.strictObject({ type: z.literal("setPlayerLocation"), locationId: LocationIdSchema }),
   /** Start a conversation with a villager who is here (spec 165). */
@@ -96,6 +109,21 @@ export function playerSay(
  */
 export function applyPlayerCommand(world: WorldState, command: PlayerCommand): PerformOutcome {
   switch (command.type) {
+    case "resolveOffer":
+      return resolvePlayerOffer(world, command.conversationId, command.accept);
+    case "endConversation": {
+      const conversation = world.conversations[command.conversationId];
+      const next = conversation?.participants.includes(PLAYER)
+        ? endConversation(world, command.conversationId, "finished")
+        : world;
+      return { world: next, events: next.events.slice(world.events.length), rejection: null };
+    }
+    case "playerSay": {
+      const result = playerSay(world, command.conversationId, command.text);
+      return result.ok
+        ? { world: result.value.world, events: [result.value.said], rejection: null }
+        : refuse(world, command.type, result.error);
+    }
     case "setPlayerLocation": {
       const moved = setPlayerLocation(world, command.locationId);
       return moved.ok

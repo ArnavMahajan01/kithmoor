@@ -111,6 +111,7 @@ Used for the fallback style (before the frame art is in, in tests, and in the de
 - Main view: the 3D village from a fixed high angle (about 50° down, narrow field of view), following the player with a small deadzone and smoothing; three zoom steps; no free rotation.
 - Day/night: the sun's direction and colour, the fill light, the sky and the exposure follow the sim clock (dawn warm, noon neutral, dusk orange, night blue); windows and lit things glow at night.
 - NPC name labels appear on hover or when within talk range.
+- Dialogue talk range is 1.5 m, matching the existing interaction range (confirmed by the author, 2026-10-24).
 - Bubbles, labels and activity icons are HTML elements pinned above each character's head (projected from 3D every frame), not part of the 3D scene, so they stay sharp and use the UI tokens.
 
 ### Bubbles
@@ -231,3 +232,10 @@ World objects use original low-poly Meadow-palette models at their fixed markers
 - **Layout.** Top left: a floating ink panel with the clock (`Day 3 · 07:40` and a moon, dawn, sun or dusk icon from the sim's day boundaries) and, under it, the speed buttons 1×, 2×, 4×, the pause button and the model status dot. Top centre: the place name, fading in when the player crosses into another place. Bottom centre: the action bar, five icon buttons with their keys E, T, G, I, J. Top right: the toast stack. On a window under 700 px wide the place name moves below the clock group.
 - **Model status dot.** A round 28 px indicator: green with a check (ready), amber with a clock (busy), red with an alert (down), grey with an info mark (checking) or the mind icon (offline). The state is an icon as well as a colour, and the dot has a spoken label. Hover or focus shows the words and the queue ("qwen2.5:1.5b is busy. 4 waiting, 1 running, calls take about 12 s.").
 - **Stubs.** The action bar and the pause menu's Save, Load, Settings and Quit to Title show a "not available yet" toast; they open nothing and send nothing. Keys are ignored while a text field has focus, a modifier is held or a modal is open.
+
+
+## Dialogue behavior (286–297)
+
+Talk uses the existing 1.5 m facing selection and opens after sim confirmation. The parchment panel has a portrait placeholder, live turn history, 280-character input/counter, Send, Give and Goodbye. Thinking dots and provisional spoken text share the history; only final validated speech commits. Suggested replies are keyboard-accessible chips. Movement is suspended while the panel is visible; Escape ends even from the input. Reduced motion disables the dots.
+
+An NPC's final line remains for three seconds. An unresolved item offer keeps the panel open until Accept or Decline, including when the NPC wishes to end. Goodbye dismisses both. Gift selection rechecks the nearby target. The collapsed overheard log retains 20 NPC lines and links known rumors to an unverified-rumor detail panel. J opens that minimal list pending phase 24. Approved 2026-10-24.

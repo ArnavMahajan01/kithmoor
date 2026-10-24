@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Dialogue (2026-10-24):** 286–297 implemented on `feature/22-dialogue`; final verification and records in [dialogue verification](progress/22-dialogue-verification.md). Includes the approved 1.5 m range, three-second closing delay, final-offer wait and minimal rumor details.
+
 - **Inventory (2026-10-23):** 280–285 built on `feature/21-inventory`, preserving existing UI design. 283 resolved with the author’s go-ahead: self/highlighted object/current location, using existing sim rules. [Verification](progress/21-inventory-verification.md).
 
 - **HUD (2026-10-23):** phase 20 (273–279) built on `feature/20-hud`; checks recorded in [HUD verification](progress/20-hud-verification.md). 279 was paused for missing rules, then finished with the author's go-ahead on the thresholds. Existing UI art preserved.
@@ -338,10 +340,22 @@ Update this file whenever the current phase, active feature, or implementation s
 ## In Progress
 
 - Phase 20 (`20-hud`, 273–279) is built and verified on `feature/20-hud` (2026-10-23). [Verification](progress/20-hud-verification.md). Article 30 and T91–T93, R35, I16–I17 are local drafts. No commit or push.
+| 286 | [Open Dialogue](progress/286-dialogue-open.md) | Talk routes through the 1.5 m world selection | ✅ Done | 2026-10-24 |
+| 287 | [Dialogue History](progress/287-dialogue-history.md) | Snapshot session turns render as a live scrolling log, with player lines right and NPC lines left | ✅ Done | 2026-10-24 |
+| 288 | [Free Text Input](progress/288-dialogue-input.md) | A skinned input has a 280-character limit and counter | ✅ Done | 2026-10-24 |
+| 289 | [NPC Typing Indicator](progress/289-npc-typing-indicator.md) | Reply-pending state shows pulsing dots or provisional text, disables sending, and prevents overlapping reply calls | ✅ Done | 2026-10-24 |
+| 290 | [Streaming Replies](progress/290-reply-streaming.md) | Reply-only SSE runs through the existing queue, logger, adapter validation and retry | ✅ Done | 2026-10-24 |
+| 291 | [Quick Replies: Generation](progress/291-quick-replies-generation.md) | quick-replies@1 requests exactly three strings of at most 60 characters, at player priority, using only recent conversation and the player journal | ✅ Done | 2026-10-24 |
+| 292 | [Quick Replies: UI](progress/292-quick-replies-ui.md) | Validated options appear as parchment chips under the input | ✅ Done | 2026-10-24 |
+| 293 | [End Conversation](progress/293-end-conversation.md) | Goodbye and Escape send endConversation, dismiss the panel, cancel the active reply and discard late output | ✅ Done | 2026-10-24 |
+| 294 | [NPC Ends the Conversation](progress/294-npc-ends-conversation.md) | An NPC final line remains visible for three real seconds | ✅ Done | 2026-10-24 |
+| 295 | [Give from Dialogue](progress/295-give-from-dialogue.md) | Give opens held-item slots, rechecks the current nearby target, and sends give | ✅ Done | 2026-10-24 |
+| 296 | [NPC Offers](progress/296-npc-offer-ui.md) | The graphical worker defers valid offers into session state | ✅ Done | 2026-10-24 |
+| 297 | [Overheard Speech Log](progress/297-overheard-log.md) | A collapsed log keeps the last 20 NPC lines heard at the player location | ✅ Done | 2026-10-24 |
 
 ## Next Up
 
-- Phase 21 inventory (280–285) complete. Phase 22 dialogue is next when requested.
+- Phase 22 dialogue (286–297) implemented. Phase 23 Mind Inspector is next when requested.
 
 ## Follow-ups
 
@@ -391,9 +405,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
+- **2026-10-24 — Phase 22:** author authorized the whole dialogue phase on `feature/22-dialogue`, using the existing 1.5 m interaction range and deferring the phase 0 gate fixes. Author also approved a minimal rumor-detail panel for 297, a three-second closing delay, and holding the panel open until an offer is accepted or declined. Remaining implementation choices are delegated. Implemented; see phase 22 verification.
+
 - **2026-10-23 — Phase 20:** resolved. 279 was paused for a missing reachability rule and busy threshold; the author told me to go ahead with my proposal (red after 3 unreachable calls in a row or a failed health probe, amber at 3 waiting calls or calls over 10 s, grey for the offline mock and while checking) and it is built. Save/Load/Settings/Quit, Talk and Journal remain stubs; inventory actions are implemented in phase 21.
 
-- 249: "talk range" isn't defined in the context files; name labels use the existing 1.5 m interaction range (`INTERACT_RADIUS`). Confirm or give a talk range in `ui-context.md`.
+- 249 / phase 22: resolved 2026-10-24. Author confirmed the existing 1.5 m interaction range for talking.
 - 220o/220q: ui-context has no numeric whole-scene triangle budget or metres-per-sim-minute conversion. Report scene cost and per-edge distance/time for review; enforce catalog category budgets. Phase 28 will establish measured scene budgets.
 
 - **How should Mara keep her secret (197)?** On `qwen2.5:1.5b` she often states where the relic is hidden on day 1–3, even while denying the rest. Options: a code guard that checks her line before it is said (the claim support check can tell when a line states one of her `will_lie` facts) and has her deflect unless a confession is earned (trust, being asked directly, a later day); a stronger secret block in the turn and reply prompts; a bigger model for villagers who hold secrets; or a mix. When should a confession be allowed?
@@ -408,7 +424,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game title:** "Kithmoor" is the working title (renamed from "Hollowmere", which is used by many existing games). Check trademarks and Steam before the store page goes live.
 - **Gift refusal:** should NPCs be able to refuse a `give`? (Currently automatic acceptance — spec `give`.)
 - **Mind Inspector access:** always on, gated behind an in-game "read minds" item, or off in a hard mode?
-- **Streaming format for replies:** partial-JSON parsing vs a two-part output (decided in the `reply-streaming` spec).
+- **Streaming format for replies:** resolved in phase 22: conservative leading-`say` JSON parsing for display, complete JSON validation before effects.
 - **WebGPU:** Babylon.js is pinned at 9.31.0 (209) on WebGL 2. Try WebGPU later if frame time needs it. The navigation plugin V2 is newer than V1 (its worker variant was not supported at announcement); confirm its state at 221.
 - **Blender MCP:** worth trying for blocking out the village (218), or build it by hand?
 - **Future ideas (`future-ideas/`), decide before scheduling:** same backstory every run or seeded variants? Real-time or turn-based combat? Death = wake up in the village or reload? Is the village a safe zone? Can villagers be harmed? Which trainer conditions exactly?
@@ -426,6 +442,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
+
+- **2026-10-24 — Dialogue:** `reply@2` → `reply@3` adds leading `say`, carried items and gift acknowledgement; `quick-replies@1` is new. Same-seed 42, three-day mock before/after runs both made 302 calls with no fallbacks and ended at hash `0ac3ec6522bbb4`; the default fixture has no player dialogue, so this comparison checks NPC baseline regression, not reply quality. Separate real Ollama smoke confirmed streaming, gift context and suggestions. Browser checks cover the real UI/client/worker/sim with scripted replies. Article 32 and T97/R37/I21 drafts added locally, not published.
 
 - 2026-10-24: Added two inventory video demos in the existing HUD/UI template, each in landscape and vertical. Real UI/simulation, scripted setup and targets, static village backdrop, no model calls. Local T95–T96/I19–I20 drafts. [Video verification](progress/inventory-videos.md). No game code or UI design changes, publication or commit.
 

@@ -1,4 +1,6 @@
 import { starterObjects, LANTERN } from "@content/objects";
+import { createDialogueState } from "@bridge/dialogue-state";
+import { startConversation } from "@sim/conversation/session";
 // Real example values for the types the code defines, for the guide map's "Types & examples" tab. They come from one
 // real run of the village (two days, the offline villagers, the scripted player asking everyone about the relic) and a
 // few direct calls, so every example is a value the code actually produced. Keyed by "path#TypeName"; a test checks
@@ -138,7 +140,16 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     to: locationId("loc:atlantis"),
   });
 
+  const dialogueWorld = createStarterWorld(3);
+  const dialogueSession = startConversation(
+    dialogueWorld,
+    "player",
+    [MARA],
+    dialogueWorld.player.location,
+  );
+  const dialogue = createDialogueState().snapshot(dialogueSession.world).dialogue;
   const s: Record<string, unknown> = {
+    "src/bridge/dialogue-state.ts#DialogueView": dialogue,
     // --- the world ---
     "src/sim/world.ts#WorldState": w,
     "src/sim/world.ts#CreateWorldInput": { ...starterWorldInput(3), useRules: "(13 use rules)" },

@@ -2,6 +2,7 @@ import { err, ok, type Result } from "@shared/result";
 import { abortError, brainError, messageOf, type BrainError } from "./errors";
 import { parseModelOutput } from "./parse";
 import { toJsonSchema, type JsonSchema } from "./schema";
+import { partialSay } from "./partial-say";
 import { clipText } from "./text";
 import { combineSignals, resolveTimeoutMs, type TimeoutsMs } from "./timeouts";
 import type { Brain, ChatMessage, ThinkRequest, ThinkResult, TokenCounts } from "./types";
@@ -23,6 +24,7 @@ const RETRY_INSTRUCTION = "Reply with valid JSON only.";
 const MAX_ECHOED_REPLY = 600;
 
 export interface CompletionCall {
+  readonly onText?: ((text: string) => void) | undefined;
   readonly purpose: string;
   /** System message first, then the conversation; on the retry, also the bad reply and the correction. */
   readonly messages: readonly ChatMessage[];
@@ -68,6 +70,9 @@ export function createAdapterBrain(complete: Completer, options: AdapterOptions 
   const now = options.now ?? ((): number => performance.now());
 
   return {
+    thinkStream(request, onSay) {
+      return this.think({ ...request, onSay });
+    },
     async think<T>(request: ThinkRequest<T>): Promise<ThinkResult<T>> {
       if (request.signal?.aborted === true) return err(abortError(request.signal));
 
@@ -92,7 +97,12 @@ export function createAdapterBrain(complete: Completer, options: AdapterOptions 
       ): Promise<
         Result<{ text: string; parsed: Result<T, string>; model: string }, BrainError>
       > => {
+        request.onSay?.("");
         const completed = await complete({
+          onText:
+            request.purpose === "reply" && request.onSay
+              ? (text) => request.onSay?.(partialSay(text))
+              : undefined,
           purpose: request.purpose,
           messages,
           jsonSchema,

@@ -1,5 +1,6 @@
+import { inventoryOf } from "@sim/inventory";
 import type { BrainError } from "@brain/errors";
-import type { Brain, Priority } from "@brain/types";
+import type { Brain, Priority, ThinkRequest } from "@brain/types";
 import type { ConversationId, NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import { ok, type Result } from "@shared/result";
@@ -134,11 +135,20 @@ export async function askReply(
   conversation: Conversation,
   speaker: NpcId,
   brain: Brain,
-  options: Omit<TurnOptions, "priority"> & { readonly names?: NameLookup | undefined },
+  options: Omit<TurnOptions, "priority"> & {
+    readonly names?: NameLookup | undefined;
+    readonly onSay?: ((text: string) => void) | undefined;
+    readonly justReceived?: readonly string[] | undefined;
+  },
 ): Promise<Result<PlayerReply, BrainError>> {
   const names = options.names ?? buildNames(world, castList(options.cast));
-  const prompt = buildReplyPrompt(turnContext(world, conversation, speaker, options.cast, names));
-  const result = await brain.think({
+  const prompt = buildReplyPrompt({
+    ...turnContext(world, conversation, speaker, options.cast, names),
+    justReceived: options.justReceived,
+    carrying: inventoryOf(world, speaker).map((id) => world.objects[id]?.name ?? id),
+  });
+  const request: ThinkRequest<PlayerReply> = {
+    onSay: options.onSay,
     purpose: REPLY_PURPOSE,
     promptVersion: REPLY_PROMPT_VERSION,
     system: prompt.system,
@@ -147,7 +157,11 @@ export async function askReply(
     priority: "player",
     signal: options.signal,
     maxTokens: TURN_MAX_TOKENS,
-  });
+  };
+  const result =
+    options.onSay && brain.thinkStream
+      ? await brain.thinkStream(request, options.onSay)
+      : await brain.think(request);
   return result.ok ? ok(result.value.value) : result;
 }
 

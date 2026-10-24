@@ -162,6 +162,8 @@ The project is built with an AI coding assistant (Claude Code), working from the
 | 30 | `20-hud/30-a-dot-that-tells-the-truth.md` | A Dot That Tells the Truth About the Model: Building Kithmoor's HUD | The HUD (273–279), the spec that stopped, the model status rules and a check against real Ollama | `hud-in-game.png`, `hud-dot-states.png` | draft |
 | 31 | `21-inventory/31-a-bucket-at-the-river.md` | A Bucket at the River: Giving Kithmoor’s Inventory Something to Do | Inventory, current-location targeting and rule-driven use (280–285) | `use-targets.png` | draft |
 
+| 32 | `22-dialogue/32-waiting-for-an-answer.md` | Waiting for an Answer: Putting Dialogue on Screen | Streaming speech, validated offers, gifts, suggestions and separate scripted/real-model checks (286–297) | `dialogue.png` | draft |
+
 ### Likely next articles
 
 Not written until the work exists. Each is its own article when it happens.

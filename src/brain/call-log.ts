@@ -115,6 +115,9 @@ export function withCallLog(inner: Brain, log: CallLogger, options: CallLogOptio
   let counter = 0;
 
   return {
+    thinkStream(request, onSay) {
+      return this.think({ ...request, onSay });
+    },
     async think<T>(request: ThinkRequest<T>): Promise<ThinkResult<T>> {
       counter += 1;
       const callId = `call:${counter}`;

@@ -48,6 +48,7 @@ function endReasonFor(
         (event.type === "gave" && inIt.has(event.recipientId))),
   );
   if (brokenInto) return "interrupted";
+  if (conversation.pendingOffer || conversation.replyPending) return null;
   const last = conversation.turns.at(-1)?.time ?? conversation.startedAt;
   if (toTotalMinutes(world.time) - toTotalMinutes(last) >= CONVERSATION_CONFIG.idleEndMinutes) {
     return "idle";

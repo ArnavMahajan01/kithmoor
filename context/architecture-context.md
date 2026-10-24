@@ -165,3 +165,16 @@ The HUD (`src/ui/hud.tsx`) reads the newest snapshot for the clock, place name a
 ## Inventory integration (phase 21)
 
 The ready message includes optional item descriptions/container flags (the worker supplies both). The UI feed stores these as read-only metadata maps and shows player action rejection events as toasts. A main-thread `WorldInteraction` port in `src/bridge/world-interaction.ts` passes selected ids and interaction callbacks from the renderer to the UI without exposing Babylon objects. Inventory intents live in UI state; ownership remains in snapshots. Use targets self, the highlighted object or the current place through existing player rules; the feed displays results and narration, without adding model-referee calls.
+
+
+## Dialogue (286–297)
+
+The graphical worker sends optional `dialogue`, `overheard` and `journalRumors` fields in checked render snapshots, built by `createDialogueState`. They contain only the player's conversation and heard journal entries, never NPC thoughts or private knowledge. The UI opens only after a confirmed session. `playerSay`, `endConversation` and `resolveOffer` are checked player commands. One reply runs per session; stale submissions and late model output cannot affect a replacement session. Pending replies and offers suspend idle expiry, while leaving/interruption still end the session.
+
+Streaming uses a leading `say` field in the existing JSON object, not a two-part response. `Brain.thinkStream` (optional for legacy scripted/replay brains) forwards the display callback through queue/log/adapter. Only reply calls use SSE. `partialSay` withholds incomplete escapes and reads no later fields. Complete output still passes Zod before speech, claims or offer effects. Retries reset provisional text; aborts and failures remove it. The client buffers split UTF-8/SSE records, requires `[DONE]`, and bounds stream growth.
+
+`reply@3` asks for `say` first, includes carried items and successful gifts received since the last player reply, and describes offers as proposals. `quick-replies@1` receives recent turns, journal clues, journal rumors and quoted notes, at player priority. It returns exactly three strings of 1–60 characters. Older-turn suggestions are discarded.
+
+A graphical reply can record `Conversation.pendingOffer` with the NPC id, object id and whether to end after resolution. Accept calls the ordinary give checks; Decline changes no ownership. Only the speaker's short talking busy period is bypassed. An offer with a closing line keeps the conversation open until resolved. The headless harness keeps immediate offers unless `deferOffers` is enabled. `replyPending` is transient session state owned by the worker and removed when the call/session ends; future load support must clear it alongside thinking flags.
+
+The panel's final-line delay is three real seconds, suspended while an offer is unresolved. Goodbye/Escape ends immediately without a new closing-line model call. The log keeps the last 20 nearby NPC lines and links known rumor ids to a minimal Rumors modal; the full journal remains phase 24. Dialogue uses the approved 1.5 m world selection range. `.ui-root` now resolves its own scale-derived tokens so nested preview scales work.

@@ -19,6 +19,9 @@ import { worldRef, type WorldRef } from "../world-ref";
 
 export interface ReplyOptions {
   readonly cast: Cast;
+  readonly deferOffers?: boolean | undefined;
+  readonly onSay?: ((text: string) => void) | undefined;
+  readonly justReceived?: readonly string[] | undefined;
   readonly signal?: AbortSignal | undefined;
   /** Where problems are reported (a failed call, an offer of something they don't hold). Defaults to `conversation`. */
   readonly logger?: Logger | undefined;
@@ -27,6 +30,7 @@ export interface ReplyOptions {
 /** What came of an offer: what was given, or why nothing was. */
 export type OfferOutcome =
   | { readonly kind: "none" }
+  | { readonly kind: "pending"; readonly objectId: string }
   | { readonly kind: "given"; readonly objectId: string }
   | { readonly kind: "not_held"; readonly name: string }
   | { readonly kind: "refused"; readonly reason: string };
@@ -108,7 +112,19 @@ export async function replyToPlayerOn(
   let current = ref.get();
   let offer: OfferOutcome = { kind: "none" };
   const named = answer.value.offer ?? null;
-  if (named !== null) {
+  let offeredId: import("@shared/ids").ObjectId | null = null;
+  if (named !== null && options.deferOffers) {
+    offeredId = resolveObject(
+      named,
+      inventoryOf(current, npcId).map((id) => ({
+        id,
+        name: current.objects[id]?.name ?? "",
+        aliases: current.objects[id]?.aliases,
+      })),
+    );
+    if (offeredId) offer = { kind: "pending", objectId: offeredId };
+  }
+  if (named !== null && !options.deferOffers) {
     const carried = carryOutOffer(current, npcId, named);
     current = carried.world;
     offer = carried.outcome;
@@ -116,8 +132,22 @@ export async function replyToPlayerOn(
       logger.warn(`${npcId} offered "${named}" but nothing was given (${offer.kind})`);
   }
   const applied = applyLine(current, conversationId, npcId, answer.value);
-  ref.set(applied.world);
-  if (applied.end !== null) {
+  const latest = applied.world.conversations[conversationId];
+  ref.set(
+    offeredId && latest
+      ? {
+          ...applied.world,
+          conversations: {
+            ...applied.world.conversations,
+            [conversationId]: {
+              ...latest,
+              pendingOffer: { npcId, objectId: offeredId, endsConversation: applied.end !== null },
+            },
+          },
+        }
+      : applied.world,
+  );
+  if (applied.end !== null && !offeredId) {
     await runClaimChecksOn(ref, brain, {
       cast: options.cast,
       signal: options.signal,

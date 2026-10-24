@@ -1,6 +1,6 @@
 # Asking a Model
 
-Covers: specs 076, 077, 078, 079, 080, 081. Files: [schema.ts](../../src/brain/schema.ts), [parse.ts](../../src/brain/parse.ts), [timeouts.ts](../../src/brain/timeouts.ts), [http.ts](../../src/brain/http.ts), [openai-compatible-client.ts](../../src/brain/openai-compatible-client.ts), [adapter-base.ts](../../src/brain/adapter-base.ts), [adapters/ollama.ts](../../src/brain/adapters/ollama.ts). Tests beside each. Last updated: 2026-10-10.
+Covers: specs 076, 077, 078, 079, 080, 081. Files: [schema.ts](../../src/brain/schema.ts), [parse.ts](../../src/brain/parse.ts), [timeouts.ts](../../src/brain/timeouts.ts), [http.ts](../../src/brain/http.ts), [openai-compatible-client.ts](../../src/brain/openai-compatible-client.ts), [adapter-base.ts](../../src/brain/adapter-base.ts), [adapters/ollama.ts](../../src/brain/adapters/ollama.ts). Tests beside each. Last updated: 2026-10-24.
 
 ## What it is for
 
@@ -84,3 +84,8 @@ All of it is linear in the size of the messages and the reply. The schema conver
 
 - `npm run brain:ping`, which has been run against a real Ollama ([trying it out](07-trying-it-out.md)).
 - The tests: [adapter-base.test.ts](../../src/brain/adapter-base.test.ts) is the clearest tour of retry and timeout behaviour, and [fake-ollama.test.ts](../../src/brain/fake-ollama.test.ts) runs the whole path over real HTTP against a pretend server.
+
+
+## Dialogue integration (phase 22)
+
+Player replies now also use `chatCompletionStream` and `partialSay`: buffered SSE, provisional speech only, complete-output validation and one retry. The queue and logger retain their existing role. See [dialogue](../22-dialogue/00-overview.md).

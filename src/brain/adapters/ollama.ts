@@ -2,7 +2,7 @@ import { ok, type Result } from "@shared/result";
 import { createAdapterBrain, type AdapterOptions, type Completer } from "../adapter-base";
 import type { BrainError } from "../errors";
 import { joinUrl, postJson } from "../http";
-import { chatCompletion } from "../openai-compatible-client";
+import { chatCompletion, chatCompletionStream } from "../openai-compatible-client";
 import { combineSignals } from "../timeouts";
 import type { Brain } from "../types";
 
@@ -51,7 +51,8 @@ export function createOllamaBrain(options: OllamaOptions): OllamaBrain {
   const now = options.now ?? ((): number => performance.now());
 
   const complete: Completer = async (call) => {
-    const reply = await chatCompletion({
+    const reply = await (call.onText ? chatCompletionStream : chatCompletion)({
+      onText: call.onText,
       baseUrl: joinUrl(options.url, "v1"),
       model: options.model,
       messages: call.messages,
@@ -73,6 +74,9 @@ export function createOllamaBrain(options: OllamaOptions): OllamaBrain {
   return {
     model: options.model,
     think: (request) => brain.think(request),
+    thinkStream(request, onSay) {
+      return brain.think({ ...request, onSay });
+    },
     async warmUp(warmOptions = {}) {
       const startedAt = now();
       const posted = await postJson(

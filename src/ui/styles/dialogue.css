@@ -1,0 +1,96 @@
+.ui-panel.dialogue-panel {
+  position: absolute;
+  bottom: calc(76 * var(--u));
+  left: calc(16 * var(--u));
+  right: calc(16 * var(--u));
+  max-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  z-index: 20;
+  font-family: var(--font-reading);
+}
+.dialogue-heading,
+.dialogue-input,
+.dialogue-offer,
+.dialogue-suggestions {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  flex-wrap: wrap;
+}
+.dialogue-heading h2 {
+  flex: 1;
+  margin: 0;
+}
+.dialogue-portrait {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border: calc(2 * var(--u)) solid var(--border-parchment);
+  border-radius: 50%;
+}
+.dialogue-history {
+  overflow-y: auto;
+  min-height: calc(60 * var(--u));
+  max-height: 30vh;
+  padding: calc(8 * var(--u));
+}
+.dialogue-history p {
+  max-width: 85%;
+  padding: calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.dialogue-player {
+  margin-left: auto;
+  text-align: right;
+  background: var(--bg-parchment-shade);
+}
+.dialogue-npc {
+  margin-right: auto;
+}
+.dialogue-input .ui-input {
+  flex: 1;
+  min-width: calc(180 * var(--u));
+}
+.dialogue-typing {
+  animation: dialogue-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes dialogue-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-typing {
+    animation: none;
+  }
+}
+.ui-reduced-motion .dialogue-typing {
+  animation: none;
+}
+.ui-panel.overheard-log {
+  position: absolute;
+  left: calc(16 * var(--u));
+  top: calc(180 * var(--u));
+  max-width: min(32vw, calc(400 * var(--u)));
+  max-height: 35vh;
+  overflow-y: auto;
+}
+.overheard-log ol {
+  padding-left: calc(20 * var(--u));
+}
+.overheard-log li {
+  margin: calc(8 * var(--u)) 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .ui-panel.overheard-log {
+    top: calc(250 * var(--u));
+    max-width: calc(100% - 32 * var(--u));
+  }
+}

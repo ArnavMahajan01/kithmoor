@@ -1,5 +1,6 @@
 import { ToastHost } from "./components/toast";
 import { Inventory } from "./inventory";
+import { Dialogue, OverheardLog } from "./dialogue";
 import { Hud } from "./hud";
 import { DevBench } from "./dev-bench";
 
@@ -9,6 +10,8 @@ export function App() {
     <>
       <Hud />
       <Inventory />
+      <Dialogue />
+      <OverheardLog />
       {import.meta.env.DEV && location.search.includes("uibench") && <DevBench />}
       <ToastHost />
     </>

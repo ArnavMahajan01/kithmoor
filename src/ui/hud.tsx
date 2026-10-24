@@ -8,6 +8,7 @@ import { describeModelStatus, type ModelState } from "@bridge/model-status";
 import type { IconName } from "./icons";
 import { formatGameTime } from "./debug-clock";
 import { useSimFeed, useSnapshot } from "./sim-context";
+import { dialogueAction } from "./dialogue";
 import { inventoryAction } from "./inventory";
 import { ui } from "./state";
 import "./styles/hud.css";
@@ -69,7 +70,8 @@ export function Hud() {
       event.preventDefault();
       // Keep E from also reaching the world's existing interaction listener on window.
       event.stopPropagation();
-      if (!inventoryAction(feed, action.label)) unavailable(action.label);
+      if (!dialogueAction(feed, action.label) && !inventoryAction(feed, action.label))
+        unavailable(action.label);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -117,7 +119,8 @@ export function Hud() {
               icon={action.icon}
               aria-label={`${action.label} (${action.key})`}
               onClick={() => {
-                if (!inventoryAction(feed, action.label)) unavailable(action.label);
+                if (!dialogueAction(feed, action.label) && !inventoryAction(feed, action.label))
+                  unavailable(action.label);
               }}
             >
               <kbd>{action.key}</kbd>

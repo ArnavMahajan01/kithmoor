@@ -86,7 +86,7 @@ it("updates clock, location and selected speed from snapshots", async () => {
   expect(feed.setSpeed).toHaveBeenCalledWith(2);
 });
 
-it("keeps remaining stub shortcuts and typing guards, keeps typing and modifier keys untouched", async () => {
+it("opens Journal and guards Talk, typing and modifier keys", async () => {
   mounted = await mount(
     <SimProvider feed={fixture()}>
       <Hud />
@@ -97,7 +97,8 @@ it("keeps remaining stub shortcuts and typing guards, keeps typing and modifier 
     await mounted.act(() => {
       key(document, letter);
     });
-    expect(ui.toasts.value).toHaveLength(1);
+    if (letter === "t") expect(ui.toasts.value).toHaveLength(1);
+    else expect(ui.openPanel.value).toBe("journal");
   }
   ui.reset();
   const input = document.createElement("input");

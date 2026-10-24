@@ -1,6 +1,6 @@
 # The satchel and item transfers
 
-Covers: 280–285. Last updated: 2026-10-23.
+Covers: 280–285. Last updated: 2026-10-24.
 
 The inventory uses the six-slot satchel from the existing preview: the same enamel panel, gem, slots, icons and fonts. Press I or click Inventory to toggle it; Escape closes it before opening the pause menu. Hover or focus a slot for the item name and description. Selecting an item shows its description and Drop button. Empty slots do nothing.
 
@@ -31,3 +31,8 @@ The feed shows the player's used-event result text, narrated-event text when sup
 ## Verification
 
 [Inventory integration tests](../../src/ui/inventory.test.tsx) run the real worker host, client and sim: pickup/drop, rejection text, giving, stale targets, container placement and keyboard toggles. Browser checks cover the live empty satchel at desktop and narrow sizes. See the [verification record](../../context/progress/21-inventory-verification.md) for limits and counts.
+
+
+## Dialogue integration (phase 22)
+
+Dialogue now uses held-item slots for Give and adds Accept/Decline to NPC offers. Both still use simulation transfer checks. See [dialogue](../22-dialogue/00-overview.md).

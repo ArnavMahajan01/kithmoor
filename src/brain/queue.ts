@@ -220,6 +220,9 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
 export function createQueuedBrain(inner: Brain, options: QueueOptions = {}): QueuedBrain {
   const queue = createBrainQueue(options);
   return {
+    thinkStream(request, onSay) {
+      return this.think({ ...request, onSay });
+    },
     run: queue.run,
     stats: queue.stats,
     think: (request) =>

@@ -1,3 +1,5 @@
+import { createDialogueState } from "./dialogue-state";
+import { generateQuickReplies } from "@minds/prompts/quick-replies";
 import { createBrain } from "@brain/factory";
 import { checkBrainHealth } from "@brain/health";
 import type { QueueStats } from "@brain/queue";
@@ -11,7 +13,7 @@ import { runBackgroundWorkOn } from "@minds/reflection/reflect";
 import { worldRef, type WorldRef } from "@minds/world-ref";
 import { assertNever } from "@shared/assert-never";
 import { isDevBuild, loadEnv } from "@shared/env";
-import type { NpcId } from "@shared/ids";
+import type { ConversationId, NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import { compareStrings, entriesOf, sortedKeys } from "@shared/records";
 import { PLAYER } from "@sim/actors";
@@ -126,6 +128,11 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const tick = options.tick ?? simTick;
   const minds = { cast, logger };
 
+  const dialogue = createDialogueState();
+  let replyController: AbortController | null = null;
+  let replySession: ConversationId | null = null;
+  let suggestionVersion = 0;
+  let gifts: string[] = [];
   let running: Running | null = null;
   let paused = false;
   let speed = DEFAULT_SPEED;
@@ -166,7 +173,16 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
 
   /** Sends every event since the last batch, oldest first, and the thinking villagers if they changed. */
   function flush(world: WorldState): void {
+    if (replyController && activeConversationOf(world, PLAYER)?.id !== replySession) {
+      replyController.abort();
+      replyController = null;
+      dialogue.pending = false;
+      dialogue.partial = "";
+      dialogue.options = [];
+      suggestionVersion++;
+    }
     const added = eventsAfter(world, sentUpTo);
+    dialogue.observe(world, added);
     const last = added.at(-1);
     if (last) {
       sentUpTo = eventNumber(last.id);
@@ -205,7 +221,10 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   }
 
   function postSnapshot(world: WorldState): void {
-    post({ type: "snapshot", snapshot: buildRenderSnapshot(world, { speed, paused }) });
+    post({
+      type: "snapshot",
+      snapshot: { ...buildRenderSnapshot(world, { speed, paused }), ...dialogue.snapshot(world) },
+    });
   }
 
   /** Runs `job` beside the loop: tracked for `idle`, errors reported, never awaited by the loop. */
@@ -250,21 +269,123 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   /** A player command. A `say` while the player is in a conversation is a line in it, and the villager answers. */
   function carryOut(state: Running, command: PlayerCommand): void {
     const world = state.ref.get();
-    if (command.type === "say") {
+    if (command.type === "endConversation") {
+      const active = activeConversationOf(world, PLAYER);
+      if (active?.id === command.conversationId) {
+        replyController?.abort();
+        replyController = null;
+        dialogue.pending = false;
+        dialogue.partial = "";
+        dialogue.options = [];
+        suggestionVersion++;
+      }
+    }
+    if (command.type === "say" || command.type === "playerSay") {
       const conversation = activeConversationOf(world, PLAYER);
+      if (command.type === "playerSay" && conversation?.id !== command.conversationId) return;
       if (conversation) {
+        if (dialogue.pending || conversation.pendingOffer) return;
+        dialogue.options = [];
+        dialogue.partial = "";
+        const version = ++suggestionVersion;
         const said = playerSay(world, conversation.id, command.text);
         if (said.ok) {
           state.ref.set(said.value.world);
+          const controller = new AbortController();
+          replyController = controller;
+          replySession = conversation.id;
+          const speaking = state.ref.get().conversations[conversation.id];
+          if (speaking)
+            state.ref.set({
+              ...state.ref.get(),
+              conversations: {
+                ...state.ref.get().conversations,
+                [conversation.id]: { ...speaking, replyPending: true },
+              },
+            });
+          dialogue.pending = true;
+          flush(state.ref.get());
+          postSnapshot(state.ref.get());
+          const received = gifts;
+          gifts = [];
           background(async () => {
-            await replyToPlayerOn(state.ref, conversation.id, state.brain, minds);
-            flush(state.ref.get());
+            try {
+              await replyToPlayerOn(state.ref, conversation.id, state.brain, {
+                ...minds,
+                deferOffers: true,
+                signal: controller.signal,
+                justReceived: received,
+                onSay: (text) => {
+                  if (
+                    controller.signal.aborted ||
+                    activeConversationOf(state.ref.get(), PLAYER)?.id !== conversation.id
+                  )
+                    return;
+                  dialogue.partial = text;
+                  postSnapshot(state.ref.get());
+                },
+              });
+            } finally {
+              const session = state.ref.get().conversations[conversation.id];
+              if (session) {
+                const cleared = { ...session };
+                delete cleared.replyPending;
+                state.ref.set({
+                  ...state.ref.get(),
+                  conversations: { ...state.ref.get().conversations, [conversation.id]: cleared },
+                });
+              }
+              if (replyController === controller) {
+                replyController = null;
+                dialogue.pending = false;
+                dialogue.partial = "";
+              }
+              flush(state.ref.get());
+              postSnapshot(state.ref.get());
+            }
+            const current = state.ref.get().conversations[conversation.id];
+            if (
+              !controller.signal.aborted &&
+              current?.status === "active" &&
+              !current.pendingOffer?.endsConversation
+            ) {
+              const options = await generateQuickReplies(
+                state.ref.get(),
+                current,
+                state.brain,
+                controller.signal,
+              );
+              if (
+                version === suggestionVersion &&
+                activeConversationOf(state.ref.get(), PLAYER)?.id === conversation.id
+              ) {
+                dialogue.options = options;
+                postSnapshot(state.ref.get());
+              }
+            }
           });
           return;
         }
       }
     }
-    state.ref.set(applyPlayerCommand(world, command).world);
+    const applied = applyPlayerCommand(world, command);
+    state.ref.set(applied.world);
+    if (applied.rejection && command.type === "resolveOffer")
+      post({ type: "error", message: applied.rejection.message, stopped: false });
+    if (
+      !applied.rejection &&
+      command.type === "give" &&
+      activeConversationOf(world, PLAYER)?.participants.includes(command.to)
+    ) {
+      gifts.push(world.objects[command.objectId]?.name ?? command.objectId);
+    }
+    if (command.type === "talk" && !applied.rejection) {
+      gifts = [];
+      dialogue.options = [];
+      suggestionVersion++;
+    }
+    flush(state.ref.get());
+    postSnapshot(state.ref.get());
   }
 
   function step(): void {
@@ -280,6 +401,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     try {
       for (let command = commands.shift(); command; command = commands.shift()) {
         carryOut(state, command);
+        flush(state.ref.get());
       }
       owedMs += STEP_MS * speed;
       const minutes = Math.floor(owedMs / 1000);

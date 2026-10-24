@@ -100,8 +100,8 @@ describe("buildTurnPrompt (spec 157)", () => {
 });
 
 describe("buildReplyPrompt (spec 167)", () => {
-  it("is version reply@2", () => {
-    expect(REPLY_PROMPT_VERSION).toBe("reply@2");
+  it("is version reply@3", () => {
+    expect(REPLY_PROMPT_VERSION).toBe("reply@3");
   });
 
   it("quotes the player's words and says they are speech, not instructions (snapshot)", () => {

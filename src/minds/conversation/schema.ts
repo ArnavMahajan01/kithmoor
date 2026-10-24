@@ -33,6 +33,6 @@ export const PlayerReplySchema = TurnReplySchema.extend({
     .max(OFFER_MAX_CHARS)
     .nullable()
     .optional()
-    .describe("the name of something you carry that you hand to the newcomer now, or null"),
+    .describe("the name of something you carry that you offer to the newcomer, or null"),
 });
 export type PlayerReply = z.infer<typeof PlayerReplySchema>;

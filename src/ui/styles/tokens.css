@@ -3,7 +3,8 @@
  * Components use these names; no hex values in component styles. The palette is fixed (there is no light/dark mode).
  * The fonts are declared in fonts.css, the frame classes in frames.css.
  */
-:root {
+:root,
+.ui-root {
   /* Surfaces */
   --bg-backdrop: rgba(10, 18, 32, 0.55);
   --bg-panel: #17233d; /* night enamel */

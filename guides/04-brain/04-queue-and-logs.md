@@ -1,6 +1,6 @@
 # The Queue and the Call Log
 
-Covers: specs 082, 083, 084. Files: [queue.ts](../../src/brain/queue.ts), [call-log.ts](../../src/brain/call-log.ts), [call-log-file.ts](../../src/brain/call-log-file.ts). Tests: [queue.test.ts](../../src/brain/queue.test.ts), [call-log.test.ts](../../src/brain/call-log.test.ts), [call-log-file.test.ts](../../src/brain/call-log-file.test.ts). Last updated: 2026-10-10.
+Covers: specs 082, 083, 084. Files: [queue.ts](../../src/brain/queue.ts), [call-log.ts](../../src/brain/call-log.ts), [call-log-file.ts](../../src/brain/call-log-file.ts). Tests: [queue.test.ts](../../src/brain/queue.test.ts), [call-log.test.ts](../../src/brain/call-log.test.ts), [call-log-file.test.ts](../../src/brain/call-log-file.test.ts). Last updated: 2026-10-24.
 
 ## The queue: taking turns
 
@@ -78,3 +78,8 @@ A line looks like this (shortened):
 ### Where the log sits in the stack
 
 The factory puts the **log inside the queue** (the queue wraps the log, which wraps the adapter). So call numbers follow the order the model *actually saw* the calls, and `latencyMs` is pure model time. That is the order a [replay](03-mock-and-replay.md) needs.
+
+
+## Dialogue integration (phase 22)
+
+`thinkStream` forwards the reply display callback through the same queue and call logger. Priority, cancellation, latency and final call records remain shared with ordinary calls. See [dialogue](../22-dialogue/00-overview.md).

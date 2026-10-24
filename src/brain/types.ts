@@ -29,6 +29,7 @@ export type TokenCounts = z.infer<typeof TokenCountsSchema>;
 
 export interface ThinkRequest<T> {
   /** What this call is for, such as `decision` or `health`. Used for scripting mocks, replay, and logs. */
+  readonly onSay?: ((text: string) => void) | undefined;
   readonly purpose: string;
   /** The version of the prompt that built `system` and `messages`, for the call log. */
   readonly promptVersion?: string | undefined;
@@ -61,6 +62,8 @@ export interface ThinkSuccess<T> {
 export type ThinkResult<T> = Result<ThinkSuccess<T>, BrainError>;
 
 export interface Brain {
+  /** Progressive display for player replies; final value still passes schema validation. */
+  thinkStream?<T>(request: ThinkRequest<T>, onSay: (text: string) => void): Promise<ThinkResult<T>>;
   /** Never throws and never rejects: every failure is an error value. */
   think<T>(request: ThinkRequest<T>): Promise<ThinkResult<T>>;
 }

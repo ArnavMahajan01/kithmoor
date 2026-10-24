@@ -218,3 +218,7 @@ The rule is in [code-standards.md](../context/code-standards.md) under "Guides".
 ### [21-inventory](21-inventory/00-overview.md) — the satchel and item transfers
 
 Six slots, pickup, drop, give and open-container placement. Use targets self, a highlighted object or the current location.
+
+### [22-dialogue](22-dialogue/00-overview.md) — talking to villagers
+
+Live history, streaming, suggestions, gifts, deferred offers, and overheard rumors.

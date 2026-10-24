@@ -634,5 +634,13 @@ The first real screen on the overlay: what the player sees all the time.
 ### [21-inventory/00-overview.md](../guides/21-inventory/00-overview.md): The satchel and item transfers
 - Adds: Six snapshot-driven slots, descriptions, pickup/drop/give and open-container placement.
 - Builds on: [HUD](../guides/20-hud/00-overview.md), [player commands](../guides/10-player-in-sim/01-commands-and-conversations.md).
-- Changes: Ready-message item metadata and a main-thread interaction port connect existing world highlights to the overlay. The sim still owns every transfer.
+- Changes: Dialogue now builds on these transfers; ready-message item metadata and a main-thread interaction port connect existing world highlights to the overlay. The sim still owns every transfer.
 - Leads to: Dialogue (22), built on the complete inventory controls.
+
+## 22-dialogue: Talking to villagers
+
+### [22-dialogue/00-overview.md](../guides/22-dialogue/00-overview.md): Talking to villagers
+- Adds: Confirmed-session dialogue, progressive speech, player-safe suggestions, gifts, Accept/Decline offers, and an overheard log linked to minimal rumor details.
+- Builds on: [Inventory](../guides/21-inventory/00-overview.md), [worker](../guides/13-worker-bridge/01-worker-and-client.md), [player conversations](../guides/10-player-in-sim/01-commands-and-conversations.md), [model calls](../guides/04-brain/02-asking-a-model.md).
+- Changes: Reply-only streaming passes through the queue and call log; snapshots carry player-facing dialogue; sessions can hold a pending reply or deferred offer; reply@3 includes gift context and quick-replies@1 reads only player-visible information.
+- Leads to: The Mind Inspector (23) and the full Journal (24), extending the minimal rumor destination without exposing hidden knowledge in dialogue.
