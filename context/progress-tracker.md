@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Journal (2026-10-24):** 306–314 complete, including long live media and verification, on `feature/24-journal`, starting from local phase 23 commit `147effa`.
+
 - **Mind Inspector (2026-10-24):** specs 298–305 complete; [verification](progress/23-mind-inspector-verification.md), article 33 and two local social videos on `feature/23-mind-inspector`. Authorized range: phases 23–31, separate phase branches, preserve existing history, videos only for social media assets.
 
 - **Dialogue (2026-10-24):** 286–297 implemented on `feature/22-dialogue`; final verification and records in [dialogue verification](progress/22-dialogue-verification.md). Includes the approved 1.5 m range, three-second closing delay, final-offer wait and minimal rumor details.
@@ -23,6 +25,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | # | Spec | What it does | Status | Date |
 |---|------|--------------|--------|------|
+| 314 | [Ending Screen](progress/314-ending-screen.md) | Final-only code summary, stats and game-flow intents. | ✅ Done | 2026-10-24 |
+| 313 | [Accuse Screen](progress/313-accuse-screen.md) | Review/confirm a selected case; code returns outcome. | ✅ Done | 2026-10-24 |
+| 312 | [New Entry Notifications](progress/312-new-entry-toast.md) | Clue/rumor toasts and unread J marker. | ✅ Done | 2026-10-24 |
+| 311 | [Player Notes](progress/311-journal-notes.md) | Fifty private 500-character notes; excluded from model prompts. | ✅ Done | 2026-10-24 |
+| 310 | [Places Tab](progress/310-journal-places.md) | Persistent visits, descriptions and related clues. | ✅ Done | 2026-10-24 |
+| 309 | [People Tab](progress/309-journal-people.md) | Persistent meetings and player-safe villager cards. | ✅ Done | 2026-10-24 |
+| 308 | [Rumors Tab](progress/308-journal-rumors.md) | Heard rumors and evidence-based disproval labels. | ✅ Done | 2026-10-24 |
+| 307 | [Clues Tab](progress/307-journal-clues.md) | True player-known clues with verified label and source. | ✅ Done | 2026-10-24 |
+| 306 | [Journal Shell](progress/306-journal-shell.md) | Six-tab book and checked player-only journal query. | ✅ Done | 2026-10-24 |
 | 305 | [Inspector Access](progress/305-inspector-game-mode.md) | Always/item/off access, default always; item design deferred. | ✅ Done | 2026-10-24 |
 | 304 | [Inspector Debug](progress/304-inspector-debug-tab.md) | Dev-only prompt/output/timing/version/claim view. | ✅ Done | 2026-10-24 |
 | 303 | [Thought Bubbles](progress/303-inspector-thought-bubbles.md) | Inspector-only visible event thoughts with pin cleanup. | ✅ Done | 2026-10-24 |
@@ -345,11 +356,6 @@ Update this file whenever the current phase, active feature, or implementation s
 | 284 | [Give Item](progress/284-give-item.md) | G near the selected NPC opens the slot picker; selection sends give after rechecking the physical target. | ✅ Built | 2026-10-23 |
 | 285 | [Put Into Container](progress/285-put-in-container.md) | Open containers offer Pick up or Put…; the picker sends drop with into and the sim validates capacity/open state. | ✅ Built | 2026-10-23 |
 
-| art | [Reference-based human characters](progress/reference-human-characters.md) | Four editable Blender humans, game exports, player/Tom replacements and local animation review. | ✅ Done | 2026-10-20 |
-
-## In Progress
-
-- Phase 20 (`20-hud`, 273–279) is built and verified on `feature/20-hud` (2026-10-23). [Verification](progress/20-hud-verification.md). Article 30 and T91–T93, R35, I16–I17 are local drafts. No commit or push.
 | 286 | [Open Dialogue](progress/286-dialogue-open.md) | Talk routes through the 1.5 m world selection | ✅ Done | 2026-10-24 |
 | 287 | [Dialogue History](progress/287-dialogue-history.md) | Snapshot session turns render as a live scrolling log, with player lines right and NPC lines left | ✅ Done | 2026-10-24 |
 | 288 | [Free Text Input](progress/288-dialogue-input.md) | A skinned input has a 280-character limit and counter | ✅ Done | 2026-10-24 |
@@ -363,15 +369,21 @@ Update this file whenever the current phase, active feature, or implementation s
 | 296 | [NPC Offers](progress/296-npc-offer-ui.md) | The graphical worker defers valid offers into session state | ✅ Done | 2026-10-24 |
 | 297 | [Overheard Speech Log](progress/297-overheard-log.md) | A collapsed log keeps the last 20 NPC lines heard at the player location | ✅ Done | 2026-10-24 |
 
+| art | [Reference-based human characters](progress/reference-human-characters.md) | Four editable Blender humans, game exports, player/Tom replacements and local animation review. | ✅ Done | 2026-10-20 |
+
+## In Progress
+
+- Phase 24 complete. Phase 25 save/load is next, starting at spec 315.
+
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 306 | Journal shell |
-| 307 | Clues tab |
-| 308 | Rumors tab |
-| 309 | People tab |
-| 310 | Places tab |
+| 315 | Skill: IndexedDB saves |
+| 316 | Save schema |
+| 317 | Serialize and deserialize |
+| 318 | IndexedDB store |
+| 319 | Save from the worker |
 
 ## Follow-ups
 
@@ -526,3 +538,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Open design question (305):** What grants the read-minds item, which villagers can it inspect, and what cost or duration should it have? `item` access remains locked until scheduled item implementation.
 
 - **Phase 23 (2026-10-24):** Mind Inspector specs 298–305, article 33, T100/R38/I24 local drafts and landscape/vertical videos. Social images skipped at author request. Socials are gitignored.
+
+- **Live 3D demos (2026-10-24, author request):** added a development page using the real renderer/worker/navmesh and scripted brains. New inspector and dialogue captures retain worker events and sampled movement. Earlier media preserved. Raised thought clouds after live speech overlap. Article 34 and T101/R39/I25 drafts, no images generated or publishing. Journal 308 resumes after this update.
+
+- **Prompt privacy (311):** quick-replies@1 → @2 removes private journal notes. Same-seed three-day mock comparison unchanged: 302 calls, no fallbacks/stalls, hash 0da69ff2bcb291. Focused prompt snapshot/test confirms exclusion; headless harness does not generate quick replies.
+
+- **Readable live captures (2026-10-24):** author approved about-minute videos, normal speed and longer reading pauses, leaving existing exports untouched. Inspector padding increased and checked on all tabs at scales 1/1.5. Relaxed scripted demo sends Mara to chapel separately. Phase 24 final regression: 271 files, 2,272 tests pass, typecheck/lint/build pass. Article 35 and T102–T103/R40/I26–I27 added as local drafts. Details: `context/progress/phase24-verification.md`.

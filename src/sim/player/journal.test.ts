@@ -49,7 +49,13 @@ describe("player knowledge (spec 170)", () => {
 
 describe("the journal (spec 171)", () => {
   it("starts empty and is valid", () => {
-    expect(starterWorld().journal).toEqual({ clues: [], rumors: [], notes: [] });
+    expect(starterWorld().journal).toEqual({
+      clues: [],
+      rumors: [],
+      notes: [],
+      metPeople: [],
+      visitedPlaces: [starterWorld().player.location],
+    });
     expect(JournalSchema.parse(starterWorld().journal)).toEqual(starterWorld().journal);
   });
 
@@ -77,9 +83,64 @@ describe("the journal (spec 171)", () => {
   it("keeps the player's own notes, trimmed and cut, ignoring blank ones", () => {
     let world = addNote(starterWorld(), "  Ask Elda about the agent.  ");
     world = addNote(world, "   ");
-    world = addNote(world, "y".repeat(400));
+    world = addNote(world, "y".repeat(600));
     expect(world.journal.notes[0]).toBe("Ask Elda about the agent.");
     expect(world.journal.notes).toHaveLength(2);
     expect(world.journal.notes[1]).toHaveLength(JOURNAL_NOTE_MAX_CHARS);
   });
+});
+
+it("records a villager only after a confirmed first talk, once", async () => {
+  const { startPlayerConversation } = await import("./commands");
+  const { endConversation } = await import("../conversation/session");
+  const initial = scene();
+  const first = startPlayerConversation(initial, TOM);
+  expect(first.ok).toBe(true);
+  if (!first.ok) return;
+  expect(first.value.world.journal.metPeople).toEqual([TOM]);
+  expect(initial.journal.metPeople).toEqual([]);
+  const ended = endConversation(first.value.world, first.value.conversationId, "finished");
+  const again = startPlayerConversation(ended, TOM);
+  expect(again.ok).toBe(true);
+  if (again.ok) expect(again.value.world.journal.metPeople).toEqual([TOM]);
+});
+
+it("retains real-time and headless player visits without counting NPC visits", async () => {
+  const { setPlayerLocation } = await import("./location");
+  const { execMoveTo, completeMoveTo } = await import("../actions/move-to");
+  const { locationId } = await import("@shared/ids");
+  const well = locationId("loc:well"),
+    river = locationId("loc:river");
+  const initial = starterWorld();
+  const arrived = setPlayerLocation(initial, well);
+  expect(arrived.ok).toBe(true);
+  if (!arrived.ok) return;
+  expect(arrived.value.world.journal.visitedPlaces).toContain(well);
+  const walking = execMoveTo(arrived.value.world, "player", river);
+  expect(walking.ok).toBe(true);
+  if (!walking.ok) return;
+  const finished = completeMoveTo(walking.value.world, "player");
+  expect(finished.journal.visitedPlaces).toContain(river);
+  expect(initial.journal.visitedPlaces).not.toContain(well);
+  const npcWalk = execMoveTo(initial, TOM, well);
+  if (npcWalk.ok)
+    expect(completeMoveTo(npcWalk.value.world, TOM).journal.visitedPlaces).toEqual(
+      initial.journal.visitedPlaces,
+    );
+});
+
+it("caps notes at fifty and emits acknowledgments without private text", async () => {
+  const { applyPlayerCommand } = await import("./commands");
+  let world = starterWorld();
+  for (let i = 0; i < 50; i++) world = addNote(world, `Private entry ${i}`);
+  expect(world.journal.notes).toHaveLength(50);
+  expect(
+    world.events
+      .filter((e) => e.type === "narrated")
+      .every((e) => e.type === "narrated" && !e.text.includes("Private entry")),
+  ).toBe(true);
+  expect(applyPlayerCommand(world, { type: "addNote", text: "one too many" }).rejection?.code).toBe(
+    "full",
+  );
+  expect(JSON.parse(JSON.stringify(world.journal))).toEqual(world.journal);
 });

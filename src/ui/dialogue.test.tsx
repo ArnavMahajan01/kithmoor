@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Journal } from "./journal";
 import { afterEach, expect, it, vi } from "vitest";
 import { signal } from "@preact/signals";
 import { conversationId, eventId, locationId, npcId, objectId, rumorId } from "@shared/ids";
@@ -218,6 +219,7 @@ it("opens a linked rumor without presenting it as a verified clue", async () => 
   mounted = await mount(
     <SimProvider feed={feed}>
       <OverheardLog />
+      <Journal />
     </SimProvider>,
   );
   await mounted.act(() => {

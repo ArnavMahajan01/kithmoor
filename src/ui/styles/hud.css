@@ -94,3 +94,9 @@
     padding: var(--space-2);
   }
 }
+
+.journal-new {
+  color: var(--accent-sim);
+  font-size: calc(12 * var(--u));
+  margin-left: var(--space-1);
+}

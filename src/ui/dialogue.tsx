@@ -1,10 +1,10 @@
+import { Modal } from "./components/modal";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { ConversationId, RumorId } from "@shared/ids";
+import type { ConversationId } from "@shared/ids";
 import type { SimFeed } from "./sim-feed";
 import { Button } from "./components/button";
 import { Chip } from "./components/chip";
 import { Icon } from "./components/icon";
-import { Modal } from "./components/modal";
 import { Panel } from "./components/panel";
 import { Slot } from "./components/slot";
 import { TextInput } from "./components/text-input";
@@ -232,14 +232,12 @@ export function OverheardLog() {
   const feed = useSimFeed();
   const snapshot = useSnapshot();
   const [expanded, expand] = useState(false);
-  const [selected, select] = useState<RumorId | null>(null);
+
   useLayoutEffect(() => {
-    select(null);
+    ui.selectedRumor.value = null;
     expand(false);
   }, [feed]);
   if (!feed || !snapshot) return null;
-  const rumors = snapshot.journalRumors ?? [];
-  const rumor = rumors.find((entry) => entry.id === selected);
   return (
     <>
       <Panel floating class="overheard-log" aria-label="Overheard speech">
@@ -254,7 +252,8 @@ export function OverheardLog() {
                   <Button
                     variant="ghost"
                     onClick={() => {
-                      select(line.rumorId);
+                      ui.selectedRumor.value = line.rumorId;
+                      ui.journalTab.value = "rumors";
                       ui.open("journal");
                     }}
                   >
@@ -270,29 +269,6 @@ export function OverheardLog() {
           </ol>
         )}
       </Panel>
-      {ui.openPanel.value === "journal" && (
-        <Modal open title="Journal — Rumors" variant="parchment" onClose={() => ui.close()}>
-          <p>Rumors are unverified things you have heard.</p>
-          {rumor ? (
-            <article>
-              <h3>{feed.people.get(rumor.source) ?? "Someone"} said</h3>
-              <p>{rumor.statement}</p>
-              <Button onClick={() => select(null)}>All rumors</Button>
-            </article>
-          ) : (
-            <ul>
-              {rumors.map((entry) => (
-                <li key={entry.id}>
-                  <Button variant="ghost" onClick={() => select(entry.id)}>
-                    {entry.statement}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {!rumors.length && <p>You have not recorded any rumors yet.</p>}
-        </Modal>
-      )}
     </>
   );
 }

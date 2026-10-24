@@ -1,3 +1,5 @@
+import { eventsAfter } from "../event-log";
+import { addNote, JOURNAL_NOTES_MAX, meetNpc } from "./journal";
 import { z } from "zod";
 import { LocationIdSchema } from "../locations";
 import { setPlayerLocation } from "./location";
@@ -28,6 +30,7 @@ import type { WorldState } from "../world";
 
 export const PlayerCommandSchema = z.union([
   ActionSchema,
+  z.strictObject({ type: z.literal("addNote"), text: z.string().trim().min(1).max(500) }),
   z.strictObject({
     type: z.literal("playerSay"),
     conversationId: idSchema("conv"),
@@ -86,7 +89,11 @@ export function startPlayerConversation(
   if (!isFreeToTalk(world, to)) return err(reject("not_free", { who: "that person" }));
   const marker = world.events.length;
   const started = startConversation(world, PLAYER, [to], world.player.location);
-  return ok({ ...started, events: started.world.events.slice(marker) });
+  return ok({
+    ...started,
+    world: meetNpc(started.world, to),
+    events: started.world.events.slice(marker),
+  });
 }
 
 /**
@@ -109,6 +116,13 @@ export function playerSay(
  */
 export function applyPlayerCommand(world: WorldState, command: PlayerCommand): PerformOutcome {
   switch (command.type) {
+    case "addNote": {
+      if (world.journal.notes.length >= JOURNAL_NOTES_MAX)
+        return refuse(world, command.type, reject("full", { thing: "journal" }));
+      const marker = world.counters.evt ?? 0;
+      const next = addNote(world, command.text);
+      return { world: next, events: eventsAfter(next, marker), rejection: null };
+    }
     case "resolveOffer":
       return resolvePlayerOffer(world, command.conversationId, command.accept);
     case "endConversation": {

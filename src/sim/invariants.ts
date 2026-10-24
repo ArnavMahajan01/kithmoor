@@ -299,6 +299,14 @@ function knowledgeViolations(world: WorldState): string[] {
     if (!world.knowledge[PLAYER]?.[clue.factId])
       problems.push(`the journal lists ${clue.factId}, which the player does not hold`);
   }
+  for (const id of world.journal.metPeople)
+    if (!world.npcs[id]) problems.push(`journal lists unknown met villager ${id}`);
+  for (const id of world.journal.visitedPlaces)
+    if (!world.graph.locations[id]) problems.push(`journal lists unknown visited place ${id}`);
+  if (new Set(world.journal.metPeople).size !== world.journal.metPeople.length)
+    problems.push("journal repeats a met villager");
+  if (new Set(world.journal.visitedPlaces).size !== world.journal.visitedPlaces.length)
+    problems.push("journal repeats a visited place");
   problems.push(...mysteryProblems(world));
   const rumorIds = new Set<string>(world.rumors.map((rumor) => rumor.id));
   for (const heard of world.journal.rumors) {

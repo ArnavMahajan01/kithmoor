@@ -25,3 +25,19 @@ it("generates three player-priority options from only player-visible context", a
     false,
   );
 });
+
+it("excludes private notes from the suggestion prompt", async () => {
+  const { addNote } = await import("@sim/player/journal");
+  const started = startConversation(
+    starterWorld(42),
+    "player",
+    [npcId("npc:mara")],
+    starterWorld(42).player.location,
+  );
+  const world = addNote(started.world, "PRIVATE-NOTE-DO-NOT-SEND");
+  const session = world.conversations[started.conversationId];
+  if (!session) throw new Error("Missing conversation");
+  const prompt = buildQuickRepliesPrompt(world, session);
+  expect(JSON.stringify(prompt)).not.toContain("PRIVATE-NOTE-DO-NOT-SEND");
+  expect(prompt).toMatchSnapshot();
+});

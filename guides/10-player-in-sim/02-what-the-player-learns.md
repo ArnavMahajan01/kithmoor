@@ -1,6 +1,6 @@
 # What Villagers Remember, and What the Player Learns
 
-Covers: specs 169–171. Files: [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts), [sim/memory/store.ts](../../src/sim/memory/store.ts), [sim/knowledge/transfer.ts](../../src/sim/knowledge/transfer.ts), [sim/player/journal.ts](../../src/sim/player/journal.ts). Last updated: 2026-10-14.
+Covers: specs 169–171. Files: [sim/memory/conversations.ts](../../src/sim/memory/conversations.ts), [sim/memory/store.ts](../../src/sim/memory/store.ts), [sim/knowledge/transfer.ts](../../src/sim/knowledge/transfer.ts), [sim/player/journal.ts](../../src/sim/player/journal.ts). Last updated: 2026-10-24.
 
 ## Villagers remember the player (spec 169)
 
@@ -37,6 +37,10 @@ The player was already an actor the knowledge map accepts. Now they are also a *
 
 - A clue is added by `learn` itself (`addClue`) when the player comes to hold a fact marked `clue`, however they learned it. Nothing else can add one, so **only a real fact can become a clue**.
 - A rumor is added by `spreadRumor` (`addHeardRumor`) when the player is one of its listeners. A hallucinated claim the player hears goes here, never into clues. That is the spec's check.
-- `addNote` keeps a player's note, trimmed and cut to 280 characters.
+- `addNote` keeps a player's note, trimmed and cut to 500 characters, limited to 50 notes (phase 24).
 
 The checker makes sure every clue is a clue fact the player holds, and every rumor exists. There is no journal screen yet.
+
+Phase 24 adds `journal.metPeople`, recording each villager once after a confirmed player conversation. The People tab can therefore remember a meeting after old conversation events are pruned.
+
+`journal.visitedPlaces` includes the spawn and each subsequent player arrival, once per place. NPC travel never counts as a player visit.

@@ -243,3 +243,7 @@ An NPC's final line remains for three seconds. An unresolved item offer keeps th
 ## Mind Inspector (298–305)
 
 M toggles a right-side ink panel with a violet name/role header. Click a visible villager or use the keyboard selector. Now, Goals, Memories and People tabs show current thought/intent/plan, pinned goals and needs, up to eight actual prompt memories, and relationship phrases. Debug exists only in development. Thought clouds appear on visible NPC thought events only while inspecting and last six real seconds. Access defaults to always, with off and reserved item modes locked. Phase 26 supplies the persisted controls.
+
+## Journal and ending (306–314)
+
+J opens a six-tab parchment book. Verified clues and unverified/disproved rumors have explicit icons and words, sources and dates. Met-people and visited-place cards reveal player-known information. Notes are private, up to 50 of 500 characters. New clue/rumor toasts and a J star mark unread entries. Accuse selects a villager and supporting clues, then uses a confirmation screen that preserves the case on cancel. A final result opens a full-screen parchment ending with the code summary, stats, New Game and Title. Suspected remains open.

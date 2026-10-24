@@ -1,0 +1,18 @@
+.ui-modal.ending-screen {
+  width: calc(100vw - 2 * var(--space-4));
+  height: calc(100vh - 2 * var(--space-4));
+  display: flex;
+  flex-direction: column;
+}
+.ending-screen .ui-modal__body {
+  overflow: auto;
+  flex: 1;
+}
+.ending-summary {
+  white-space: pre-wrap;
+  margin-block: var(--space-4);
+}
+.ending-actions {
+  display: flex;
+  gap: var(--space-3);
+}

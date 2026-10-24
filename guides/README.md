@@ -224,3 +224,5 @@ Six slots, pickup, drop, give and open-container placement. Use targets self, a 
 Live history, streaming, suggestions, gifts, deferred offers, and overheard rumors.
 
 - [Mind Inspector](23-mind-inspector/00-overview.md): select a villager and open their mind panel.
+
+- [The player's journal](24-journal/00-overview.md): the investigation book and its worker query.

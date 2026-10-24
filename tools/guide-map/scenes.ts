@@ -689,6 +689,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "npm run dev: a small clock panel in the top left is the overlay reading the sim feed. npm run ui:preview shows every component.",
     ],
   },
+  "24-journal/00-overview.md": {
+    unlocks: [],
+    helped: ["The player has a six-tab investigation book."],
+    notYet: ["Saving the book is phase 25; the title menu is phase 31."],
+    tryThis: ["Press J in the game and move between the tabs."],
+  },
   "23-mind-inspector/00-overview.md": {
     unlocks: [],
     helped: ["Select a villager and toggle their mind panel with M."],

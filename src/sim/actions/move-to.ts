@@ -1,3 +1,4 @@
+import { visitPlace } from "../player/journal";
 import type { LocationId } from "@shared/ids";
 import { err, ok, type Result } from "@shared/result";
 import { IDLE_ACTIVITY, type ActorId } from "../actors";
@@ -81,11 +82,12 @@ export function completeMoveTo(world: WorldState, actorId: ActorId): WorldState 
     busyUntil: null,
     pending: null,
   });
-  return emit(finished, {
+  const arrived = emit(finished, {
     type: "arrived",
     time: actor.busyUntil ?? world.time,
     actorId,
     locationId: pending.to,
     from: pending.from,
   }).world;
+  return actorId === "player" ? visitPlace(arrived, pending.to) : arrived;
 }

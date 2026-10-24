@@ -1,0 +1,45 @@
+.ui-modal.journal-book {
+  width: calc(760 * var(--u));
+  max-width: calc(100vw - 2 * var(--space-5));
+}
+.journal-book .ui-tabs__list {
+  flex-wrap: wrap;
+}
+.journal-book article {
+  margin-block: var(--space-3);
+}
+.journal-book p {
+  margin-block: var(--space-2);
+}
+
+.journal-clue {
+  color: var(--text-ink);
+  padding-block: var(--space-2);
+}
+.journal-clue > strong {
+  color: var(--accent-sim);
+  margin-left: var(--space-2);
+}
+
+.journal-rumor {
+  color: var(--accent-mind);
+}
+.journal-book select {
+  width: 100%;
+  padding: var(--space-2);
+  color: var(--text-ink);
+  background: var(--bg-parchment-shade);
+  font: inherit;
+}
+.journal-book fieldset {
+  margin-block: var(--space-3);
+}
+.journal-book fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.journal-book input[type="checkbox"] {
+  accent-color: var(--accent-sim);
+}

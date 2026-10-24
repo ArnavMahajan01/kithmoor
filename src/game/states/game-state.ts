@@ -1,3 +1,4 @@
+import type { GameFlowActions } from "@bridge/game-flow";
 import type { NpcId } from "@shared/ids";
 import type { WorldInteraction } from "@bridge/world-interaction";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
@@ -27,6 +28,7 @@ export interface GameState {
  */
 export interface GameUiLink {
   /** Gives the overlay the sim client the world runs on, or null when that world stops. */
+  setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;
   selectNpc?(id: NpcId): void;
   setWorldInteraction?(interaction: WorldInteraction | null): void;

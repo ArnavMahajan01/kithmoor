@@ -98,3 +98,13 @@ describe("held item render snapshots", () => {
     ).toBe(true);
   });
 });
+
+it("carries player entry counts from the real journal without exposing unknown clues", async () => {
+  const { learn } = await import("@sim/knowledge/knowledge");
+  let world = startingWorld(42, "stolen-relic");
+  const clue = Object.values(world.facts).find((fact) => fact?.truth && fact.clue);
+  if (!clue) throw new Error("Missing clue");
+  expect(buildRenderSnapshot(world, LOOP).journalCounts?.clues).toBe(0);
+  world = learn(world, "player", clue.id, "witnessed");
+  expect(buildRenderSnapshot(world, LOOP).journalCounts?.clues).toBe(1);
+});

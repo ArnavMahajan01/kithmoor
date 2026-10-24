@@ -118,3 +118,14 @@ describe("sim client (spec 202)", () => {
     await expect(client.start({ seed: 1, mystery: null })).rejects.toThrow("script failed");
   });
 });
+
+it("queries only the player's journal through the checked protocol", async () => {
+  const { client, worker } = setup();
+  await client.start({ seed: 3, mystery: "stolen-relic" });
+  const journal = await client.getJournal();
+  expect(journal.clues).toEqual(worker.host.world()?.journal.clues);
+  expect(journal.notes).toEqual(worker.host.world()?.journal.notes);
+  expect(journal).not.toHaveProperty("facts");
+  expect(journal).not.toBe(worker.host.world()?.journal);
+  client.stop();
+});

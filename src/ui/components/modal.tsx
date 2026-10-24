@@ -8,6 +8,8 @@ import type { PanelVariant } from "./panel";
 
 export interface ModalProps {
   open: boolean;
+  /** Non-dismissable screens such as the final ending still retain focus trapping. */
+  closable?: boolean;
   /** Called for `Esc`, the close button and a click on the backdrop; the host closes the modal. */
   onClose: () => void;
   title: string;
@@ -53,10 +55,13 @@ function ModalDialog(props: ModalProps) {
     title,
     variant = "ink",
     closeOnBackdrop = true,
+    closable = true,
     class: className,
     children,
   } = props;
   const dialog = useRef<HTMLDivElement>(null);
+  const canClose = useRef(closable);
+  canClose.current = closable;
   const close = useRef(onClose);
   close.current = onClose;
   const titleId = useRef(`ui-modal-title-${nextTitle++}`);
@@ -74,7 +79,7 @@ function ModalDialog(props: ModalProps) {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        close.current();
+        if (canClose.current) close.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -103,7 +108,7 @@ function ModalDialog(props: ModalProps) {
     <div
       class="ui-backdrop"
       onMouseDown={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) onClose();
+        if (closable && closeOnBackdrop && event.target === event.currentTarget) onClose();
       }}
     >
       <div
@@ -124,13 +129,15 @@ function ModalDialog(props: ModalProps) {
           <h2 id={titleId.current} class="ui-modal__title">
             {title}
           </h2>
-          <Button
-            variant="ghost"
-            icon="close"
-            aria-label="Close"
-            class="ui-modal__close"
-            onClick={onClose}
-          />
+          {closable && (
+            <Button
+              variant="ghost"
+              icon="close"
+              aria-label="Close"
+              class="ui-modal__close"
+              onClick={onClose}
+            />
+          )}
         </header>
         <div class="ui-modal__body">{children}</div>
       </div>

@@ -45,3 +45,5 @@ Component tests run in happy-dom (`// @vitest-environment happy-dom` on the firs
 ## Dialogue integration (phase 22)
 
 The real dialogue fixture is available at `/ui-preview.html?dialogue`, with `&scale=1.5` and `&noart` variants. It uses scripted replies through the real worker and sim. Scale-derived tokens are now resolved on each `.ui-root`, so overriding its scale recomputes inherited sizes. See [dialogue](../22-dialogue/00-overview.md).
+
+The Modal primitive also supports `closable={false}` for the final ending screen. It keeps focus trapping and movement blocking, hides the close control and ignores Escape/backdrop dismissal. The ordinary default remains closable.

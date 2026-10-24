@@ -1,3 +1,4 @@
+import type { GameFlowActions } from "@bridge/game-flow";
 import type { NpcId } from "@shared/ids";
 import type { WorldInteraction } from "@bridge/world-interaction";
 import { effect, signal } from "@preact/signals";
@@ -20,6 +21,7 @@ import "./styles/components.css";
 
 export interface UiHandle {
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
+  setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;
   selectNpc?(id: NpcId): void;
   setWorldInteraction?(interaction: WorldInteraction | null): void;
@@ -62,6 +64,9 @@ export function mountUi(host: HTMLElement): UiHandle {
     setSimClient(client, ready) {
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready) : null;
+    },
+    setGameActions: (actions) => {
+      ui.gameActions.value = actions;
     },
     inspectorOpen: () =>
       ui.inspectorAccess.peek() === "always" && ui.openPanel.peek() === "inspector",

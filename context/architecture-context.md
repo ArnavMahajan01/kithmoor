@@ -173,7 +173,7 @@ The graphical worker sends optional `dialogue`, `overheard` and `journalRumors` 
 
 Streaming uses a leading `say` field in the existing JSON object, not a two-part response. `Brain.thinkStream` (optional for legacy scripted/replay brains) forwards the display callback through queue/log/adapter. Only reply calls use SSE. `partialSay` withholds incomplete escapes and reads no later fields. Complete output still passes Zod before speech, claims or offer effects. Retries reset provisional text; aborts and failures remove it. The client buffers split UTF-8/SSE records, requires `[DONE]`, and bounds stream growth.
 
-`reply@3` asks for `say` first, includes carried items and successful gifts received since the last player reply, and describes offers as proposals. `quick-replies@1` receives recent turns, journal clues, journal rumors and quoted notes, at player priority. It returns exactly three strings of 1–60 characters. Older-turn suggestions are discarded.
+`reply@3` asks for `say` first, includes carried items and successful gifts received since the last player reply, and describes offers as proposals. `quick-replies@2` receives recent turns, journal clues and journal rumors (private notes are excluded since spec 311), at player priority. It returns exactly three strings of 1–60 characters. Older-turn suggestions are discarded.
 
 A graphical reply can record `Conversation.pendingOffer` with the NPC id, object id and whether to end after resolution. Accept calls the ordinary give checks; Decline changes no ownership. Only the speaker's short talking busy period is bypassed. An offer with a closing line keeps the conversation open until resolved. The headless harness keeps immediate offers unless `deferOffers` is enabled. `replyPending` is transient session state owned by the worker and removed when the call/session ends; future load support must clear it alongside thinking flags.
 
@@ -186,3 +186,15 @@ The ready message carries roles. Scene selection passes only an NPC id through G
 ## Live 3D demonstrations
 
 `tools/live-demo/` runs the actual game through an optional GameOptions sim-client factory. The ordinary game retains its default worker. The dev page provides a real dedicated worker hosting the standard simulation/minds loop with labelled scripted brains and staged initial positions. It records observed events and rendered actor coordinates, and uses the actual interaction port for dialogue. This replaces backdrop-only footage for current inspector/dialogue media while preserving those component fixtures. It does not enter the production build.
+
+## Player journal exploration records
+
+The journal now persists metPeople ids after confirmed player conversations, derived alongside conversation_started. The player-facing journal query enriches only heard/known records with text and public profile metadata; hidden knowledge never becomes a card or clue. These are serializable world fields for the phase 25 save schema.
+
+`journal.visitedPlaces` starts with the player spawn and is updated by real-time zone arrivals and completed simulation walks, alongside their arrived events. Visits and meetings survive event-log pruning and enter future saves.
+
+Journal notes are capped at 50 entries of 500 characters. AddNote commands emit a generic acknowledgment without note content. Notes never enter model prompts, including quick replies.
+
+## Journal and ending UI (phase 24)
+
+Checked getJournal queries expose player-known true clue statements, heard rumors (marked disproved only with learned contrary evidence), public cards for met people, descriptions of visited places and private notes. Render snapshots include player entry counts for notifications. After a final outcome only, an ending DTO exposes the code-built ending and stats. GameFlowActions carries new-game/title intents from UI to the world state, which owns transition and disposal. A suspected accusation leaves the ending DTO null.

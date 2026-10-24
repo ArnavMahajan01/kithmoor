@@ -1,6 +1,7 @@
+import { appendEvent } from "../event-log";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
-import type { FactId, RumorId } from "@shared/ids";
+import type { FactId, RumorId, NpcId, LocationId } from "@shared/ids";
 import { ActorIdSchema, type ActorId } from "../actors";
 import { clipText } from "../actions/common";
 import { GameTimeSchema } from "../clock";
@@ -11,9 +12,12 @@ import type { WorldState } from "../world";
 // `clue` that the player has come to hold; rumors are what the player has heard that nobody could back up. Code fills
 // both; the player can add their own notes. The journal screen comes later.
 
-export const JOURNAL_NOTE_MAX_CHARS = 280;
+export const JOURNAL_NOTE_MAX_CHARS = 500;
+export const JOURNAL_NOTES_MAX = 50;
 
 export const JournalSchema = z.strictObject({
+  visitedPlaces: z.array(idSchema("loc")).default([]),
+  metPeople: z.array(idSchema("npc")).default([]),
   /** Clue facts the player holds, in the order learned. */
   clues: z.array(
     z.strictObject({
@@ -27,12 +31,12 @@ export const JournalSchema = z.strictObject({
     z.strictObject({ rumorId: idSchema("rumor"), source: ActorIdSchema, time: GameTimeSchema }),
   ),
   /** The player's own notes, oldest first. */
-  notes: z.array(z.string().min(1).max(JOURNAL_NOTE_MAX_CHARS)),
+  notes: z.array(z.string().min(1).max(JOURNAL_NOTE_MAX_CHARS)).max(JOURNAL_NOTES_MAX),
 });
 export type Journal = z.infer<typeof JournalSchema>;
 
-export function emptyJournal(): Journal {
-  return { clues: [], rumors: [], notes: [] };
+export function emptyJournal(start?: LocationId): Journal {
+  return { clues: [], rumors: [], notes: [], metPeople: [], visitedPlaces: start ? [start] : [] };
 }
 
 /**
@@ -56,6 +60,28 @@ export function addHeardRumor(world: WorldState, rumorId: RumorId, source: Actor
 /** Adds the player's own note, trimmed and cut to `JOURNAL_NOTE_MAX_CHARS`; a blank note is ignored. O(N). */
 export function addNote(world: WorldState, text: string): WorldState {
   const note = clipText(text, JOURNAL_NOTE_MAX_CHARS);
-  if (note === "") return world;
-  return { ...world, journal: { ...world.journal, notes: [...world.journal.notes, note] } };
+  if (note === "" || world.journal.notes.length >= JOURNAL_NOTES_MAX) return world;
+  const next = { ...world, journal: { ...world.journal, notes: [...world.journal.notes, note] } };
+  return appendEvent(next, {
+    type: "narrated",
+    actorId: "player",
+    locationId: world.player.location,
+    time: world.time,
+    text: "You added a note to your journal.",
+  });
+}
+
+/** Derived from a confirmed player conversation's event. Time/space O(P) for met people. */
+export function meetNpc(world: WorldState, id: NpcId): WorldState {
+  if (!world.npcs[id] || world.journal.metPeople.includes(id)) return world;
+  return { ...world, journal: { ...world.journal, metPeople: [...world.journal.metPeople, id] } };
+}
+
+/** Derived from a player arrival event, retaining each visited place once. Time/space O(V). */
+export function visitPlace(world: WorldState, id: LocationId): WorldState {
+  if (!world.graph.locations[id] || world.journal.visitedPlaces.includes(id)) return world;
+  return {
+    ...world,
+    journal: { ...world.journal, visitedPlaces: [...world.journal.visitedPlaces, id] },
+  };
 }

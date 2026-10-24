@@ -2,33 +2,54 @@ import type { RenderSnapshot } from "@bridge/render-snapshot";
 import { EngineStore } from "@babylonjs/core/Engines/engineStore";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { startGame } from "@game/main";
-import { createSimClient } from "@bridge/sim-client";
+import { createSimClient, type SimClient } from "@bridge/sim-client";
 import { mountUi } from "@ui/mount";
 import { ui } from "@ui/state";
 import { npcId } from "@shared/ids";
 
-/** Dev-only full 3D game, real worker and navmesh, with explicitly scripted brains for repeatable captures. */
+/** Dev-only full 3D game with real workers and navmesh, using labelled scripted brains for repeatable captures. */
 const gameHost = document.querySelector<HTMLElement>("#game"),
   uiHost = document.querySelector<HTMLElement>("#ui");
 if (!gameHost || !uiHost) throw new Error("Missing demo hosts");
-const overlay = mountUi(uiHost);
-const client = createSimClient({
-  createWorker: () => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
-});
-const events: string[] = [];
-let latest: RenderSnapshot | null = null;
-client.onSnapshot((snapshot) => {
-  latest = snapshot;
-});
-client.onEvents((batch) => {
-  for (const event of batch)
-    if (["said", "arrived", "conversation_started", "conversation_ended"].includes(event.type))
-      events.push(JSON.stringify(event));
-});
-const game = startGame(gameHost, { ui: overlay, createSimClient: () => client });
-let follow = true,
+const overlay = mountUi(uiHost),
+  events: string[] = [];
+let client: SimClient | null = null,
+  latest: RenderSnapshot | null = null,
+  follow = true,
   focused = "npc:tom",
   ready = false;
+const parameters = new URLSearchParams(location.search);
+const demoSpeed = parameters.has("relaxed") ? 1 : 2;
+function makeClient(): SimClient {
+  ready = false;
+  latest = null;
+  events.length = 0;
+  const next = createSimClient({
+    createWorker: () => {
+      const url = new URL("./worker.ts", import.meta.url);
+      if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
+      if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
+      return new Worker(url, { type: "module" });
+    },
+  });
+  next.onSnapshot((snapshot) => {
+    if (client === next) latest = snapshot;
+  });
+  next.onEvents((batch) => {
+    if (client !== next) return;
+    for (const event of batch)
+      if (["said", "arrived", "conversation_started", "conversation_ended"].includes(event.type))
+        events.push(JSON.stringify(event));
+  });
+  return next;
+}
+const game = startGame(gameHost, {
+  ui: overlay,
+  createSimClient: () => {
+    client = makeClient();
+    return client;
+  },
+});
 const badge = document.createElement("div");
 badge.textContent = "Live 3D village · scripted decisions · real worker and simulation";
 badge.style.cssText =
@@ -37,12 +58,13 @@ document.body.append(badge);
 const check = setInterval(() => {
   const scene = EngineStore.LastCreatedScene,
     player = scene?.getTransformNodeByName("player");
-  if (!scene?.activeCamera || !player || !scene.getTransformNodeByName("npc:tom")) return;
+  if (!client || !scene?.activeCamera || !player || !scene.getTransformNodeByName("npc:tom"))
+    return;
   if (!ready) {
     ready = true;
-    client.setSpeed(2);
+    client.setSpeed(demoSpeed);
     if (!new URLSearchParams(location.search).has("manual"))
-      setTimeout(() => client.resume(), 1000);
+      setTimeout(() => client?.resume(), 1000);
     ui.selectNpc(npcId("npc:tom"));
     if (new URLSearchParams(location.search).get("panel") !== "none") ui.open("inspector");
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "+" }));
@@ -78,8 +100,8 @@ window.liveVillageDemo = {
       }),
     ),
   start: () => {
-    client.setSpeed(2);
-    client.resume();
+    client?.setSpeed(demoSpeed);
+    client?.resume();
   },
   ready: () => ready,
   events: () => events,

@@ -1,5 +1,6 @@
+import type { GameFlowActions } from "@bridge/game-flow";
 import { signal, type Signal } from "@preact/signals";
-import type { NpcId, ObjectId } from "@shared/ids";
+import type { NpcId, ObjectId, RumorId } from "@shared/ids";
 
 // UI state (spec 263): what the overlay itself needs to remember, as signals. Never game truth: the sim's world comes
 // in as snapshots (sim-feed.ts), and the player's actions leave as commands. A component that reads `.value` in its
@@ -37,7 +38,13 @@ export type InventoryRequest =
 
 export type InspectorAccess = "always" | "item" | "off";
 
+export type JournalTab = "clues" | "rumors" | "people" | "places" | "notes" | "accuse";
+
 export interface UiStore {
+  readonly gameActions: Signal<GameFlowActions | null>;
+  readonly journalUnread: Signal<boolean>;
+  readonly journalTab: Signal<JournalTab>;
+  readonly selectedRumor: Signal<RumorId | null>;
   readonly inspectorAccess: Signal<InspectorAccess>;
   readonly inventoryRequest: Signal<InventoryRequest>;
   /** The open panel, or null when none is. */
@@ -76,6 +83,10 @@ export const TEXT_SCALE_MIN = 0.9;
 export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
+  const gameActions = signal<GameFlowActions | null>(null);
+  const journalUnread = signal(false);
+  const journalTab = signal<JournalTab>("clues");
+  const selectedRumor = signal<RumorId | null>(null);
   const inspectorAccess = signal<InspectorAccess>("always");
   const inventoryRequest = signal<InventoryRequest>(null);
   const openPanel = signal<PanelId | null>(null);
@@ -94,6 +105,10 @@ export function createUiStore(): UiStore {
   }
 
   return {
+    gameActions,
+    journalUnread,
+    journalTab,
+    selectedRumor,
     inspectorAccess,
     inventoryRequest,
     openPanel,
@@ -104,12 +119,14 @@ export function createUiStore(): UiStore {
     textScale,
     reducedMotion,
     open: (panel) => {
+      if (panel === "journal") journalUnread.value = false;
       openPanel.value = panel;
     },
     close: () => {
       openPanel.value = null;
     },
     toggle: (panel) => {
+      if (panel === "journal") journalUnread.value = false;
       openPanel.value = openPanel.value === panel ? null : panel;
     },
     selectNpc: (npc) => {
@@ -136,6 +153,10 @@ export function createUiStore(): UiStore {
       toasts.value = promoted ? [...remaining, promoted] : remaining;
     },
     reset() {
+      gameActions.value = null;
+      journalUnread.value = false;
+      journalTab.value = "clues";
+      selectedRumor.value = null;
       inspectorAccess.value = "always";
       inventoryRequest.value = null;
       openPanel.value = null;

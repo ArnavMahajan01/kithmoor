@@ -1,3 +1,4 @@
+import type { JournalView } from "./journal-view";
 import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import type { WorldEvent } from "@sim/events";
@@ -35,6 +36,7 @@ export interface SimError {
 }
 
 export interface SimClient {
+  getJournal(): Promise<JournalView>;
   /** Starts the worker and the world. Resolves on `ready`; rejects if the worker fails first. Call once. */
   start(options: StartOptions): Promise<Ready>;
   /** Something the player does. */
@@ -97,6 +99,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   const modelStatuses = listeners<ModelStatus>();
   const minds: Waiting<NpcMind | null>[] = [];
   const saves: Waiting<string>[] = [];
+  const journals: Waiting<JournalView>[] = [];
   let starting: Waiting<Ready> | null = null;
   let worker: WorkerLike | null = null;
 
@@ -129,6 +132,9 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         return;
       case "error":
         fail({ message: message.message, stopped: message.stopped });
+        return;
+      case "journal":
+        journals.shift()?.resolve(message.journal);
         return;
       case "saved":
         saves.shift()?.resolve(message.data);
@@ -189,6 +195,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
     resume: () => post({ type: "resume" }),
     requestSnapshot: () => post({ type: "requestSnapshot" }),
     inspectNpc: (npcId) => request(minds, { type: "inspectNpc", npcId }),
+    getJournal: () => request(journals, { type: "getJournal" }),
     save: () => request(saves, { type: "save" }),
     onSnapshot: (listener) => snapshots.add(listener),
     onEvents: (listener) => events.add(listener),
@@ -201,7 +208,8 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
       const stopped = new Error("The sim client stopped");
       starting?.reject(stopped);
       starting = null;
-      for (const waiting of [...minds.splice(0), ...saves.splice(0)]) waiting.reject(stopped);
+      for (const waiting of [...minds.splice(0), ...saves.splice(0), ...journals.splice(0)])
+        waiting.reject(stopped);
     },
   };
 }

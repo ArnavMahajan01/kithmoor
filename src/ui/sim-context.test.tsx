@@ -167,3 +167,25 @@ describe("the hooks", () => {
     feed.dispose();
   });
 });
+
+it("announces only new journal entries and clears unread status when opened", async () => {
+  const { ui } = await import("./state");
+  ui.reset();
+  const fake = fakeClient(),
+    feed = createSimFeed(fake.client);
+  const first = { ...snapshotAt(1, 480), journalCounts: { clues: 2, rumors: 1 } };
+  fake.pushSnapshot(first);
+  expect(ui.toasts.value).toHaveLength(0);
+  fake.pushSnapshot({ ...first, journalCounts: { clues: 3, rumors: 1 } });
+  expect(ui.toasts.value.map((t) => t.message)).toEqual(["New clue"]);
+  expect(ui.journalUnread.value).toBe(true);
+  fake.pushSnapshot({ ...first, journalCounts: { clues: 3, rumors: 1 } });
+  expect(ui.toasts.value).toHaveLength(1);
+  ui.open("journal");
+  expect(ui.journalUnread.value).toBe(false);
+  fake.pushSnapshot({ ...first, journalCounts: { clues: 3, rumors: 2 } });
+  expect(ui.toasts.value.map((t) => t.message)).toEqual(["New clue", "New rumor"]);
+  expect(ui.journalUnread.value).toBe(false);
+  feed.dispose();
+  ui.reset();
+});

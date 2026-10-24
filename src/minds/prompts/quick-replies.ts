@@ -4,7 +4,7 @@ import type { Conversation } from "@sim/conversation/types";
 import type { WorldState } from "@sim/world";
 import { quotePlayerText } from "./helpers";
 
-export const QUICK_REPLIES_PROMPT_VERSION = "quick-replies@1";
+export const QUICK_REPLIES_PROMPT_VERSION = "quick-replies@2";
 export const QuickRepliesSchema = z.strictObject({
   options: z.array(z.string().trim().min(1).max(60)).length(3),
 });
@@ -28,7 +28,6 @@ export function buildQuickRepliesPrompt(world: WorldState, conversation: Convers
           rumors: world.journal.rumors
             .map((entry) => world.rumors.find((rumor) => rumor.id === entry.rumorId)?.statement)
             .filter(Boolean),
-          notes: world.journal.notes.map(quotePlayerText),
         }),
       },
     ],

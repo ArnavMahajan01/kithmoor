@@ -1,3 +1,4 @@
+import { getJournal } from "./journal-view";
 import type { DecisionDebug } from "@minds/decide/decide";
 import type { MemoryRecord } from "@sim/memory/types";
 import { createDialogueState } from "./dialogue-state";
@@ -517,6 +518,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         return;
       case "requestSnapshot":
         postSnapshot(state.ref.get());
+        return;
+      case "getJournal":
+        post({ type: "journal", journal: getJournal(state.ref.get()) });
         return;
       case "save":
         post({ type: "saved", data: JSON.stringify(state.ref.get()) });

@@ -124,6 +124,11 @@ export function Hud() {
               }}
             >
               <kbd>{action.key}</kbd>
+              {action.label === "Journal" && ui.journalUnread.value && (
+                <span class="journal-new" role="img" aria-label="New journal entries">
+                  ✦
+                </span>
+              )}
             </Button>
           </Tooltip>
         ))}

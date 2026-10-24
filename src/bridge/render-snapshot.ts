@@ -1,3 +1,4 @@
+import { buildEndingView, EndingViewSchema } from "./ending-view";
 import { DialogueViewSchema, HeardLineSchema, JournalRumorSchema } from "./dialogue-state";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
@@ -68,6 +69,10 @@ export const RenderPlayerSchema = z.strictObject({
 export type RenderPlayer = z.infer<typeof RenderPlayerSchema>;
 
 export const RenderSnapshotSchema = z.strictObject({
+  ending: EndingViewSchema.nullable().optional(),
+  journalCounts: z
+    .strictObject({ clues: z.number().int().nonnegative(), rumors: z.number().int().nonnegative() })
+    .optional(),
   dialogue: DialogueViewSchema.nullable().optional(),
   overheard: z.array(HeardLineSchema).max(20).optional(),
   journalRumors: z.array(JournalRumorSchema).optional(),
@@ -158,6 +163,16 @@ export function buildRenderSnapshot(world: WorldState, loop: LoopState): RenderS
     heldObjects.push({ id, placement, properties });
   }
   return {
+    ending: buildEndingView(world),
+    journalCounts: {
+      clues: world.journal.clues.reduce(
+        (count, clue) =>
+          count +
+          (world.facts[clue.factId]?.truth && world.knowledge.player?.[clue.factId] ? 1 : 0),
+        0,
+      ),
+      rumors: world.journal.rumors.length,
+    },
     time: world.time,
     speed: loop.speed,
     paused: loop.paused,

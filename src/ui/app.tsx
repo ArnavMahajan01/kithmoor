@@ -1,3 +1,5 @@
+import { EndingScreen } from "./ending";
+import { Journal } from "./journal";
 import { MindInspector } from "./mind-inspector";
 import { ToastHost } from "./components/toast";
 import { Inventory } from "./inventory";
@@ -12,6 +14,8 @@ export function App() {
       <Hud />
       <Inventory />
       <MindInspector />
+      <Journal />
+      <EndingScreen />
       <Dialogue />
       <OverheardLog />
       {import.meta.env.DEV && location.search.includes("uibench") && <DevBench />}

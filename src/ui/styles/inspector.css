@@ -52,3 +52,22 @@
 .mind-inspector .ui-tabs__list {
   flex-wrap: wrap;
 }
+
+/* Leave room inside the illustrated trim, including at larger text scales. */
+.mind-inspector .ui-tabs__panel {
+  padding: var(--space-5);
+}
+.inspector-content p {
+  margin-block: var(--space-2);
+  line-height: 1.5;
+}
+.inspector-content :is(ul, ol) {
+  padding-inline-start: var(--space-5);
+}
+.inspector-content li + li {
+  margin-top: var(--space-3);
+}
+.inspector-content label {
+  display: block;
+  margin-block: var(--space-2);
+}

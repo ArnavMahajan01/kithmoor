@@ -199,7 +199,7 @@ export function createWorld(input: CreateWorldInput): WorldState {
     claimsCheckedUpTo: 0,
     conversations: {},
     conversationCooldowns: {},
-    journal: emptyJournal(),
+    journal: emptyJournal(playerLocation),
     mystery: null,
     outcome: null,
     rngState: createRng(input.seed).state(),

@@ -2,7 +2,7 @@ import { createMockBrain } from "@brain/adapters/mock";
 import type { Brain } from "@brain/types";
 
 /** Scripted decisions pass the same schema/plan checks as a model. No game rules live here. */
-export function createDemoBrain(): Brain {
+export function createDemoBrain(relaxed = false): Brain {
   const decisions = new Map<string, number>();
   let turn = 0,
     reply = 0;
@@ -12,6 +12,13 @@ export function createDemoBrain(): Brain {
     if (call.purpose === "decision") {
       const count = decisions.get(who) ?? 0;
       decisions.set(who, count + 1);
+      if (relaxed && who === "Mara")
+        return {
+          thought: "There is work to do at the chapel this morning.",
+          intent: "Visit the chapel",
+          say: null,
+          plan: count === 0 ? [{ type: "move_to", place: "the chapel" }] : [],
+        };
       if (count === 0)
         return {
           thought: "A morning walk to the well before work.",
@@ -26,7 +33,7 @@ export function createDemoBrain(): Brain {
           say: null,
           plan: [{ type: "say", to: "Elda", text: "Morning, Elda. Did you hear the chapel bell?" }],
         };
-      if (who === "Elda" && count === 2)
+      if (!relaxed && who === "Elda" && count === 2)
         return {
           thought: "Mara has just arrived too.",
           intent: "Speak with Mara",
@@ -79,7 +86,7 @@ export function createDemoBrain(): Brain {
     async think(request) {
       if (["decision", "turn", "reply"].includes(request.purpose)) {
         await new Promise((resolve) =>
-          setTimeout(resolve, request.purpose === "turn" ? 1600 : 500),
+          setTimeout(resolve, request.purpose === "turn" ? (relaxed ? 2800 : 1600) : 500),
         );
         if (request.purpose === "reply") {
           const line =

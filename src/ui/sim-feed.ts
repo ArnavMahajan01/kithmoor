@@ -12,6 +12,7 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  getJournal?: SimClient["getJournal"];
   inspectNpc?: SimClient["inspectNpc"];
   readonly things: ReadonlyMap<string, Ready["things"][number]>;
   readonly roles?: ReadonlyMap<string, string>;
@@ -37,6 +38,7 @@ export interface SimFeed {
 
 export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   let disposed = false;
+  let journalCounts: RenderSnapshot["journalCounts"] = undefined;
   const snapshot = signal<RenderSnapshot | null>(null);
   const thinking = signal<readonly NpcId[]>([]);
   const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
@@ -56,6 +58,16 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
       ui.toast(simErrorMessage(error.message, import.meta.env.DEV), "warning");
     }),
     client.onSnapshot((next) => {
+      if (next.journalCounts) {
+        if (journalCounts) {
+          const clue = next.journalCounts.clues > journalCounts.clues;
+          const rumor = next.journalCounts.rumors > journalCounts.rumors;
+          if (clue) ui.toast("New clue", "clue");
+          if (rumor) ui.toast("New rumor", "rumor");
+          if ((clue || rumor) && ui.openPanel.peek() !== "journal") ui.journalUnread.value = true;
+        }
+        journalCounts = next.journalCounts;
+      }
       snapshot.value = next;
     }),
     client.onThinking((ids) => {
@@ -65,6 +77,7 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    getJournal: () => client.getJournal(),
     inspectNpc: (id) => client.inspectNpc(id),
     things: new Map(ready?.things.map((thing) => [thing.id, thing])),
     roles: new Map(ready?.people.map(({ id, role }) => [id, role ?? "Villager"])),

@@ -1,3 +1,4 @@
+import { visitPlace } from "./journal";
 import type { LocationId } from "@shared/ids";
 import { err, ok } from "@shared/result";
 import { PLAYER, IDLE_ACTIVITY } from "../actors";
@@ -24,6 +25,7 @@ export function setPlayerLocation(world: WorldState, to: LocationId): ActionResu
     busyUntil: null,
     activity: IDLE_ACTIVITY,
   });
+  next = visitPlace(next, to);
   next = emit(
     next,
     { type: "moved", time: world.time, actorId: PLAYER, locationId: from, to, minutes: 0 },

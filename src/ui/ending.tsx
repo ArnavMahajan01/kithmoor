@@ -1,0 +1,53 @@
+import { useLayoutEffect } from "preact/hooks";
+import { Button } from "./components/button";
+import { Modal } from "./components/modal";
+import { useSimFeed, useSnapshot } from "./sim-context";
+import { ui } from "./state";
+import "./styles/ending.css";
+
+/** Final truth comes from the bridge's code-built ending, never a model or UI judgement. */
+export function EndingScreen() {
+  const feed = useSimFeed(),
+    snapshot = useSnapshot(),
+    ending = snapshot?.ending;
+  const finished = Boolean(ending && snapshot?.outcome);
+  useLayoutEffect(() => {
+    if (!feed || !finished) return;
+    ui.close();
+    feed.pause();
+  }, [feed, finished]);
+  if (!feed || !ending || !snapshot?.outcome || ui.openPanel.value !== null) return null;
+  return (
+    <Modal
+      open
+      closable={false}
+      title={
+        snapshot.outcome === "solved"
+          ? "Mystery solved"
+          : snapshot.outcome === "wrong"
+            ? "A wrong accusation"
+            : "The mystery remains"
+      }
+      variant="parchment"
+      onClose={() => {}}
+      class="ending-screen"
+    >
+      <p>
+        Day {ending.days} · {ending.clues} clues · {ending.liesUncovered} lies uncovered
+      </p>
+      <div class="ending-summary">{ending.summary}</div>
+      <div class="ending-actions">
+        <Button
+          variant="primary"
+          disabled={!ui.gameActions.value}
+          onClick={() => ui.gameActions.peek()?.newGame()}
+        >
+          New Game
+        </Button>
+        <Button disabled={!ui.gameActions.value} onClick={() => ui.gameActions.peek()?.title()}>
+          Title
+        </Button>
+      </div>
+    </Modal>
+  );
+}

@@ -1,3 +1,4 @@
+import { JournalViewSchema } from "./journal-view";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { GameTimeSchema } from "@sim/clock";
@@ -37,6 +38,7 @@ export const ToWorkerSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("resume") }),
   /** Send a snapshot now, outside the 4 Hz rhythm. */
   z.strictObject({ type: z.literal("requestSnapshot") }),
+  z.strictObject({ type: z.literal("getJournal") }),
   /** Answered with `saved`. */
   z.strictObject({ type: z.literal("save") }),
   /** Replace the world with a saved one. Answered with an error until saves exist (phase `25-save-load`). */
@@ -80,6 +82,7 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
    * kept failing); otherwise it carries on.
    */
   z.strictObject({ type: z.literal("error"), message: z.string(), stopped: z.boolean() }),
+  z.strictObject({ type: z.literal("journal"), journal: JournalViewSchema }),
   /** The world as JSON, answering `save`. */
   z.strictObject({ type: z.literal("saved"), data: z.string() }),
   /** Answering `inspectNpc`; null if there is no such villager. */

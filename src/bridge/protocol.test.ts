@@ -1,3 +1,4 @@
+import { getJournal } from "./journal-view";
 import { describe, expect, it } from "vitest";
 import { assertNever } from "@shared/assert-never";
 import { npcId } from "@shared/ids";
@@ -17,6 +18,7 @@ const MARA = npcId("npc:mara");
 
 // One example per message type. The mapped types make a new message type a compile error until it has an example.
 const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
+  getJournal: { type: "getJournal" },
   init: { type: "init", seed: 1, mystery: "stolen-relic" },
   command: { type: "command", command: { type: "talk", to: MARA } },
   setSpeed: { type: "setSpeed", minutesPerSecond: 5 },
@@ -29,6 +31,7 @@ const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
 };
 
 const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }> } = {
+  journal: { type: "journal", journal: getJournal(world) },
   ready: {
     type: "ready",
     seed: 1,
@@ -54,6 +57,7 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
 /** A switch over every message type, as the worker and the client have; the test checks it handles each one. */
 function labelTo(message: ToWorker): string {
   switch (message.type) {
+    case "getJournal":
     case "init":
     case "command":
     case "setSpeed":
@@ -71,6 +75,7 @@ function labelTo(message: ToWorker): string {
 
 function labelFrom(message: FromWorker): string {
   switch (message.type) {
+    case "journal":
     case "ready":
     case "snapshot":
     case "events":

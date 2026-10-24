@@ -1,17 +1,21 @@
+import { learn } from "@sim/knowledge/knowledge";
+import { spreadRumor } from "@sim/knowledge/rumors";
+import { LANTERN_AT_MIDNIGHT, MARA_ARGUED_AGENT } from "@content/mysteries/stolen-relic";
 import { createWorkerHost, STEP_MS } from "@bridge/worker-host";
 import { startingWorld } from "@bridge/starting-world";
 import { locationId, npcId, objectId } from "@shared/ids";
 import { addMemory } from "@sim/memory/store";
 import { createDemoBrain } from "./brain";
 const scope = self as unknown as DedicatedWorkerGlobalScope;
+const relaxed = new URLSearchParams(scope.location.search).has("relaxed");
 const host = createWorkerHost({
   post: (message) => scope.postMessage(message),
-  createBrain: () => ({ brain: createDemoBrain(), model: "scripted-live-demo" }),
+  createBrain: () => ({ brain: createDemoBrain(relaxed), model: "scripted-live-demo" }),
   startingWorld(seed, mystery) {
     const initial = startingWorld(seed, mystery);
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
-    const world = addMemory(initial, {
+    let world = addMemory(initial, {
       npcId: tom,
       time: initial.time,
       kind: "observation",
@@ -20,6 +24,21 @@ const host = createWorkerHost({
       subjects: [],
       sourceEventIds: [],
     });
+    if (new URLSearchParams(scope.location.search).has("journal")) {
+      world = learn(
+        learn(world, "player", LANTERN_AT_MIDNIGHT, tom),
+        "player",
+        MARA_ARGUED_AGENT,
+        npcId("npc:elda"),
+      );
+      world = spreadRumor(world, {
+        speaker: npcId("npc:elda"),
+        statement: "The old well glows at night.",
+        factId: null,
+        category: "unverified",
+        listeners: ["player"],
+      }).world;
+    }
     return {
       ...world,
       npcs: Object.fromEntries(

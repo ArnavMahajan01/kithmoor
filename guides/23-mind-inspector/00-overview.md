@@ -27,3 +27,5 @@ The `inspectorAccess` UI setting defaults to `always`. `off` hides and closes th
 ## Live 3D demonstration
 
 Open `/tools/live-demo/index.html?graphics=medium`. This uses `startGame` and a real Web Worker, the village map, navmesh, actor animation, conversation simulation, bubbles and overlay. The initial positions and brains are scripted for repeatable footage. Villagers walk from the square to the well and converse while inspection remains open. This differs from the earlier backdrop-only UI fixture, which is retained. `?manual` leaves the worker paused until the capture tool starts it. The inspector's thought clouds now pin higher above the head so live speech remains legible.
+
+Inspector content uses 24 design pixels of inner padding, scaled with the UI, with spaced paragraphs and list entries. The larger inset keeps text clear of the illustrated trim.

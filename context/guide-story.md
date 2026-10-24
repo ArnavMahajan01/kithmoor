@@ -652,3 +652,11 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [UI foundation](../guides/19-ui-foundation/00-overview.md), [dialogue](../guides/22-dialogue/00-overview.md).
 - Changes: Ready metadata includes roles; the game passes selection through GameUiLink. The worker retains actual prompt memories and dev-only call observations separately from world state.
 - Leads to: The player journal, persisted inspector access in settings, and a future read-minds item design.
+
+## 24-journal: The player's investigation book
+
+### [24-journal/00-overview.md](../guides/24-journal/00-overview.md): The player's investigation book
+- Adds: A six-tab investigation book with verified clues, rumors, persistent meetings/visits, private notes, notifications, accusations and final ending.
+- Builds on: [Dialogue](../guides/22-dialogue/00-overview.md), [Mind Inspector](../guides/23-mind-inspector/00-overview.md).
+- Changes: The overheard log routes to the book; journal state retains meetings/visits; quick-replies@2 excludes private notes; snapshots carry entry counts and reveal ending truth only after a final outcome.
+- Leads to: Saving/restoring the investigation (25), persisted settings (26) and the title/new-game flow (31).
