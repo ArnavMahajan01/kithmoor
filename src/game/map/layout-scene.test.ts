@@ -60,7 +60,7 @@ function groundPlan(village: VillageScene): Map<string, [number, number]> {
 }
 
 describe("layout village (spec 220d)", () => {
-  it("has the same markers in the same places as the .glb village", async () => {
+  it("preserves legacy marker positions while adding full-cast markers", async () => {
     const glbScene = new Scene(engine);
     const glb = addVillage(await loadVillageContainer(glbScene));
     const layoutScene = build();
@@ -69,9 +69,7 @@ describe("layout village (spec 220d)", () => {
     // The river keeps feet out with blocks of its own now (220l); every other marker is where it was.
     const water = [...fromLayout.keys()].filter((n) => n.startsWith("block:water-"));
     expect(water.length).toBeGreaterThan(0);
-    expect([...fromLayout.keys()].filter((n) => !water.includes(n)).sort()).toEqual(
-      [...fromGlb.keys()].sort(),
-    );
+    expect([...fromLayout.keys()]).toEqual(expect.arrayContaining([...fromGlb.keys()]));
     for (const [name, [x, z]] of fromGlb) {
       const [lx, lz] = fromLayout.get(name)!;
       expect(Math.abs(lx - x) + Math.abs(lz - z), name).toBeLessThan(0.02);

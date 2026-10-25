@@ -1,4 +1,4 @@
-import { starterLocationEdges, starterLocations } from "@content/locations";
+import { ALL_LOCATION_EDGES, ALL_LOCATIONS } from "@content/locations";
 import { MYSTERIES } from "@content/mysteries";
 import { STARTER_NPCS } from "@content/npcs";
 import { starterObjects, starterPlacements } from "@content/objects";
@@ -13,8 +13,8 @@ import { createWorld, type WorldState } from "@sim/world";
 export function createStarterWorld(seed: number): WorldState {
   return createWorld({
     seed,
-    locations: starterLocations,
-    edges: starterLocationEdges,
+    locations: ALL_LOCATIONS,
+    edges: ALL_LOCATION_EDGES,
     objects: starterObjects,
     placements: starterPlacements,
     npcs: STARTER_NPCS,

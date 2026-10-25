@@ -8,7 +8,7 @@ import { CreateLines } from "@babylonjs/core/Meshes/Builders/linesBuilder";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { RenderActor, RenderSnapshot } from "@bridge/render-snapshot";
-import { starterLocations } from "@content/locations";
+import { ALL_LOCATIONS } from "@content/locations";
 import type { LocationId, NpcId } from "@shared/ids";
 import type { Logger } from "@shared/logger";
 import type { WorldEvent } from "@sim/events";
@@ -94,7 +94,7 @@ export function createVillagers(options: {
   const names = new Map(options.people.map((person) => [person.id, person.name]));
   const clock = createGameClock();
   const paths = createPathCache(places.navmesh ?? { path: () => [], closestPoint: () => null });
-  const indoors = new Set<LocationId>(starterLocations.filter((l) => l.indoors).map((l) => l.id));
+  const indoors = new Set<LocationId>(ALL_LOCATIONS.filter((l) => l.indoors).map((l) => l.id));
   const bubbles = createBubbleQueue(options.bubblePreferences);
   const moves = createNpcMoveSync({
     places: {

@@ -2,7 +2,7 @@ import "@babylonjs/core/Materials/standardMaterial";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { Scene } from "@babylonjs/core/scene";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { starterLocations } from "@content/locations";
+import { ALL_LOCATIONS } from "@content/locations";
 import { RELIQUARY, starterObjects } from "@content/objects";
 import { locationId } from "@shared/ids";
 import type { MapLayout } from "./layout";
@@ -13,7 +13,7 @@ import { isFixed, readObjectPoints } from "./object-points";
 import { MissingSpawnError, readSpawnPoints, SNAP_WARNING } from "./spawn-points";
 import { loadLayoutModels, readGroundFiles, readLayoutVillageFiles } from "./test-village";
 
-const ids = starterLocations.map((l) => l.id);
+const ids = ALL_LOCATIONS.map((l) => l.id);
 let scene: Scene;
 let data: LayoutVillageData;
 let models: Awaited<ReturnType<typeof loadLayoutModels>>;
@@ -53,7 +53,13 @@ describe("spawn and anchor points (spec 224)", () => {
     for (const [id, anchors] of spawns.anchors) {
       expect(anchors.length, id).toBeGreaterThan(0);
       expect(anchors[0]!.name).toBe(`anchor:${id.slice(4)}:1`);
-      for (const a of anchors) expect(navmesh.isWalkable(a.position), a.name).toBe(true);
+      for (const a of anchors) {
+        expect(navmesh.isWalkable(a.position), a.name).toBe(true);
+        expect(
+          navmesh.path(spawns.playerStart.position, a.position).length,
+          a.name,
+        ).toBeGreaterThan(1);
+      }
     }
   });
 
@@ -72,7 +78,9 @@ describe("spawn and anchor points (spec 224)", () => {
       const all = [...spawns.anchors.values()].flat();
       const snapped = all.find((a) => spawns.warnings[0]!.startsWith(a.name))!;
       expect(navmesh.isWalkable(snapped.position)).toBe(true);
-      expect(Math.hypot(snapped.position.x + 14, snapped.position.z + 12)).toBeGreaterThan(SNAP_WARNING);
+      expect(Math.hypot(snapped.position.x + 14, snapped.position.z + 12)).toBeGreaterThan(
+        SNAP_WARNING,
+      );
     } finally {
       moved.village.remove();
     }
@@ -82,7 +90,10 @@ describe("spawn and anchor points (spec 224)", () => {
     expect(() => readSpawnPoints(built.village, navmesh, [...ids, locationId("loc:mill")])).toThrow(
       MissingSpawnError,
     );
-    const noStart = build({ ...data.layout, markers: data.layout.markers.filter((m) => m.kind !== "spawn") });
+    const noStart = build({
+      ...data.layout,
+      markers: data.layout.markers.filter((m) => m.kind !== "spawn"),
+    });
     try {
       expect(() => readSpawnPoints(noStart.village, null, ids)).toThrow(/no spawn:player-start/);
     } finally {
@@ -108,7 +119,10 @@ describe("object points (spec 225)", () => {
   });
 
   it("names a fixed object without a point", () => {
-    const without = build({ ...data.layout, markers: data.layout.markers.filter((m) => m.kind !== "point") });
+    const without = build({
+      ...data.layout,
+      markers: data.layout.markers.filter((m) => m.kind !== "point"),
+    });
     try {
       expect(readObjectPoints(without.village, starterObjects, ids).problems).toEqual([
         "obj:reliquary is fixed in place but has no point:reliquary",

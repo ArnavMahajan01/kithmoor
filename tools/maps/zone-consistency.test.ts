@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { starterLocations } from "@content/locations";
+import { ALL_LOCATIONS, starterLocations } from "@content/locations";
 import { parseLayout } from "@game/map/layout";
 import { zoneMismatches } from "@game/map/zones";
 import { readGlbJson, sceneNodes } from "./scene-nodes";
@@ -9,7 +9,7 @@ import { readGlbJson, sceneNodes } from "./scene-nodes";
 // location. Read straight from the files in Node (no rendering): the layout the game builds from (220d), and the
 // .glb village it falls back to.
 
-const locations = starterLocations.map((l) => l.id);
+const locations = ALL_LOCATIONS.map((l) => l.id);
 
 function layoutZones(): string[] {
   const parsed = parseLayout(JSON.parse(readFileSync("assets/maps/village.layout.json", "utf8")));
@@ -29,14 +29,24 @@ describe("map/sim consistency (spec 223)", () => {
   });
 
   it("the .glb village has a zone for every location and no other", () => {
-    expect(zoneMismatches(glbZones(), locations)).toEqual([]);
+    expect(
+      zoneMismatches(
+        glbZones(),
+        starterLocations.map((l) => l.id),
+      ),
+    ).toEqual([]);
   });
 
   it("fails when a zone is missing, and when one names no location", () => {
     const zones = layoutZones();
-    expect(zoneMismatches(zones.filter((z) => z !== "well"), locations)).toEqual([
-      "no zone:well for loc:well",
+    expect(
+      zoneMismatches(
+        zones.filter((z) => z !== "well"),
+        locations,
+      ),
+    ).toEqual(["no zone:well for loc:well"]);
+    expect(zoneMismatches([...zones, "mill"], locations)).toEqual([
+      'zone:mill has no location "loc:mill"',
     ]);
-    expect(zoneMismatches([...zones, "mill"], locations)).toEqual(['zone:mill has no location "loc:mill"']);
   });
 });

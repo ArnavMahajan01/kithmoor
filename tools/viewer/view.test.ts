@@ -35,11 +35,11 @@ const names = buildNames(world, STARTER_NPCS);
 describe("buildMapView", () => {
   const view = buildMapView(world, names);
 
-  it("has a node for each of the 10 places and each path once", () => {
-    expect(view.nodes).toHaveLength(10);
-    expect(view.edges).toHaveLength(11);
+  it("has a node for each of the16 places and each path once", () => {
+    expect(view.nodes).toHaveLength(16);
+    expect(view.edges).toHaveLength(22);
     const keys = view.edges.map((edge) => `${edge.from}|${edge.to}`);
-    expect(new Set(keys).size).toBe(11);
+    expect(new Set(keys).size).toBe(22);
     for (const edge of view.edges) expect(edge.from < edge.to).toBe(true);
   });
 

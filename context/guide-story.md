@@ -746,4 +746,5 @@ The first real screen on the overlay: what the player sees all the time.
 - Adds: Six new data-defined places and their checked bidirectional paths.
 - Builds on: [Locations](../guides/02-world-model/03-locations-and-pathing.md), the existing layout map pipeline.
 - Changes: Full content composes the preserved starter locations into a connected sixteen-place graph.
-- Leads to: Map areas, profiles, objects, relationships and full-cast runtime activation.
+- Changes: Six layout areas and their nav blockers/anchors activate the sixteen-place graph while preserving the starter cast and legacy map.
+- Leads to: Profiles, objects, relationships and full-cast runtime activation.

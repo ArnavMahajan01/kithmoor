@@ -1,15 +1,13 @@
-import { RIVER, TAVERN, starterLocations, starterLocationEdges } from "@content/locations";
+import { RIVER, TAVERN, ALL_LOCATIONS, ALL_LOCATION_EDGES } from "@content/locations";
 import type { LocationId } from "@shared/ids";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
 import type { AudioManager } from "./audio-manager";
 import type { AudioClipId } from "./assets";
 import { createLoopLayer } from "./loop-layer";
 
-const outdoors = new Set(
-  starterLocations.filter((place) => !place.indoors).map((place) => place.id),
-);
+const outdoors = new Set(ALL_LOCATIONS.filter((place) => !place.indoors).map((place) => place.id));
 const riverNeighbours = new Set(
-  starterLocationEdges.flatMap((edge) =>
+  ALL_LOCATION_EDGES.flatMap((edge) =>
     edge.from === RIVER ? [edge.to] : edge.to === RIVER ? [edge.from] : [],
   ),
 );

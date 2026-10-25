@@ -1,5 +1,5 @@
 // Layout checks shared by the editor and map:check (220o). Warnings never prohibit saving.
-import { starterLocationEdges } from "@content/locations";
+import { ALL_LOCATIONS, ALL_LOCATION_EDGES } from "@content/locations";
 import { triangleBudget, type CatalogEntry } from "../catalog";
 import { groundHeightAt, type GroundData } from "../ground";
 import { markerNodeName, SCATTER_STRIDE, type MapLayout, type LayoutMarker } from "../layout";
@@ -75,7 +75,7 @@ export function checkLayout(
   ) => problems.push({ rule, severity, message, ids, ...extra });
   const nodes = layoutNodes(layout),
     byName = new Map(layout.markers.map((m) => [markerNodeName(m), m.id]));
-  for (const message of checkScene(nodes, villageContent())) {
+  for (const message of checkScene(nodes, villageContent(ALL_LOCATIONS))) {
     const names =
       message.match(/(?:zone|spawn|anchor|point|slot|door|block):[a-z0-9_-]+(?::\d+)?/g) ?? [];
     const ids = names.flatMap((n) => (byName.has(n) ? [byName.get(n)!] : []));
@@ -190,7 +190,7 @@ export function checkLayout(
         );
     }
   const edges = new Map(
-    starterLocationEdges.map((e) => [[part(e.from), part(e.to)].sort().join("|"), e.minutes]),
+    ALL_LOCATION_EDGES.map((e) => [[part(e.from), part(e.to)].sort().join("|"), e.minutes]),
   );
   const represented = new Set<string>();
   for (const p of layout.paths) {

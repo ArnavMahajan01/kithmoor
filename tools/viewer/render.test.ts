@@ -32,7 +32,7 @@ describe("renderMap", () => {
 
   it("draws every place name, every path with its minutes, and every villager", () => {
     for (const node of view.nodes) expect(svg).toContain(`>${escapeHtml(node.name)}</text>`);
-    expect((svg.match(/class="path"/g) ?? []).length).toBe(11);
+    expect((svg.match(/class="path"/g) ?? []).length).toBe(22);
     expect(svg).toContain(">8m</text>");
     expect(svg).toContain(">15m</text>");
     expect((svg.match(/class="actor/g) ?? []).length).toBe(4);

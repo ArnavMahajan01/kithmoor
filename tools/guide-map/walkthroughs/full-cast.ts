@@ -1,3 +1,5 @@
+import layoutData from "../../../assets/maps/village.layout.json";
+import { parseLayout } from "@game/map/layout";
 import {
   ALL_LOCATIONS,
   ALL_LOCATION_EDGES,
@@ -18,7 +20,18 @@ export const FULL_CAST: Walkthroughs = {
         ...ALL_LOCATION_EDGES,
         { from: SQUARE, to: SQUARE, minutes: 5 },
       ]);
+      const layout = parseLayout(layoutData);
+      if (!layout.ok) throw Error(layout.error.join("\n"));
       return [
+        {
+          title: "The areas are authored",
+          text: "The current layout has sixteen named zones and all six new buildings. The legacy GLB remains preserved with its original ten zones.",
+          code: ["src/game/map/layout.ts#parseLayout"],
+          show: JSON.stringify({
+            zones: layout.value.markers.filter((marker) => marker.kind === "zone").length,
+            items: layout.value.items.length,
+          }),
+        },
         {
           title: "Keep the original village",
           text: "The starter graph still supplies ten places. The larger content set composes six more without replacing their IDs.",
@@ -27,7 +40,7 @@ export const FULL_CAST: Walkthroughs = {
         },
         {
           title: "Give each place a meaning",
-          text: "Descriptions, aliases and indoor flags belong to content. Their3D positions are a later map step.",
+          text: "Descriptions, aliases and indoor flags belong to content. Their 3D positions belong to the authored layout, separate from this graph.",
           code: ["src/sim/locations.ts#buildLocationGraph"],
           show: JSON.stringify(
             ALL_LOCATIONS.slice(10).map((place) => ({ id: place.id, indoors: place.indoors })),
@@ -49,7 +62,7 @@ export const FULL_CAST: Walkthroughs = {
     },
     questions: [
       {
-        q: "Where do the new homes'3D positions belong?",
+        q: "Where do the new homes' 3D positions belong?",
         options: ["The map layout", "The pure location graph", "The NPC prompt"],
         answer: 0,
         why: "Simulation places are named IDs and paths, without coordinates.",

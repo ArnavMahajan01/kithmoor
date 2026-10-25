@@ -55,7 +55,7 @@ describe("world state (specs 211, 215, 219 and 220d)", () => {
     const before = { materials: scene.materials.length, textures: scene.textures.length };
     await world.enter();
     const village = world.services?.village;
-    expect(village?.markers.zone).toHaveLength(10);
+    expect(village?.markers.zone).toHaveLength(16);
     expect(village?.north.z).toBe(1);
     expect(village?.markers.nav.map((m) => m.name)).toEqual(["nav:ground"]);
     expect(scene.meshes.some((m) => m.name === "water:river-water")).toBe(true);
@@ -64,8 +64,8 @@ describe("world state (specs 211, 215, 219 and 220d)", () => {
     // What the markers mean (specs 221–225).
     const places = world.services?.places;
     expect(places?.navmesh?.isWalkable(places.spawns.playerStart.position)).toBe(true);
-    expect(places?.zones).toHaveLength(10);
-    expect(places?.spawns.anchors.size).toBe(10);
+    expect(places?.zones).toHaveLength(16);
+    expect(places?.spawns.anchors.size).toBe(16);
     expect(places?.objects.points.has(RELIQUARY)).toBe(true);
     world.exit();
     expect(scene.meshes).toHaveLength(0);

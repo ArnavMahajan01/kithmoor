@@ -1,7 +1,7 @@
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import type { Scene } from "@babylonjs/core/scene";
-import { starterLocations } from "@content/locations";
+import { ALL_LOCATIONS, starterLocations } from "@content/locations";
 import { starterObjects } from "@content/objects";
 import type { Logger } from "@shared/logger";
 import type { VillageScene } from "./load-village";
@@ -26,7 +26,9 @@ export interface VillagePlaces {
 
 /** Whether the dev page asked to see the navmesh (`?navmesh`). */
 function showNavmesh(): boolean {
-  return import.meta.env.DEV && new URLSearchParams(globalThis.location?.search ?? "").has("navmesh");
+  return (
+    import.meta.env.DEV && new URLSearchParams(globalThis.location?.search ?? "").has("navmesh")
+  );
 }
 
 export async function readVillagePlaces(
@@ -34,7 +36,12 @@ export async function readVillagePlaces(
   village: VillageScene,
 ): Promise<VillagePlaces> {
   const { scene, logger } = context;
-  const locationIds = starterLocations.map((l) => l.id);
+  // Only the exact preserved legacy zone set selects starter content. A damaged full layout still fails validation.
+  const names = new Set(village.markers.zone.map((marker) => `loc:${marker.parts[0]}`));
+  const legacy =
+    names.size === starterLocations.length &&
+    starterLocations.every((place) => names.has(place.id));
+  const locationIds = (legacy ? starterLocations : ALL_LOCATIONS).map((l) => l.id);
   let navmesh: Navmesh | null = null;
   try {
     navmesh = await createNavmesh(scene, village);

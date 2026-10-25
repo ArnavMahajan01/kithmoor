@@ -65,7 +65,8 @@ describe("navmesh (spec 221)", () => {
   it("covers the square, the paths and open ground", () => {
     expect(navmesh.isWalkable(at(0, 0))).toBe(true);
     expect(navmesh.isWalkable(marker("spawn", "player-start"))).toBe(true);
-    expect(navmesh.isWalkable(at(-30, 5))).toBe(true);
+    expect(navmesh.isWalkable(at(-34, 5))).toBe(true);
+    expect(navmesh.isWalkable(at(-28, 3.5))).toBe(false); // new smithy body
     expect(navmesh.isWalkable(at(10, -8))).toBe(true);
   });
 

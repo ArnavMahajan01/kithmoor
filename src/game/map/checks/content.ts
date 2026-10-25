@@ -1,3 +1,4 @@
+import type { Location } from "@sim/locations";
 import { starterLocations } from "@content/locations";
 import { starterObjects, starterPlacements } from "@content/objects";
 import type { ContentFacts } from "./scene-rules";
@@ -8,12 +9,12 @@ import type { ContentFacts } from "./scene-rules";
 const namePart = (id: string) => id.slice(id.indexOf(":") + 1);
 
 /** Time O(L + O) for L locations and O objects. */
-export function villageContent(): ContentFacts {
+export function villageContent(locations: readonly Location[] = starterLocations): ContentFacts {
   const startsAt = new Map<string, string>();
   for (const [object, placement] of Object.entries(starterPlacements))
     if ("at" in placement) startsAt.set(namePart(object), namePart(placement.at));
   return {
-    locations: new Map(starterLocations.map((l) => [namePart(l.id), { indoors: l.indoors }])),
+    locations: new Map(locations.map((l) => [namePart(l.id), { indoors: l.indoors }])),
     objects: new Set(starterObjects.map((o) => namePart(o.id))),
     startsAt,
   };

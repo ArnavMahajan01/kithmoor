@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: spec364. Last updated: 2026-10-26.
+Covers: specs364–365. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -8,4 +8,15 @@ The original starter arrays remain available for the existing map and fixtures. 
 
 The smithy links the green and farm, the herb hut links the forest and river, the farmhouse joins the farm, Pip has paths to the green and well, Cass has paths to the tavern and chapel, and the market links the green and tavern. The new homes are indoors while the market is outdoors. Coordinates remain renderer/map data.
 
-Spec365 will extend the existing layout-based map pipeline, which supersedes the older single-GLB wording in that spec. It will preserve the current village and source assets. Profiles, trade tools, relationships, mystery hooks and default cast selection follow in subsequent specs. Real-model routine/quality evaluations are deferred by the author until the external GPU becomes available, with no local model runs.
+Spec365 extends the existing layout-based map pipeline, which supersedes the older single-GLB wording in that spec. The current village and source assets are preserved. Profiles, trade tools, relationships, mystery hooks and default cast selection follow in subsequent specs. Real-model routine/quality evaluations are deferred by the author until the external GPU becomes available, with no local model runs.
+
+
+## The larger layout
+
+[The village layout](../../assets/maps/village.layout.json) now adds six existing art-kit buildings, six zones, five indoor doors, fourteen anchors and twelve object slots, plus eleven paths. The smithy is west of the green, Pip's cottage is northwest, Cass is northeast, the farmhouse is east, the herb hut sits by the forest and the market is north of the green. There are no new interiors. The original300 item IDs remain, with six additions. Twenty-two existing trees/plants are relocated with their IDs intact to clear new buildings and paths. No original items or legacy Blender/GLB files are removed.
+
+`createStarterWorld` now uses the sixteen-place graph with the original three villagers. This activates the new map without switching the cast early. `readVillagePlaces`, indoor rendering and ambient zones use the same full place list. The shared layout checker receives full content explicitly, while historical GLB convention checks keep the original ten-place content. `villageContent` accepts a location list for that distinction.
+
+Navigation is rebuilt at runtime from the unchanged ground source and expanded blocker markers. Tests load the actual models, construct Recast navigation and check all anchors against walkable ground without snapping warnings and routes every anchor from the player spawn. Both the current sixteen-zone layout and preserved ten-zone GLB have explicit consistency checks. Fixed object points follow with the objects in366; the new slots already reserve positions for their trades.
+
+The runtime reader recognizes only the exact complete legacy ten-zone set as the preserved legacy map. Missing zones in a damaged full layout still fail loudly against the sixteen-place contract. Verification updates distinguish new blockers from old open-ground coordinates and preserve every old marker position.
