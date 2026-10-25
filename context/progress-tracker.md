@@ -6,7 +6,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; pre-full-cast gate fixes next. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, spec364 complete;365 in progress. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+
+- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
 - **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local commit `a602092` preserved.
 
@@ -466,20 +468,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 363 | [Mute When Unfocused](progress/363-mute-on-blur.md) | Default-on focus muting preserves the chosen mix. | ✅ Done | 2026-10-25 |
 
+| 364 | [Locations for the Full Cast](progress/364-cast-locations.md) | Six connected full-cast homes/workplaces as data. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 29-audio on `feature/29-audio`: spec 363 complete, 364 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 364 complete, 365 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 364 | Locations for the Full Cast |
 | 365 | Village Map v2 |
 | 366 | Objects for the Full Cast |
 | 367 | Villager: Pip |
 | 368 | Villager: Bram |
+| 369 | Villager: Hollis |
 
 ## Follow-ups
 

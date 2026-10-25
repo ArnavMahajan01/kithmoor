@@ -738,3 +738,12 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Distinct profile pitches drive short cues only as visible bubble characters appear, with per-villager rate limits and load resets.
 - Changes: A persisted default-on focus setting mutes only the master on window blur or hidden tabs, restoring the chosen mix without pausing the village.
 - Leads to: The full cast and player-facing game flow.
+
+
+## 30-full-cast: More homes around the village
+
+### [30-full-cast/00-overview.md](../guides/30-full-cast/00-overview.md): More homes around the village
+- Adds: Six new data-defined places and their checked bidirectional paths.
+- Builds on: [Locations](../guides/02-world-model/03-locations-and-pathing.md), the existing layout map pipeline.
+- Changes: Full content composes the preserved starter locations into a connected sixteen-place graph.
+- Leads to: Map areas, profiles, objects, relationships and full-cast runtime activation.

@@ -238,3 +238,7 @@ Live history, streaming, suggestions, gifts, deferred offers, and overheard rumo
 ## Sound
 
 - [Sound belongs to one mixer](29-audio/00-overview.md): independent buses, live volume preferences and browser audio ownership.
+
+## The larger village
+
+- [More homes around the village](30-full-cast/00-overview.md): six new locations, paths and the full-cast content work.

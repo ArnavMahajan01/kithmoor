@@ -112,3 +112,79 @@ export const starterLocationEdges: readonly LocationEdge[] = [
   { from: CHAPEL, to: COTTAGE_MARA, minutes: 5 },
   { from: TAVERN, to: COTTAGE_ELDA, minutes: 5 },
 ];
+
+// Phase30 adds these places alongside the preserved phase0 graph. Map/runtime activation follows in365/377.
+export const SMITHY = locationId("loc:smithy");
+export const HERB_HUT = locationId("loc:herb-hut");
+export const FARMHOUSE = locationId("loc:farmhouse");
+export const COTTAGE_PIP = locationId("loc:cottage-pip");
+export const COTTAGE_CASS = locationId("loc:cottage-cass");
+export const MARKET_STALL = locationId("loc:market-stall");
+
+export const ALL_LOCATIONS: readonly Location[] = [
+  ...starterLocations,
+  {
+    id: SMITHY,
+    name: "The Smithy",
+    aliases: ["forge", "blacksmith", "Bram's smithy"],
+    description: "Bram's soot-dark workshop opens onto the lane between the green and the fields.",
+    tags: ["work", "home", "metal"],
+    indoors: true,
+  },
+  {
+    id: HERB_HUT,
+    name: "The Herb Hut",
+    aliases: ["herbalist", "Wren's hut", "herb garden"],
+    description:
+      "Bundles of drying plants hang beneath the eaves of Wren's hut at the woodland path.",
+    tags: ["work", "home", "herbs"],
+    indoors: true,
+  },
+  {
+    id: FARMHOUSE,
+    name: "The Farmhouse",
+    aliases: ["Hollis's home", "Hollis's house"],
+    description:
+      "Hollis's broad farmhouse looks across the fields and their narrow drainage ditches.",
+    tags: ["home", "private", "food"],
+    indoors: true,
+  },
+  {
+    id: COTTAGE_PIP,
+    name: "Pip's Cottage",
+    aliases: ["Pip's house", "Pip's home"],
+    description: "A small cottage near the green has a muddy toy boat waiting beside the doorstep.",
+    tags: ["home", "private"],
+    indoors: true,
+  },
+  {
+    id: COTTAGE_CASS,
+    name: "Cass's Cottage",
+    aliases: ["Cass's house", "Cass's home", "Old Cass's cottage"],
+    description: "A weathered cottage above the tavern gives Cass a clear view of the busy lanes.",
+    tags: ["home", "private"],
+    indoors: true,
+  },
+  {
+    id: MARKET_STALL,
+    name: "The Market Stall",
+    aliases: ["market", "peddler's stall", "Lune's stall"],
+    description: "A sheltered pitch beside the green leaves room for a travelling peddler's cart.",
+    tags: ["public", "outdoors", "trade"],
+    indoors: false,
+  },
+];
+export const ALL_LOCATION_EDGES: readonly LocationEdge[] = [
+  ...starterLocationEdges,
+  { from: SQUARE, to: SMITHY, minutes: 5 },
+  { from: SMITHY, to: FARM, minutes: 8 },
+  { from: FOREST_EDGE, to: HERB_HUT, minutes: 5 },
+  { from: RIVER, to: HERB_HUT, minutes: 10 },
+  { from: FARM, to: FARMHOUSE, minutes: 5 },
+  { from: SQUARE, to: COTTAGE_PIP, minutes: 5 },
+  { from: WELL, to: COTTAGE_PIP, minutes: 5 },
+  { from: TAVERN, to: COTTAGE_CASS, minutes: 5 },
+  { from: CHAPEL, to: COTTAGE_CASS, minutes: 8 },
+  { from: SQUARE, to: MARKET_STALL, minutes: 5 },
+  { from: TAVERN, to: MARKET_STALL, minutes: 5 },
+];

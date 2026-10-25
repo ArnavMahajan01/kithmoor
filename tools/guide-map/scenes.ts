@@ -874,6 +874,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     notYet: ["The full cast and player-facing game flow follow audio."],
     tryThis: ["Open Settings → Audio to change three volume levels and the focus-mute preference."],
   },
+  "30-full-cast/00-overview.md": {
+    unlocks: [],
+    helped: ["Six new named places form a checked connected graph."],
+    notYet: ["Map geometry, new profiles and full-cast default activation follow."],
+    tryThis: ["Use the walkthrough to inspect the market paths and a rejected self-edge."],
+  },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {
     unlocks: [],
