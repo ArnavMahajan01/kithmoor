@@ -1,3 +1,4 @@
+import { DEFAULT_AUDIO_PREFERENCES } from "@bridge/audio-preferences";
 import { benchmarkModel } from "../bench-models/run";
 import { WorkerPerformanceSchema } from "@bridge/worker-performance";
 import { ADAPTIVE_TIME } from "@bridge/adaptive-time";
@@ -166,6 +167,8 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     () => 0,
   );
   const s: Record<string, unknown> = {
+    "src/bridge/audio-preferences.ts#AudioPreferences": DEFAULT_AUDIO_PREFERENCES,
+    "src/game/audio/audio-manager.ts#AudioBus": "music",
     "tools/bench-models/run.ts#ModelBenchmark": modelBenchmark,
     "src/bridge/worker-performance.ts#WorkerPerformance": WorkerPerformanceSchema.parse({
       queued: mock.stats().queued,

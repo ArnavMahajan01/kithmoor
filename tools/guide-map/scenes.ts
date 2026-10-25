@@ -868,6 +868,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       "Press F3 in development for actual renderer and worker counters; use the walkthrough for queue admission.",
     ],
   },
+  "29-audio/00-overview.md": {
+    unlocks: [],
+    helped: ["Music, effects and ambience use independent live volume preferences."],
+    notYet: ["Licensed assets and sound controllers follow the manager spec."],
+    tryThis: ["Open Settings → Audio to change the three volume levels."],
+  },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {
     unlocks: [],

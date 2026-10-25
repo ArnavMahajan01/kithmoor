@@ -1,3 +1,5 @@
+import type { AudioManager } from "../audio/audio-manager";
+import type { AudioPreferences } from "@bridge/audio-preferences";
 import type { KeyBindings } from "@bridge/key-bindings";
 import type { AccessibilityPreferences } from "@bridge/accessibility-preferences";
 import type { GamePreferences } from "@bridge/game-preferences";
@@ -31,6 +33,8 @@ export interface GameState {
  * `src/game` never imports `src/ui`. Optional: tests and the dev tools run the world without an overlay.
  */
 export interface GameUiLink {
+  /** Emits initial volumes and live changes; owner disposes the subscription. */
+  onAudioPreferences?(listener: (value: AudioPreferences) => void): () => void;
   keyBindings?(): KeyBindings;
   accessibility?(): AccessibilityPreferences;
   gamePreferences?(): GamePreferences;
@@ -48,6 +52,7 @@ export interface GameUiLink {
 
 /** What the states share. Passed in, never a global. */
 export interface GameContext {
+  readonly audio?: AudioManager | undefined;
   readonly engine: AbstractEngine;
   /**
    * The scene the states draw into. States reuse it (spec 211 allows that) and dispose what they add, so the

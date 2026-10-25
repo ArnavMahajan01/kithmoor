@@ -1,3 +1,4 @@
+import { AudioSettings } from "./audio-settings";
 import { ReportExport } from "./report-export";
 import { AccessibilitySettings } from "./accessibility-settings";
 import { GameSettings } from "./game-settings";
@@ -23,6 +24,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <div class="settings-fields">
           {tab === "model" && <ModelSettings />}
           {tab === "game" && <GameSettings />}
+          {tab === "audio" && <AudioSettings />}
           {tab === "reports" && <ReportExport />}
           {tab === "accessibility" && <AccessibilitySettings />}
         </div>

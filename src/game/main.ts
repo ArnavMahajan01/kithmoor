@@ -1,3 +1,4 @@
+import { createAudioManager } from "./audio/audio-manager";
 import type { WorkerPerformance } from "@bridge/worker-performance";
 import { playtestManifest } from "./map/playtest";
 import { Engine } from "@babylonjs/core/Engines/engine";
@@ -56,6 +57,19 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
   const scene = new Scene(engine);
   configureScene(scene);
   const assets = createAssetStore();
+  const audio = createAudioManager({ logger });
+  const stopAudioPreferences =
+    options.ui?.onAudioPreferences?.((value) => audio.setVolumes(value)) ?? (() => {});
+  const unlockAudio = () => {
+    void audio.resume().then((ready) => {
+      if (ready) {
+        window.removeEventListener("pointerdown", unlockAudio);
+        window.removeEventListener("keydown", unlockAudio);
+      }
+    });
+  };
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
 
   let workerPerformance: WorkerPerformance | null = null;
   let unsubscribePerformance = () => {};
@@ -81,6 +95,7 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     },
     manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),
     assets,
+    audio,
     createSimClient: makeClient,
     start: DEFAULT_START,
     go: (name) => machine.go(name),
@@ -130,6 +145,10 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     stop() {
       stopped = true;
       stopOverlay();
+      stopAudioPreferences();
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+      audio.dispose();
       unsubscribePerformance();
       stopInspector();
       stopPerf();

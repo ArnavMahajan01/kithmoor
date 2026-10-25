@@ -721,3 +721,12 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: A DEV-only F3 panel joins Babylon frame/draw/mesh counters with checked worker queue, latency, call-budget and fallback counters.
 - Changes: Twenty fixed normal decision contexts compare request latency and schema validity, retaining retries/failures and separating those metrics from quality.
 - Leads to: Audio, the full cast and the player-facing game flow.
+
+
+## 29-audio: Sound belongs to one mixer
+
+### [29-audio/00-overview.md](../guides/29-audio/00-overview.md): Sound belongs to one mixer
+- Adds: One Web Audio owner and independent music/SFX/ambient gain buses.
+- Builds on: [Settings](../guides/26-settings/00-overview.md), [the rendering states](../guides/14-babylon-bootstrap/00-overview.md).
+- Changes: The Audio tab forwards checked persisted/live volumes through a UI port; gesture unlock and disposal stay outside the sim.
+- Leads to: Licensed assets, ambient/music transitions and event feedback.

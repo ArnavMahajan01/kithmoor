@@ -234,3 +234,7 @@ Live history, streaming, suggestions, gifts, deferred offers, and overheard rumo
 - [Text boundaries around the village](27-safety/00-overview.md): filter contracts and the safety workflow.
 
 - [Keeping the nearby village responsive](28-performance/00-overview.md): graph-derived NPC priorities and queue service order.
+
+## Sound
+
+- [Sound belongs to one mixer](29-audio/00-overview.md): independent buses, live volume preferences and browser audio ownership.

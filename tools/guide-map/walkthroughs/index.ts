@@ -1,3 +1,4 @@
+import { AUDIO } from "./audio";
 import { PERFORMANCE } from "./performance";
 import { SAFETY } from "./safety";
 import { SETTINGS } from "./settings";
@@ -34,6 +35,7 @@ import { WORLD_MODEL } from "./world-model";
 export const WALKTHROUGHS: Walkthroughs = {
   ...SAFETY,
   ...PERFORMANCE,
+  ...AUDIO,
   ...SETTINGS,
   ...SAVES,
   ...JOURNAL,

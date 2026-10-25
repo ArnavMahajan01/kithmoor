@@ -1,3 +1,4 @@
+import type { AudioPreferences } from "@bridge/audio-preferences";
 import type { KeyBindings } from "@bridge/key-bindings";
 import type { AccessibilityPreferences } from "@bridge/accessibility-preferences";
 import type { GamePreferences } from "@bridge/game-preferences";
@@ -25,6 +26,8 @@ import "./styles/components.css";
 // player can still click through to the world. The game owns the sim client; it hands it over with `setSimClient`.
 
 export interface UiHandle {
+  /** Emits initial volumes and live changes; owner disposes the subscription. */
+  onAudioPreferences?(listener: (value: AudioPreferences) => void): () => void;
   keyBindings?(): KeyBindings;
   accessibility?(): AccessibilityPreferences;
   gamePreferences?(): GamePreferences;
@@ -49,6 +52,7 @@ export function mountUi(host: HTMLElement): UiHandle {
   host.append(root);
 
   const feed = signal<SimFeed | null>(null);
+  const audioSubscriptions = new Set<() => void>();
   const stopArt = enableFrameArt(root);
 
   const rescale = () =>
@@ -78,6 +82,21 @@ export function mountUi(host: HTMLElement): UiHandle {
   render(<Root />, root);
 
   return {
+    onAudioPreferences(listener) {
+      const stop = effect(() => {
+        const value = settings.value.value;
+        listener({
+          musicVolume: value.musicVolume,
+          sfxVolume: value.sfxVolume,
+          ambientVolume: value.ambientVolume,
+        });
+      });
+      audioSubscriptions.add(stop);
+      return () => {
+        stop();
+        audioSubscriptions.delete(stop);
+      };
+    },
     accessibility: () => ({ ...settings.value.peek(), reducedMotion: prefersReducedMotion() }),
     keyBindings: () => settings.value.peek().keyBindings,
     gamePreferences: () => settings.value.peek(),
@@ -126,6 +145,8 @@ export function mountUi(host: HTMLElement): UiHandle {
     },
     inputBlocked: () => ui.inputBlocked(),
     dispose() {
+      for (const stop of audioSubscriptions) stop();
+      audioSubscriptions.clear();
       render(null, root);
       feed.peek()?.dispose();
       feed.value = null;
