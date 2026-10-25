@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { testGame } from "../test-context";
 import { AssetLoadError, loadAssets } from "./load-assets";
 import { STARTER_NPCS } from "@content/npcs";
-import { duplicateKeys, MANIFEST, OBJECT_MANIFEST, type AssetManifest } from "./manifest";
+import { duplicateKeys, MANIFEST, OBJECT_MANIFEST, AUDIO_MANIFEST, type AssetManifest } from "./manifest";
 
 /**
  * Node has no XMLHttpRequest, which Babylon's file loading uses. This one answers every request with 404, the way a
@@ -65,6 +65,7 @@ describe("asset manifest and loading (spec 212)", () => {
     expect(duplicateKeys(MANIFEST)).toEqual([]);
     expect(duplicateKeys([...MANIFEST, ...MANIFEST])).toEqual([
       ...OBJECT_MANIFEST.map((entry) => entry.key),
+      ...AUDIO_MANIFEST.map((entry) => entry.key),
       "player",
       "villager-mara",
       "villager-tom",

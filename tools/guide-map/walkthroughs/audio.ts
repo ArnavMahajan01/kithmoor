@@ -1,3 +1,6 @@
+import { musicForMinute } from "@game/audio/music";
+import { ambientLevels } from "@game/audio/ambient";
+import { RIVER, WELL, TAVERN } from "@content/locations";
 import { audioAssetUrl } from "@game/audio/assets";
 import { AudioPreferencesSchema, DEFAULT_AUDIO_PREFERENCES } from "@bridge/audio-preferences";
 import { createAudioManager } from "@game/audio/audio-manager";
@@ -31,6 +34,23 @@ export const AUDIO: Walkthroughs = {
       const resumed = await manager.resume();
       manager.dispose();
       return [
+        {
+          title: "Music crosses dusk",
+          text: "The same two music loops follow village time. At18:00 the old track fades out as the new track rises over three seconds, independently of ambience.",
+          code: ["src/game/audio/music.ts#musicForMinute"],
+          show: JSON.stringify({ before: musicForMinute(1079), dusk: musicForMinute(1080) }),
+        },
+        {
+          title: "The river grows closer",
+          text: "Named zones choose gain targets before the saved ambience volume. Birds yield to crickets at dusk, and the tavern has its own room bed.",
+          code: ["src/game/audio/ambient.ts#ambientLevels"],
+          show: JSON.stringify({
+            near: ambientLevels(WELL, 720),
+            river: ambientLevels(RIVER, 720),
+            dusk: ambientLevels(RIVER, 1080),
+            tavern: ambientLevels(TAVERN, 720),
+          }),
+        },
         {
           title: "A local licensed clip",
           text: "The river lookup resolves a bundled derivative. Originals, licence evidence and editing notes remain in the asset library, with no live audio server.",

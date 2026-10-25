@@ -730,4 +730,6 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [Settings](../guides/26-settings/00-overview.md), [the rendering states](../guides/14-babylon-bootstrap/00-overview.md).
 - Changes: The Audio tab forwards checked persisted/live volumes through a UI port; gesture unlock and disposal stay outside the sim.
 - Changes: Seven verified CC0 sources retain originals/licences/hashes, while twelve local playback derivatives have reproducible editing notes.
-- Leads to: Ambient/music transitions and event feedback.
+- Changes: Snapshot zones/time select three ambience layers, with cached decoding, two-second crossfades and late-result protection.
+- Changes: Two music loops follow dawn/dusk with three-second crossfades on their own bus, sharing the world decode cache.
+- Leads to: Event feedback, speech blips and focus muting.

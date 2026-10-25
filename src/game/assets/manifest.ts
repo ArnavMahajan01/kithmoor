@@ -1,3 +1,4 @@
+import { audioAssetKey, audioAssetUrl } from "../audio/assets";
 import catalogUrl from "../../../assets/models/catalog.json?url";
 import villageLayoutUrl from "../../../assets/maps/village.layout.json?url";
 import playerUrl from "../../../assets/art/characters/reference-humans/cloaked-traveler.glb?url";
@@ -30,8 +31,11 @@ export const OBJECT_MANIFEST: AssetManifest = Object.entries(OBJECT_URLS).map(([
   key: path.split("/").at(-1)!.replace(/\.glb$/, ""), kind: "model", url,
 }));
 
+export const AUDIO_MANIFEST: AssetManifest = (["river", "birds", "crickets", "tavern", "music-day", "music-night"] as const).map((id) => ({ key: audioAssetKey(id), kind: "audio", url: audioAssetUrl(id) }));
+
 export const MANIFEST = [
   ...OBJECT_MANIFEST,
+  ...AUDIO_MANIFEST,
   { key: "player", kind: "model", url: playerUrl },
   // Villagers (spec 238), by the `look.modelKey` on their profiles in src/content/npcs.
   { key: "villager-mara", kind: "model", url: villagerMaraUrl },

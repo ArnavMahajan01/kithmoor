@@ -22,7 +22,11 @@ const host = createWorkerHost({
   },
   startingWorld(seed, mystery) {
     const base = startingWorld(seed, mystery);
-    const initial = parameters.has("dawn") ? tick(base, 1438) : base;
+    const initial = parameters.has("dawn")
+      ? tick(base, 1438)
+      : parameters.has("night")
+        ? tick(base, 719)
+        : base;
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
     let world = addMemory(initial, {

@@ -7,8 +7,9 @@ import type { Logger } from "@shared/logger";
 
 export type AudioBus = "music" | "sfx" | "ambient";
 export interface AudioVoice {
-  setGain(value: number, seconds?: number): void;
-  stop(fadeSeconds?: number): void;
+  readonly ended: boolean;
+  setGain(this: void, value: number, seconds?: number): void;
+  stop(this: void, fadeSeconds?: number): void;
 }
 export interface AudioManager {
   setVolumes(value: AudioPreferences): boolean;
@@ -154,6 +155,9 @@ export function createAudioManager(
         voices.delete(voice);
       };
       const voice: AudioVoice = {
+        get ended() {
+          return ended;
+        },
         setGain(value, seconds = 0) {
           if (
             !ended &&

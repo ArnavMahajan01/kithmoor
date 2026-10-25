@@ -1,3 +1,7 @@
+import { createMusicAudio } from "../audio/music";
+import { createAudioLibrary } from "../audio/audio-library";
+import { createAmbientAudio } from "../audio/ambient";
+import { audioAssetKey } from "../audio/assets";
 import { DEFAULT_KEY_BINDINGS } from "@bridge/key-bindings";
 import { applyBubbleAccessibility } from "../bubbles/bubble-accessibility";
 import { configureEngine } from "../config";
@@ -159,6 +163,28 @@ export function createWorldState(context: GameContext): WorldGameState {
         sim.onError((error) => context.logger.warn(`sim: ${error.message}`)),
       );
 
+      const soundLibrary = context.audio
+        ? createAudioLibrary(
+            context.audio,
+            (id) => context.assets.audio(audioAssetKey(id)),
+            context.logger,
+          )
+        : null;
+      if (soundLibrary) disposers.push(() => soundLibrary.dispose());
+      const ambience =
+        context.audio && soundLibrary ? createAmbientAudio(context.audio, soundLibrary.load) : null;
+      if (ambience)
+        disposers.push(
+          () => ambience.dispose(),
+          sim.onSnapshot((snapshot) => ambience.snapshot(snapshot)),
+        );
+      const music =
+        context.audio && soundLibrary ? createMusicAudio(context.audio, soundLibrary.load) : null;
+      if (music)
+        disposers.push(
+          () => music.dispose(),
+          sim.onSnapshot((snapshot) => music.snapshot(snapshot)),
+        );
       const ready = await sim.start(context.start);
       if (mine !== session) return; // exited while the worker was starting
       context.ui?.setSimClient(sim, ready);

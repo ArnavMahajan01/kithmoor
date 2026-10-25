@@ -19,3 +19,8 @@ export type AudioClipId = keyof typeof AUDIO_ASSETS;
 export function audioAssetUrl(id: AudioClipId): string {
   return AUDIO_ASSETS[id];
 }
+
+/** The common asset store uses prefixed keys so audio never collides with a model key. */
+export function audioAssetKey(id: AudioClipId): string {
+  return `audio:${id}`;
+}

@@ -1,8 +1,8 @@
 # Sound belongs to one mixer
 
-Covers: specs 357–358. Last updated: 2026-10-25.
+Covers: specs 357–360. Last updated: 2026-10-25.
 
-[audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. This first spec has no sound assets.
+[audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. The manager separates browser sound ownership from asset data.
 
 [AudioPreferences](../../src/bridge/audio-preferences.ts) checks three volumes from zero to one. Settings already persisted those fields; the Audio section now exposes percentage sliders using the shared range control. The UI's optional subscription port emits initial values and live changes. Game main forwards them into the manager, and both owners dispose the subscription. A denied storage write retains session settings and displays the existing session-only message. No UI module imports game runtime code.
 
@@ -12,7 +12,7 @@ A voice connects its source through its own gain to the chosen bus. Callers can 
 
 Ended voices disconnect their source and gain. Immediate stop also cleans them up; disposing the manager overrides a pending fade, stops all voices, disconnects buses/master and closes its context once. At most 64 voices are retained, so a burst of effects cannot grow the set indefinitely.
 
-Tests use a labelled fake Web Audio backend to inspect bus routing, ramps and cleanup, plus an actual UI preference subscription. The walkthrough below exercises checked settings and the unavailable-backend path without pretending to play sound. Licensed assets, zone/music transitions, event effects and speech blips are the remaining audio specs.
+Tests use a labelled fake Web Audio backend to inspect bus routing, ramps and cleanup, plus an actual UI preference subscription. The walkthrough below exercises checked settings and the unavailable-backend path without pretending to play sound. Licensed assets and zone/music transitions are connected below. Event effects and speech blips follow in the remaining audio specs.
 
 
 ## Licensed inputs, local playback files
@@ -21,4 +21,22 @@ Spec358 adds seven verified CC0 sources: Kenney's Interface Sounds, Another Page
 
 Modified playback copies belong under `assets/art/audio/`, with [reproduction notes](../../assets/art/audio/NOTES.md) and a checked manifest of source/output hashes. Music remains stereo, ambience/effects are mono. All are44.1kHz Ogg/Vorbis with peak headroom. Ambient excerpts blend their end/start into a cycle. The crowd is filtered for a distant tavern bed; it is not generated NPC dialogue. A short Kenney select cue supplies the later pitched blip. The source recording is preserved rather than labelled as our own work.
 
-`audioAssetUrl` returns only bundled local URLs for the twelve selected clips. The manifest includes day/night music, river/birds/crickets/tavern ambience, click/panel/clue/item cues and a speech blip. Playback wiring follows in later specs. `npm run audio:check` verifies all source/derivative hashes, provenance files and creator credit. Browser decode checks establish that the prepared files contain finite, non-silent samples with headroom; they do not claim a subjective listening review.
+`audioAssetUrl` returns only bundled local URLs for the twelve selected clips. The manifest includes day/night music, river/birds/crickets/tavern ambience, click/panel/clue/item cues and a speech blip. Ambient and music playback are connected below; event effects follow in later specs. `npm run audio:check` verifies all source/derivative hashes, provenance files and creator credit. Browser decode checks establish that the prepared files contain finite, non-silent samples with headroom; they do not claim a subjective listening review.
+
+
+## Ambience follows the named zone
+
+`createAmbientAudio` reads only snapshot player location and time. At outdoor places, birds are selected from05:00 until18:00, then crickets take over. Indoor places do not get that nature layer. River gain is0.85 at the river,0.2 at its graph neighbours and0 elsewhere, before the saved ambience bus volume. Nearby rooms may retain that faint river bed. The tavern uses a separate quiet filtered crowd layer. Unknown zones stay quiet. This is zone-based volume with no spatial panner or3D sound rule.
+
+Three loop layers handle nature, water and the tavern bed. `createLoopLayer` starts the new loop at zero and ramps it up while stopping the old one with a two-second fade. Unchanged snapshots do not restart audio or its ramp. A changed target during decoding updates the desired result; an abandoned or failed decode cannot revive or stop a reselected location's sound. Ended voices are pruned, and disposing the layer stops even previously fading voices.
+
+The existing asset manifest loads the four ambience files as raw bytes under prefixed audio keys. A world-session library decodes each requested clip once through the shared manager, leaves the original raw buffer intact and ignores late results after disposal. The world state owns the library, snapshot listener and layers, releasing them on exit. It never blocks simulation ticks on decoding.
+
+The labelled live fixture's `visit` helper relocates only the render player to an authored anchor; ordinary player zone sync then reports the actual location. Its night fixture starts at17:59 for a normal-speed dusk check. These controls are for captures and verification, not a new player teleport mechanic.
+
+
+## Two tracks follow village time
+
+`musicForMinute` selects the day track from05:00 until18:00 and the night track otherwise. `createMusicAudio` owns a music-bus loop layer, using the same world-session decode cache as ambience. At a boundary the outgoing voice stops with a three-second fade while the incoming voice rises to0.7 before the saved music volume. Unchanged snapshots preserve the current loop. Pausing village time holds the selection; browser audio continues. This is a fixed day/night pair with no dynamic score.
+
+The native browser check starts at17:59, observes both music voices during the transition, then only the night voice at18:03. The old source has ended rather than remaining silently connected. Unit coverage checks dawn/dusk boundaries, repeated snapshots and disposal.

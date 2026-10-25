@@ -32,6 +32,7 @@ function makeClient(): SimClient {
       const url = new URL("./worker.ts", import.meta.url);
       if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
       if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
+      if (parameters.has("night")) url.searchParams.set("night", "1");
       if (parameters.has("slow")) url.searchParams.set("slow", "1");
       if (parameters.has("dawn")) url.searchParams.set("dawn", "1");
       return new Worker(url, { type: "module" });
@@ -94,6 +95,8 @@ export interface DemoControls {
   events: () => readonly string[];
   follow: (id: string | null) => void;
   hideBadge: () => void;
+  /** Dev capture control: relocate the render player to an authored anchor; ordinary zone sync reports it. */
+  visit: (place: string) => boolean;
 }
 declare global {
   interface Window {
@@ -126,6 +129,15 @@ window.liveVillageDemo = {
     if (id) focused = id;
   },
   hideBadge: () => badge.remove(),
+  visit: (place) => {
+    const scene = EngineStore.LastCreatedScene;
+    const player = scene?.getTransformNodeByName("player");
+    const anchor = scene?.getTransformNodeByName(`anchor:${place.replace(/^loc:/, "")}:1`);
+    if (!player || !anchor) return false;
+    follow = false;
+    player.position.copyFrom(anchor.getAbsolutePosition());
+    return true;
+  },
 };
 window.addEventListener(
   "pagehide",
