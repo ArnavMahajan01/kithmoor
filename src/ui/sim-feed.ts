@@ -1,3 +1,4 @@
+import type { AudioCue } from "@bridge/audio-cue";
 import { isInputRefusal } from "@safety/player-input";
 import { signal, type Signal } from "@preact/signals";
 import type { WorldInteraction } from "@bridge/world-interaction";
@@ -47,8 +48,13 @@ export interface SimFeed {
   dispose(): void;
 }
 
-export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
+export function createSimFeed(
+  client: SimClient,
+  ready?: Ready,
+  audioCue: (cue: AudioCue) => void = () => {},
+): SimFeed {
   let disposed = false;
+  const heardPickups = new Set<string>();
   let journalCounts: RenderSnapshot["journalCounts"] = undefined;
   const snapshot = signal<RenderSnapshot | null>(null);
   const thinking = signal<readonly NpcId[]>([]);
@@ -57,6 +63,7 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   const loaded = client.onLoaded?.((restored) => {
     snapshot.value = restored;
     journalCounts = restored.journalCounts;
+    heardPickups.clear();
     thinking.value = [];
     ui.journalUnread.value = false;
     ui.selectedRumor.value = null;
@@ -67,6 +74,15 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
     ...(loaded ? [loaded] : []),
     client.onEvents((events) => {
       for (const event of events) {
+        if (
+          event.actorId === "player" &&
+          event.type === "picked_up" &&
+          !heardPickups.has(event.id)
+        ) {
+          heardPickups.add(event.id);
+          if (heardPickups.size > 512) heardPickups.delete(heardPickups.values().next().value!);
+          audioCue("pickup");
+        }
         if (event.actorId === "player" && event.type === "action_rejected")
           ui.toast(event.reason, "warning");
         if (event.actorId === "player" && event.type === "used") ui.toast(event.result);
@@ -85,7 +101,10 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
         if (journalCounts) {
           const clue = next.journalCounts.clues > journalCounts.clues;
           const rumor = next.journalCounts.rumors > journalCounts.rumors;
-          if (clue) ui.toast("New clue", "clue");
+          if (clue) {
+            ui.toast("New clue", "clue");
+            audioCue("new-clue");
+          }
           if (rumor) ui.toast("New rumor", "rumor");
           if ((clue || rumor) && ui.openPanel.peek() !== "journal") ui.journalUnread.value = true;
         }

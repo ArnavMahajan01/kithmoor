@@ -871,7 +871,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   "29-audio/00-overview.md": {
     unlocks: [],
     helped: ["Music, effects and ambience use independent live volume preferences."],
-    notYet: ["Music transitions, event cues and speech blips follow the ambience layers."],
+    notYet: ["Speech blips and focus muting follow the ambience, music and event cues."],
     tryThis: ["Open Settings → Audio to change the three volume levels."],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------

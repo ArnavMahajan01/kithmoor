@@ -732,4 +732,5 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Seven verified CC0 sources retain originals/licences/hashes, while twelve local playback derivatives have reproducible editing notes.
 - Changes: Snapshot zones/time select three ambience layers, with cached decoding, two-second crossfades and late-result protection.
 - Changes: Two music loops follow dawn/dusk with three-second crossfades on their own bus, sharing the world decode cache.
-- Leads to: Event feedback, speech blips and focus muting.
+- Changes: A presentation cue port coalesces click/panel transitions, while established clue-count increases and deduplicated player pickups trigger effects.
+- Leads to: Speech blips and focus muting.

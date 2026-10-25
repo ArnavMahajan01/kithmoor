@@ -36,7 +36,7 @@ export const AUDIO: Walkthroughs = {
       return [
         {
           title: "Music crosses dusk",
-          text: "The same two music loops follow village time. At18:00 the old track fades out as the new track rises over three seconds, independently of ambience.",
+          text: "The same two music loops follow village time. At 18:00 the old track fades out as the new track rises over three seconds, independently of ambience.",
           code: ["src/game/audio/music.ts#musicForMinute"],
           show: JSON.stringify({ before: musicForMinute(1079), dusk: musicForMinute(1080) }),
         },
@@ -65,21 +65,18 @@ export const AUDIO: Walkthroughs = {
         },
         {
           title: "Store one changed level",
-          text: "This temporary storage records music at20%; effects and ambience keep their own values.",
+          text: "This temporary storage records music at 20%; effects and ambience keep their own values.",
           code: ["src/ui/settings.ts#createSettingsStore"],
           show: JSON.stringify({ saved, volumes }),
         },
         {
-          title: "Forward through the audio port",
-          text: "The live game subscribes to UI preferences. The manager accepts these checked values without allocating a context yet.",
-          code: ["src/game/audio/audio-manager.ts#createAudioManager"],
-          show: JSON.stringify({ applied }),
-        },
-        {
-          title: "Reject an invalid level",
-          text: "A level of2 is outside the accepted range and leaves the previous settings intact.",
-          code: ["src/game/audio/audio-manager.ts#createAudioManager"],
-          show: JSON.stringify({ acceptedInvalid: rejected }),
+          title: "A checked presentation port",
+          text: "The manager accepts the saved mix and rejects a value above one. The same UI boundary carries click/panel/clue/pickup cues, without giving the renderer world ownership.",
+          code: [
+            "src/game/audio/audio-manager.ts#createAudioManager",
+            "src/game/audio/sound-effects.ts#createSoundEffects",
+          ],
+          show: JSON.stringify({ applied, acceptedInvalid: rejected }),
         },
         {
           title: "An unavailable device does not stop play",

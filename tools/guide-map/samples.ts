@@ -170,6 +170,7 @@ async function buildSamples(): Promise<Record<string, unknown>> {
   const s: Record<string, unknown> = {
     "src/game/audio/ambient.ts#AmbientLevels": ambientLevels(locationId("loc:river"), 720),
     "src/game/audio/assets.ts#AudioClipId": "river",
+    "src/bridge/audio-cue.ts#AudioCue": "new-clue",
     "src/bridge/audio-preferences.ts#AudioPreferences": DEFAULT_AUDIO_PREFERENCES,
     "src/game/audio/audio-manager.ts#AudioBus": "music",
     "tools/bench-models/run.ts#ModelBenchmark": modelBenchmark,

@@ -1,3 +1,6 @@
+import { createSoundEffects } from "./audio/sound-effects";
+import { createAudioLibrary } from "./audio/audio-library";
+import { audioAssetKey } from "./audio/assets";
 import { createAudioManager } from "./audio/audio-manager";
 import type { WorkerPerformance } from "@bridge/worker-performance";
 import { playtestManifest } from "./map/playtest";
@@ -60,6 +63,9 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
   const audio = createAudioManager({ logger });
   const stopAudioPreferences =
     options.ui?.onAudioPreferences?.((value) => audio.setVolumes(value)) ?? (() => {});
+  let effects: ReturnType<typeof createSoundEffects> | null = null;
+  let effectLibrary: ReturnType<typeof createAudioLibrary> | null = null;
+  const stopAudioCues = options.ui?.onAudioCue?.((cue) => effects?.cue(cue)) ?? (() => {});
   const unlockAudio = () => {
     void audio.resume().then((ready) => {
       if (ready) {
@@ -98,7 +104,13 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     audio,
     createSimClient: makeClient,
     start: DEFAULT_START,
-    go: (name) => machine.go(name),
+    go: (name) => {
+      if ((name === "world" || name === "title") && !effects) {
+        effectLibrary = createAudioLibrary(audio, (id) => assets.audio(audioAssetKey(id)), logger);
+        effects = createSoundEffects(audio, effectLibrary.load);
+      }
+      return machine.go(name);
+    },
   };
   const machine = createStateMachine(
     {
@@ -146,6 +158,9 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
       stopped = true;
       stopOverlay();
       stopAudioPreferences();
+      stopAudioCues();
+      effects?.dispose();
+      effectLibrary?.dispose();
       window.removeEventListener("pointerdown", unlockAudio);
       window.removeEventListener("keydown", unlockAudio);
       audio.dispose();

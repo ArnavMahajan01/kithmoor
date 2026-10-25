@@ -1,6 +1,6 @@
 # Sound belongs to one mixer
 
-Covers: specs 357–360. Last updated: 2026-10-25.
+Covers: specs 357–361. Last updated: 2026-10-25.
 
 [audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. The manager separates browser sound ownership from asset data.
 
@@ -40,3 +40,12 @@ The labelled live fixture's `visit` helper relocates only the render player to a
 `musicForMinute` selects the day track from05:00 until18:00 and the night track otherwise. `createMusicAudio` owns a music-bus loop layer, using the same world-session decode cache as ambience. At a boundary the outgoing voice stops with a three-second fade while the incoming voice rises to0.7 before the saved music volume. Unchanged snapshots preserve the current loop. Pausing village time holds the selection; browser audio continues. This is a fixed day/night pair with no dynamic score.
 
 The native browser check starts at17:59, observes both music voices during the transition, then only the night voice at18:03. The old source has ended rather than remaining silently connected. Unit coverage checks dawn/dusk boundaries, repeated snapshots and disposal.
+
+
+## One cue for one action
+
+`AudioCue` is a closed presentation-only port. `createAudioFeedback` watches actual panel/modal transitions and delegates control clicks at the overlay root. Within one activation it coalesces click plus panel/modal changes into one open/close cue. Keyboard panel changes use the same path. Disabled controls and initial mounting stay quiet. Timers, effects and subscriptions are removed with the overlay.
+
+`createSimFeed` emits a new-clue cue only when an established journal count increases. Initial snapshots and restored saves establish a baseline without chiming. Player `picked_up` events emit pickup cues; a bounded512-event ID set suppresses repeated deliveries and resets on load. NPC pickups do not sound like player actions.
+
+Game main creates a separate effects decode cache after asset loading, retained across world/title changes. `createSoundEffects` predecodes five bundled clips, routes each accepted cue once through the SFX bus and drops actions before readiness/unlock. It never replays pending actions after a decode. Shutdown ignores late results and releases resources. There is no voice playback.

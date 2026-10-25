@@ -1,3 +1,4 @@
+import type { AudioCue } from "@bridge/audio-cue";
 import type { AudioManager } from "../audio/audio-manager";
 import type { AudioPreferences } from "@bridge/audio-preferences";
 import type { KeyBindings } from "@bridge/key-bindings";
@@ -34,6 +35,7 @@ export interface GameState {
  */
 export interface GameUiLink {
   /** Emits initial volumes and live changes; owner disposes the subscription. */
+  onAudioCue?(listener: (cue: AudioCue) => void): () => void;
   onAudioPreferences?(listener: (value: AudioPreferences) => void): () => void;
   keyBindings?(): KeyBindings;
   accessibility?(): AccessibilityPreferences;

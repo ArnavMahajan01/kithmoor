@@ -1,3 +1,5 @@
+import { createAudioFeedback } from "./audio-feedback";
+import type { AudioCue } from "@bridge/audio-cue";
 import type { AudioPreferences } from "@bridge/audio-preferences";
 import type { KeyBindings } from "@bridge/key-bindings";
 import type { AccessibilityPreferences } from "@bridge/accessibility-preferences";
@@ -27,6 +29,7 @@ import "./styles/components.css";
 
 export interface UiHandle {
   /** Emits initial volumes and live changes; owner disposes the subscription. */
+  onAudioCue?(listener: (cue: AudioCue) => void): () => void;
   onAudioPreferences?(listener: (value: AudioPreferences) => void): () => void;
   keyBindings?(): KeyBindings;
   accessibility?(): AccessibilityPreferences;
@@ -51,6 +54,7 @@ export function mountUi(host: HTMLElement): UiHandle {
   root.className = "ui-root";
   host.append(root);
 
+  const feedback = createAudioFeedback(root, ui);
   const feed = signal<SimFeed | null>(null);
   const audioSubscriptions = new Set<() => void>();
   const stopArt = enableFrameArt(root);
@@ -82,6 +86,7 @@ export function mountUi(host: HTMLElement): UiHandle {
   render(<Root />, root);
 
   return {
+    onAudioCue: (listener) => feedback.subscribe(listener),
     onAudioPreferences(listener) {
       const stop = effect(() => {
         const value = settings.value.value;
@@ -106,7 +111,7 @@ export function mountUi(host: HTMLElement): UiHandle {
     },
     setSimClient(client, ready) {
       feed.peek()?.dispose();
-      feed.value = client ? createSimFeed(client, ready) : null;
+      feed.value = client ? createSimFeed(client, ready, feedback.emit) : null;
       if (client && ready) {
         client.setSpeed(settings.value.peek().gameSpeed);
         client.setMildLanguage?.(settings.value.peek().mildLanguage);
@@ -147,6 +152,7 @@ export function mountUi(host: HTMLElement): UiHandle {
     dispose() {
       for (const stop of audioSubscriptions) stop();
       audioSubscriptions.clear();
+      feedback.dispose();
       render(null, root);
       feed.peek()?.dispose();
       feed.value = null;
