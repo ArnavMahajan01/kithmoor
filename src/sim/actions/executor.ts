@@ -38,7 +38,7 @@ function route(world: WorldState, actorId: ActorId, action: Action): ActionResul
     case "give":
       return execGive(world, actorId, action.objectId, action.to);
     case "say":
-      return execSay(world, actorId, action.text, action.to);
+      return execSay(world, actorId, action.text, action.to, undefined, action.generation);
     case "use":
       return execUse(world, actorId, action.objectId, action.targetId);
     case "wait":

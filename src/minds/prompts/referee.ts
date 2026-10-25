@@ -1,3 +1,4 @@
+import { guardrailBlock } from "./blocks/guardrails";
 import { fitToBudget, type PromptBlock } from "@brain/tokens";
 import type { ChatMessage } from "@brain/types";
 import type { NpcProfile } from "@sim/npc-profile";
@@ -12,12 +13,13 @@ import { block, joinBlocks } from "./helpers";
 // not an actor: it sees the same surroundings the villager does, plus the one thing rules could not settle. Change the
 // wording and you must bump REFEREE_PROMPT_VERSION (the `prompt-change` skill).
 
-export const REFEREE_PROMPT_VERSION = "referee@1";
+export const REFEREE_PROMPT_VERSION = "referee@3";
 
 /** The most tokens the whole prompt may take. Smaller than a decision's: there is much less to say. */
 export const REFEREE_PROMPT_BUDGET_TOKENS = 1500;
 
 export interface RefereePromptContext {
+  readonly mildLanguage?: boolean | undefined;
   readonly profile: NpcProfile;
   readonly perception: Perception;
   readonly names: NameLookup;
@@ -77,6 +79,12 @@ export function buildRefereePrompt(context: RefereePromptContext): RefereePrompt
   const { profile, perception, names, request } = context;
 
   const all = [
+    {
+      part: "system",
+      name: "guardrails",
+      priority: 110,
+      text: guardrailBlock(context.mildLanguage),
+    },
     { part: "system", name: "framing", priority: 100, text: FRAMING },
     { part: "system", name: "rules", priority: 95, text: RULES },
     { part: "system", name: "format", priority: 100, text: FORMAT },

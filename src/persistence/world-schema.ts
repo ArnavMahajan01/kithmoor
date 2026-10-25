@@ -1,3 +1,4 @@
+import { FILTER_COUNTER_KEYS } from "@shared/filter-counts";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { ActorIdSchema } from "@sim/actors";
@@ -75,7 +76,7 @@ export const WorldSchema: z.ZodType<WorldState> = z
     useRules: z.array(UseRuleSchema),
     events: z.array(WorldEventSchema),
     counters: z.partialRecord(
-      z.enum(["npc", "obj", "loc", "fact", "mem", "evt", "conv", "rumor"]),
+      z.enum(["npc", "obj", "loc", "fact", "mem", "evt", "conv", "rumor", ...FILTER_COUNTER_KEYS]),
       count,
     ),
     refereeCalls: z.record(z.string().regex(/^[1-9]\d*$/), z.record(npc, count)),

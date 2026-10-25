@@ -115,3 +115,19 @@ describe("referee", () => {
     ).rejects.toThrow(RangeError);
   });
 });
+
+it("replaces blocked narration before a verdict can be applied", async () => {
+  const brain = createMockBrain(() => ({
+    possible: true,
+    reason: "Allowed",
+    steps: [],
+    propertyChanges: [],
+    narration: "p0rn",
+  }));
+  const result = await referee(world(), mara, request, brain, { cast });
+  expect(result).toMatchObject({
+    ok: true,
+    value: { possible: false, steps: [], propertyChanges: [], narration: "" },
+  });
+  expect(JSON.stringify(result)).not.toContain("p0rn");
+});

@@ -45,6 +45,8 @@ export interface ThinkRequest<T> {
 }
 
 export interface ThinkSuccess<T> {
+  /** Assigned by the call-log wrapper, not the model. */
+  readonly callId?: string | undefined;
   /** The validated answer. */
   readonly value: T;
   /** The model's text for the successful attempt, exactly as received. */

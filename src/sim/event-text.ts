@@ -137,6 +137,8 @@ export function describeEvent(
       }
       return lines.join("\n");
     }
+    case "filter_blocked":
+      return `Text check blocked ${event.direction} (${event.category}).`;
     case "think_started":
       return `${subject} began to think.`;
     case "think_finished":

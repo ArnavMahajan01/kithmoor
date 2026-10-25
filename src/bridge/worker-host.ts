@@ -1,3 +1,10 @@
+import { recordFilterHit } from "@sim/filter-counts";
+import type { FilterObserver } from "@safety/types";
+import { configuredModeration, moderateText } from "@safety/model-filter";
+import { INPUT_CHECK_UNAVAILABLE } from "@safety/player-input";
+import type { ContentFilter } from "@safety/types";
+import { checkBlocklist } from "@safety/blocklist";
+import { checkPlayerInput, PLAYER_INPUT_BLOCKED } from "@safety/player-input";
 import { PERFORMANCE_PROFILES, type PerformancePreset } from "./performance-preset";
 import type { BrainConfiguration } from "./brain-configuration";
 import { crossedSaveDawn } from "./autosave";
@@ -73,6 +80,7 @@ export const BACKGROUND_EVERY_MINUTES = 10;
 export const MAX_FAILED_STEPS = 3;
 
 export interface WorkerHostOptions {
+  readonly moderation?: ContentFilter | undefined;
   readonly embeddingCache?: CachedEmbedder;
   /** Sends a message to the main thread. */
   readonly post: (message: FromWorker) => void;
@@ -150,13 +158,16 @@ function defaultBrain(runId: string, logger: Logger, configuration?: BrainConfig
 export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const logger = options.logger ?? createLogger("bridge");
   const tick = options.tick ?? simTick;
-  const minds = { cast, logger };
+  const moderation = options.moderation ?? configuredModeration(loadEnv());
+  let mildLanguage = false;
+  const mindOptions = () => ({ cast, logger, moderation, mildLanguage });
   const inspectorDebugEnabled = import.meta.env?.DEV ?? isDevBuild();
   const decisionDebug = inspectorDebugEnabled ? new Map<NpcId, DecisionDebug>() : null;
   const recalled = new Map<NpcId, readonly MemoryRecord[]>();
 
   let dialogue = createDialogueState();
   let replyController: AbortController | null = null;
+  let inputController: AbortController | null = null;
   let replySession: ConversationId | null = null;
   let suggestionVersion = 0;
   let gifts: string[] = [];
@@ -185,6 +196,13 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   let probe: ProbeResult | null = null;
   let probing = false;
   let statusSteps = 0;
+
+  function countFilterHits(state: Running): FilterObserver {
+    return (hit) => {
+      if (running === state && !state.controller.signal.aborted)
+        state.ref.set(recordFilterHit(state.ref.get(), hit));
+    };
+  }
 
   function post(message: FromWorker): void {
     // Our own messages are checked in dev and tests, so a bad one is caught here rather than on the main thread.
@@ -311,7 +329,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     background(async () => {
       try {
         await runMindStepOn(ref, brain, {
-          ...minds,
+          ...mindOptions(),
+          onFilterHit: countFilterHits(state),
           memory: { k: profile.memories },
           thinkGapMinutes: profile.thinkGapMinutes,
           allowThink: (world, id) =>
@@ -336,14 +355,19 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         if (running !== state) return;
         flush(ref.get());
         await runConversationStepOn(ref, brain, {
-          ...minds,
+          ...mindOptions(),
+          onFilterHit: countFilterHits(state),
           maxTurns: profile.conversationTurns,
           signal: state.controller.signal,
         });
         if (running !== state) return;
         flush(ref.get());
         if (withBackground) {
-          await runBackgroundWorkOn(ref, brain, { ...minds, signal: state.controller.signal });
+          await runBackgroundWorkOn(ref, brain, {
+            ...mindOptions(),
+            onFilterHit: countFilterHits(state),
+            signal: state.controller.signal,
+          });
           flush(ref.get());
         }
       } catch (error) {
@@ -368,6 +392,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       const active = activeConversationOf(world, PLAYER);
       if (active?.id === command.conversationId) {
         replyController?.abort();
+        inputController?.abort();
+        inputController = null;
         replyController = null;
         dialogue.pending = false;
         dialogue.partial = "";
@@ -406,7 +432,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
           background(async () => {
             try {
               await replyToPlayerOn(state.ref, conversation.id, state.brain, {
-                ...minds,
+                ...mindOptions(),
+                onFilterHit: countFilterHits(state),
                 deferOffers: true,
                 signal: controller.signal,
                 justReceived: received,
@@ -452,12 +479,22 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
                 current,
                 state.brain,
                 controller.signal,
+                mildLanguage,
               );
               if (
                 version === suggestionVersion &&
                 activeConversationOf(state.ref.get(), PLAYER)?.id === conversation.id
               ) {
-                dialogue.options = options;
+                dialogue.options = options.filter((option) => {
+                  const verdict = checkBlocklist(option);
+                  if (!verdict.allowed)
+                    countFilterHits(state)({
+                      direction: "output",
+                      kind: "speech",
+                      category: verdict.category ?? "content",
+                    });
+                  return verdict.allowed;
+                });
                 postSnapshot(state.ref.get());
               }
             }
@@ -602,6 +639,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       return;
     }
     switch (message.type) {
+      case "setMildLanguage":
+        mildLanguage = message.allowed;
+        return;
       case "configurePerformance":
         performancePreset = message.preset;
         if (!PERFORMANCE_PROFILES[performancePreset ?? "medium"].quickReplies) {
@@ -619,6 +659,78 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         applyConfigurations();
         return;
       case "command":
+        if (message.command.type === "say" || message.command.type === "playerSay") {
+          const verdict = checkPlayerInput(message.command.text);
+          if (!verdict.allowed) {
+            countFilterHits(state)({
+              direction: "input",
+              kind: "player",
+              category: verdict.category ?? "content",
+            });
+            flush(state.ref.get());
+            logger.info(`player input blocked (${verdict.category ?? "content"})`);
+            post({ type: "error", message: PLAYER_INPUT_BLOCKED, stopped: false });
+            return;
+          }
+        }
+        if (
+          moderation &&
+          (message.command.type === "say" || message.command.type === "playerSay")
+        ) {
+          if (inputController || dialogue.pending) return;
+          const command = message.command;
+          const controller = new AbortController();
+          const abort = () => controller.abort();
+          state.controller.signal.addEventListener("abort", abort, { once: true });
+          inputController = controller;
+          dialogue.pending = true;
+          postSnapshot(state.ref.get());
+          background(async () => {
+            try {
+              const verdict = await moderateText(moderation, command.text, {
+                direction: "input",
+                kind: "player",
+                signal: controller.signal,
+              });
+              if (running !== state || controller.signal.aborted) return;
+              if (
+                command.type === "playerSay" &&
+                activeConversationOf(state.ref.get(), PLAYER)?.id !== command.conversationId
+              )
+                return;
+              if (verdict.allowed) commands.push(command);
+              else {
+                countFilterHits(state)({
+                  direction: "input",
+                  kind: "player",
+                  category: verdict.category ?? "content",
+                });
+                flush(state.ref.get());
+                logger.info(
+                  `player input blocked by moderation (${verdict.category ?? "content"})`,
+                );
+                post({
+                  type: "error",
+                  stopped: false,
+                  message:
+                    verdict.category === "moderation-unavailable"
+                      ? INPUT_CHECK_UNAVAILABLE
+                      : PLAYER_INPUT_BLOCKED,
+                });
+              }
+            } finally {
+              state.controller.signal.removeEventListener("abort", abort);
+              if (inputController === controller) {
+                inputController = null;
+                if (running === state) {
+                  dialogue.pending = false;
+                  postSnapshot(state.ref.get());
+                }
+              }
+            }
+          });
+          return;
+        }
         commands.push(message.command);
         return;
       case "setSpeed":
@@ -668,6 +780,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
             return;
           }
         }
+        inputController?.abort();
+        inputController = null;
         // Each generation has its own ref. Late model answers can only touch the abandoned one.
         state.controller.abort();
         replyController?.abort();

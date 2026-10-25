@@ -1,3 +1,4 @@
+import { GenerationSchema } from "@shared/generation";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import type { ConversationId } from "@shared/ids";
@@ -21,6 +22,7 @@ export const DialogueViewSchema = z.strictObject({
 });
 export type DialogueView = z.infer<typeof DialogueViewSchema>;
 export const HeardLineSchema = z.strictObject({
+  generation: GenerationSchema.optional(),
   eventId: idSchema("evt"),
   speaker: ActorIdSchema,
   text: z.string(),
@@ -62,6 +64,7 @@ export function createDialogueState() {
           heard = [
             ...heard,
             {
+              ...(event.generation ? { generation: event.generation } : {}),
               eventId: event.id,
               speaker: event.actorId,
               text: event.text,
@@ -93,6 +96,7 @@ export function createDialogueState() {
               event.type === "said" && event.conversationId === id
                 ? [
                     {
+                      ...(event.generation ? { generation: event.generation } : {}),
                       speaker: event.actorId,
                       text: event.text,
                       time: event.time,

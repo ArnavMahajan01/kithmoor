@@ -686,9 +686,21 @@ function settingsPanel(on: On, focus: On): string {
   return panel(on, focus, "settings", "Preferences and controls", body);
 }
 
+function safetyPanel(on: On, focus: On): string {
+  if (!on.has("safety")) return "";
+  return panel(
+    on,
+    focus,
+    "safety",
+    "A line worth reviewing",
+    `<p>Mara: “Let us speak of village matters.”</p><p>The flag beside each NPC line opens a category and optional note. It captures only that selected line locally.</p><p>Filters run before publication; the flag remains available when a check misses something. Nothing is uploaded.</p><p><a href="/tools/live-demo/index.html?panel=none&relaxed" target="_blank" rel="noopener">Try the report flag in the live village</a></p>`,
+  );
+}
+
 /** The whole visual village for the features switched on so far, with the step's new ones outlined. */
 export function renderStage(lab: Lab, on: On, focus: On, ui: StageUi): string {
   const right = [
+    safetyPanel(on, focus),
     settingsPanel(on, focus),
     mysteryPanel(lab, on, focus),
     selectedPanel(lab, on, focus),

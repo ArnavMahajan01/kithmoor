@@ -16,6 +16,7 @@ export const ICON_NAMES = [
   "eye",
   "fast",
   "fire",
+  "flag",
   "give",
   "happy",
   "heart",

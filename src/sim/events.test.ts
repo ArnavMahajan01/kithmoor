@@ -19,6 +19,7 @@ const common = {
 
 /** One valid example of every event type. */
 const examples: Record<EventType, Record<string, unknown>> = {
+  filter_blocked: { type: "filter_blocked", ...common, direction: "input", category: "explicit" },
   moved: { type: "moved", ...common, to: "loc:square", minutes: 8 },
   arrived: { type: "arrived", ...common, from: "loc:chapel" },
   picked_up: { type: "picked_up", ...common, objectId: "obj:candle", from: { at: "loc:chapel" } },
@@ -101,6 +102,8 @@ const examples: Record<EventType, Record<string, unknown>> = {
 /** Exhaustive by construction: adding an event type without handling it here is a compile error. */
 function describeEvent(event: WorldEvent): string {
   switch (event.type) {
+    case "filter_blocked":
+      return `blocked ${event.direction} (${event.category})`;
     case "moved":
       return `moved to ${event.to}`;
     case "arrived":
@@ -177,6 +180,7 @@ describe("WorldEventSchema", () => {
       "conversation_ended",
       "accused",
       "scene",
+      "filter_blocked",
     ]);
     expectTypeOf<(typeof EVENT_TYPES)[number]>().toEqualTypeOf<EventType>();
   });

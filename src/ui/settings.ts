@@ -23,6 +23,7 @@ export const SettingsSchema = z.strictObject({
   reducedMotion: z.boolean().default(false),
   highContrastBubbles: z.boolean().default(false),
   readingSpacing: z.boolean().default(false),
+  mildLanguage: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const SETTINGS_KEY = "kithmoor-settings-v1";

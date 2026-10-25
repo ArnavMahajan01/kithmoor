@@ -42,6 +42,7 @@ export interface SimError {
 }
 
 export interface SimClient {
+  setMildLanguage?(allowed: boolean): void;
   configurePerformance(preset: PerformancePreset): Promise<PerformanceProfile>;
   configureBrain(configuration: BrainConfiguration): Promise<string>;
   getJournal(): Promise<JournalView>;
@@ -250,6 +251,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
       return request(configurations, { type: "configureBrain", configuration: checked.data });
     },
     send: (command) => post({ type: "command", command }),
+    setMildLanguage: (allowed) => post({ type: "setMildLanguage", allowed }),
     setSpeed: (minutesPerSecond) => post({ type: "setSpeed", minutesPerSecond }),
     pause: () => post({ type: "pause" }),
     resume: () => post({ type: "resume" }),

@@ -1,3 +1,5 @@
+import { ReportDialog, ReportLineButton, reportTarget } from "../report-line";
+import { eventId, npcId } from "@shared/ids";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/button";
@@ -403,8 +405,40 @@ function PlainFrames() {
   );
 }
 
+function ReportExample() {
+  const line = {
+    generation: null,
+    text: "The river is quiet today. How can I help?",
+    npcId: npcId("npc:tom"),
+    eventId: eventId("evt:1"),
+    time: { day: 1, minute: 360 },
+  };
+  useEffect(() => {
+    reportTarget.value = line;
+    return () => {
+      reportTarget.value = null;
+    };
+  }, []);
+  return (
+    <>
+      <ReportLineButton line={line} />
+      <ReportDialog />
+    </>
+  );
+}
+
 /** `?view=sample|components|icons` shows one part full screen with no page chrome (for screenshots and recordings). */
 function FullView(props: { view: string }) {
+  if (props.view === "report") {
+    const params = new URLSearchParams(location.search);
+    return (
+      <div class="pv-full" style={{ backgroundImage: `url(${backdrop})` }}>
+        <Scope scale={params.get("scale") === "1.5" ? 1.5 : 1} art={params.get("art") !== "0"}>
+          <ReportExample />
+        </Scope>
+      </div>
+    );
+  }
   if (props.view === "sample") {
     return (
       <div class="pv-full">

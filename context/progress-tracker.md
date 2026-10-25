@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local checkpoint next, then phase 28.
+
 - **Settings (2026-10-25):** specs 326–333 complete on `feature/26-settings`; [verification](progress/26-settings-verification.md), article 37 and two 71.73-second videos.
 
 - **Save/load (2026-10-25):** specs 315–325 complete on `feature/25-save-load`; [verification](progress/25-save-load-verification.md), article 36 and two minute-long videos.
@@ -402,20 +404,46 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 333 | [Key Remapping](progress/333-key-remapping.md) | Conflict-safe live keyboard remapping and reset | ✅ Done | 2026-10-25 |
 
+| 334 | [Skill: LLM Safety](progress/334-skill-llm-safety.md) | Project-local text safety workflow and authoritative reference links | ✅ Done | 2026-10-25 |
+
+| 335 | [Safety Types](progress/335-safety-types.md) | Shared asynchronous filter verdict and text context contracts | ✅ Done | 2026-10-25 |
+
+| 336 | [Blocklist Filter](progress/336-blocklist-filter.md) | Focused local blocklist with normalized obfuscation checks | ✅ Done | 2026-10-25 |
+
+| 337 | [Player Input Filter](progress/337-input-filter.md) | Block spoken player input before simulation and model prompts | ✅ Done | 2026-10-25 |
+
+| 338 | [NPC Output Filter](progress/338-output-filter.md) | Check generated text before events, storage or UI publication | ✅ Done | 2026-10-25 |
+
+| 339 | [Model-Based Moderation Adapter](progress/339-moderation-adapter.md) | Optional model moderation for player input and replies without blocking ticks | ✅ Done | 2026-10-25 |
+
+| 340 | [Guardrail Prompt Block](progress/340-guardrail-prompt-block.md) | Shared short guardrail in every character prompt, versioned snapshots and measured comparison. | ✅ Done | 2026-10-25 |
+
+| 341 | [Prompt Injection Test Set](progress/341-injection-tests.md) | Twenty-case injection CLI, scripted plumbing and honest 70% local-model result. | ✅ Done | 2026-10-25 |
+
+| 342 | [Report This Line](progress/342-report-line-button.md) | NPC line flags open an accessible local category/note form. | ✅ Done | 2026-10-25 |
+
+| 343 | [Report Storage](progress/343-report-storage.md) | Committed local reports, Settings JSON export and actual speech call provenance. | ✅ Done | 2026-10-25 |
+
+| 344 | [Flag Logging](progress/344-flag-logging.md) | Private filter events, per-category world counters and local harness report counts. | ✅ Done | 2026-10-25 |
+
+| 345 | [Content Settings](progress/345-content-settings.md) | Persisted mild-language setting changes every short guardrail through a checked worker port. | ✅ Done | 2026-10-25 |
+
+| 346 | [AI Disclosure Draft](progress/346-steam-disclosure-doc.md) | Plain disclosure draft matching implemented live text, guardrails and local reports. | ✅ Done | 2026-10-25 |
+
 ## In Progress
 
-- Phase 26-settings on `feature/26-settings`: spec 333 complete, 334 next.
+- Phase 27-safety on `feature/27-safety`: spec 346 complete, 347 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 334 | Skill: LLM Safety |
-| 335 | Safety Types |
-| 336 | Blocklist Filter |
-| 337 | Player Input Filter |
-| 338 | NPC Output Filter |
+| 347 | Distance-Based Priority |
+| 348 | Thinking Level of Detail |
+| 349 | Offscreen Routine Mode |
+| 350 | Prompt Prefix Caching |
+| 351 | Parallel Requests |
 
 ## Follow-ups
 
@@ -502,6 +530,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
+
+- 2026-10-25: Article 38, T108–T109/R43/I30 drafted for phase 27. New readable scripted-villager safety/report videos recorded; separate real-model injection result remains 14/20 for both tone settings. Earlier media and posted drafts preserved.
 
 - **2026-10-24 — Dialogue:** `reply@2` → `reply@3` adds leading `say`, carried items and gift acknowledgement; `quick-replies@1` is new. Same-seed 42, three-day mock before/after runs both made 302 calls with no fallbacks and ended at hash `0ac3ec6522bbb4`; the default fixture has no player dialogue, so this comparison checks NPC baseline regression, not reply quality. Separate real Ollama smoke confirmed streaming, gift context and suggestions. Browser checks cover the real UI/client/worker/sim with scripted replies. Article 32 and T97/R37/I21 drafts added locally, not published.
 

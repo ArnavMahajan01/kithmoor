@@ -20,10 +20,11 @@ describe("browser preferences", () => {
   it("round trips settings separately from the world", () => {
     const disk = storage(),
       first = createSettingsStore(disk);
-    expect(first.update({ textScale: 1.4, preset: "high" })).toBe(true);
+    expect(first.update({ textScale: 1.4, preset: "high", mildLanguage: true })).toBe(true);
     expect(createSettingsStore(disk).value.peek()).toMatchObject({
       textScale: 1.4,
       preset: "high",
+      mildLanguage: true,
     });
   });
   it("uses defaults for corrupt, out-of-range and future settings without overwriting them", () => {

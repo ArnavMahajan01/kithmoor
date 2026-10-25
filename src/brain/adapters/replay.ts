@@ -75,6 +75,7 @@ export function createReplayBrain(entries: readonly CallLogEntry[]): ReplayBrain
       }
       return Promise.resolve(
         ok({
+          callId: entry.callId,
           value: parsed.value,
           raw: entry.raw ?? "",
           latencyMs: entry.latencyMs,

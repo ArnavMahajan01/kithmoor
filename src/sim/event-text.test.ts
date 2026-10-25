@@ -22,6 +22,7 @@ const common = {
 /** One valid event of each type, all done by Mara at the chapel (a scene by nobody). Parsed, so a bad sample fails the test. */
 const samples: Record<EventType, WorldEvent> = Object.fromEntries(
   Object.entries({
+    filter_blocked: { type: "filter_blocked", ...common, direction: "input", category: "explicit" },
     moved: { type: "moved", to: "loc:square", minutes: 8 },
     arrived: { type: "arrived", from: "loc:square" },
     picked_up: { type: "picked_up", objectId: "obj:candle", from: { at: "loc:chapel" } },
@@ -137,6 +138,7 @@ describe("a neutral narrator", () => {
         "Mara and Tom stopped talking after 8 lines (it had gone on long enough).",
         "Mara accused Tom.",
         "The bishop's agent said: "I've come about the relic."",
+        "Text check blocked input (explicit).",
       ]
     `);
   });
@@ -166,6 +168,7 @@ describe("the one who did it", () => {
         "You and Tom stopped talking after 8 lines (it had gone on long enough).",
         "You accused Tom.",
         "The bishop's agent said: "I've come about the relic."",
+        "Text check blocked input (explicit).",
       ]
     `);
   });

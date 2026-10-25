@@ -1,3 +1,4 @@
+import { ReportDialog } from "./report-line";
 import { TitleSettingsEntry } from "./settings-modal";
 import { EndingScreen } from "./ending";
 import { Journal } from "./journal";
@@ -20,6 +21,7 @@ export function App() {
       <EndingScreen />
       <Dialogue />
       <OverheardLog />
+      <ReportDialog />
       {import.meta.env.DEV && location.search.includes("uibench") && <DevBench />}
       <ToastHost />
     </>

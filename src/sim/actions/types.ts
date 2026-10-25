@@ -1,3 +1,4 @@
+import { GenerationSchema } from "@shared/generation";
 import { z } from "zod";
 import { ActorIdSchema } from "../actors";
 import type { WorldEvent } from "../events";
@@ -22,6 +23,7 @@ export const ActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("give"), objectId: ObjectIdSchema, to: ActorIdSchema }),
   z.strictObject({
     type: z.literal("say"),
+    generation: GenerationSchema.optional(),
     text: z.string().trim().min(1),
     to: ActorIdSchema.optional(),
   }),

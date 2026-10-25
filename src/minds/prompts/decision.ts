@@ -1,3 +1,4 @@
+import { guardrailBlock } from "./blocks/guardrails";
 import { fitToBudget, type PromptBlock } from "@brain/tokens";
 import type { ChatMessage } from "@brain/types";
 import type { MemoryRecord } from "@sim/memory/types";
@@ -21,7 +22,7 @@ import { block, joinBlocks } from "./helpers";
 // decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138);
 // decision@4 what they know and the grounding rule (spec 145); decision@5 that they may deny a `will_lie` secret (151);
 // decision@6 the mystery's note on the villager in the persona, such as the culprit's guilt (spec 175).
-export const PROMPT_VERSION = "decision@6";
+export const PROMPT_VERSION = "decision@8";
 
 /**
  * The most tokens the whole prompt (system and user message together) may take. A 4k-window model keeps about
@@ -30,6 +31,7 @@ export const PROMPT_VERSION = "decision@6";
 export const DEFAULT_PROMPT_BUDGET_TOKENS = 2000;
 
 export interface DecisionPromptContext {
+  readonly mildLanguage?: boolean | undefined;
   readonly profile: NpcProfile;
   readonly state: NpcState;
   readonly perception: Perception;
@@ -94,6 +96,12 @@ export function buildDecisionPrompt(context: DecisionPromptContext): DecisionPro
   const { profile, state, perception, names } = context;
 
   const all = [
+    {
+      part: "system",
+      name: "guardrails",
+      priority: 110,
+      text: guardrailBlock(context.mildLanguage),
+    },
     {
       part: "system",
       name: "framing",

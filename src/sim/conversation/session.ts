@@ -1,3 +1,4 @@
+import type { Generation } from "@shared/generation";
 import {
   nextId,
   type ConversationId,
@@ -101,7 +102,15 @@ export function startConversation(
   const turns: Turn[] =
     opening === undefined
       ? []
-      : [{ speaker: opening.actorId, text: opening.text, time: opening.time, eventId: opening.id }];
+      : [
+          {
+            speaker: opening.actorId,
+            text: opening.text,
+            time: opening.time,
+            eventId: opening.id,
+            ...(opening.generation ? { generation: opening.generation } : {}),
+          },
+        ];
   next = withConversation(next, {
     id,
     participants,
@@ -159,6 +168,7 @@ export function speakInConversation(
   conversationId: ConversationId,
   speaker: ActorId,
   text: string,
+  generation?: Generation,
 ): Result<{ world: WorldState; said: Extract<WorldEvent, { type: "said" }> }, Rejection> {
   const conversation = world.conversations[conversationId];
   if (conversation?.status !== "active" || !conversation.participants.includes(speaker)) {
@@ -168,11 +178,24 @@ export function speakInConversation(
   if (actor?.location !== conversation.locationId) {
     return err(reject("not_present", { who: "the person you were talking to" }));
   }
-  const spoken = execSay(world, speaker, text, addressee(conversation, speaker), conversationId);
+  const spoken = execSay(
+    world,
+    speaker,
+    text,
+    addressee(conversation, speaker),
+    conversationId,
+    generation,
+  );
   if (!spoken.ok) return spoken;
   const said = spoken.value.events.find((event) => event.type === "said");
   if (said?.type !== "said") return err(reject("nothing_happens", {}));
-  const turn: Turn = { speaker, text: said.text, time: said.time, eventId: said.id };
+  const turn: Turn = {
+    speaker,
+    text: said.text,
+    time: said.time,
+    eventId: said.id,
+    ...(generation ? { generation } : {}),
+  };
   const recorded = withConversation(spoken.value.world, {
     ...conversation,
     turns: [...conversation.turns, turn],

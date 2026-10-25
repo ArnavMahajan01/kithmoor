@@ -1,3 +1,4 @@
+import { ReportExport } from "./report-export";
 import { AccessibilitySettings } from "./accessibility-settings";
 import { GameSettings } from "./game-settings";
 import { ModelSettings } from "./model-settings";
@@ -12,6 +13,7 @@ const TABS = [
   { id: "game", label: "Game" },
   { id: "audio", label: "Audio" },
   { id: "accessibility", label: "Accessibility" },
+  { id: "reports", label: "Reports" },
 ];
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState("model");
@@ -21,6 +23,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <div class="settings-fields">
           {tab === "model" && <ModelSettings />}
           {tab === "game" && <GameSettings />}
+          {tab === "reports" && <ReportExport />}
           {tab === "accessibility" && <AccessibilitySettings />}
         </div>
       </Tabs>

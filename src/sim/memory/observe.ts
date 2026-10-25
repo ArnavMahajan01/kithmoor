@@ -27,6 +27,7 @@ import { MEMORY_TEXT_MAX_CHARS, type MemoryRecord, type NewMemory } from "./type
  * would split runs of the same observation so they could never merge.
  */
 export const UNREMEMBERED_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
+  "filter_blocked",
   "think_started",
   "think_finished",
   "thought",

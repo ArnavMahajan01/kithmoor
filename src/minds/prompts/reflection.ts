@@ -1,3 +1,4 @@
+import { guardrailBlock } from "./blocks/guardrails";
 import type { ChatMessage } from "@brain/types";
 import type { GameTime } from "@sim/clock";
 import type { MemoryRecord } from "@sim/memory/types";
@@ -10,19 +11,19 @@ import { block, joinBlocks } from "./helpers";
 // (questions), what they conclude (insights), and what they will do tomorrow (plan-day). Each has its own version; change
 // the wording and bump it (the `prompt-change` skill). They are background prompts, kept short for small models.
 
-export const REFLECT_QUESTIONS_PROMPT_VERSION = "reflect-questions@1";
+export const REFLECT_QUESTIONS_PROMPT_VERSION = "reflect-questions@3";
 /** reflect-insights@1 returned only insights (spec 134); @2 may also nudge relationships (spec 137). */
-export const REFLECT_INSIGHTS_PROMPT_VERSION = "reflect-insights@2";
+export const REFLECT_INSIGHTS_PROMPT_VERSION = "reflect-insights@4";
 /** plan-day@1 returned only goals (spec 135); @2 also a line on the newcomer (spec 139). */
-export const PLAN_DAY_PROMPT_VERSION = "plan-day@2";
+export const PLAN_DAY_PROMPT_VERSION = "plan-day@4";
 
 export interface ReflectionPrompt {
   readonly system: string;
   readonly messages: readonly ChatMessage[];
 }
 
-const prompt = (system: string, user: string): ReflectionPrompt => ({
-  system,
+const prompt = (system: string, user: string, mildLanguage = false): ReflectionPrompt => ({
+  system: joinBlocks([guardrailBlock(mildLanguage), system]),
   messages: [{ role: "user", content: user }],
 });
 
@@ -38,6 +39,7 @@ const memoryLines = (memories: readonly Remembered[], now: GameTime) =>
   memories.length === 0 ? ["Nothing much."] : memories.map((memory) => memoryLine(memory, now));
 
 export interface QuestionsPromptContext {
+  readonly mildLanguage?: boolean | undefined;
   readonly profile: NpcProfile;
   /** The day's memories that matter most, oldest first. */
   readonly memories: readonly MemoryRecord[];
@@ -59,6 +61,7 @@ export function buildQuestionsPrompt(context: QuestionsPromptContext): Reflectio
       block("What happened today", memoryLines(context.memories, context.now)),
       "Given only what happened today, what are the most important questions you could ask yourself?",
     ]),
+    context.mildLanguage,
   );
 }
 
@@ -69,6 +72,7 @@ export interface QuestionWithMemories {
 }
 
 export interface InsightsPromptContext {
+  readonly mildLanguage?: boolean | undefined;
   readonly profile: NpcProfile;
   readonly questions: readonly QuestionWithMemories[];
   readonly now: GameTime;
@@ -96,10 +100,12 @@ export function buildInsightsPrompt(context: InsightsPromptContext): ReflectionP
       ),
       "What do you conclude?",
     ]),
+    context.mildLanguage,
   );
 }
 
 export interface PlanDayPromptContext {
+  readonly mildLanguage?: boolean | undefined;
   readonly profile: NpcProfile;
   /** Goals they had today. */
   readonly goals: readonly string[];
@@ -139,5 +145,6 @@ export function buildPlanDayPrompt(context: PlanDayPromptContext): ReflectionPro
       block("What you made of the newcomer so far", [context.opinionOfPlayer]),
       "What will you try to do tomorrow, and what do you make of the newcomer?",
     ]),
+    context.mildLanguage,
   );
 }

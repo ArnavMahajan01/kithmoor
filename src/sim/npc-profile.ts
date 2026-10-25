@@ -47,6 +47,7 @@ export const NpcProfileSchema = z.strictObject({
   role: z.string().trim().min(1),
   traits: z.array(z.string().trim().min(1)).max(TRAITS_MAX),
   speechStyle: z.string().trim().min(1),
+  fallbackLine: z.string().trim().min(1).max(120).optional(),
   backstory: z.string().trim().min(1).max(BACKSTORY_MAX_CHARS),
   homeId: LocationIdSchema,
   startingGoals: z.array(z.string().trim().min(1)).max(GOALS_MAX),

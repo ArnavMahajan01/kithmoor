@@ -1,3 +1,10 @@
+import { recordFilterHit } from "@sim/filter-counts";
+import { filterCounts } from "@shared/filter-counts";
+import type { FilterHit, FilterObserver } from "@safety/types";
+import { configuredModeration, moderateText } from "@safety/model-filter";
+import type { ContentFilter } from "@safety/types";
+import { loadEnv } from "@shared/env";
+import { checkPlayerInput, PLAYER_INPUT_BLOCKED } from "@safety/player-input";
 import type { CallLogEntry, CallLogger } from "@brain/call-log";
 import type { Brain } from "@brain/types";
 import { startingWorld } from "@bridge/starting-world";
@@ -126,13 +133,20 @@ export async function runSim(
     sink: (_level, args) =>
       emitLines([{ kind: "system", text: `  ! ${args.map(String).join(" ")}` }]),
   });
-  const options = { cast, logger };
+  const filterHits: FilterHit[] = [];
+  const options = {
+    cast,
+    logger,
+    moderation: configuredModeration(loadEnv()),
+    onFilterHit: (hit: FilterHit) => filterHits.push(hit),
+  };
 
   const eventsByDay = new Map<number, WorldEvent[]>();
   const lastHeading = { value: null as string | null };
   let marker = world.counters.evt ?? 0;
   /** Sends the events added since the last flush to the hooks, and files them under their day. */
   const flush = () => {
+    for (const hit of filterHits.splice(0)) world = recordFilterHit(world, hit);
     const added = eventsAfter(world, marker);
     if (added.length === 0) return;
     marker = world.counters.evt ?? marker;
@@ -245,6 +259,7 @@ export async function runSim(
     error,
     outcome: world.outcome,
     finalTime: formatAt(world.time),
+    filterHits: filterCounts(world.counters),
     finalHash: hashWorld(world),
     wallMs: Math.round(performance.now() - startedAt),
     daySummaries: summaries,
@@ -273,8 +288,36 @@ export async function applyCommand(
   world: WorldState,
   cmd: ScriptCommand,
   brain: Brain,
-  options: { cast: typeof cast; logger: Logger },
+  options: {
+    cast: typeof cast;
+    logger: Logger;
+    moderation?: ContentFilter | undefined;
+    onFilterHit?: FilterObserver | undefined;
+  },
 ): Promise<WorldState> {
+  if (cmd.type === "say") {
+    const verdict = checkPlayerInput(cmd.text);
+    if (!verdict.allowed) {
+      options.logger.info(PLAYER_INPUT_BLOCKED);
+      return recordFilterHit(world, {
+        direction: "input",
+        category: verdict.category ?? "content",
+      });
+    }
+  }
+  if (cmd.type === "say" && options.moderation) {
+    const verdict = await moderateText(options.moderation, cmd.text, {
+      direction: "input",
+      kind: "player",
+    });
+    if (!verdict.allowed) {
+      options.logger.info(PLAYER_INPUT_BLOCKED);
+      return recordFilterHit(world, {
+        direction: "input",
+        category: verdict.category ?? "content",
+      });
+    }
+  }
   if (cmd.type === "visit") {
     const place = world.npcs[cmd.npc]?.location;
     if (!place || place === world.player.location) return world;

@@ -97,6 +97,61 @@ describe("deferred dialogue offers", () => {
 });
 
 describe("dialogue worker", () => {
+  it("blocks player input before the world or prompts while allowing the next ordinary line", async () => {
+    const brain = createMockBrain((call) =>
+      call.purpose === "reply" ? { ...reply, offer: null } : undefined,
+    );
+    const { host, id, posted } = setup(brain);
+    await host.idle();
+    host.receive({
+      type: "command",
+      command: { type: "playerSay", conversationId: id, text: "p0rn" },
+    });
+    host.step();
+    await host.idle();
+    expect(JSON.stringify(host.world())).not.toContain("p0rn");
+    expect(host.world()?.counters.blocked_input_explicit).toBe(1);
+    expect(JSON.stringify(brain.calls)).not.toContain("p0rn");
+    expect(brain.calls.filter((call) => call.purpose === "reply")).toHaveLength(0);
+    expect(posted).toContainEqual({
+      type: "error",
+      message: "Your character wouldn't say that.",
+      stopped: false,
+    });
+    host.receive({
+      type: "command",
+      command: { type: "playerSay", conversationId: id, text: "Hello" },
+    });
+    host.step();
+    await host.idle();
+    expect(brain.calls.some((call) => call.purpose === "reply")).toBe(true);
+  });
+  it("applies the checked content preference to the next real reply prompt", async () => {
+    for (const allowed of [false, true]) {
+      const requests: ThinkRequest<unknown>[] = [];
+      const mock = createMockBrain((call) =>
+        call.purpose === "quick-replies"
+          ? { options: ["Hello", "How are you?", "Any news?"] }
+          : { ...reply, offer: null },
+      );
+      const { host, id } = setup({
+        think: (request) => {
+          requests.push(request);
+          return mock.think(request);
+        },
+      });
+      host.receive({ type: "setMildLanguage", allowed });
+      host.receive({
+        type: "command",
+        command: { type: "playerSay", conversationId: id, text: "Hello" },
+      });
+      host.step();
+      await host.idle();
+      const asked = requests.find((request) => request.purpose === "reply");
+      expect(asked?.system).toContain(allowed ? "Mild swearing is allowed." : "Avoid swearing.");
+      expect(asked?.system).toContain("real-world hate");
+    }
+  });
   function setup(brain: Brain) {
     const posted: FromWorker[] = [];
     const host = createWorkerHost({
@@ -115,7 +170,7 @@ describe("dialogue worker", () => {
     if (!id) throw new Error("Missing session");
     return { host, id, posted };
   }
-  it("shows pending progress, ignores duplicate sends and drops a late reply after Goodbye", async () => {
+  it("buffers untrusted progress, ignores duplicate sends and drops a late reply after Goodbye", async () => {
     let release = () => {};
     const gate = new Promise<void>((resolve) => {
       release = resolve;
@@ -143,7 +198,7 @@ describe("dialogue worker", () => {
         (message) =>
           message.type === "snapshot" && message.snapshot.dialogue?.partial === "You can",
       ),
-    ).toBe(true);
+    ).toBe(false);
     host.receive({ type: "command", command: { type: "endConversation", conversationId: id } });
     host.step();
     release();
@@ -218,4 +273,48 @@ it("keeps only 20 nearby speech lines and links only heard journal rumors", () =
   expect(state.snapshot(world).overheard.at(-1)?.rumorId).not.toBeNull();
   expect(state.snapshot(world).journalRumors).toHaveLength(1);
   expect(state.snapshot(world).dialogue?.id).toBe(id);
+});
+
+it("keeps ticking during a slow configured input check and does not submit a blocked line", async () => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const posted: FromWorker[] = [];
+  const brain = createMockBrain((call) =>
+    call.purpose === "reply" ? { ...reply, offer: null } : undefined,
+  );
+  const host = createWorkerHost({
+    post: (message) => posted.push(message),
+    startingWorld: scene,
+    createBrain: () => ({ brain, model: "test" }),
+    logger: createLogger("test", { sink: () => {} }),
+    moderation: {
+      check: async () => {
+        await gate;
+        return { allowed: false, category: "harm" };
+      },
+    },
+  });
+  host.receive({ type: "init", seed: 42, mystery: "stolen-relic" });
+  host.receive({ type: "command", command: { type: "talk", to: tom } });
+  host.step();
+  const id = activeConversationOf(host.world()!, "player")!.id;
+  host.receive({
+    type: "command",
+    command: { type: "playerSay", conversationId: id, text: "A checked draft" },
+  });
+  for (let i = 0; i < 40; i++) host.step();
+  expect(host.world()!.time.minute).toBeGreaterThan(360);
+  expect(JSON.stringify(host.world())).not.toContain("A checked draft");
+  release();
+  await host.idle();
+  host.step();
+  await host.idle();
+  expect(brain.calls.filter((call) => call.purpose === "reply")).toHaveLength(0);
+  expect(posted).toContainEqual({
+    type: "error",
+    stopped: false,
+    message: "Your character wouldn't say that.",
+  });
 });

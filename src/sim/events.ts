@@ -1,3 +1,5 @@
+import { FilterCategorySchema, FilterDirectionSchema } from "@shared/filter-counts";
+import { GenerationSchema } from "@shared/generation";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import { ActorIdSchema } from "./actors";
@@ -38,6 +40,12 @@ export type PlanStepReport = z.infer<typeof PlanStepReportSchema>;
 const PropertyValueSchema = z.union([z.boolean(), z.number(), z.null()]);
 
 export const WorldEventSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("filter_blocked"),
+    ...base,
+    direction: FilterDirectionSchema,
+    category: FilterCategorySchema,
+  }),
   /** The actor set off for `to`; `locationId` is where they left from. */
   z.strictObject({ type: z.literal("moved"), ...base, to: LocationIdSchema, minutes }),
   /** The actor reached their destination; `locationId` is where they now are. */
@@ -67,6 +75,7 @@ export const WorldEventSchema = z.discriminatedUnion("type", [
    */
   z.strictObject({
     type: z.literal("said"),
+    generation: GenerationSchema.optional(),
     ...base,
     text: z.string().min(1),
     toId: ActorIdSchema.nullable(),
@@ -219,6 +228,7 @@ export const EVENT_TYPES = [
   "conversation_ended",
   "accused",
   "scene",
+  "filter_blocked",
 ] as const satisfies readonly EventType[];
 
 /** An event before the log gives it an id. Distributes over the union so each variant keeps its fields. */

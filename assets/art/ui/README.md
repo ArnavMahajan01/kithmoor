@@ -32,3 +32,5 @@ Licence: the icons are CC BY 3.0, credited in `assets/CREDITS.md`. They look lik
 
 - game-icons.net: background shape removed, fill and outline recoloured, nothing redrawn. The shapes are the authors' own.
 - Kenney UI Pack Adventure: fills swapped to the palette for the comparison page only (not shipped).
+
+The report flag (`icons/gold/flag.svg`, `icons/ink/flag.svg`) is an original project-drawn vector in `tools/ui-art/icons.ts`, generated through the same palette pipeline. It does not add a third-party license.

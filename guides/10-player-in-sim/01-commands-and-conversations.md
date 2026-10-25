@@ -1,6 +1,6 @@
 # Player Commands and Talking to Villagers
 
-Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-24.
+Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-25.
 
 ## The player actor (spec 163)
 
@@ -23,7 +23,7 @@ The graphical player adds `{ type: "setPlayerLocation", locationId }` to the che
 
 `talk` calls `startPlayerConversation(world, to)`. It refuses if the villager is not here (`not_present`), the player is already talking (`busy`), or the villager is not free (`not_free`: walking, busy, talking, or waiting on the model). Otherwise it starts a conversation with the player first, using the same `startConversation` as villagers: the villager is marked `inConversation` and their plan put aside. There is **no cooldown** for the player.
 
-`playerSay(world, conversationId, text)` puts the player's line into it (`speakInConversation`): a `said` event from the player, trimmed and cut to 280 characters like any speech. The **raw text** is kept in the conversation's turns for the transcript. It is never pasted into a prompt as is (see below). There is no filtering yet; that is the safety phase.
+`playerSay(world, conversationId, text)` puts the player's line into it (`speakInConversation`): a `said` event from the player, trimmed and cut to 280 characters like any speech. The **raw text** is kept in the conversation's turns for the transcript. It is never pasted into a prompt as is (see below). Since spec 337 the graphical worker and harness check spoken player input with the local blocklist before submitting it here. This pure sim function does not call filters or models.
 
 A conversation with the player ends like any other ([09](../09-npc-conversations/01-starting-and-ending.md)). The player walking away ends it (`left`), as does 30 quiet minutes (`idle`), so a player who stops typing can't hold a villager forever. The line limit is 30 rather than 8.
 

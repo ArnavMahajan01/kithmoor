@@ -5,6 +5,7 @@ import { ELDA, MARA, TOM } from "./ids";
 export const mara: NpcProfile = {
   id: MARA,
   name: "Mara",
+  fallbackLine: "Let us speak of something else.",
   age: 41,
   role: "Chapel keeper",
   traits: ["careful", "proud", "soft-spoken", "dutiful"],

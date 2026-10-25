@@ -18,6 +18,7 @@ const MARA = npcId("npc:mara");
 
 // One example per message type. The mapped types make a new message type a compile error until it has an example.
 const TO_WORKER: { [K in ToWorker["type"]]: Extract<ToWorker, { type: K }> } = {
+  setMildLanguage: { type: "setMildLanguage", allowed: true },
   configureBrain: {
     type: "configureBrain",
     configuration: { provider: "ollama", ollamaUrl: "http://localhost:11434", ollamaModel: "test" },
@@ -72,6 +73,7 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
 /** A switch over every message type, as the worker and the client have; the test checks it handles each one. */
 function labelTo(message: ToWorker): string {
   switch (message.type) {
+    case "setMildLanguage":
     case "configureBrain":
     case "configurePerformance":
     case "getJournal":

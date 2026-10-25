@@ -15,7 +15,10 @@ describe("decide", () => {
   it("works end to end with the mock brain and returns the decision", async () => {
     const brain = createMockBrain({ [DECISION_PURPOSE]: [good] });
     const result = await decide(world(), mara, brain, { cast });
-    expect(result).toEqual({ ok: true, value: good });
+    expect(result).toEqual({
+      ok: true,
+      value: { ...good, generation: { promptVersion: PROMPT_VERSION, callId: null } },
+    });
   });
 
   it("asks for a decision with the decision schema, prompt version, and a token limit", async () => {
@@ -69,7 +72,10 @@ describe("decide", () => {
   it("retries once when the first reply is not valid", async () => {
     const brain = recording(createMockBrain({ [DECISION_PURPOSE]: [mockRaw("hmm"), good] }));
     const result = await decide(world(), mara, brain, { cast });
-    expect(result).toEqual({ ok: true, value: good });
+    expect(result).toEqual({
+      ok: true,
+      value: { ...good, generation: { promptVersion: PROMPT_VERSION, callId: null } },
+    });
   });
 
   it("does not change the world", async () => {
@@ -212,7 +218,10 @@ it("observes the completed decision call without changing its result", async () 
       observed.push(debug);
     },
   });
-  expect(result).toEqual({ ok: true, value: good });
+  expect(result).toEqual({
+    ok: true,
+    value: { ...good, generation: { promptVersion: PROMPT_VERSION, callId: null } },
+  });
   expect(observed[0]?.promptVersion).toBe(PROMPT_VERSION);
   expect(observed[0]?.prompt).toContain(brain.requests[0]?.system);
   expect(observed[0]?.raw).toContain(good.thought);

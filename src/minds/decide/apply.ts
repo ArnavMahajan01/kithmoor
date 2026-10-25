@@ -1,3 +1,4 @@
+import type { Generated } from "@shared/generation";
 import type { NpcId } from "@shared/ids";
 import { MAX_PLAN_STEPS, setPlan } from "@sim/actions/plan-state";
 import { clipText } from "@sim/actions/common";
@@ -44,7 +45,7 @@ export interface RefereeAnswer {
 export function analyzeDecision(
   world: WorldState,
   npcId: NpcId,
-  decision: Decision,
+  decision: Generated<Decision>,
   cast: Cast,
 ): { mapped: MappedPlan; checked: PrecheckResult; trigger: RefereeTrigger | null } {
   const mapped = mapPlan(decision.plan, world, npcId, cast);
@@ -58,7 +59,7 @@ export function analyzeDecision(
  * the referee said); the rest were never tried.
  */
 function reportSteps(
-  decision: Decision,
+  decision: Generated<Decision>,
   valid: number,
   kept: number,
   firstProblem: string | null,
@@ -109,7 +110,7 @@ export interface ApplyOptions {
 export function applyDecision(
   world: WorldState,
   npcId: NpcId,
-  decision: Decision,
+  decision: Generated<Decision>,
   cast: Cast,
   options: ApplyOptions = {},
 ): WorldState {
@@ -168,11 +169,16 @@ export function applyDecision(
     }
   }
 
-  const plan: Action[] = [
+  const owned: Action[] = [
     ...(aloud === "" ? [] : [{ type: "say" as const, text: aloud }]),
     ...kept,
-    ...added,
   ];
+  const generation = decision.generation;
+  const sourced = generation
+    ? owned.map((action) => (action.type === "say" ? { ...action, generation } : action))
+    : owned;
+  // Referee-authored additions have a different source; do not attach the decision's call id to them.
+  const plan: Action[] = [...sourced, ...added];
   const planned = setPlan(judgedWorld, npcId, plan);
   return plan.length === 0
     ? scheduleNextThink(planned, npcId, "thought", options.thinkGapMinutes)

@@ -285,3 +285,12 @@ it("follows the worker's status messages and stops when the feed is disposed", (
   feed.dispose();
   expect(stop).toHaveBeenCalledOnce();
 });
+
+it("shows the safe blocked-input message in production without exposing arbitrary worker errors", () => {
+  expect(simErrorMessage("Your character wouldn't say that.", false)).toBe(
+    "Your character wouldn't say that.",
+  );
+  expect(simErrorMessage("private debug", false)).toBe(
+    "Something went wrong in the village simulation.",
+  );
+});

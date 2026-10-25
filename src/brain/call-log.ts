@@ -105,7 +105,7 @@ export interface CallLogOptions {
 }
 
 /**
- * Wraps a brain so every `think` is recorded in `log`. The result of the call is returned unchanged.
+ * Wraps a brain so every `think` is recorded in `log`. Successful results retain their value and gain the actual call id.
  *
  * Call ids count in the order calls reach this wrapper. Put it inside the queue (around the adapter) so that order is
  * the order the model really saw them. If the log throws, a warning is logged and the call result is still returned.
@@ -159,7 +159,9 @@ export function withCallLog(inner: Brain, log: CallLogger, options: CallLogOptio
       } catch (thrown) {
         options.logger?.warn(`could not write ${callId} to the call log:`, thrown);
       }
-      return result;
+      return result.ok
+        ? { ...result, value: { ...result.value, callId: result.value.callId ?? callId } }
+        : result;
     },
   };
 }

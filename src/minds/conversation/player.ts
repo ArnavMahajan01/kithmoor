@@ -1,3 +1,4 @@
+import type { ContentFilter, FilterObserver } from "@safety/types";
 import type { Brain } from "@brain/types";
 import type { ConversationId, NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
@@ -18,6 +19,9 @@ import { worldRef, type WorldRef } from "../world-ref";
 // really holds the thing they name.
 
 export interface ReplyOptions {
+  readonly mildLanguage?: boolean | undefined;
+  readonly moderation?: ContentFilter | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly cast: Cast;
   readonly deferOffers?: boolean | undefined;
   readonly onSay?: ((text: string) => void) | undefined;

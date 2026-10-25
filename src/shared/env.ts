@@ -11,6 +11,8 @@ export const envSchema = z.object({
   OLLAMA_MODEL: z.string().min(1).optional(),
   EMBED_MODEL: z.string().min(1).optional(),
   CLOUD_PROXY_URL: z.url().optional(),
+  MODERATION_ENABLED: z.enum(["true", "false"]).optional(),
+  MODERATION_MODEL: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

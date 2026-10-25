@@ -44,7 +44,7 @@ The player is now an actor with **no special powers**. They act through the same
 
 - **No screen or input yet.** Commands are function calls. The worker (13) now takes them as `command` messages through the sim client; the UI phases (19 onward) will send them from the keyboard and panels.
 - **Accusing is judged since phase 11** ([11-mystery](../11-mystery/03-accusation-and-ending.md)).
-- **No safety filter on the player's words yet** (phase 27). They are quoted, so they can't act as instructions, but nothing checks what they say.
+- Spoken player input is checked at the worker/harness boundary since spec 337. Player quoting remains necessary and does not guarantee injection resistance.
 - **No streaming.** The reply comes back whole (a later spec decides the streaming format).
 - **Scripted answers only.** How a small model answers a real player, and whether the quoting holds up against a player trying to break it, needs real runs.
 

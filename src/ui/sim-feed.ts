@@ -1,3 +1,4 @@
+import { isInputRefusal } from "@safety/player-input";
 import { signal, type Signal } from "@preact/signals";
 import type { WorldInteraction } from "@bridge/world-interaction";
 import type { NpcId } from "@shared/ids";
@@ -12,6 +13,8 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  readonly inputRejection?: Signal<number>;
+  setMildLanguage?: SimClient["setMildLanguage"];
   configurePerformance?: SimClient["configurePerformance"];
   configureBrain?: SimClient["configureBrain"];
   listSaves?: SimClient["listSaves"];
@@ -49,6 +52,7 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   let journalCounts: RenderSnapshot["journalCounts"] = undefined;
   const snapshot = signal<RenderSnapshot | null>(null);
   const thinking = signal<readonly NpcId[]>([]);
+  const inputRejection = signal(0);
   const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
   const loaded = client.onLoaded?.((restored) => {
     snapshot.value = restored;
@@ -73,6 +77,7 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
       modelStatus.value = status;
     }),
     client.onError((error) => {
+      if (isInputRefusal(error.message)) inputRejection.value++;
       ui.toast(simErrorMessage(error.message, import.meta.env.DEV), "warning");
     }),
     client.onSnapshot((next) => {
@@ -95,10 +100,12 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
   // A component that mounts late still gets a picture straight away.
   client.requestSnapshot();
   return {
+    inputRejection,
     listSaves: () => client.listSaves(),
     deleteSave: (slot) => client.deleteSave(slot),
     exportSave: (slot) => client.exportSave(slot),
     importSave: (slot, json) => client.importSave(slot, json),
+    setMildLanguage: (allowed) => client.setMildLanguage?.(allowed),
     configureBrain: (configuration) => client.configureBrain(configuration),
     configurePerformance: (preset) => client.configurePerformance(preset),
     save: (slot) => client.save(slot),
@@ -132,6 +139,7 @@ export function createSimFeed(client: SimClient, ready?: Ready): SimFeed {
 }
 
 export function simErrorMessage(message: string, dev: boolean): string {
+  if (isInputRefusal(message)) return message;
   return dev ? message : "Something went wrong in the village simulation.";
 }
 

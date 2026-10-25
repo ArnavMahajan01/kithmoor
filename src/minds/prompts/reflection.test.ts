@@ -30,9 +30,9 @@ const today = [
 
 describe("reflection prompts", () => {
   it("have their own versions", () => {
-    expect(REFLECT_QUESTIONS_PROMPT_VERSION).toBe("reflect-questions@1");
-    expect(REFLECT_INSIGHTS_PROMPT_VERSION).toBe("reflect-insights@2");
-    expect(PLAN_DAY_PROMPT_VERSION).toBe("plan-day@2");
+    expect(REFLECT_QUESTIONS_PROMPT_VERSION).toBe("reflect-questions@3");
+    expect(REFLECT_INSIGHTS_PROMPT_VERSION).toBe("reflect-insights@4");
+    expect(PLAN_DAY_PROMPT_VERSION).toBe("plan-day@4");
   });
 
   it("questions: the day's memories with relative times, asking for at most 3 questions (snapshot)", () => {

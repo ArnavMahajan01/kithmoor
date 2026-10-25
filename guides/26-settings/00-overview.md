@@ -29,3 +29,7 @@ Spec 332 adds [AccessibilitySettings](../../src/ui/accessibility-settings.tsx): 
 Spec 333 adds checked [key bindings](../../src/bridge/key-bindings.ts) and [KeySettings](../../src/ui/key-settings.tsx). Choose a movement, interact or panel control and press a physical key. Duplicate bindings, reserved developer/browser controls, and keys that conflict with alternate arrow/Space controls are rejected without changing the old map. Escape cancels capture and continues to close menus. Reset restores defaults. Keyboard capture owns the event before gameplay sees it and removes its listener on dismissal.
 
 The renderer's movement input reads the map through GameUiLink on each event/sample. HUD shortcuts and displayed labels, plus the inspector shortcut, use the same validated map. Changes apply live and persist separately from the investigation. Arrow movement and Space interaction remain documented alternatives. Existing settings without a binding map receive defaults. No gamepad mapping is added.
+
+Phase 27 adds a Reports tab. Its export button reads the committed local IndexedDB reports and downloads versioned JSON, reporting storage/validation failures without uploading anything.
+
+Settings → Game also offers Allow mild language, off by default. It persists separately from saves and changes the instruction on subsequent character prompts through a checked worker message. It does not disable the text filters.

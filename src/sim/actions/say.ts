@@ -1,3 +1,4 @@
+import type { Generation } from "@shared/generation";
 import type { ConversationId } from "@shared/ids";
 import { err, ok } from "@shared/result";
 import type { ActorId } from "../actors";
@@ -26,6 +27,7 @@ export function execSay(
   text: string,
   to?: ActorId,
   conversationId?: ConversationId,
+  generation?: Generation,
 ): ActionResult {
   const line = clipText(text, SAY_MAX_CHARS);
   if (line === "") return err(reject("nothing_happens", {}));
@@ -36,6 +38,7 @@ export function execSay(
   return ok(
     emit(talking, {
       type: "said",
+      ...(generation ? { generation } : {}),
       time: world.time,
       actorId,
       locationId: actor.location,

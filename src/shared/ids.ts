@@ -1,3 +1,4 @@
+import type { FilterCounterKey } from "./filter-counts";
 // Branded string IDs so actors, objects, and locations can't be mixed up at compile time.
 // Format: `<prefix>:<name>`, where name is lowercase letters, digits, `_`, or `-` (e.g. `npc:mara`, `mem:12`).
 // No UUIDs or timestamps: runtime IDs come from counters so runs stay deterministic.
@@ -52,7 +53,7 @@ export const conversationId = (value: string): ConversationId => makeId("conv", 
 export const rumorId = (value: string): RumorId => makeId("rumor", value);
 
 /** Last number handed out per prefix. Plain data, saved with the world. */
-export type IdCounters = Readonly<Partial<Record<IdPrefix, number>>>;
+export type IdCounters = Readonly<Partial<Record<IdPrefix | FilterCounterKey, number>>>;
 
 /** Returns the next runtime ID for a prefix and the updated counters. Pure: never mutates `counters`. */
 export function nextId<P extends IdPrefix>(

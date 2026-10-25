@@ -1,3 +1,4 @@
+import { FilterCountsSchema } from "@shared/filter-counts";
 import { z } from "zod";
 import type { FactId } from "@shared/ids";
 import { PLAYER, type ActorId } from "@sim/actors";
@@ -63,6 +64,8 @@ export const RunTotalsSchema = DaySummarySchema.omit({
 export type RunTotals = z.infer<typeof RunTotalsSchema>;
 
 export const RunReportSchema = z.strictObject({
+  /** Optional for older run folders; current writers always include it. */
+  filterHits: FilterCountsSchema.optional(),
   runId: z.string().min(1),
   seed: z.number().int(),
   /** Days asked for, and whole or part days actually run (fewer if the run ended early). */

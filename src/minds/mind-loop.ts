@@ -1,3 +1,4 @@
+import type { FilterObserver } from "@safety/types";
 import type { Brain, Priority } from "@brain/types";
 import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
@@ -24,6 +25,8 @@ import { onPrivateWorld, type WorldRef } from "./world-ref";
 // so the same replies always give the same world however the calls happen to finish.
 
 export interface MindStepOptions {
+  readonly mildLanguage?: boolean | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly thinkGapMinutes?: number | undefined;
   readonly allowThink?: ((world: WorldState, id: NpcId) => boolean) | undefined;
   readonly onDebug?: DecideContext["onDebug"];
@@ -102,12 +105,14 @@ export async function runMindStepOn(
     due.map((id) =>
       decide(asked, id, brain, {
         cast: options.cast,
+        mildLanguage: options.mildLanguage,
         priority: options.priority,
         signal: options.signal,
         perception: perceptions.get(id),
         memory: options.memory,
         onMemories: options.onMemories,
         onDebug: options.onDebug,
+        onFilterHit: options.onFilterHit,
       }),
     ),
   );
@@ -132,6 +137,8 @@ export async function runMindStepOn(
         ref.set(current);
         const asked = await referee(current, id, refereeRequestFor(decision, trigger), brain, {
           cast: options.cast,
+          mildLanguage: options.mildLanguage,
+          onFilterHit: options.onFilterHit,
           priority: options.priority,
           signal: options.signal,
         });

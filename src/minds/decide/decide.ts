@@ -1,3 +1,7 @@
+import type { Generated } from "@shared/generation";
+import { inspectNpcOutput } from "@safety/npc-output";
+import { checkBlocklist } from "@safety/blocklist";
+import type { FilterObserver } from "@safety/types";
 import type { MemoryRecord } from "@sim/memory/types";
 import type { Brain } from "@brain/types";
 import type { BrainError } from "@brain/errors";
@@ -34,6 +38,8 @@ export interface DecisionDebug {
 }
 
 export interface DecideContext {
+  readonly mildLanguage?: boolean | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly onDebug?: ((id: NpcId, debug: DecisionDebug) => void) | undefined;
   readonly onMemories?: ((npcId: NpcId, memories: readonly MemoryRecord[]) => void) | undefined;
   readonly cast: Cast;
@@ -64,7 +70,7 @@ export async function decide(
   npcId: NpcId,
   brain: Brain,
   context: DecideContext,
-): Promise<Result<Decision, BrainError>> {
+): Promise<Result<Generated<Decision>, BrainError>> {
   const state = world.npcs[npcId];
   if (!state) throw new RangeError(`Unknown villager ${npcId}`);
   const profile = profileOf(context.cast, npcId);
@@ -76,6 +82,7 @@ export async function decide(
   });
 
   const prompt = buildDecisionPrompt({
+    mildLanguage: context.mildLanguage,
     profile,
     state,
     perception,
@@ -103,11 +110,51 @@ export async function decide(
     signal: context.signal,
     maxTokens: DECISION_MAX_TOKENS,
   });
+  const verdict = result.ok
+    ? inspectNpcOutput(result.value.value, profile, {
+        onFilterHit: context.onFilterHit,
+        logger: context.memory?.logger,
+      })
+    : null;
+  const rawVerdict = result.ok ? null : checkBlocklist(result.error.raw ?? "");
+  const withheld = result.ok ? verdict?.allowed === false : rawVerdict?.allowed === false;
+  if (!result.ok && rawVerdict && !rawVerdict.allowed)
+    context.onFilterHit?.({
+      direction: "output",
+      kind: "thought",
+      npcId,
+      category: rawVerdict.category ?? "content",
+    });
   context.onDebug?.(npcId, {
     prompt: [prompt.system, ...prompt.messages.map((message) => message.content)].join("\n\n"),
-    raw: result.ok ? result.value.raw : (result.error.raw ?? result.error.message),
+    raw: withheld
+      ? "[Output withheld by text filter.]"
+      : result.ok
+        ? result.value.raw
+        : (result.error.raw ?? result.error.message),
     latencyMs: result.ok ? result.value.latencyMs : 0,
     promptVersion: PROMPT_VERSION,
   });
-  return result.ok ? { ok: true, value: result.value.value } : result;
+  if (result.ok && verdict && !verdict.allowed) {
+    const fallback = verdict.replacement ?? "Hmm. Never mind.";
+    return {
+      ok: true,
+      value: {
+        generation: { promptVersion: PROMPT_VERSION, callId: result.value.callId ?? null },
+        thought: fallback,
+        intent: "Take a quiet moment",
+        say: fallback,
+        plan: [],
+      },
+    };
+  }
+  return result.ok
+    ? {
+        ok: true,
+        value: {
+          ...result.value.value,
+          generation: { promptVersion: PROMPT_VERSION, callId: result.value.callId ?? null },
+        },
+      }
+    : result;
 }

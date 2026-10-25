@@ -1,3 +1,5 @@
+import { inspectNpcOutput } from "@safety/npc-output";
+import type { FilterObserver } from "@safety/types";
 import type { BrainError } from "@brain/errors";
 import type { Brain, Priority } from "@brain/types";
 import type { NpcId } from "@shared/ids";
@@ -21,6 +23,8 @@ export const REFEREE_PURPOSE = "referee";
 export const REFEREE_MAX_TOKENS = 350;
 
 export interface RefereeContext {
+  readonly mildLanguage?: boolean | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly cast: Cast;
   /** The priority of the villager's own decision, so a referee call is served as soon as the decision was. Default `far`. */
   readonly priority?: Priority | undefined;
@@ -47,6 +51,7 @@ export async function referee(
   const perception = context.perception ?? perceive(world, npcId);
 
   const prompt = buildRefereePrompt({
+    mildLanguage: context.mildLanguage,
     profile,
     perception,
     names: buildNames(world, castList(context.cast)),
@@ -64,5 +69,21 @@ export async function referee(
     signal: context.signal,
     maxTokens: REFEREE_MAX_TOKENS,
   });
+  if (result.ok) {
+    const verdict = inspectNpcOutput(result.value.value, profile, {
+      onFilterHit: context.onFilterHit,
+    });
+    if (!verdict.allowed)
+      return {
+        ok: true,
+        value: {
+          possible: false,
+          reason: verdict.replacement ?? "Hmm. Never mind.",
+          steps: [],
+          propertyChanges: [],
+          narration: "",
+        },
+      };
+  }
   return result.ok ? { ok: true, value: result.value.value } : result;
 }

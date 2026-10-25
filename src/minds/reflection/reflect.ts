@@ -1,3 +1,5 @@
+import { inspectNpcOutput } from "@safety/npc-output";
+import type { FilterObserver } from "@safety/types";
 import type { ZodType } from "zod";
 import type { Brain } from "@brain/types";
 import { PLAYER, type ActorId } from "@sim/actors";
@@ -88,6 +90,8 @@ export interface ReflectionOutcome {
 }
 
 export interface ReflectionOptions {
+  readonly mildLanguage?: boolean | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly cast: Cast;
   /** Memory vectors, so each question recalls the memories that fit it. Without them: recency and importance alone. */
   readonly vectors?: MemoryVectors | undefined;
@@ -188,10 +192,17 @@ export async function reflect(
     const asked = await call(
       "questions",
       REFLECT_QUESTIONS_PROMPT_VERSION,
-      buildQuestionsPrompt({ profile, memories: today, now: world.time }),
+      buildQuestionsPrompt({
+        profile,
+        memories: today,
+        now: world.time,
+        mildLanguage: options.mildLanguage,
+      }),
       ReflectionQuestionsSchema,
     );
     if (!asked.ok) return failed("questions", asked.error.kind, {});
+    if (!inspectNpcOutput(asked.value.value, profile, options).allowed)
+      return failed("questions", "content", {});
     questions = asked.value.value.questions;
   }
 
@@ -203,6 +214,7 @@ export async function reflect(
       "insights",
       REFLECT_INSIGHTS_PROMPT_VERSION,
       buildInsightsPrompt({
+        mildLanguage: options.mildLanguage,
         profile,
         questions: await memoriesForQuestions(world, npcId, questions, options),
         now: world.time,
@@ -210,6 +222,8 @@ export async function reflect(
       ReflectionInsightsSchema,
     );
     if (!answered.ok) return failed("insights", answered.error.kind, { questions });
+    if (!inspectNpcOutput(answered.value.value, profile, options).allowed)
+      return failed("insights", "content", { questions });
     insights = answered.value.value.insights;
     relationshipChanges = answered.value.value.relationshipChanges ?? [];
   }
@@ -223,6 +237,7 @@ export async function reflect(
     "planDay",
     PLAN_DAY_PROMPT_VERSION,
     buildPlanDayPrompt({
+      mildLanguage: options.mildLanguage,
       profile,
       goals: npc.goals,
       pinnedGoals: npc.pinnedGoals,
@@ -235,6 +250,8 @@ export async function reflect(
   if (!planned.ok) {
     return failed("planDay", planned.error.kind, { questions, insights, relationshipChanges });
   }
+  if (!inspectNpcOutput(planned.value.value, profile, options).allowed)
+    return failed("planDay", "content", { questions, insights, relationshipChanges });
   return { ...outcome, questions, insights, relationshipChanges, plan: planned.value.value };
 }
 

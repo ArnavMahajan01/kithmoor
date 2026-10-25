@@ -17,7 +17,13 @@ it("opens from the title entry, switches sections and dismisses without leaving 
   expect(mounted.container.querySelector("[role=dialog]")?.textContent).toContain("Settings");
   expect(ui.inputBlocked()).toBe(true);
   const tabs = mounted.container.querySelectorAll<HTMLButtonElement>("[role=tab]");
-  expect([...tabs].map((t) => t.textContent)).toEqual(["Model", "Game", "Audio", "Accessibility"]);
+  expect([...tabs].map((t) => t.textContent)).toEqual([
+    "Model",
+    "Game",
+    "Audio",
+    "Accessibility",
+    "Reports",
+  ]);
   await mounted.act(() => {
     key(tabs[0]!, "ArrowRight");
   });

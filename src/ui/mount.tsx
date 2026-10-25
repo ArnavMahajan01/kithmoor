@@ -88,7 +88,10 @@ export function mountUi(host: HTMLElement): UiHandle {
     setSimClient(client, ready) {
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready) : null;
-      if (client && ready) client.setSpeed(settings.value.peek().gameSpeed);
+      if (client && ready) {
+        client.setSpeed(settings.value.peek().gameSpeed);
+        client.setMildLanguage?.(settings.value.peek().mildLanguage);
+      }
       if (client?.configurePerformance && ready)
         void client
           .configurePerformance(settings.value.peek().preset)

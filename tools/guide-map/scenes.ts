@@ -47,6 +47,7 @@ export const FEATURES = [
   "director",
   "accuse",
   "settings",
+  "safety",
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -850,6 +851,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     tryThis: [
       "Compare preset values, try the walkthrough key conflict, or open the live demo and choose Escape then Settings.",
     ],
+  },
+  "27-safety/00-overview.md": {
+    unlocks: ["safety"],
+    helped: ["Checked player/NPC text, shared guardrails, an injection eval and local line flags."],
+    notYet: ["Reports stay in this browser until exported manually or browser data is cleared."],
+    tryThis: ["Open the live demo, talk to a villager, then choose the flag beside their reply."],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {

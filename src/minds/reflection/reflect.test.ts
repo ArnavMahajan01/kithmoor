@@ -83,9 +83,9 @@ describe("reflect", () => {
     if (!job) throw new Error("no job");
     const outcome = await reflect(w, job, brain, { cast });
     expect(brain.requests.map((r) => [r.purpose, r.priority, r.promptVersion])).toEqual([
-      ["reflect-questions", "background", "reflect-questions@1"],
-      ["reflect-insights", "background", "reflect-insights@2"],
-      ["plan-day", "background", "plan-day@2"],
+      ["reflect-questions", "background", "reflect-questions@3"],
+      ["reflect-insights", "background", "reflect-insights@4"],
+      ["plan-day", "background", "plan-day@4"],
     ]);
     expect(outcome).toMatchObject({ questions: QUESTIONS.questions, plan: PLAN, failedAt: null });
     expect(brain.requests[1]?.messages[0]?.content).toContain(
@@ -221,4 +221,13 @@ describe("runReflections", () => {
     }
     expect(checkInvariants(after)).toEqual([]);
   });
+});
+
+it("does not store a blocked reflection or future goal", async () => {
+  const brain = createMockBrain((call) =>
+    call.purpose === REFLECTION_PURPOSES.questions ? { questions: ["p0rn"] } : PLAN,
+  );
+  const result = await runReflections(night(), brain, { cast, logger: captureLogger() });
+  expect(JSON.stringify(result.memories)).not.toContain("p0rn");
+  expect(JSON.stringify(result.npcs)).not.toContain("p0rn");
 });

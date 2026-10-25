@@ -14,6 +14,19 @@ export function GameSettings() {
   return (
     <>
       <PerformanceSettings />
+      <label class="settings-toggle">
+        <input
+          type="checkbox"
+          checked={value.mildLanguage}
+          onChange={(event) => {
+            const mildLanguage = event.currentTarget.checked;
+            update({ mildLanguage });
+            feed?.setMildLanguage?.(mildLanguage);
+          }}
+        />
+        Allow mild language
+      </label>
+      <p>Allows occasional mild swearing. Other content restrictions remain.</p>
       <PreferenceRange
         label="Text speed"
         value={value.textSpeed}

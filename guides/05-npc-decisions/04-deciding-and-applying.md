@@ -48,3 +48,5 @@ A test shows a villager who is never answered going to bed at 21:30 and everyone
 A villager can get stuck in a loop. Each villager remembers their last three intents (`recentIntents`). When all three are the same (ignoring case, spacing, and a leading "the"), the next prompt gets a notice: **"You have been doing this for a while."** There is no hard block: the villager decides what to do about it. A test runs four rounds against a scripted brain that always says the same thing, and the warning appears only in the fourth prompt.
 
 Spec 330 adds optional `ApplyOptions.thinkGapMinutes`, forwarded to `scheduleNextThink` when an empty decision needs rescheduling. The default remains 30 minutes and non-thought interruption reasons remain immediate.
+
+Safety spec 338 checks generated decision strings, including planned speech, before applyDecision. Blocked decisions receive a checked profile fallback and no proposed plan. Dev raw output is redacted when blocked. The pure simulation still does not call a filter.

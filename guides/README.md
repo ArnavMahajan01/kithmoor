@@ -230,3 +230,5 @@ Live history, streaming, suggestions, gifts, deferred offers, and overheard rumo
 - [Saving an investigation safely](25-save-load/00-overview.md): checked browser slots, worker restoration, dawn autosaves and JSON transfer.
 
 - [Preferences outside the investigation](26-settings/00-overview.md): checked browser settings and safe storage failures.
+
+- [Text boundaries around the village](27-safety/00-overview.md): filter contracts and the safety workflow.

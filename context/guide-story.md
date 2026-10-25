@@ -686,3 +686,21 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Accessibility preferences reach both overlay and scene, including the separate bubble DOM and live motion callbacks.
 - Changes: One validated binding map drives movement, HUD shortcuts/labels and the inspector shortcut, with conflict-safe capture and reset.
 - Leads to: Safety preferences, audio volumes and the full title menu.
+
+## 27-safety: Text boundaries around the village
+
+### [27-safety/00-overview.md](../guides/27-safety/00-overview.md): Text boundaries around the village
+- Adds: A project safety workflow and shared asynchronous filter/context/verdict contracts.
+- Builds on: [Dialogue](../guides/22-dialogue/00-overview.md), [settings](../guides/26-settings/00-overview.md).
+- Changes: Text safety has a dedicated boundary separate from model schemas and world rules.
+- Changes: The worker and harness run a normalized local first pass before submitting player speech, with a safe production UI refusal.
+- Changes: Complete NPC outputs are checked before application or publication, including reflection/suggestion paths. Reply chunks are buffered and unsafe inspector raw text is withheld.
+- Changes: Optional model moderation checks player input and replies asynchronously, with pending/cancellation handling and no tick blocking. It is off unless configured.
+- Changes: A shared short guardrail prefixes every character-generation prompt, with versioned snapshots and an explicitly measured mock comparison.
+- Changes: A standalone twenty-case injection CLI checks the raw reply path, reports a heuristic pass rate and retains replies for manual review.
+- Changes: Dialogue and overheard NPC lines carry a flag that opens an accessible local category/note form outside the conversation lifecycle.
+- Changes: Reports commit to IndexedDB and export from Settings with real generation provenance; replay retains source call IDs and old saves accept absent provenance.
+- Changes: Private typed filter events update per-category world counters and harness reports, without teaching rejected text to villagers.
+- Changes: A persisted mild-language preference reaches all character builders through a checked worker port; both short guardrail variants retain existing restrictions.
+- Changes: A disclosure draft describes implemented controls and known evaluation failures without implying platform approval or remote report review.
+- Leads to: Distance priorities, call budgets and performance measurements.

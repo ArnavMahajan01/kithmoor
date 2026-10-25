@@ -103,6 +103,18 @@ export function recolour(original: string, tone: "gold" | "ink"): string {
   );
 }
 
+// Original project-drawn flag, kept in the same palette/icon pipeline as the licensed set.
+export const ORIGINAL_ICONS: Record<string, string> = {
+  flag: '<svg viewBox="0 0 512 512"><path d="M0 0h512v512H0z"/><path d="M96 40h36v432H96zM148 56c96-48 164 64 268 4v200c-104 60-172-52-268-4z"/></svg>',
+};
+export function buildOriginalIcons(): void {
+  for (const [name, original] of Object.entries(ORIGINAL_ICONS))
+    for (const tone of ["gold", "ink"] as const) {
+      mkdirSync(`assets/art/ui/icons/${tone}`, { recursive: true });
+      writeFileSync(`assets/art/ui/icons/${tone}/${name}.svg`, recolour(original, tone));
+    }
+}
+
 /** Copies each used original into assets/third-party/ui/game-icons-net/ (unmodified) and writes both recoloured sets. */
 export function buildIcons(packRoot: string): void {
   const third = "assets/third-party/ui/game-icons-net";
@@ -118,12 +130,13 @@ export function buildIcons(packRoot: string): void {
       writeFileSync(`assets/art/ui/icons/${tone}/${name}.svg`, recolour(original, tone));
     }
   }
+  buildOriginalIcons();
   copyFileSync(`${packRoot}/license.txt`, `${third}/license.txt`);
 }
 
 /** `src/ui/icon-names.ts`: the names the UI can ask for, as a type, written beside the art so they cannot drift. */
 export function iconNamesModule(): string {
-  const names = Object.keys(ICONS).sort();
+  const names = [...Object.keys(ICONS), ...Object.keys(ORIGINAL_ICONS)].sort();
   return (
     "// Written by `npm run ui:art -- --icons <folder>` (tools/ui-art/icons.ts). Do not edit by hand.\n" +
     `export const ICON_NAMES = [\n${names.map((n) => `  "${n}",`).join("\n")}\n] as const;\n` +

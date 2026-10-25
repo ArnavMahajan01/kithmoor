@@ -1,6 +1,6 @@
 # Talking to villagers
 
-Covers: specs 286–297. Last updated: 2026-10-24.
+Covers: specs 286–297. Last updated: 2026-10-25.
 
 The player faces a villager within 1.5 metres and presses T. The highlighted world target supplies the physical range check. The simulation still checks location and whether the villager is free. Only a confirmed conversation opens the parchment panel. The player starts the exchange by typing or, after an NPC reply, choosing a suggested line.
 
@@ -44,3 +44,5 @@ Small-model suggestions can still be awkward. The previously deferred secret gua
 ## Live village capture
 
 The author requested running villagers behind the dialogue footage. `/tools/live-demo/index.html?graphics=medium&panel=none` runs the full game with a real worker and explicitly scripted brains. Villagers walk to the well and speak to each other through ordinary conversation rules. The player then faces Tom within the real 1.5 m interaction range to talk, give a rope or accept a rod. The game keeps rendering and simulating around the panel. No fixed interaction target or screenshot background is used by this page. The earlier `/ui-preview.html?dialogue` remains a component fixture.
+
+Safety spec 338 buffers raw model chunks until the complete reply passes schema and content checks. The UI then receives the accepted line or the profile fallback. This supersedes the earlier unfiltered partial-stream path. Cancellation and pending state remain, and suggestions are filtered before display.

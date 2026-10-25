@@ -124,3 +124,24 @@ describe("the harness loop (specs 185, 189, 190)", () => {
     expect(report.secretFirstLeakedDay).toBeNull();
   });
 });
+
+it("writes blocked input/output category counts into the checked run report without retaining rejected text", async () => {
+  const commands = parsePlayerScript(
+    JSON.stringify([{ at: "Day 1 06:10", cmd: { type: "say", text: "p0rn" } }]),
+  );
+  if (!commands.ok) throw new Error(commands.error);
+  const { createMockBrain } = await import("@brain/adapters/mock");
+  const brain = createMockBrain((call) =>
+    call.purpose === "decision"
+      ? { thought: "Quiet.", intent: "Wait", say: "p0rn", plan: [] }
+      : undefined,
+  );
+  const { report, world } = await runSim(config({ commands: commands.value }), () => ({
+    brain,
+    model: "scripted-filter-test",
+  }));
+  expect(report.filterHits?.input.explicit).toBe(1);
+  expect(report.filterHits?.output.explicit).toBeGreaterThan(0);
+  expect(JSON.stringify(world)).not.toContain("p0rn");
+  expect(RunReportSchema.safeParse(report).success).toBe(true);
+});

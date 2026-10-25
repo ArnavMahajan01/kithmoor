@@ -52,8 +52,8 @@ const digging = contextFor(elda, "loc:farm", {
 });
 
 describe("buildRefereePrompt", () => {
-  it("is version referee@1", () => {
-    expect(REFEREE_PROMPT_VERSION).toBe("referee@1");
+  it("is version referee@3", () => {
+    expect(REFEREE_PROMPT_VERSION).toBe("referee@3");
   });
 
   for (const [name, context] of [

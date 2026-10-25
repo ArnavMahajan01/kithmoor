@@ -1,3 +1,6 @@
+import { filterCounts } from "@shared/filter-counts";
+import { GenerationSchema } from "@shared/generation";
+import { LineReportSchema } from "@persistence/line-report";
 import { defaultSettings } from "@ui/settings";
 import { PERFORMANCE_PROFILES } from "@bridge/performance-preset";
 import { DEFAULT_KEY_BINDINGS } from "@bridge/key-bindings";
@@ -152,6 +155,28 @@ async function buildSamples(): Promise<Record<string, unknown>> {
   );
   const dialogue = createDialogueState().snapshot(dialogueSession.world).dialogue;
   const s: Record<string, unknown> = {
+    "src/shared/filter-counts.ts#FilterCounts": filterCounts({ blocked_input_explicit: 1 }),
+    "src/shared/generation.ts#Generation": GenerationSchema.parse({
+      promptVersion: "reply@4",
+      callId: "call:7",
+    }),
+    "src/persistence/line-report.ts#LineReport": LineReportSchema.parse({
+      line: {
+        text: "The chapel is quiet.",
+        npcId: "npc:mara",
+        eventId: "evt:1",
+        time: { day: 1, minute: 360 },
+      },
+      category: "other",
+      note: "",
+      reportedAt: "2026-10-25T00:00:00Z",
+    }),
+    "src/safety/types.ts#FilterVerdict": {
+      allowed: false,
+      category: "example",
+      replacement: "Hmm. Never mind.",
+    },
+    "src/safety/types.ts#FilterContext": { direction: "input", kind: "player" },
     "src/ui/settings.ts#Settings": defaultSettings(),
     "src/bridge/key-bindings.ts#KeyBindings": DEFAULT_KEY_BINDINGS,
     "src/bridge/performance-preset.ts#PerformanceProfile": PERFORMANCE_PROFILES.low,

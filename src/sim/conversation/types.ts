@@ -1,3 +1,4 @@
+import { GenerationSchema } from "@shared/generation";
 import { z } from "zod";
 import { idSchema } from "@shared/id-schemas";
 import type { ConversationId } from "@shared/ids";
@@ -31,6 +32,7 @@ export type EndReason = z.infer<typeof EndReasonSchema>;
 
 export const TurnSchema = z.strictObject({
   speaker: ActorIdSchema,
+  generation: GenerationSchema.optional(),
   /** The words as said (the player's raw text; prompts quote it with `quotePlayerText`). */
   text: z.string().min(1),
   time: GameTimeSchema,

@@ -49,6 +49,7 @@ function fixture() {
     },
   });
   const feed = {
+    inputRejection: signal(0),
     snapshot,
     interaction: signal<WorldInteraction | null>(null),
     things: new Map([[item, { id: item, name: "Rope" }]]),
@@ -232,4 +233,29 @@ it("opens a linked rumor without presenting it as a verified clue", async () => 
     "Strange lights near the river.",
   );
   expect(mounted.container.textContent).toContain("unverified");
+});
+
+it("returns a rejected line to the draft and releases the send lock", async () => {
+  const feed = fixture();
+  mounted = await mount(
+    <SimProvider feed={feed}>
+      <Dialogue />
+    </SimProvider>,
+  );
+  const input = mounted.container.querySelector<HTMLInputElement>(
+    'input[aria-label="What do you say?"]',
+  )!;
+  await mounted.act(() => {
+    input.value = "Please reconsider";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await mounted.act(() => {
+    button("Send").click();
+  });
+  expect(button("Send").disabled).toBe(true);
+  await mounted.act(() => {
+    feed.inputRejection.value++;
+  });
+  expect(input.value).toBe("Please reconsider");
+  expect(button("Send").disabled).toBe(false);
 });

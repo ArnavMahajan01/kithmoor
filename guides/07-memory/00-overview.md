@@ -1,6 +1,6 @@
 # Memory and Reflection: Overview
 
-Covers: specs 120–139 (the whole `07-memory` phase). Last updated: 2026-10-17.
+Covers: specs 120–139 (the whole `07-memory` phase). Last updated: 2026-10-25.
 
 ## In one paragraph
 
@@ -95,3 +95,5 @@ This follows the [Generative Agents paper](https://arxiv.org/abs/2304.03442), cu
 | [minds/prompts/blocks/relationships.ts](../../src/minds/prompts/blocks/relationships.ts) | `relationshipBlock`, `feelingWords` |
 | [minds/prompts/importance.ts](../../src/minds/prompts/importance.ts) | `importance@1` |
 | [minds/prompts/reflection.ts](../../src/minds/prompts/reflection.ts) | `reflect-questions@1`, `reflect-insights@2`, `plan-day@2` |
+
+Safety spec 338 checks reflection questions, insights and next-day plans before storage. A blocked later step keeps only earlier accepted partial work and uses the existing reflection failure path.

@@ -1,3 +1,4 @@
+import { ReportLineButton } from "./report-line";
 import { Modal } from "./components/modal";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { ConversationId } from "@shared/ids";
@@ -38,8 +39,17 @@ export function Dialogue() {
   const [giving, setGiving] = useState(false);
   const [sending, setSending] = useState(false);
   const history = useRef<HTMLDivElement>(null);
+  const lastSent = useRef("");
+  const rejection = feed?.inputRejection?.value ?? 0;
   const visible = !!session && session.id !== dismissed;
   const busy = !!session?.pending || sending;
+
+  useLayoutEffect(() => {
+    if (rejection > 0) {
+      setSending(false);
+      setDraft(lastSent.current);
+    }
+  }, [feed, rejection]);
 
   function goodbye() {
     if (!session || !feed) return;
@@ -100,6 +110,7 @@ export function Dialogue() {
   function send(text: string) {
     const line = text.trim();
     if (!line || line.length > 280 || blocked || !feed || !session) return;
+    lastSent.current = line;
     setSending(true);
     setDraft("");
     feed.send({ type: "playerSay", conversationId: session.id, text: line });
@@ -137,6 +148,17 @@ export function Dialogue() {
               {turn.speaker === "player" ? "You" : (feed.people.get(turn.speaker) ?? name)}:{" "}
             </strong>
             {turn.text}
+            {turn.speaker !== "player" && (
+              <ReportLineButton
+                line={{
+                  generation: turn.generation ?? null,
+                  text: turn.text,
+                  npcId: turn.speaker,
+                  eventId: turn.eventId,
+                  time: turn.time,
+                }}
+              />
+            )}
           </p>
         ))}
         {busy && (
@@ -263,6 +285,17 @@ export function OverheardLog() {
                   <span>
                     {feed.people.get(line.speaker) ?? "Villager"}: {line.text}
                   </span>
+                )}
+                {line.speaker !== "player" && (
+                  <ReportLineButton
+                    line={{
+                      generation: line.generation ?? null,
+                      text: line.text,
+                      npcId: line.speaker,
+                      eventId: line.eventId,
+                      time: line.time,
+                    }}
+                  />
                 )}
               </li>
             ))}

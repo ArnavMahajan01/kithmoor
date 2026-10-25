@@ -24,6 +24,7 @@ export const MAX_SPEED = 60;
 
 /** Main thread → worker. */
 export const ToWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("setMildLanguage"), allowed: z.boolean() }),
   z.strictObject({ type: z.literal("configurePerformance"), preset: PerformancePresetSchema }),
   z.strictObject({ type: z.literal("configureBrain"), configuration: BrainConfigurationSchema }),
   /** Build the world and the brain, then answer `ready`. Sent once. */

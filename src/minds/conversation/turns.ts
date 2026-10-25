@@ -1,9 +1,14 @@
+import type { Generated } from "@shared/generation";
+import { moderateText } from "@safety/model-filter";
+import { npcFallback } from "@safety/npc-output";
+import { inspectNpcOutput } from "@safety/npc-output";
+import type { ContentFilter, FilterObserver } from "@safety/types";
 import { inventoryOf } from "@sim/inventory";
-import type { BrainError } from "@brain/errors";
+import { brainError, type BrainError } from "@brain/errors";
 import type { Brain, Priority, ThinkRequest } from "@brain/types";
 import type { ConversationId, NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
-import { ok, type Result } from "@shared/result";
+import { err, ok, type Result } from "@shared/result";
 import { isBusy, PLAYER, type ActorId } from "@sim/actors";
 import { toTotalMinutes } from "@sim/clock";
 import { CONVERSATION_CONFIG } from "@sim/conversation/config";
@@ -98,6 +103,9 @@ export function turnContext(
 }
 
 export interface TurnOptions {
+  readonly mildLanguage?: boolean | undefined;
+  readonly moderation?: ContentFilter | undefined;
+  readonly onFilterHit?: FilterObserver | undefined;
   readonly maxTurns?: number | undefined;
   readonly cast: Cast;
   /** Who is waiting on the answers. Defaults to `far` until distance priority exists (spec 158). */
@@ -114,9 +122,12 @@ export async function askTurn(
   speaker: NpcId,
   brain: Brain,
   options: TurnOptions & { readonly names?: NameLookup | undefined },
-): Promise<Result<TurnReply, BrainError>> {
+): Promise<Result<Generated<TurnReply>, BrainError>> {
   const names = options.names ?? buildNames(world, castList(options.cast));
-  const prompt = buildTurnPrompt(turnContext(world, conversation, speaker, options.cast, names));
+  const prompt = buildTurnPrompt({
+    ...turnContext(world, conversation, speaker, options.cast, names),
+    mildLanguage: options.mildLanguage,
+  });
   const result = await brain.think({
     purpose: TURN_PURPOSE,
     promptVersion: TURN_PROMPT_VERSION,
@@ -127,7 +138,24 @@ export async function askTurn(
     signal: options.signal,
     maxTokens: TURN_MAX_TOKENS,
   });
-  return result.ok ? ok(result.value.value) : result;
+  if (result.ok) {
+    if (options.signal?.aborted) return err(brainError("aborted", "Conversation cancelled."));
+    const verdict = inspectNpcOutput(result.value.value, profileOf(options.cast, speaker), options);
+    return ok(
+      verdict.allowed
+        ? {
+            ...result.value.value,
+            generation: { promptVersion: TURN_PROMPT_VERSION, callId: result.value.callId ?? null },
+          }
+        : {
+            generation: { promptVersion: TURN_PROMPT_VERSION, callId: result.value.callId ?? null },
+            say: verdict.replacement ?? "Hmm. Never mind.",
+            thought: "A quiet moment.",
+            endConversation: false,
+          },
+    );
+  }
+  return result;
 }
 
 /** Asks the villager in a conversation with the player for their reply (`reply@2`). Does not change the world. */
@@ -141,15 +169,16 @@ export async function askReply(
     readonly onSay?: ((text: string) => void) | undefined;
     readonly justReceived?: readonly string[] | undefined;
   },
-): Promise<Result<PlayerReply, BrainError>> {
+): Promise<Result<Generated<PlayerReply>, BrainError>> {
   const names = options.names ?? buildNames(world, castList(options.cast));
   const prompt = buildReplyPrompt({
+    mildLanguage: options.mildLanguage,
     ...turnContext(world, conversation, speaker, options.cast, names),
     justReceived: options.justReceived,
     carrying: inventoryOf(world, speaker).map((id) => world.objects[id]?.name ?? id),
   });
   const request: ThinkRequest<PlayerReply> = {
-    onSay: options.onSay,
+    // Buffer untrusted streamed text until the complete structured reply is checked.
     purpose: REPLY_PURPOSE,
     promptVersion: REPLY_PROMPT_VERSION,
     system: prompt.system,
@@ -159,11 +188,49 @@ export async function askReply(
     signal: options.signal,
     maxTokens: TURN_MAX_TOKENS,
   };
-  const result =
-    options.onSay && brain.thinkStream
-      ? await brain.thinkStream(request, options.onSay)
-      : await brain.think(request);
-  return result.ok ? ok(result.value.value) : result;
+  const result = await brain.think(request);
+  if (!result.ok) return result;
+  if (options.signal?.aborted) return err(brainError("aborted", "Reply cancelled."));
+  const verdict = inspectNpcOutput(result.value.value, profileOf(options.cast, speaker), options);
+  let value = verdict.allowed
+    ? result.value.value
+    : {
+        say: verdict.replacement ?? "Hmm. Never mind.",
+        thought: "A quiet moment.",
+        endConversation: false,
+        offer: null,
+      };
+  if (verdict.allowed && options.moderation) {
+    const moderated = await moderateText(options.moderation, value.say, {
+      direction: "output",
+      kind: "speech",
+      npcId: speaker,
+      signal: options.signal,
+    });
+    if (options.signal?.aborted) return err(brainError("aborted", "Reply cancelled."));
+    if (!moderated.allowed) {
+      options.onFilterHit?.({
+        direction: "output",
+        kind: "speech",
+        npcId: speaker,
+        category: moderated.category ?? "content",
+      });
+      options.logger?.info(
+        `npc reply blocked by moderation (${speaker}, ${moderated.category ?? "content"})`,
+      );
+      value = {
+        say: npcFallback(profileOf(options.cast, speaker)),
+        thought: "A quiet moment.",
+        endConversation: false,
+        offer: null,
+      };
+    }
+  }
+  if (!options.signal?.aborted) options.onSay?.(value.say);
+  return ok({
+    ...value,
+    generation: { promptVersion: REPLY_PROMPT_VERSION, callId: result.value.callId ?? null },
+  });
 }
 
 /** The villager's private thought, kept as their last thought and as a `thought` event nobody else perceives. O(N). */
@@ -189,10 +256,10 @@ export function applyLine(
   world: WorldState,
   conversationId: ConversationId,
   speaker: NpcId,
-  reply: TurnReply,
+  reply: Generated<TurnReply>,
   maxTurns?: number,
 ): { world: WorldState; end: EndReason | null } {
-  const spoken = speakInConversation(world, conversationId, speaker, reply.say);
+  const spoken = speakInConversation(world, conversationId, speaker, reply.say, reply.generation);
   if (!spoken.ok) return { world, end: "no_reply" };
   const next = recordThought(spoken.value.world, speaker, reply.thought);
   const conversation = next.conversations[conversationId];

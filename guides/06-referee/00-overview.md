@@ -1,6 +1,6 @@
 # The Referee: Overview
 
-Covers: specs 112–119 (the whole `06-referee` phase). Last updated: 2026-10-12.
+Covers: specs 112–119 (the whole `06-referee` phase). Last updated: 2026-10-25.
 
 ## In one paragraph
 
@@ -69,3 +69,5 @@ One round for everyone is still one call, `runMindStep` ([the mind loop](../05-n
 | [minds/referee/apply.ts](../../src/minds/referee/apply.ts) | `applyVerdict`, `verdictActions` |
 | [sim/referee-calls.ts](../../src/sim/referee-calls.ts) | The call counts in the world |
 | [tools/referee-eval/](../../tools/referee-eval) and [tools/fixtures/referee-cases.json](../../tools/fixtures/referee-cases.json) | The eval |
+
+Safety spec 338 checks verdict text and nested proposed steps before applying them. A blocked verdict becomes a refusal with no steps/property changes or narration.

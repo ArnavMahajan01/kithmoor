@@ -63,9 +63,11 @@ describe("withCallLog", () => {
     });
   });
 
-  it("returns the result unchanged", async () => {
+  it("preserves the validated value and returns the actual logged call id", async () => {
     const { brain } = logged({ decision: [GOOD_DECISION] });
-    expect(expectOk(await brain.think(ask())).value).toEqual(GOOD_DECISION);
+    const result = expectOk(await brain.think(ask()));
+    expect(result.value).toEqual(GOOD_DECISION);
+    expect(result.callId).toBe("call:1");
   });
 
   it("numbers calls in the order they were made", async () => {
