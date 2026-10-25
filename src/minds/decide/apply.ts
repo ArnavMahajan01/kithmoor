@@ -1,3 +1,4 @@
+import { guardSecretSpeech } from "../secret-speech";
 import type { Generated } from "@shared/generation";
 import type { NpcId } from "@shared/ids";
 import { MAX_PLAN_STEPS, setPlan } from "@sim/actions/plan-state";
@@ -178,7 +179,11 @@ export function applyDecision(
     ? owned.map((action) => (action.type === "say" ? { ...action, generation } : action))
     : owned;
   // Referee-authored additions have a different source; do not attach the decision's call id to them.
-  const plan: Action[] = [...sourced, ...added];
+  const plan: Action[] = [...sourced, ...added].map((action) =>
+    action.type === "say"
+      ? { ...action, text: guardSecretSpeech(judgedWorld, npcId, action.text, cast) }
+      : action,
+  );
   const planned = setPlan(judgedWorld, npcId, plan);
   return plan.length === 0
     ? scheduleNextThink(planned, npcId, "thought", options.thinkGapMinutes)

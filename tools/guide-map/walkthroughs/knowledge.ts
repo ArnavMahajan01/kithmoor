@@ -274,7 +274,7 @@ export const KNOWLEDGE: Walkthroughs = {
         },
         {
           title: "What the harness found on a real model",
-          text: "On `qwen2.5:1.5b` the claim model matched harmless lines (even questions) to Mara's secret. Because she holds it, code judged it valid and the listeners learned it, so the secret \"leaked\" with no confession. The guard covers people who don't know a fact, not people who do. An open question in the tracker.",
+          text: 'On `qwen2.5:1.5b` the claim model matched harmless lines (even questions) to Mara\'s secret. Because she holds it, code judged it valid and the listeners learned it, so the secret "leaked" with no confession. The claim-support checker now rejects questions and incomplete things-only claims, while a separate speech guard deflects early will_lie assertions. The new quality batch awaits the external GPU.',
         },
       ];
     },

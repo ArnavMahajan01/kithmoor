@@ -30,7 +30,7 @@ it("carries the logged reply id to visible/overheard lines and reproduces it on 
   const state = createDialogueState();
   state.observe(result.world, result.world.events);
   const view = state.snapshot(result.world);
-  const generation = { promptVersion: "reply@6", callId: log.entries()[0]?.callId };
+  const generation = { promptVersion: "reply@7", callId: log.entries()[0]?.callId };
   expect(view.dialogue?.turns[0]?.generation).toEqual(generation);
   expect(view.overheard[0]?.generation).toEqual(generation);
   const replay = await replyToPlayer(

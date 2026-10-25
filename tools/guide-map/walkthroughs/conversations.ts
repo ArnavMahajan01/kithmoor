@@ -346,7 +346,7 @@ export const PLAYER_IN_SIM: Walkthroughs = {
         },
         {
           title: "Tom replies, at the highest priority",
-          text: "`reply@2` at `player` priority: you're the one waiting.",
+          text: "`reply@7` at `player` priority: you're the one waiting.",
           code: [
             "src/minds/conversation/player.ts#replyToPlayer",
             "src/minds/conversation/turns.ts#askReply",

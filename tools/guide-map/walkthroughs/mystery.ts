@@ -1,3 +1,4 @@
+import { guardSecretSpeech } from "@minds/secret-speech";
 // Walkthroughs for the 11-mystery guides: the stolen relic seed, the timeline and the director, and the accusation
 // and ending. Real mystery code; the player's clues are handed over directly (as if told) to keep each example short.
 
@@ -23,7 +24,7 @@ import { MysterySeedSchema } from "@sim/mystery/types";
 import { applyPlayerCommand } from "@sim/player/commands";
 import { dueThinkers, tick } from "@sim/scheduler";
 import type { WorldState } from "@sim/world";
-import { added, lines, namesOf, relicVillage, show, told } from "./kit";
+import { added, cast, lines, namesOf, relicVillage, show, told } from "./kit";
 import type { Walkthroughs } from "./types";
 
 const MARA = npcId("npc:mara");
@@ -158,7 +159,21 @@ export const MYSTERY: Walkthroughs = {
         ),
       };
       const world = relicVillage();
+      const secretLine = world.facts[RELIC_UNDER_WELL]!.statement;
+      const day3 = { ...threeClues(), time: { day: 3, minute: 600 } };
       return [
+        {
+          title: "A possible earned confession",
+          text: "A day1 secret assertion is deflected. On day3, two already-held nonsecret clues and a direct relevant question can permit it. This calls the guard directly, not a model.",
+          code: [
+            "src/minds/secret-speech.ts#guardSecretSpeech",
+            "src/minds/secret-speech.ts#confessionEarned",
+          ],
+          show: show({
+            day1: guardSecretSpeech(world, MARA, secretLine, cast),
+            earned: guardSecretSpeech(day3, MARA, secretLine, cast, "Where is the relic?"),
+          }),
+        },
         {
           title: "The seed is checked",
           text: "Its schema checks every reference inside it: facts named by secrets, knowledge, the solution and the timeline must exist.",
@@ -213,11 +228,11 @@ export const MYSTERY: Walkthroughs = {
         q: "How is Mara kept from confessing straight away?",
         options: [
           "Scripted lines",
-          "Data: will_lie secrets, a pinned goal and a persona note",
+          "Secret data plus a code speech guard and earned-question policy",
           "The model is told the answer",
         ],
         answer: 1,
-        why: "Guardrails are data the prompts carry; nothing is scripted.",
+        why: "The guard uses held secret facts and deflects early lexical assertions. It does not force a later model confession.",
       },
     ],
   },

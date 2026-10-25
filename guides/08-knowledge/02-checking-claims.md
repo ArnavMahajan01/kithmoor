@@ -1,6 +1,6 @@
 # Checking Claims: Rumors, Fact Transfer, and Lies
 
-Covers: specs 146–152, and the support check added by the phase 0 gate (197). Files: [minds/claims/](../../src/minds/claims/) (`schema.ts`, `candidates.ts`, `support.ts`, `extract.ts`), [minds/prompts/claims.ts](../../src/minds/prompts/claims.ts), [sim/knowledge/](../../src/sim/knowledge/) (`claims.ts`, `rumors.ts`, `transfer.ts`, `lies.ts`, `claim-category.ts`). Last updated: 2026-10-17.
+Covers: specs 146–152, and the support check added by the phase 0 gate (197). Files: [minds/claims/](../../src/minds/claims/) (`schema.ts`, `candidates.ts`, `support.ts`, `extract.ts`), [minds/prompts/claims.ts](../../src/minds/prompts/claims.ts), [sim/knowledge/](../../src/sim/knowledge/) (`claims.ts`, `rumors.ts`, `transfer.ts`, `lies.ts`, `claim-category.ts`). Last updated: 2026-10-26.
 
 ## The idea
 
@@ -100,3 +100,8 @@ Mara said: "I never touched the relic. Tom owes money, and I saw a lantern by th
 ## The checker
 
 `checkInvariants` now also rejects: a fact stored under another id or contradicting a missing fact; knowledge held by an unknown actor, about a missing fact, or learned in the future; a secret of an unknown villager or fact; a rumor or lie naming unknown actors or facts; a lie about anything but a false fact; a negative claim count; and `claimsCheckedUpTo` past the last event handed out.
+
+
+## Complete things-only claims (gate repair,2026-10-26)
+
+`lineSupportsFact` requires every object/place subject for a fact without actors. “Keep the relic hidden” cannot teach that the relic is under the well. A line naming both relic and well can still support that fact. Actor facts retain the existing actor-before-cue rule and require at least one named object/place when present. The agent-valued-relic fact's subject metadata now lists only the relic, matching its unchanged statement; it never stated a chapel location. The seed is not marked final.

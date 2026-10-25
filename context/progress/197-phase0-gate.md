@@ -112,3 +112,8 @@ Decide how Mara should keep (and eventually give up) her secret, look into why E
 1. (Done above.) A few short real-model runs on the fix (the `prompt-change` after run; the 2026-10-16 runs are the before), e.g. `npm run sim:batch -- --seeds 1..3 --days 3 --brain ollama`, then `npm run sim:compare` against `runs/batch-2026-10-16-af468d`.
 2. Decide finding 2 (busy villagers).
 3. The full 10 × 30 batch, recorded here. `13-worker-bridge` waits until this record says passed.
+
+
+## Gate repairs and author-directed deferral (2026-10-26)
+
+Code repairs are verified in [the follow-up record](phase0-gate-repairs.md): complete things-only subjects, interruptible player waits, lexical deliberate-secret guard, earned-confession policy and grounded reply retention. This does not replace the historical quality results above. The author prohibited local model evaluations and deferred the two long batches until the external RTX5090 server is available, while explicitly directing continuation of the remaining implementation. No current quality pass or improved solve/leak rate is claimed.

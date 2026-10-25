@@ -1,6 +1,6 @@
 # The Seed: One File, One Mystery
 
-Covers: specs 172–176. Files: [sim/mystery/types.ts](../../src/sim/mystery/types.ts), [apply.ts](../../src/sim/mystery/apply.ts), [solvable.ts](../../src/sim/mystery/solvable.ts), [persona.ts](../../src/sim/mystery/persona.ts), [content/mysteries/stolen-relic.ts](../../src/content/mysteries/stolen-relic.ts). Last updated: 2026-10-16.
+Covers: specs 172–176. Files: [sim/mystery/types.ts](../../src/sim/mystery/types.ts), [apply.ts](../../src/sim/mystery/apply.ts), [solvable.ts](../../src/sim/mystery/solvable.ts), [persona.ts](../../src/sim/mystery/persona.ts), [content/mysteries/stolen-relic.ts](../../src/content/mysteries/stolen-relic.ts). Last updated: 2026-10-26.
 
 ## Why a mystery is data
 
@@ -72,3 +72,12 @@ The culprit shouldn't confess on day one, or act randomly guilty. Three things, 
 `checkSolvable(seed)` is a check with no simulation: every required fact must start in some **villager's** head, or be shown by an event (`witnessedBy`), or be taught by a timeline event. The player's own starting knowledge doesn't count. It returns one line per fact that fails; `applyMysterySeed` refuses a seed with any.
 
 For the relic it passes. Take Tom's knowledge away and it fails: nobody else saw the lantern.
+
+
+## Code guards deliberate secrets (gate repair,2026-10-26)
+
+`guardSecretSpeech` in [secret-speech.ts](../../src/minds/secret-speech.ts) checks lexical assertions against the speaker's `will_lie` facts, using `lineSupportsFact`. A match becomes the profile's in-character deflection. Decision/planned speech, referee-added speech and narration, NPC turns and buffered player replies use this guard before public events/publication. Private thoughts and model logs retain their existing private roles. Denials and ordinary speech remain available. This does not guarantee detection of every paraphrase.
+
+`confessionEarned` permits a direct relevant player question on or after day3 only when the player already believes two required clues outside that speaker's secrets and the speaker's trust is at least neutral. The policy uses mystery/knowledge data without Mara-specific branches. It permits a model confession rather than forcing a line or teaching a fact. Normal claim validation still controls learning.
+
+The author deferred real-model evaluations until the RTX5090 server becomes available and prohibited local model runs. A deterministic mock comparison and unit/replay checks establish mechanics, not mystery quality. The two10-seed/30-day quality batches remain pending while the larger cast and game flow are implemented.

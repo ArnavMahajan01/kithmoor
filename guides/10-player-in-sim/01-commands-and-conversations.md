@@ -1,6 +1,6 @@
 # Player Commands and Talking to Villagers
 
-Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-25.
+Covers: specs 163–168. Files: [sim/player/commands.ts](../../src/sim/player/commands.ts), [minds/conversation/player.ts](../../src/minds/conversation/player.ts), [minds/prompts/turn.ts](../../src/minds/prompts/turn.ts). Last updated: 2026-10-26.
 
 ## The player actor (spec 163)
 
@@ -55,3 +55,10 @@ The worker carries out a player `command` at its next 100 ms step. A `say` while
 ## Dialogue integration (phase 22)
 
 The graphical worker opts into deferred offers, while headless callers keep the original immediate-offer behavior. New checked commands are `playerSay`, `endConversation` and `resolveOffer`. `reply@3` requests `say` first and includes carried items and successful gift context. The player accepts a pending offer through `resolvePlayerOffer`; see [dialogue](../22-dialogue/00-overview.md).
+
+
+## Stationary work can be interrupted (gate repair,2026-10-26)
+
+`isFreeForPlayerTalk` permits a player to interrupt a stationary wait, including sleep, at the same named place. Travel, thinking and another conversation remain protected. `startConversation` already clears the wait and plan while emitting `conversation_started`. NPC-to-NPC `isFreeToTalk` remains stricter, so routine villagers do not repeatedly interrupt each other's work.
+
+Player replies now use `reply@7`. Known facts have priority97 ahead of conversation history95, with an explicit instruction to answer from a relevant held fact rather than inventing or claiming ignorance. A tight-budget test proves the fact block survives. The guard still validates output before publishing it. No model-quality improvement is claimed while the author-deferred GPU evaluation is pending.

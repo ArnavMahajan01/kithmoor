@@ -9,7 +9,7 @@ import { mentionedSubjects, type SpeechParties } from "./candidates";
 // questions and denials included ("I've seen nothing since the relic went missing" read as "Mara took the relic"), and
 // a valid claim teaches every listener. So a match only stands if the line's own words carry it:
 // - questions are not claims: only the sentences that don't end in "?" are looked at (`assertedText`);
-// - one of those sentences names everyone the fact is about and at least one of the things or places it is about
+// - one sentence names every actor plus at least one thing/place, or every thing/place for an actor-free fact
 //   ("I was taking care of it" names Mara but not the relic), and uses one of its cue words (`Fact.cues`, or the
 //   statement's own words without names and small words), matched by stem ("argued", "arguing"), with the actors named
 //   just before it ("I took the relic", not "The relic was taken last night, and I've been watching");
@@ -246,18 +246,21 @@ function actorsBefore(
     .every((actor) => before.some((word) => namesActor(word, actor, context)));
 }
 
-/** Everyone the fact is about is named, and at least one of the things or places it is about (if any). O(subjects). */
+/** Every actor plus one thing/place, or every thing/place for an actor-free fact. O(subjects). */
 function namesSubjects(fact: Fact, named: ReadonlySet<string>): boolean {
   const things = fact.subjects.filter((subject) => !isActor(subject));
   return (
     fact.subjects.filter(isActor).every((actor) => named.has(actor)) &&
-    (things.length === 0 || things.some((thing) => named.has(thing)))
+    (things.length === 0 ||
+      (fact.subjects.some(isActor)
+        ? things.some((thing) => named.has(thing))
+        : things.every((thing) => named.has(thing))))
   );
 }
 
 /**
  * True if `line` itself says what `fact` says: some sentence that isn't a question names the fact's subjects (as
- * `mentionedSubjects` does, "I" being the speaker: every actor, and one thing or place) and uses one of its cue words,
+ * `mentionedSubjects` does, "I" being the speaker: every actor plus one thing/place, or all actor-free subjects) and uses a cue word,
  * with every actor named in the six words before it and the word denied exactly when the fact's statement is a denial. A fact with no cue words needs all its subjects named in one
  * sentence. Pure. Time O(sentences * (prefilter + words * cues)).
  */

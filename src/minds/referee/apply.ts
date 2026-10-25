@@ -1,3 +1,4 @@
+import { guardSecretSpeech } from "../secret-speech";
 import type { NpcId, ObjectId } from "@shared/ids";
 import { isWithin } from "@sim/actions/use";
 import type { Action } from "@sim/actions/types";
@@ -44,7 +45,13 @@ export function verdictActions(
   const mapped = mapPlan(verdict.steps, world, npcId, cast);
   const checked = precheckPlan(world, npcId, [...before, ...mapped.actions]);
   const room = MAX_PLAN_STEPS - reserved - before.length;
-  return checked.valid.slice(before.length, before.length + Math.max(0, room));
+  return checked.valid
+    .slice(before.length, before.length + Math.max(0, room))
+    .map((action) =>
+      action.type === "say"
+        ? { ...action, text: guardSecretSpeech(world, npcId, action.text, cast) }
+        : action,
+    );
 }
 
 /**
@@ -81,7 +88,11 @@ export function applyVerdict(
 
   let next = world;
   if (verdict.narration !== "") {
-    next = appendEvent(next, { type: "narrated", ...base, text: verdict.narration });
+    next = appendEvent(next, {
+      type: "narrated",
+      ...base,
+      text: guardSecretSpeech(world, npcId, verdict.narration, cast),
+    });
   }
 
   const book = buildNameBook(world, cast);

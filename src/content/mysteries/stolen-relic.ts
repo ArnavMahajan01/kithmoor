@@ -111,7 +111,7 @@ export const STOLEN_RELIC: MysterySeed = {
     {
       id: AGENT_CAME_TO_VALUE,
       statement: "The bishop's agent came to value the relic for a sale.",
-      subjects: [RELIC, CHAPEL],
+      subjects: [RELIC],
       cues: ["value", "valued", "valuing", "sale", "sell", "selling", "worth", "price"],
       truth: true,
       importance: 7,

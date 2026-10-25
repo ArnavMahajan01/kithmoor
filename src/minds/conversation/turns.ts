@@ -1,3 +1,4 @@
+import { guardSecretSpeech } from "../secret-speech";
 import { nearbyLocations, npcPriority } from "../performance/distance";
 import type { Generated } from "@shared/generation";
 import { moderateText } from "@safety/model-filter";
@@ -146,6 +147,7 @@ export async function askTurn(
       verdict.allowed
         ? {
             ...result.value.value,
+            say: guardSecretSpeech(world, speaker, result.value.value.say, options.cast),
             generation: { promptVersion: TURN_PROMPT_VERSION, callId: result.value.callId ?? null },
           }
         : {
@@ -227,6 +229,8 @@ export async function askReply(
       };
     }
   }
+  const question = conversation.turns.findLast((turn) => turn.speaker === PLAYER)?.text;
+  value = { ...value, say: guardSecretSpeech(world, speaker, value.say, options.cast, question) };
   if (!options.signal?.aborted) options.onSay?.(value.say);
   return ok({
     ...value,

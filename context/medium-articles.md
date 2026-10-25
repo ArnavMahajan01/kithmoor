@@ -189,3 +189,5 @@ Not written until the work exists. Each is its own article when it happens.
 | 39 | [When the Village Needs a Moment](../socials/28-performance/39-when-the-village-needs-a-moment.md) | Phase28, specs347–356 | Draft |
 
 | 40 | [Sound That Follows the Village](../socials/29-audio/40-sound-that-follows-the-village.md) | Phase29, specs357–363 | Draft |
+
+| 41 | [A Conversation Is Not a Clue](../socials/12-sim-harness/41-a-conversation-is-not-a-clue.md) | Spec197 gate repairs before full cast, quality evaluation deferred | Draft |

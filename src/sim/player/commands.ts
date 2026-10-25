@@ -14,7 +14,7 @@ import { emit } from "../actions/common";
 import { performAction, type PerformOutcome } from "../actions/executor";
 import { reject, type Rejection } from "../actions/rejection";
 import { ActionSchema } from "../actions/types";
-import { isFreeToTalk } from "../conversation/free";
+import { isFreeForPlayerTalk } from "../conversation/free";
 import {
   activeConversationOf,
   speakInConversation,
@@ -71,7 +71,7 @@ function refuse(world: WorldState, action: string, rejection: Rejection): Perfor
 
 /**
  * Starts a conversation between the player and a villager (spec 165): the villager must be here and free
- * (`isFreeToTalk`), and the player not already talking. The villager is marked `inConversation` and their plan put
+ * (`isFreeForPlayerTalk`), and the player not already talking. The villager is marked `inConversation` and their plan put
  * aside. There is no cooldown for the player. Returns the conversation's id, or why not. O(N + K log K).
  */
 export function startPlayerConversation(
@@ -86,7 +86,7 @@ export function startPlayerConversation(
     return err(reject("not_present", { who: "that person" }));
   }
   if (activeConversationOf(world, PLAYER)) return err(reject("busy", {}));
-  if (!isFreeToTalk(world, to)) return err(reject("not_free", { who: "that person" }));
+  if (!isFreeForPlayerTalk(world, to)) return err(reject("not_free", { who: "that person" }));
   const marker = world.events.length;
   const started = startConversation(world, PLAYER, [to], world.player.location);
   return ok({

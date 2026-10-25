@@ -399,6 +399,8 @@ Everything so far was machinery. This phase gives it something to do: one data f
 - Changes: Facts, secrets and starting knowledge now come from content; the persona block takes the mystery's note (`decision@6`, `turn@2`, `reply@2`); the invariant checker checks the mystery.
 - Leads to: The timeline and director acting on the seed (02), and the accusation judged against its solution (03).
 
+- Changes: A data-driven speech guard deflects will_lie facts until a day3+ evidence-backed direct question earns a possible confession; GPU quality checks remain explicitly deferred.
+
 ### [11-mystery/02-timeline-and-director.md](../guides/11-mystery/02-timeline-and-director.md): The timeline and the director
 - Adds: The `scene` event (something nobody in the village did), timeline events on set days, the player's progress recorded daily, stall detection, and one nudge a day through the world.
 - Builds on: [01-the-seed](../guides/11-mystery/01-the-seed.md), [07-events](../guides/02-world-model/07-events.md), [09-time-and-thinking](../guides/02-world-model/09-time-and-thinking.md), [03-reflection](../guides/07-memory/03-reflection.md)

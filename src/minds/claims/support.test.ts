@@ -133,3 +133,22 @@ describe("lineSupportsFact", () => {
     expect(cueWords(plain, names)).toEqual(["owes", "miller", "money"]);
   });
 });
+
+it("requires every named thing/place for an actor-free fact, including the gate's vague hiding line", () => {
+  const w = relicWorld();
+  expect(
+    supports(
+      w,
+      "I will tend to the chapel and keep the relic hidden until I decide what to do.",
+      "fact:relic-under-well",
+    ),
+  ).toBe(false);
+  expect(supports(w, "The relic is hidden.", "fact:relic-under-well")).toBe(false);
+  expect(
+    supports(
+      w,
+      "The relic is hidden under the loose stone of the old well.",
+      "fact:relic-under-well",
+    ),
+  ).toBe(true);
+});

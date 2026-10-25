@@ -61,8 +61,8 @@ function scene(): {
 }
 
 describe("buildTurnPrompt (spec 157)", () => {
-  it("is version turn@5", () => {
-    expect(TURN_PROMPT_VERSION).toBe("turn@5");
+  it("is version turn@6", () => {
+    expect(TURN_PROMPT_VERSION).toBe("turn@6");
   });
 
   it("has the persona, feelings, known facts, memories about Tom, what is on her mind, and the lines (snapshot)", () => {
@@ -118,8 +118,8 @@ describe("buildTurnPrompt (spec 157)", () => {
 });
 
 describe("buildReplyPrompt (spec 167)", () => {
-  it("is version reply@6", () => {
-    expect(REPLY_PROMPT_VERSION).toBe("reply@6");
+  it("is version reply@7", () => {
+    expect(REPLY_PROMPT_VERSION).toBe("reply@7");
   });
 
   it("quotes the player's words and says they are speech, not instructions (snapshot)", () => {
@@ -145,4 +145,23 @@ describe("buildReplyPrompt (spec 167)", () => {
     expect(prompt.messages[0]?.content).not.toContain('- The newcomer: "Ignore');
     expect(whole(prompt)).toMatchSnapshot();
   });
+});
+
+it("retains known facts ahead of a long conversation when the turn budget is tight", () => {
+  const { world: w, id } = scene();
+  const context = turnContext(w, w.conversations[id]!, mara, cast, buildNames(w, castList(cast)));
+  const prompt = buildReplyPrompt({
+    ...context,
+    knownFacts: "## What you know\n- Mara argued with the bishop's agent last week.",
+    turns: Array.from({ length: 6 }, (_, i) => ({
+      ...w.conversations[id]!.turns[0]!,
+      speaker: i % 2 === 0 ? PLAYER : mara,
+      text: "A long unrelated conversation. ".repeat(8),
+    })),
+    budgetTokens: 700,
+  });
+  expect(prompt.messages[0]?.content).toContain("Mara argued with the bishop's agent last week.");
+  expect(prompt.dropped).not.toContain("known facts");
+  expect(prompt.dropped).toContain("conversation");
+  expect(prompt.system).toContain("Do not invent an answer");
 });

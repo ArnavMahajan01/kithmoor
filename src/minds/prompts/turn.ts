@@ -21,8 +21,8 @@ import { block, joinBlocks } from "./helpers";
 // Change the wording and bump the version (the `prompt-change` skill).
 
 // turn@2 and reply@2 add the mystery's note on the villager to the persona, such as the culprit's guilt (spec 175).
-export const TURN_PROMPT_VERSION = "turn@5";
-export const REPLY_PROMPT_VERSION = "reply@6";
+export const TURN_PROMPT_VERSION = "turn@6";
+export const REPLY_PROMPT_VERSION = "reply@7";
 
 /** The most tokens a turn prompt may take; whole blocks are dropped, lowest priority first, to fit. */
 export const DEFAULT_TURN_BUDGET_TOKENS = 1500;
@@ -90,7 +90,12 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
     `You are ${profile.name}, a villager in a small village.`,
     "Stay in character. You know only what is written below: you cannot read anyone's mind.",
     GROUNDING_RULE,
-    ...(forPlayer ? [PLAYER_WORDS_RULE] : []),
+    ...(forPlayer
+      ? [
+          PLAYER_WORDS_RULE,
+          "Answer questions from a relevant fact in What you know when available. Do not invent an answer or claim ignorance of that fact.",
+        ]
+      : []),
   ].join(" ");
 
   const all = [
@@ -123,7 +128,7 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
       priority: 70,
       text: relationshipBlock(context.relationships, context.partners, names),
     },
-    { part: "user", name: "known facts", priority: 60, text: context.knownFacts ?? "" },
+    { part: "user", name: "known facts", priority: 97, text: context.knownFacts ?? "" },
     {
       part: "user",
       name: "memories",
