@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { PreferenceRange } from "./preference-controls";
+import { PreferenceToggle, PreferenceRange } from "./preference-controls";
 import { settings, type Settings } from "./settings";
 
 export function AudioSettings() {
@@ -33,6 +33,11 @@ export function AudioSettings() {
         max={100}
         unit="%"
         onChange={(v) => update({ ambientVolume: v / 100 })}
+      />
+      <PreferenceToggle
+        label="Mute when unfocused"
+        checked={value.muteUnfocused}
+        onChange={(checked) => update({ muteUnfocused: checked })}
       />
       {sessionOnly && (
         <p role="status">

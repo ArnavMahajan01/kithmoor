@@ -30,9 +30,14 @@ it("stores independent volumes and streams initial/live preferences through the 
   });
   expect(observed).toEqual([0.5, 0.25]);
   expect(localStorage.getItem("kithmoor-settings-v1")).toContain('"musicVolume":0.25');
+  const mute = mounted.container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  expect(mute.checked).toBe(true);
+  await mounted.act(() => mute.click());
+  expect(settings.value.peek().muteUnfocused).toBe(false);
+  expect(localStorage.getItem("kithmoor-settings-v1")).toContain('"muteUnfocused":false');
   stop();
   overlay.dispose();
   host.remove();
   settings.update({ musicVolume: 0.4 });
-  expect(observed).toEqual([0.5, 0.25]);
+  expect(observed).toEqual([0.5, 0.25, 0.25]);
 });

@@ -734,4 +734,5 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Two music loops follow dawn/dusk with three-second crossfades on their own bus, sharing the world decode cache.
 - Changes: A presentation cue port coalesces click/panel transitions, while established clue-count increases and deduplicated player pickups trigger effects.
 - Changes: Distinct profile pitches drive short cues only as visible bubble characters appear, with per-villager rate limits and load resets.
-- Leads to: Focus muting.
+- Changes: A persisted default-on focus setting mutes only the master on window blur or hidden tabs, restoring the chosen mix without pausing the village.
+- Leads to: The full cast and player-facing game flow.

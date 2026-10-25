@@ -1,3 +1,4 @@
+import { createFocusMute } from "@game/audio/focus-mute";
 import { STARTER_NPCS } from "@content/npcs";
 import { createSpeechBlips } from "@game/audio/speech-blips";
 import { musicForMinute } from "@game/audio/music";
@@ -25,6 +26,7 @@ export const AUDIO: Walkthroughs = {
         musicVolume: value.musicVolume,
         sfxVolume: value.sfxVolume,
         ambientVolume: value.ambientVolume,
+        muteUnfocused: value.muteUnfocused,
       });
       const manager = createAudioManager({
         createContext: () => {
@@ -44,6 +46,20 @@ export const AUDIO: Walkthroughs = {
       speech.reset();
       speech.dispose();
       manager.dispose();
+      const focusChanges: boolean[] = [],
+        focusWindow = new EventTarget();
+      const focus = createFocusMute(
+        {
+          setMuted: (muted) => {
+            focusChanges.push(muted);
+          },
+        },
+        focusWindow,
+        Object.assign(new EventTarget(), { hidden: false, hasFocus: () => true }),
+      );
+      focusWindow.dispatchEvent(new Event("blur"));
+      focus.setEnabled(false);
+      focus.dispose();
       return [
         {
           title: "Three distinct pitches",
@@ -83,19 +99,20 @@ export const AUDIO: Walkthroughs = {
           show: JSON.stringify(DEFAULT_AUDIO_PREFERENCES),
         },
         {
-          title: "Store one changed level",
-          text: "This temporary storage records music at 20%; effects and ambience keep their own values.",
-          code: ["src/ui/settings.ts#createSettingsStore"],
-          show: JSON.stringify({ saved, volumes }),
-        },
-        {
-          title: "A checked presentation port",
-          text: "The manager accepts the saved mix and rejects a value above one. The same UI boundary carries click/panel/clue/pickup cues, without giving the renderer world ownership.",
+          title: "Save and check one mix",
+          text: "Temporary storage records music at20%. The manager accepts the checked mix and rejects a value above one, leaving the other buses alone.",
           code: [
+            "src/ui/settings.ts#createSettingsStore",
             "src/game/audio/audio-manager.ts#createAudioManager",
             "src/game/audio/sound-effects.ts#createSoundEffects",
           ],
-          show: JSON.stringify({ applied, acceptedInvalid: rejected }),
+          show: JSON.stringify({ saved, volumes, applied, acceptedInvalid: rejected }),
+        },
+        {
+          title: "Focus uses the master",
+          text: "The real focus controller starts audible, mutes on a blur event and restores the master when the preference is disabled. Bus levels stay untouched.",
+          code: ["src/game/audio/focus-mute.ts#createFocusMute"],
+          show: JSON.stringify({ muted: focusChanges }),
         },
         {
           title: "An unavailable device does not stop play",

@@ -1,3 +1,4 @@
+import { createFocusMute } from "./audio/focus-mute";
 import { createSoundEffects } from "./audio/sound-effects";
 import { createAudioLibrary } from "./audio/audio-library";
 import { audioAssetKey } from "./audio/assets";
@@ -61,8 +62,12 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
   configureScene(scene);
   const assets = createAssetStore();
   const audio = createAudioManager({ logger });
+  const focusMute = createFocusMute(audio, window, document);
   const stopAudioPreferences =
-    options.ui?.onAudioPreferences?.((value) => audio.setVolumes(value)) ?? (() => {});
+    options.ui?.onAudioPreferences?.((value) => {
+      audio.setVolumes(value);
+      focusMute.setEnabled(value.muteUnfocused ?? true);
+    }) ?? (() => {});
   let effects: ReturnType<typeof createSoundEffects> | null = null;
   let effectLibrary: ReturnType<typeof createAudioLibrary> | null = null;
   const stopAudioCues = options.ui?.onAudioCue?.((cue) => effects?.cue(cue)) ?? (() => {});
@@ -158,6 +163,7 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
       stopped = true;
       stopOverlay();
       stopAudioPreferences();
+      focusMute.dispose();
       stopAudioCues();
       effects?.dispose();
       effectLibrary?.dispose();

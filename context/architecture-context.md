@@ -244,3 +244,5 @@ Audio (359): the world owns a raw-asset decoding cache and three snapshot-driven
 Audio (360–361): a fixed day/night music layer shares the world cache and crossfades over three seconds. A closed presentation cue port carries coalesced UI click/panel feedback and established clue-count/player-pickup feedback. Game main predecodes five SFX after loading and retains this separate cache across title/world transitions; unavailable early cues are dropped. No model, world field or simulation rule is involved.
 
 Audio (362): optional checked profile voicePitch is presentation-only. Local bubble queue identities and revealed text feed a runtime speech-blip controller after screen projection. It limits each audible villager to one40ms pitched cue per120ms, consumes hidden text quietly and resets on load. No speech synthesis or prompt/schema version change is involved.
+
+Audio (363): the preference port includes optional muteUnfocused, defaulted on for old callers. Game main owns focus/blur/visibility listeners that ramp only the master, retaining bus gains and simulation timing; disposal removes them before closing audio.

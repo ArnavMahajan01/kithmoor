@@ -871,8 +871,8 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   "29-audio/00-overview.md": {
     unlocks: [],
     helped: ["Music, effects and ambience use independent live volume preferences."],
-    notYet: ["Focus muting follows the ambience, music, event cues and pitched speech blips."],
-    tryThis: ["Open Settings → Audio to change the three volume levels."],
+    notYet: ["The full cast and player-facing game flow follow audio."],
+    tryThis: ["Open Settings → Audio to change three volume levels and the focus-mute preference."],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {

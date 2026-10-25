@@ -85,3 +85,5 @@ Create vertical Instagram exports at 1080 x 1920, 30 fps, H.264/yuv420p with AAC
 Real 3D captures use `socials/video-source/capture_village.mjs` and `render_village.py`, with the setup in `socials/15-maps/README.md`. Keep capture source and timing metadata so the MP4s can be recreated. Inspect beginning, middle and end frames, verify duration, dimensions and audio/video codecs, then run `post_links.py` and `check_posts.py`. Instagram gets a link to its website plus a local caption link, without pretending the website accepts prefilled captions. Captions and posting remain the author's review step.
 
 Phase 27 adds T108–T109, R43 and I30 in `27-safety`: the selected-line report and the six failures hidden by a weaker injection checker. Clips use scripted villagers; local-model eval scores are separate.
+
+Phase29 audio exports use the newly implemented game output from seven verified CC0 sources, with licences and credits retained. This phase-specific demonstration keeps the actual mix, blips and transitions instead of replacing them with the usual generated soundtrack. Capture metadata records audio start offsets; no social image generation is used.

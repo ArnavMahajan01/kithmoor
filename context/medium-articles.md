@@ -185,3 +185,7 @@ Not written until the work exists. Each is its own article when it happens.
 | 37 | `26-settings/37-making-room-for-the-player.md` | Making Room for the Player | Model, performance, game, accessibility and controls (326–333) | skipped at author request, videos only | draft |
 
 | 38 | `27-safety/38-when-a-villager-needs-a-filter.md` | When a Villager Needs a Filter | Text checks, honest injection evals, local reports and tone preferences (334–346) | skipped at author request, videos only | draft |
+
+| 39 | [When the Village Needs a Moment](../socials/28-performance/39-when-the-village-needs-a-moment.md) | Phase28, specs347–356 | Draft |
+
+| 40 | [Sound That Follows the Village](../socials/29-audio/40-sound-that-follows-the-village.md) | Phase29, specs357–363 | Draft |

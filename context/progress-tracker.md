@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–362 complete; 363 in progress. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
+- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; pre-full-cast gate fixes next. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
 - **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local commit `a602092` preserved.
 
@@ -464,20 +464,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 362 | [Speech Blips](progress/362-speech-blips.md) | Profile-pitched blips follow visible revealing speech. | ✅ Done | 2026-10-25 |
 
+| 363 | [Mute When Unfocused](progress/363-mute-on-blur.md) | Default-on focus muting preserves the chosen mix. | ✅ Done | 2026-10-25 |
+
 ## In Progress
 
-- Phase 29-audio on `feature/29-audio`: spec 362 complete, 363 next.
+- Phase 29-audio on `feature/29-audio`: spec 363 complete, 364 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 363 | Mute When Unfocused |
 | 364 | Locations for the Full Cast |
 | 365 | Village Map v2 |
 | 366 | Objects for the Full Cast |
 | 367 | Villager: Pip |
+| 368 | Villager: Bram |
 
 ## Follow-ups
 
@@ -648,3 +650,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Ongoing authority (2026-10-25):** the author reiterated completion through phase 31 without stopping between phases. Later feedback extends the same task. Routine implementation choices, local phase commits and successor branches remain authorized; preserve existing branches/history and media, skip social image generation, create readable videos and varied social copy.
 
 - **Phase 26 (2026-10-25):** 326–333 complete with 2,324 implementation tests, 152 guide checks, 5 type-example checks and type/lint/build passing. Article 37/T106–T107/R42/I29 with landscape/portrait videos. Live browser controls verified, temporary Ollama stopped, no uploads. [Verification](progress/26-settings-verification.md).
+
+- **2026-10-26 — Phase29:** audio complete,313 files/2410 tests plus typecheck/lint/build and native audio checks. Article40,T112–T113,R45,I32 and new70.87-second videos use actual licensed game audio. No uploads/pushes. See [verification](progress/29-audio-verification.md). Required deferred gate fixes follow before phase30.

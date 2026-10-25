@@ -1,6 +1,6 @@
 # Sound belongs to one mixer
 
-Covers: specs 357–362. Last updated: 2026-10-25.
+Covers: specs 357–363. Last updated: 2026-10-25.
 
 [audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. The manager separates browser sound ownership from asset data.
 
@@ -12,7 +12,7 @@ A voice connects its source through its own gain to the chosen bus. Callers can 
 
 Ended voices disconnect their source and gain. Immediate stop also cleans them up; disposing the manager overrides a pending fade, stops all voices, disconnects buses/master and closes its context once. At most 64 voices are retained, so a burst of effects cannot grow the set indefinitely.
 
-Tests use a labelled fake Web Audio backend to inspect bus routing, ramps and cleanup, plus an actual UI preference subscription. The walkthrough below exercises checked settings and the unavailable-backend path without pretending to play sound. Licensed assets and zone/music transitions are connected below. Event effects and speech blips follow in the remaining audio specs.
+Tests use a labelled fake Web Audio backend to inspect bus routing, ramps and cleanup, plus an actual UI preference subscription. The walkthrough below exercises checked settings and the unavailable-backend path without pretending to play sound. Licensed assets and zone/music transitions are connected below. Event effects, speech blips and focus muting are connected below.
 
 
 ## Licensed inputs, local playback files
@@ -21,7 +21,7 @@ Spec358 adds seven verified CC0 sources: Kenney's Interface Sounds, Another Page
 
 Modified playback copies belong under `assets/art/audio/`, with [reproduction notes](../../assets/art/audio/NOTES.md) and a checked manifest of source/output hashes. Music remains stereo, ambience/effects are mono. All are44.1kHz Ogg/Vorbis with peak headroom. Ambient excerpts blend their end/start into a cycle. The crowd is filtered for a distant tavern bed; it is not generated NPC dialogue. A short Kenney select cue supplies the later pitched blip. The source recording is preserved rather than labelled as our own work.
 
-`audioAssetUrl` returns only bundled local URLs for the twelve selected clips. The manifest includes day/night music, river/birds/crickets/tavern ambience, click/panel/clue/item cues and a speech blip. Ambient and music playback are connected below; event effects follow in later specs. `npm run audio:check` verifies all source/derivative hashes, provenance files and creator credit. Browser decode checks establish that the prepared files contain finite, non-silent samples with headroom; they do not claim a subjective listening review.
+`audioAssetUrl` returns only bundled local URLs for the twelve selected clips. The manifest includes day/night music, river/birds/crickets/tavern ambience, click/panel/clue/item cues and a speech blip. Ambient and music playback are connected below; event feedback is connected below. `npm run audio:check` verifies all source/derivative hashes, provenance files and creator credit. Browser decode checks establish that the prepared files contain finite, non-silent samples with headroom; they do not claim a subjective listening review.
 
 
 ## Ambience follows the named zone
@@ -58,3 +58,12 @@ Game main creates a separate effects decode cache after asset loading, retained 
 `createSpeechBlips` decodes the40ms local select cue once. The villager renderer calls it after projecting the bubble layer, with actual revealed lines and visibility. New nonspace characters may trigger one quiet SFX voice per120ms per villager. Unchanged text, whitespace, hidden/indoor/off-screen/distant speakers and already-completed text stay quiet. Hidden text advances the cursor without a later catch-up burst. A local queue line identity distinguishes consecutive identical utterances and page changes.
 
 The rate limit continues across a gap between lines. Loading clears runtime cursors, and world exit ignores late decode results. This is pitched interface audio without TTS, recorded speech or synthesized words. The3D scene still reads ordinary `said` events, and the simulation never handles audio.
+
+
+## Focus mutes the master
+
+The Audio tab exposes **Mute when unfocused**, default on and persisted in the existing settings store. The checked audio preference port carries this flag alongside the mix. Older callers that omit it retain the default-on behaviour.
+
+`createFocusMute` owns window focus/blur and document visibility listeners. Either a hidden tab or an unfocused window ramps the master to zero. Returning restores the master only if the document is visible; turning the setting off restores it even while unfocused. The three saved bus volumes remain unchanged, and no pause or worker command is sent. Disposal removes all listeners before the mixer closes.
+
+Native browser verification opens another tab and observes the master reach zero while music/SFX/ambient gains retain their previous values. Returning restores the master. Unchecking the saved preference leaves it at one during a subsequent tab switch. This checks actual browser focus events and native nodes, without claiming a subjective listening review.

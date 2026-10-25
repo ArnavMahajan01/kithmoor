@@ -94,6 +94,7 @@ export function mountUi(host: HTMLElement): UiHandle {
           musicVolume: value.musicVolume,
           sfxVolume: value.sfxVolume,
           ambientVolume: value.ambientVolume,
+          muteUnfocused: value.muteUnfocused,
         });
       });
       audioSubscriptions.add(stop);
