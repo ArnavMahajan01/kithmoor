@@ -66,7 +66,7 @@ describe("turn taking (spec 158)", () => {
     expect(checkInvariants(after)).toEqual([]);
   });
 
-  it("asks at far priority by default, and takes a game minute per line", async () => {
+  it("uses a minute per line with nearby conversation priority", async () => {
     const { world: w } = talking();
     const brain = createMockBrain(() => line("Mm."));
     const once = await runConversationStep(w, brain, { cast });
@@ -161,4 +161,14 @@ it("uses a configured villager conversation cap", async () => {
   }
   expect(current.conversations[conversationId]?.status).toBe("ended");
   expect(current.conversations[conversationId]?.lineCount).toBe(4);
+});
+
+it("keeps an NPC conversation open when its distant turn is deferred", async () => {
+  const { world: w, conversationId } = talking();
+  const deferred = createMockBrain({
+    [TURN_PURPOSE]: [mockFailure(brainError("deferred", "Try next hour"))],
+  });
+  const after = await runConversationStep(w, deferred, { cast, logger: captureLogger() });
+  expect(after.conversations[conversationId]?.status).toBe("active");
+  expect(saidIn(after)).toEqual(saidIn(w));
 });

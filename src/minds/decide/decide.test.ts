@@ -36,7 +36,7 @@ describe("decide", () => {
     await decide(world(), tom, brain, { cast });
     const [request] = brain.requests;
     expect(request?.system).toContain("You are Tom, a villager");
-    expect(request?.messages[0]?.content).toContain("You are Tom, 34, the fisherman");
+    expect(request?.system).toContain("You are Tom, 34, the fisherman");
     expect(request?.messages[0]?.content).toContain("Place: Tom's Cottage");
   });
 

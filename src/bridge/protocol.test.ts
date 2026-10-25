@@ -59,6 +59,17 @@ const FROM_WORKER: { [K in FromWorker["type"]]: Extract<FromWorker, { type: K }>
   snapshot: { type: "snapshot", snapshot: buildRenderSnapshot(world, { speed: 1, paused: false }) },
   events: { type: "events", events: world.events.slice(0, 3) },
   thinking: { type: "thinking", npcIds: [MARA] },
+  performance: {
+    type: "performance",
+    performance: {
+      queued: null,
+      inFlight: null,
+      averageLatencyMs: null,
+      callsThisHour: 0,
+      hourBudget: 60,
+      fallbacks: 0,
+    },
+  },
   modelStatus: {
     type: "modelStatus",
     status: { state: "ready", model: "qwen2.5:1.5b", queued: 0, inFlight: 0, averageLatencyMs: 0 },
@@ -94,6 +105,7 @@ function labelTo(message: ToWorker): string {
 
 function labelFrom(message: FromWorker): string {
   switch (message.type) {
+    case "performance":
     case "brainConfigured":
     case "brainConfigureFailed":
     case "performanceConfigured":

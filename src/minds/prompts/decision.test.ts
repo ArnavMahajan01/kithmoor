@@ -66,8 +66,21 @@ const whole = (prompt: ReturnType<typeof buildDecisionPrompt>) =>
   `${prompt.system}\n\n--- user ---\n\n${prompt.messages.map((m) => m.content).join("\n")}`;
 
 describe("buildDecisionPrompt", () => {
-  it("is version decision@8", () => {
-    expect(PROMPT_VERSION).toBe("decision@8");
+  it("is version decision@9", () => {
+    expect(PROMPT_VERSION).toBe("decision@9");
+  });
+
+  it("keeps its character prefix when current needs and mystery notes change", () => {
+    const context = contextFor(mara);
+    const changed = {
+      ...context,
+      state: { ...context.state, energy: 0 },
+      personaNote: "You are worried about the key.",
+    };
+    expect(buildDecisionPrompt(changed).system).toBe(buildDecisionPrompt(context).system);
+    expect(buildDecisionPrompt(changed).messages).not.toEqual(
+      buildDecisionPrompt(context).messages,
+    );
   });
 
   it("always tells the villager to state only what they know", () => {
@@ -121,10 +134,10 @@ describe("buildDecisionPrompt", () => {
     }
   });
 
-  it("puts persona, goals, perception, and the question in the user message, in that order", () => {
+  it("puts current state, goals, perception, and the question after the fixed system persona", () => {
     const content = buildDecisionPrompt(contextFor(elda)).messages[0]?.content ?? "";
     const order = [
-      "## Who you are",
+      "## Right now",
       "## What you want to do today",
       "## What is around you",
       "What do you do next?",

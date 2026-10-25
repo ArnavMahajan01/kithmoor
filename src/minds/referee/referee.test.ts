@@ -41,7 +41,8 @@ describe("referee", () => {
     const brain = recording(createMockBrain({ [REFEREE_PURPOSE]: [no] }));
     await referee(moveNpc(world(), tom, CHAPEL), tom, request, brain, { cast });
     const content = brain.requests[0]?.messages[0]?.content ?? "";
-    expect(content).toContain("Tom, the fisherman, is at The Chapel.");
+    expect(brain.requests[0]?.system).toContain("Tom, the fisherman.");
+    expect(content).toContain("## Where they are\nThe Chapel");
     expect(content).toContain("They want to: fly over the chapel");
     expect(content).toContain("Candle");
   });

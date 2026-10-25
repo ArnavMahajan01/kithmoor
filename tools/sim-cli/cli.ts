@@ -8,7 +8,7 @@ import { interactivePause, type ReadLine } from "./interactive";
 import type { PlayerScript } from "./player-script";
 import { readPlayerScript } from "./player-script-file";
 import { createRunDir, newRunId, readConfig, readPlayer, readReport } from "./run-dir";
-import type { RunReport } from "./report";
+import type { RoutineChoice, RunReport } from "./report";
 import { runSim, TICK_MINUTES, type RunHooks } from "./runner";
 import { paint, type TranscriptLine } from "./transcript";
 
@@ -39,6 +39,7 @@ interface Plan {
   readonly commands: PlayerScript;
   readonly replayOf: string | null;
   readonly replayEntries?: readonly CallLogEntry[];
+  readonly replayRoutineChoices?: readonly RoutineChoice[];
   readonly expectHash?: string;
 }
 
@@ -67,6 +68,7 @@ function planFrom(args: SimArgs, io: CliIo): Plan | string {
       replayOf: args.replay,
       replayEntries: entries.value,
       expectHash: original.value.finalHash,
+      replayRoutineChoices: original.value.routineChoices ?? [],
     };
   }
   const provider = args.brain ?? io.env.BRAIN_PROVIDER;
@@ -146,6 +148,7 @@ export async function simulate(args: SimArgs, io: CliIo): Promise<CliResult> {
       brain: plan.brain,
       playerScript: plan.playerScript,
       commands: plan.commands,
+      replayRoutineChoices: plan.replayRoutineChoices,
     },
     brainBuilder({
       provider: plan.brain,

@@ -39,7 +39,7 @@ The average uses a fixed ring of 50 numbers and a running total, so it costs the
 
 ## The call log: a logbook of every exchange
 
-`withCallLog(brain, log, { runId })` wraps a brain and records one entry per `think`, then returns the result unchanged:
+`withCallLog(brain, log, { runId })` wraps a brain and records one entry per `think`, preserves the validated value and returns the actual logged call ID on successful results:
 
 | Field | Meaning |
 |---|---|
@@ -83,3 +83,7 @@ The factory puts the **log inside the queue** (the queue wraps the log, which wr
 ## Dialogue integration (phase 22)
 
 `thinkStream` forwards the reply display callback through the same queue and call logger. Priority, cancellation, latency and final call records remain shared with ordinary calls. See [dialogue](../22-dialogue/00-overview.md).
+
+Phase 28 connects near/far lanes to named simulation locations. See [nearby priorities](../28-performance/00-overview.md). This prioritizes waiting work without interrupting a running call.
+
+Spec 352 adds an optional synchronous `QueueAdmission` policy. The worker uses its game-hour budget to return `deferred` for nonurgent work before the adapter/log runs. Deferred work does not count as a queue failure or consume a slot; minds retain it for later rather than inventing a fallback. Player/near calls stay exempt. See [the budget guide](../28-performance/00-overview.md#a-game-hour-allowance).

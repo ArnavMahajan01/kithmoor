@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createMockBrain } from "@brain/adapters/mock";
+import { brainError } from "@brain/errors";
+import { createMockBrain, mockFailure } from "@brain/adapters/mock";
 import type { Brain, ThinkRequest, ThinkResult } from "@brain/types";
 import { ok } from "@shared/result";
 import { checkInvariants } from "@sim/invariants";
@@ -109,7 +110,7 @@ describe("runMindStep", () => {
     expect(brain.requests).toHaveLength(0);
   });
 
-  it("uses the priority it is given, and far by default", async () => {
+  it("keeps explicit priority overrides and classifies the distant starter cottages as far", async () => {
     const byDefault = recording(createMockBrain(answerByName(answers)));
     await runMindStep(world(), byDefault, { cast });
     expect(new Set(byDefault.requests.map((r) => r.priority))).toEqual(new Set(["far"]));
@@ -270,4 +271,14 @@ describe("runMindStep", () => {
       expect(eventsAfter(w, 0).filter((e) => e.type === "waited")).toHaveLength(3);
     });
   });
+});
+
+it("does not invent fallback actions when a decision is budget-deferred", async () => {
+  const brain = createMockBrain(() => mockFailure(brainError("deferred", "Try next hour")));
+  const initial = world();
+  const after = await runMindStep(initial, brain, { cast });
+  expect(Object.values(after.npcs).every((npc) => !npc.thinking)).toBe(true);
+  expect(
+    after.events.filter((event) => event.type === "thought" || event.type === "waited"),
+  ).toEqual([]);
 });

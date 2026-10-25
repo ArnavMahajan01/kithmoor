@@ -100,3 +100,13 @@
   font-size: calc(12 * var(--u));
   margin-left: var(--space-1);
 }
+
+.ui-panel.hud-time-hint {
+  position: fixed;
+  left: var(--space-4);
+  bottom: calc(100 * var(--u));
+  max-width: calc(260 * var(--u));
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-label);
+  color: var(--text-muted);
+}

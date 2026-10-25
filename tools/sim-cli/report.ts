@@ -1,3 +1,5 @@
+import { idSchema } from "@shared/id-schemas";
+import { GameTimeSchema } from "@sim/clock";
 import { FilterCountsSchema } from "@shared/filter-counts";
 import { z } from "zod";
 import type { FactId } from "@shared/ids";
@@ -63,7 +65,15 @@ export const RunTotalsSchema = DaySummarySchema.omit({
 });
 export type RunTotals = z.infer<typeof RunTotalsSchema>;
 
+export const RoutineChoiceSchema = z.strictObject({
+  npcId: idSchema("npc"),
+  time: GameTimeSchema,
+  phase: z.enum(["initial", "prepared"]),
+});
+export type RoutineChoice = z.infer<typeof RoutineChoiceSchema>;
+
 export const RunReportSchema = z.strictObject({
+  routineChoices: z.array(RoutineChoiceSchema).optional(),
   /** Optional for older run folders; current writers always include it. */
   filterHits: FilterCountsSchema.optional(),
   runId: z.string().min(1),

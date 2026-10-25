@@ -704,3 +704,20 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: A persisted mild-language preference reaches all character builders through a checked worker port; both short guardrail variants retain existing restrictions.
 - Changes: A disclosure draft describes implemented controls and known evaluation failures without implying platform approval or remote report review.
 - Leads to: Distance priorities, call budgets and performance measurements.
+
+## 28-performance: Keeping the nearby village responsive
+
+### [28-performance/00-overview.md](../guides/28-performance/00-overview.md): Keeping the nearby village responsive
+- Adds: Graph-derived near/far priorities for NPC model work.
+- Builds on: [The queue](../guides/04-brain/04-queue-and-logs.md), [the worker bridge](../guides/13-worker-bridge/00-overview.md).
+- Changes: Near decisions are submitted first, while answers remain applied in stable villager ID order; referee and NPC conversation calls carry distance priority too.
+- Changes: Configured far decision intervals are three times the near base, including after plan completion, with game-time runtime maps and no delay to player replies.
+- Changes: Actual far-queue pressure can route distant unpinned NPCs into checked waits and code-authored memories, with recorded admissions for exact replay.
+- Changes: Static character prefixes precede changing context; worker warm-up and retained real-model repeat observations document both benefits and limits.
+- Changes: Explicit per-provider capacities and matching owned-server parallel settings are checked independently, with retained two-request observations.
+- Changes: Game-hour admission defers nonurgent work while preserving dialogue, claim checks and resumable reflection stages.
+- Changes: Reflection and importance prefer midnight–05:00; daytime claims remain available and explicit sleep transitions can run pending heavy work.
+- Changes: Real nearby decision waits temporarily halve effective speed; renderer timing and the HUD distinguish it from the chosen speed.
+- Changes: A DEV-only F3 panel joins Babylon frame/draw/mesh counters with checked worker queue, latency, call-budget and fallback counters.
+- Changes: Twenty fixed normal decision contexts compare request latency and schema validity, retaining retries/failures and separating those metrics from quality.
+- Leads to: Audio, the full cast and the player-facing game flow.

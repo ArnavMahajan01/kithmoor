@@ -53,6 +53,29 @@ export function shortBackstory(
   return kept.trim();
 }
 
+/** Fixed profile text. O(length of profile text); no mood, place, conversation or mystery state. */
+function profileLines(profile: NpcProfile): string[] {
+  return [
+    `You are ${profile.name}, ${profile.age}, the ${profile.role.toLowerCase()}. Your traits: ${profile.traits.join(", ")}.`,
+    `How you speak: ${profile.speechStyle}`,
+    `Your story: ${shortBackstory(profile.backstory)}`,
+  ];
+}
+function feelingLine(state: Pick<NpcState, "mood" | "energy" | "hunger">): string {
+  return `Right now you feel ${state.mood}, you are ${energyWord(state.energy)}, and you are ${hungerWord(state.hunger)}.`;
+}
+/** Static per-NPC prefix, before dynamic context. O(length of profile text). */
+export function personaProfileBlock(profile: NpcProfile): string {
+  return block("Who you are", profileLines(profile));
+}
+/** Dynamic state stays after the fixed prefix. O(length of note and mood). */
+export function personaStateBlock(
+  state: Pick<NpcState, "mood" | "energy" | "hunger">,
+  note = "",
+): string {
+  return block("Right now", [note, feelingLine(state)]);
+}
+
 /**
  * The villager in a few lines: name, age, role, traits, how they speak, a short backstory, the running mystery's note
  * on them if any (`note`, spec 175, such as what weighs on them), and their mood, energy, and hunger in words. Time
@@ -63,13 +86,7 @@ export function personaBlock(
   state: Pick<NpcState, "mood" | "energy" | "hunger">,
   note = "",
 ): string {
-  return block("Who you are", [
-    `You are ${profile.name}, ${profile.age}, the ${profile.role.toLowerCase()}. Your traits: ${profile.traits.join(", ")}.`,
-    `How you speak: ${profile.speechStyle}`,
-    `Your story: ${shortBackstory(profile.backstory)}`,
-    note,
-    `Right now you feel ${state.mood}, you are ${energyWord(state.energy)}, and you are ${hungerWord(state.hunger)}.`,
-  ]);
+  return block("Who you are", [...profileLines(profile), note, feelingLine(state)]);
 }
 
 /**

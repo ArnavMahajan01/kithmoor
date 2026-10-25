@@ -145,3 +145,64 @@ it("writes blocked input/output category counts into the checked run report with
   expect(JSON.stringify(world)).not.toContain("p0rn");
   expect(RunReportSchema.safeParse(report).success).toBe(true);
 });
+
+it("records initial routine admissions separately from model calls and replays them from the report", async () => {
+  const { createQueuedBrain } = await import("@brain/queue");
+  const { withCallLog } = await import("@brain/call-log");
+  const { createHarnessMockBrain } = await import("./mock-brain");
+  const { cast } = await import("./runner");
+  const { ok } = await import("@shared/result");
+  const log = createMemoryCallLog(100_000);
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const original = await runSim(
+    config({ mystery: null }),
+    (sink, current) => {
+      // This queue is the brain queue, not a fabricated statistic.
+      const brain = createQueuedBrain(
+        withCallLog(createHarnessMockBrain({ seed: 42, cast, world: current }), sink, {
+          runId: "routine-report",
+        }),
+      );
+      void brain.run({
+        priority: "far",
+        start: async () => {
+          await gate;
+          return ok(0);
+        },
+      });
+      for (let i = 0; i < 5; i++)
+        void brain.run({ priority: "far", start: () => Promise.resolve(ok(0)) });
+      return { brain, model: "mock", stats: brain.stats };
+    },
+    {
+      onEvents: (events) => {
+        if (
+          events.some((event) => event.type === "thought" && event.intent === "Follow my routine")
+        )
+          release();
+      },
+    },
+    log,
+  );
+  expect(original.report.routineChoices?.length).toBeGreaterThan(0);
+  expect(original.report.routineChoices?.every((choice) => choice.phase === "initial")).toBe(true);
+  const replay = await runSim(
+    config({
+      mystery: null,
+      brain: "replay",
+      replayRoutineChoices: original.report.routineChoices,
+    }),
+    brainBuilder({
+      provider: "replay",
+      runId: "routine-report-replay",
+      seed: 42,
+      env: { OLLAMA_URL: "http://localhost:11434" },
+      replayEntries: log.entries(),
+    }),
+  );
+  expect(replay.report.finalHash).toBe(original.report.finalHash);
+  expect(replay.report.status).toBe("finished");
+});

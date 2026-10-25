@@ -6,7 +6,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local checkpoint next, then phase 28.
+- **Performance (2026-10-25):** on `feature/28-performance`, specs 347–356 complete; phase 28 article, drafts and videos verified. Phase 29 next. Phase 27 preserved at local commit `a602092`.
+
+- **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local commit `a602092` preserved.
 
 - **Settings (2026-10-25):** specs 326–333 complete on `feature/26-settings`; [verification](progress/26-settings-verification.md), article 37 and two 71.73-second videos.
 
@@ -430,20 +432,40 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 346 | [AI Disclosure Draft](progress/346-steam-disclosure-doc.md) | Plain disclosure draft matching implemented live text, guardrails and local reports. | ✅ Done | 2026-10-25 |
 
+| 347 | [Distance-Based Priority](progress/347-distance-priority.md) | Graph-derived near/far NPC priorities, near-first submission and stable result application. | ✅ Done | 2026-10-25 |
+
+| 348 | [Thinking Level of Detail](progress/348-think-lod.md) | Configured far decision interval ×3, cached game-time eligibility and measured call reduction. | ✅ Done | 2026-10-25 |
+
+| 349 | [Offscreen Routine Mode](progress/349-offscreen-summary.md) | Actual-queue routine admission for distant unpinned NPCs, with code memories and exact replay. | ✅ Done | 2026-10-25 |
+
+| 350 | [Prompt Prefix Caching](progress/350-prompt-prefix-caching.md) | Stable per-character system prefixes, worker warm-up and retained real-model repeat timings. | ✅ Done | 2026-10-25 |
+
+| 351 | [Parallel Requests](progress/351-parallel-slots.md) | Checked provider queue capacities and matching owned-server settings, verified with two real overlapping requests. | ✅ Done | 2026-10-25 |
+
+| 352 | [Call Budget per Game Hour](progress/352-hourly-call-budget.md) | Game-hour admission budget with urgent exemptions and preserved, resumable deferred work. | ✅ Done | 2026-10-25 |
+
+| 353 | [Night-Time Batch Work](progress/353-night-batching.md) | Night-window reflection/importance batches, preserved daytime claims and explicit sleep-transition runner hook. | ✅ Done | 2026-10-25 |
+
+| 354 | [Adaptive Time Scale](progress/354-adaptive-time.md) | Nearby decision waits temporarily halve effective time, with stable chosen speed and a padded HUD hint. | ✅ Done | 2026-10-25 |
+
+| 355 | [Performance Overlay (Dev)](progress/355-perf-overlay.md) | DEV-only F3 Babylon instrumentation joined with live checked worker performance counters. | ✅ Done | 2026-10-25 |
+
+| 356 | [Latency Benchmark Tool](progress/356-latency-benchmark.md) | Twenty fixed normal decision prompts per installed model, with retained latency/schema tables and raw logs. | ✅ Done | 2026-10-25 |
+
 ## In Progress
 
-- Phase 27-safety on `feature/27-safety`: spec 346 complete, 347 next.
+- Phase 28-performance on `feature/28-performance`: spec 356 complete, 357 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 347 | Distance-Based Priority |
-| 348 | Thinking Level of Detail |
-| 349 | Offscreen Routine Mode |
-| 350 | Prompt Prefix Caching |
-| 351 | Parallel Requests |
+| 357 | Audio Manager |
+| 358 | Audio Assets |
+| 359 | Ambient Zones |
+| 360 | Music by Time of Day |
+| 361 | UI Sound Effects |
 
 ## Follow-ups
 

@@ -141,7 +141,7 @@ export async function runImportanceScoringOn(
   for (const id of sortedKeys(ref.get().npcs)) {
     const scored = await scoreImportance(ref.get(), id, brain, options);
     if (scored.ok) ref.set(applyImportanceScores(ref.get(), id, scored.value));
-    else
+    else if (scored.error.kind !== "deferred")
       logger.warn(
         `${id}: could not score memories (${scored.error.kind}): ${scored.error.message}`,
       );

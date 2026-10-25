@@ -1,3 +1,4 @@
+import type { WorkerPerformance } from "@bridge/worker-performance";
 import { playtestManifest } from "./map/playtest";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
@@ -56,6 +57,19 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
   configureScene(scene);
   const assets = createAssetStore();
 
+  let workerPerformance: WorkerPerformance | null = null;
+  let unsubscribePerformance = () => {};
+  const makeClient = () => {
+    unsubscribePerformance();
+    workerPerformance = null;
+    const client = options.createSimClient?.() ?? createSimClient();
+    if (import.meta.env.DEV)
+      unsubscribePerformance =
+        client.onPerformance?.((value) => {
+          workerPerformance = value;
+        }) ?? (() => {});
+    return client;
+  };
   const context: GameContext = {
     engine,
     scene,
@@ -67,7 +81,7 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     },
     manifest: playtestManifest(MANIFEST, location.search, import.meta.env.DEV),
     assets,
-    createSimClient: options.createSimClient ?? (() => createSimClient()),
+    createSimClient: makeClient,
     start: DEFAULT_START,
     go: (name) => machine.go(name),
   };
@@ -91,7 +105,15 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
 
   let stopInspector = () => {};
   let stopPerf = () => {};
+  let stopOverlay = () => {};
+  let stopped = false;
   if (import.meta.env.DEV) {
+    void import("./dev/performance-overlay").then(({ bindPerformanceOverlay }) => {
+      if (!stopped)
+        stopOverlay = bindPerformanceOverlay(scene, () =>
+          machine.current?.name === "world" ? workerPerformance : null,
+        );
+    });
     void import("./dev/inspector").then(({ bindInspectorKey }) => {
       stopInspector = bindInspectorKey(scene);
     });
@@ -106,6 +128,9 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
 
   return {
     stop() {
+      stopped = true;
+      stopOverlay();
+      unsubscribePerformance();
       stopInspector();
       stopPerf();
       window.removeEventListener("resize", resize);

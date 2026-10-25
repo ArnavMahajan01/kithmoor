@@ -11,7 +11,7 @@ import { goalsBlock } from "./blocks/goals";
 import { GROUNDING_RULE } from "./blocks/known-facts";
 import { memoryBlock } from "./blocks/memories";
 import { perceptionBlock } from "./blocks/perception";
-import { personaBlock } from "./blocks/persona";
+import { personaProfileBlock, personaStateBlock } from "./blocks/persona";
 import { relationshipBlock } from "./blocks/relationships";
 import { worldRulesBlock } from "./blocks/world-rules";
 import { block, joinBlocks } from "./helpers";
@@ -22,7 +22,7 @@ import { block, joinBlocks } from "./helpers";
 // decision@2 added the memories the villager recalls (spec 130); decision@3 how they feel about the people here (spec 138);
 // decision@4 what they know and the grounding rule (spec 145); decision@5 that they may deny a `will_lie` secret (151);
 // decision@6 the mystery's note on the villager in the persona, such as the culprit's guilt (spec 175).
-export const PROMPT_VERSION = "decision@8";
+export const PROMPT_VERSION = "decision@9";
 
 /**
  * The most tokens the whole prompt (system and user message together) may take. A 4k-window model keeps about
@@ -109,12 +109,13 @@ export function buildDecisionPrompt(context: DecisionPromptContext): DecisionPro
       text: `You are ${profile.name}, a villager in a small village. Stay in character. You know only what is written below: you cannot read anyone's mind or see other places. ${GROUNDING_RULE}`,
     },
     { part: "system", name: "rules", priority: 90, text: worldRulesBlock(context.placeNames) },
+    { part: "system", name: "persona", priority: 85, text: personaProfileBlock(profile) },
     { part: "system", name: "format", priority: 100, text: REPLY_FORMAT },
     {
       part: "user",
-      name: "persona",
+      name: "persona state",
       priority: 85,
-      text: personaBlock(profile, state, context.personaNote),
+      text: personaStateBlock(state, context.personaNote),
     },
     { part: "user", name: "goals", priority: 60, text: goalsBlock(state, context.habit) },
     { part: "user", name: "known facts", priority: 55, text: context.knownFacts ?? "" },

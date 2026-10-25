@@ -134,6 +134,13 @@ export async function runClaimChecksOn(
     if (event.type !== "said") continue;
     const claims = await extractClaims(ref.get(), event, brain, { ...options, names });
     if (!claims.ok) {
+      if (claims.error.kind === "deferred") {
+        ref.set({
+          ...ref.get(),
+          claimsCheckedUpTo: Math.min(ref.get().claimsCheckedUpTo, number - 1),
+        });
+        return;
+      }
       logger.warn(
         `${event.id}: could not check ${event.actorId}'s claims (${claims.error.kind}): ${claims.error.message}`,
       );

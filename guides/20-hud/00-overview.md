@@ -70,3 +70,5 @@ The action bar and the Save, Load, Settings and Quit entries are stubs until the
 ## Inventory integration (phase 21)
 
 Inventory, Interact and Give now route to [the satchel and item transfers](../21-inventory/00-overview.md). Talk and Journal remain stubs. Escape closes the satchel before opening Pause. The E shortcut still stops duplicate world-key handling, then requests the existing world interaction through the UI port.
+
+Adaptive time (354) displays a padded hint while nearby decisions are delayed. The selected speed uses requestedSpeed when present; renderer snapshots carry the effective speed. The hint disappears on recovery or explicit pause.

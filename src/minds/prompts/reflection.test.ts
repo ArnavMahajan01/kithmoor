@@ -30,9 +30,9 @@ const today = [
 
 describe("reflection prompts", () => {
   it("have their own versions", () => {
-    expect(REFLECT_QUESTIONS_PROMPT_VERSION).toBe("reflect-questions@3");
-    expect(REFLECT_INSIGHTS_PROMPT_VERSION).toBe("reflect-insights@4");
-    expect(PLAN_DAY_PROMPT_VERSION).toBe("plan-day@4");
+    expect(REFLECT_QUESTIONS_PROMPT_VERSION).toBe("reflect-questions@4");
+    expect(REFLECT_INSIGHTS_PROMPT_VERSION).toBe("reflect-insights@5");
+    expect(PLAN_DAY_PROMPT_VERSION).toBe("plan-day@5");
   });
 
   it("questions: the day's memories with relative times, asking for at most 3 questions (snapshot)", () => {
@@ -41,6 +41,13 @@ describe("reflection prompts", () => {
     expect(whole(prompt)).toContain('{"questions": ["<question>", ...]}');
     expect(whole(prompt)).toContain("- This afternoon: The newcomer said to you:");
     expect(whole(prompt)).toMatchSnapshot();
+  });
+
+  it("keeps the reflection prefix while days and recalled memories change", () => {
+    const before = buildQuestionsPrompt({ profile, memories: today, now });
+    const after = buildQuestionsPrompt({ profile, memories: [], now: { day: 2, minute: 10 } });
+    expect(after.system).toBe(before.system);
+    expect(after.messages).not.toEqual(before.messages);
   });
 
   it("questions: says so when nothing much happened", () => {

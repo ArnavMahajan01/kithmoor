@@ -108,7 +108,7 @@ export function Hud() {
           {[1, 2, 4].map((speed) => (
             <Button
               key={speed}
-              pressed={snapshot.speed === speed}
+              pressed={(snapshot.requestedSpeed ?? snapshot.speed) === speed}
               onClick={() => feed.setSpeed(speed)}
               aria-label={`Speed ${speed}×`}
             >
@@ -118,6 +118,11 @@ export function Hud() {
           <Button icon="pause" aria-label="Pause menu" onClick={() => setMenu(true)} />
           <ModelDot />
         </Panel>
+        {(snapshot.adaptiveTimeScale ?? 1) < 1 && !snapshot.paused && (
+          <Panel floating class="hud-time-hint" role="status">
+            Time slows while nearby villagers think.
+          </Panel>
+        )}
       </div>
       {place && (
         <Panel floating class="hud-place" aria-label="Current location">

@@ -1,3 +1,4 @@
+import { WorkerPerformanceSchema } from "./worker-performance";
 import { PerformancePresetSchema, PerformanceProfileSchema } from "./performance-preset";
 import { BrainConfigurationSchema } from "./brain-configuration";
 import { SaveSlotSchema } from "@persistence/save-slot";
@@ -58,6 +59,7 @@ const NamedSchema = <S extends z.ZodType>(id: S) => z.strictObject({ id, name: z
 
 /** Worker → main thread. */
 export const FromWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("performance"), performance: WorkerPerformanceSchema }),
   z.strictObject({ type: z.literal("performanceConfigured"), profile: PerformanceProfileSchema }),
   z.strictObject({ type: z.literal("brainConfigured"), model: z.string() }),
   z.strictObject({ type: z.literal("brainConfigureFailed"), message: z.string() }),

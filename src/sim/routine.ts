@@ -1,7 +1,7 @@
 import { TIME_OF_DAY_ORDER, type TimeOfDay } from "./clock";
 import type { NpcProfile, RoutineEntry } from "./npc-profile";
 
-// A villager's habits through the day. They are hints for the villager's own judgement, never enforced by code.
+// A villager's habits through the day. Normally hints for judgement. Under queue pressure, offscreen routine mode can use the activity directly.
 
 /** O(1): the order is six phases long. */
 const indexOf = (phase: TimeOfDay): number => TIME_OF_DAY_ORDER.indexOf(phase);

@@ -148,3 +148,41 @@ describe("runClaimChecks, after the phase 0 gate", () => {
     expect(checked.rumors).toEqual([]);
   });
 });
+
+it("retries a budget-deferred claim rather than advancing past the speech", async () => {
+  const { createCallBudget } = await import("@brain/call-budget");
+  const { createQueuedBrain } = await import("@brain/queue");
+  let minute = 360;
+  const budget = createCallBudget(() => minute, { maxCallsPerGameHour: 1 });
+  budget.started("far");
+  const inner = createMockBrain({
+    [CLAIMS_PURPOSE]: [
+      { claims: [{ factId: TOM_OWES.id, statement: "Tom owes the miller.", confidence: 0.9 }] },
+    ],
+  });
+  const brain = createQueuedBrain(inner, { admission: budget });
+  const w = say(scene(), "Elda, I owe the miller and I can't pay.");
+  const held = await runClaimChecks(w, brain, { cast });
+  expect(inner.calls).toHaveLength(0);
+  minute += 60;
+  const checked = await runClaimChecks(held, brain, { cast });
+  expect(inner.calls).toHaveLength(1);
+  expect(knows(checked, elda, TOM_OWES.id)).toBe(true);
+});
+
+it("still checks daytime speech while heavy memory work waits for night", async () => {
+  const { runBackgroundWork } = await import("../reflection/reflect");
+  const initial = scene();
+  const w = say(
+    { ...initial, time: { day: 1, minute: 720 } },
+    "Elda, I owe the miller and I can't pay.",
+  );
+  const brain = createMockBrain({
+    [CLAIMS_PURPOSE]: [
+      { claims: [{ factId: TOM_OWES.id, statement: "Tom owes the miller.", confidence: 0.9 }] },
+    ],
+  });
+  const checked = await runBackgroundWork(w, brain, { cast });
+  expect(knows(checked, elda, TOM_OWES.id)).toBe(true);
+  expect(brain.calls.map((call) => call.purpose)).toEqual([CLAIMS_PURPOSE]);
+});

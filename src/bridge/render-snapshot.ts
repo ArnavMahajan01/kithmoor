@@ -82,7 +82,10 @@ export const RenderSnapshotSchema = z.strictObject({
   overheard: z.array(HeardLineSchema).max(20).optional(),
   journalRumors: z.array(JournalRumorSchema).optional(),
   time: GameTimeSchema,
-  /** Game minutes per real second. */
+  /** Chosen speed remains distinct from the actual interpolated speed during adaptive slow time. */
+  requestedSpeed: z.number().positive().optional(),
+  adaptiveTimeScale: z.number().min(0.5).max(1).optional(),
+  /** Effective game minutes per real second. */
   speed: z.number().positive(),
   paused: z.boolean(),
   /** Every villager, by id. */
@@ -99,6 +102,8 @@ export type RenderSnapshot = z.infer<typeof RenderSnapshotSchema>;
 
 /** The loop settings that go into a snapshot beside the world. */
 export interface LoopState {
+  readonly requestedSpeed?: number | undefined;
+  readonly adaptiveTimeScale?: number | undefined;
   readonly speed: number;
   readonly paused: boolean;
 }
@@ -180,6 +185,8 @@ export function buildRenderSnapshot(world: WorldState, loop: LoopState): RenderS
     },
     time: world.time,
     speed: loop.speed,
+    ...(loop.requestedSpeed !== undefined ? { requestedSpeed: loop.requestedSpeed } : {}),
+    ...(loop.adaptiveTimeScale !== undefined ? { adaptiveTimeScale: loop.adaptiveTimeScale } : {}),
     paused: loop.paused,
     actors,
     objects,

@@ -37,7 +37,11 @@ export interface DecisionDebug {
   readonly promptVersion: string;
 }
 
+export type Decided = Generated<Decision> & { readonly routine?: true };
+
 export interface DecideContext {
+  /** Code-owned admission hook, checked immediately before the model call. */
+  readonly useRoutine?: (() => boolean) | undefined;
   readonly mildLanguage?: boolean | undefined;
   readonly onFilterHit?: FilterObserver | undefined;
   readonly onDebug?: ((id: NpcId, debug: DecisionDebug) => void) | undefined;
@@ -70,7 +74,7 @@ export async function decide(
   npcId: NpcId,
   brain: Brain,
   context: DecideContext,
-): Promise<Result<Generated<Decision>, BrainError>> {
+): Promise<Result<Decided, BrainError>> {
   const state = world.npcs[npcId];
   if (!state) throw new RangeError(`Unknown villager ${npcId}`);
   const profile = profileOf(context.cast, npcId);
@@ -80,6 +84,18 @@ export async function decide(
     ...context.memory,
     signal: context.signal,
   });
+
+  if (context.useRoutine?.())
+    return {
+      ok: true,
+      value: {
+        routine: true,
+        thought: "A quiet stretch of my usual work.",
+        intent: "Follow my routine",
+        say: null,
+        plan: [],
+      },
+    };
 
   const prompt = buildDecisionPrompt({
     mildLanguage: context.mildLanguage,

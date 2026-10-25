@@ -89,6 +89,17 @@ describe("ollama-process", () => {
     expect(await isOllamaUp(url)).toBe(false);
   });
 
+  it("passes an explicit parallel capacity to an owned server", async () => {
+    const script = FAKE_SERVE.replace(
+      `res.end('{"version":"fake"}')`,
+      'res.end(JSON.stringify({version: "fake", parallel: process.env.OLLAMA_NUM_PARALLEL}))',
+    );
+    const result = await ensureOllama(fake(script, { env: { OLLAMA_NUM_PARALLEL: "2" } }));
+    if (!result.ok) throw new Error(result.error);
+    started.push(result.value);
+    expect(await (await fetch(`${url}/api/version`)).json()).toMatchObject({ parallel: "2" });
+  });
+
   it("uses a server that is already running and leaves it running", async () => {
     bystander = createHttpServer((_req, res) => res.end('{"version":"other"}'));
     await new Promise<void>((resolve) => bystander?.listen(port, "127.0.0.1", resolve));

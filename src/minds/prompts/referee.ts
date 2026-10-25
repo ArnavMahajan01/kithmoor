@@ -13,7 +13,7 @@ import { block, joinBlocks } from "./helpers";
 // not an actor: it sees the same surroundings the villager does, plus the one thing rules could not settle. Change the
 // wording and you must bump REFEREE_PROMPT_VERSION (the `prompt-change` skill).
 
-export const REFEREE_PROMPT_VERSION = "referee@3";
+export const REFEREE_PROMPT_VERSION = "referee@4";
 
 /** The most tokens the whole prompt may take. Smaller than a decision's: there is much less to say. */
 export const REFEREE_PROMPT_BUDGET_TOKENS = 1500;
@@ -89,12 +89,16 @@ export function buildRefereePrompt(context: RefereePromptContext): RefereePrompt
     { part: "system", name: "rules", priority: 95, text: RULES },
     { part: "system", name: "format", priority: 100, text: FORMAT },
     {
-      part: "user",
+      part: "system",
       name: "who",
       priority: 90,
-      text: block("Who is trying", [
-        `${profile.name}, the ${profile.role.toLowerCase()}, is at ${context.placeName}.`,
-      ]),
+      text: block("Who is trying", [`${profile.name}, the ${profile.role.toLowerCase()}.`]),
+    },
+    {
+      part: "user",
+      name: "place",
+      priority: 90,
+      text: block("Where they are", [context.placeName]),
     },
     {
       part: "user",

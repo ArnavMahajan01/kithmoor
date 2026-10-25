@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createLogger, type LogSink } from "@shared/logger";
 import { createMemoryCallLog } from "./call-log";
-import { createBrain, type BrainEnv } from "./factory";
+import { createBrain, providerMaxConcurrent, type BrainEnv } from "./factory";
 import { checkBrainHealth } from "./health";
 import {
   GOOD_DECISION,
@@ -169,5 +169,43 @@ describe("createBrain with other providers", () => {
     const sink: LogSink = (_level, args) => lines.push(args.map(String).join(" "));
     createBrain(env(), { runId: "t", logger: createLogger("brain", { level: "info", sink }) });
     expect(lines.join("\n")).toContain("provider mock");
+  });
+});
+
+describe("provider queue capacity", () => {
+  it("selects only the active provider configuration", () => {
+    expect(providerMaxConcurrent(env({ OLLAMA_MAX_CONCURRENT: 2 }))).toBe(1);
+    expect(providerMaxConcurrent(env({ BRAIN_PROVIDER: "ollama", OLLAMA_MAX_CONCURRENT: 2 }))).toBe(
+      2,
+    );
+    expect(providerMaxConcurrent(env({ BRAIN_PROVIDER: "replay", REPLAY_MAX_CONCURRENT: 3 }))).toBe(
+      3,
+    );
+  });
+
+  it("admits two actual adapter requests together and honors an explicit override", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { fetch, requests } = stubFetch(async () => {
+      await gate;
+      return chatReply(JSON.stringify(GOOD_DECISION));
+    });
+    const config = env({
+      BRAIN_PROVIDER: "ollama",
+      OLLAMA_MODEL: "local",
+      OLLAMA_MAX_CONCURRENT: 2,
+    });
+    const brain = createBrain(config, { runId: "parallel", fetch });
+    const calls = [brain.think(ask), brain.think(ask), brain.think(ask)];
+    expect(brain.stats()).toMatchObject({ inFlight: 2, queued: { near: 1 } });
+    expect(requests).toHaveLength(2);
+    release();
+    expect((await Promise.all(calls)).every((r) => r.ok)).toBe(true);
+    const single = createBrain(config, { runId: "override", maxConcurrent: 1, fetch });
+    const pending = [single.think(ask), single.think(ask)];
+    expect(single.stats()).toMatchObject({ inFlight: 1, queued: { near: 1 } });
+    await Promise.all(pending);
   });
 });

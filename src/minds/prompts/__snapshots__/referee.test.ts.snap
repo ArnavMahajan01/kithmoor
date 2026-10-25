@@ -33,10 +33,13 @@ Reply with one JSON object and nothing else, with these keys:
 - "propertyChanges": up to 3 of {"object":"<thing>","property":"<property>","value":<true, false, or a number>}; [] if nothing changes
 - "narration": one sentence telling what happens, for anyone watching; "" if nothing to tell
 
+## Who is trying
+Elda, the tavern owner.
+
 --- user ---
 
-## Who is trying
-Elda, the tavern owner, is at The Farm.
+## Where they are
+The Farm
 
 ## What is around them
 Written as the villager sees it: "you" means them.
@@ -88,10 +91,13 @@ Reply with one JSON object and nothing else, with these keys:
 - "propertyChanges": up to 3 of {"object":"<thing>","property":"<property>","value":<true, false, or a number>}; [] if nothing changes
 - "narration": one sentence telling what happens, for anyone watching; "" if nothing to tell
 
+## Who is trying
+Mara, the chapel keeper.
+
 --- user ---
 
-## Who is trying
-Mara, the chapel keeper, is at The Chapel.
+## Where they are
+The Chapel
 
 ## What is around them
 Written as the villager sees it: "you" means them.
@@ -143,10 +149,13 @@ Reply with one JSON object and nothing else, with these keys:
 - "propertyChanges": up to 3 of {"object":"<thing>","property":"<property>","value":<true, false, or a number>}; [] if nothing changes
 - "narration": one sentence telling what happens, for anyone watching; "" if nothing to tell
 
+## Who is trying
+Tom, the fisherman.
+
 --- user ---
 
-## Who is trying
-Tom, the fisherman, is at The River.
+## Where they are
+The River
 
 ## What is around them
 Written as the villager sees it: "you" means them.

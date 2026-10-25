@@ -858,6 +858,16 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     notYet: ["Reports stay in this browser until exported manually or browser data is cleared."],
     tryThis: ["Open the live demo, talk to a villager, then choose the flag beside their reply."],
   },
+  "28-performance/00-overview.md": {
+    unlocks: [],
+    helped: [
+      "Nearby NPCs receive priority; explicit capacity, game-hour allowances and night batches govern nonurgent work.",
+    ],
+    notYet: ["Audio, the full cast and player game flow follow in later phases."],
+    tryThis: [
+      "Press F3 in development for actual renderer and worker counters; use the walkthrough for queue admission.",
+    ],
+  },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {
     unlocks: [],

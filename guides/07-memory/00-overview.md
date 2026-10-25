@@ -97,3 +97,7 @@ This follows the [Generative Agents paper](https://arxiv.org/abs/2304.03442), cu
 | [minds/prompts/reflection.ts](../../src/minds/prompts/reflection.ts) | `reflect-questions@1`, `reflect-insights@2`, `plan-day@2` |
 
 Safety spec 338 checks reflection questions, insights and next-day plans before storage. A blocked later step keeps only earlier accepted partial work and uses the existing reflection failure path.
+
+Phase 28 routine mode can add a short code-authored observation tied to an actual waited event. It records starting the routine activity, without a model summary or claim that the full interval completed.
+
+Game-hour budget deferral (352) keeps importance scores pending and retains partial reflection stages in a worker runtime map. Only a completed or ordinarily failed outcome applies its accumulated results once. Save restoration clears runtime stages; the saved queued job can run again.

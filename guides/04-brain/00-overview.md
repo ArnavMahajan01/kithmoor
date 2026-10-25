@@ -63,7 +63,7 @@ All in [src/brain/](../../src/brain), each with a `.test.ts` beside it. Tools ar
 | File | Job | Guide |
 |---|---|---|
 | [types.ts](../../src/brain/types.ts) | `Brain`, `ThinkRequest`, `ThinkResult`, `Priority`, `ChatMessage`, `TokenCounts` | [01](01-the-brain-contract.md) |
-| [errors.ts](../../src/brain/errors.ts) | `BrainError`, the nine error kinds, `brainError`, `abortError` | [01](01-the-brain-contract.md) |
+| [errors.ts](../../src/brain/errors.ts) | `BrainError`, the closed error kinds, `brainError`, `abortError` | [01](01-the-brain-contract.md) |
 | [schema.ts](../../src/brain/schema.ts) | `toJsonSchema` | [02](02-asking-a-model.md) |
 | [parse.ts](../../src/brain/parse.ts) | `parseModelOutput` | [02](02-asking-a-model.md) |
 | [timeouts.ts](../../src/brain/timeouts.ts) | `resolveTimeoutMs`, `combineSignals` | [02](02-asking-a-model.md) |

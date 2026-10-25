@@ -2,7 +2,7 @@ import { createMockBrain } from "@brain/adapters/mock";
 import type { Brain } from "@brain/types";
 
 /** Scripted decisions pass the same schema/plan checks as a model. No game rules live here. */
-export function createDemoBrain(relaxed = false): Brain {
+export function createDemoBrain(relaxed = false, decisionDelayMs = 500): Brain {
   const decisions = new Map<string, number>();
   let turn = 0,
     reply = 0;
@@ -86,7 +86,16 @@ export function createDemoBrain(relaxed = false): Brain {
     async think(request) {
       if (["decision", "turn", "reply"].includes(request.purpose)) {
         await new Promise((resolve) =>
-          setTimeout(resolve, request.purpose === "turn" ? (relaxed ? 2800 : 1600) : 500),
+          setTimeout(
+            resolve,
+            request.purpose === "turn"
+              ? relaxed
+                ? 2800
+                : 1600
+              : request.purpose === "decision"
+                ? decisionDelayMs
+                : 500,
+          ),
         );
         if (request.purpose === "reply") {
           const line =

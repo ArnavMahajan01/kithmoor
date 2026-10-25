@@ -1,3 +1,6 @@
+import type { QueueStats } from "@brain/queue";
+import { entriesOf } from "@shared/records";
+import type { NpcId } from "@shared/ids";
 import { recordFilterHit } from "@sim/filter-counts";
 import { filterCounts } from "@shared/filter-counts";
 import type { FilterHit, FilterObserver } from "@safety/types";
@@ -36,6 +39,7 @@ import {
   type CallRecord,
   type DaySummary,
   type RunReport,
+  type RoutineChoice,
 } from "./report";
 import { daySummaryLines, transcriptLines, type TranscriptLine } from "./transcript";
 
@@ -52,6 +56,7 @@ export const cast = createCast(STARTER_NPCS);
 /** What a run is: everything needed to run it again (written as `config.json`). */
 export interface RunConfig {
   readonly runId: string;
+  readonly replayRoutineChoices?: readonly RoutineChoice[] | undefined;
   readonly seed: number;
   readonly days: number;
   /** A mystery id from `MYSTERIES`, or null to run the village without one. */
@@ -90,7 +95,7 @@ export interface RunHooks {
 export type BrainBuilder = (
   log: CallLogger,
   world: () => WorldState,
-) => { brain: Brain; model: string };
+) => { brain: Brain; model: string; stats?: (() => QueueStats) | undefined };
 
 export interface RunResult {
   readonly report: RunReport;
@@ -123,7 +128,7 @@ export async function runSim(
       extraLog?.append(entry);
     },
   };
-  const { brain, model } = buildBrain(log, () => world);
+  const { brain, model, stats } = buildBrain(log, () => world);
   const names = () => buildNames(world, castList(cast));
   const emitLines = (lines: readonly TranscriptLine[]) => {
     if (lines.length > 0) hooks.onLines?.(lines);
@@ -134,11 +139,33 @@ export async function runSim(
       emitLines([{ kind: "system", text: `  ! ${args.map(String).join(" ")}` }]),
   });
   const filterHits: FilterHit[] = [];
+  const lastThinkStarted = new Map<NpcId, number>();
+  const routineChoices: RoutineChoice[] = [];
+  const replayChoices =
+    config.replayRoutineChoices === undefined
+      ? null
+      : new Set(
+          config.replayRoutineChoices.map(
+            (choice) => `${toTotalMinutes(choice.time)}|${choice.npcId}|${choice.phase}`,
+          ),
+        );
   const options = {
     cast,
     logger,
     moderation: configuredModeration(loadEnv()),
     onFilterHit: (hit: FilterHit) => filterHits.push(hit),
+    lastThinkStarted,
+    farQueueDepth: () => stats?.().queued.far ?? 0,
+    routineChoice: replayChoices
+      ? (state: WorldState, id: NpcId, phase: "initial" | "prepared") =>
+          replayChoices.has(`${toTotalMinutes(state.time)}|${id}|${phase}`)
+      : undefined,
+    onRoutine: (npcId: NpcId, time: WorldState["time"], phase: "initial" | "prepared") =>
+      routineChoices.push({ npcId, time, phase }),
+    onThinking: (marked: WorldState) => {
+      for (const [id, npc] of entriesOf(marked.npcs))
+        if (npc.thinking) lastThinkStarted.set(id, toTotalMinutes(marked.time));
+    },
   };
 
   const eventsByDay = new Map<number, WorldEvent[]>();
@@ -259,6 +286,7 @@ export async function runSim(
     error,
     outcome: world.outcome,
     finalTime: formatAt(world.time),
+    routineChoices,
     filterHits: filterCounts(world.counters),
     finalHash: hashWorld(world),
     wallMs: Math.round(performance.now() - startedAt),

@@ -1,3 +1,4 @@
+import { nearbyLocations, npcPriority } from "../performance/distance";
 import type { Generated } from "@shared/generation";
 import { moderateText } from "@safety/model-filter";
 import { npcFallback } from "@safety/npc-output";
@@ -321,9 +322,14 @@ export async function runConversationStepOn(
   }
   if (due.length === 0) return;
 
+  const nearby = nearbyLocations(world);
   const answers = await Promise.all(
     due.map(({ conversation, speaker }) =>
-      askTurn(world, conversation, speaker, brain, { ...options, names }),
+      askTurn(world, conversation, speaker, brain, {
+        ...options,
+        names,
+        priority: options.priority ?? npcPriority(world, speaker, nearby),
+      }),
     ),
   );
 
@@ -334,6 +340,7 @@ export async function runConversationStepOn(
     const current = ref.get();
     if (current.conversations[conversation.id]?.status !== "active") continue;
     if (!answer.ok) {
+      if (answer.error.kind === "deferred") continue;
       logger.warn(
         `${conversation.id}: ${speaker} could not reply (${answer.error.kind}): ${answer.error.message}`,
       );

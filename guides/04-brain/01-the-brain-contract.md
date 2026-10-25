@@ -51,6 +51,7 @@ A `BrainError` is plain data (`kind`, `message`, and sometimes `status` or `raw`
 | `network` | The server could not be reached (not running, wrong address) | no |
 | `http` | The server answered with an error status (`status` says which: 404 usually means the model isn't pulled) | no |
 | `timeout` | No answer in time | no |
+| `deferred` | Queue admission allowance used; caller retries later without fallback | no |
 | `aborted` | The caller cancelled | no |
 | `bad_response` | The server's reply wasn't the shape its API promises | no |
 | `invalid_output` | The model's text wasn't valid JSON for the schema, even after the one retry (`raw` has the text) | already was, once |

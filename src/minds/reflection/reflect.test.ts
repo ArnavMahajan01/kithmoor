@@ -17,6 +17,8 @@ import {
   reflect,
   REFLECTION_PURPOSES,
   runReflections,
+  runBackgroundWork,
+  type ReflectionOutcome,
 } from "./reflect";
 
 /** Day 1, 23:00: everyone due to reflect; Mara remembers a few things from today. */
@@ -83,9 +85,9 @@ describe("reflect", () => {
     if (!job) throw new Error("no job");
     const outcome = await reflect(w, job, brain, { cast });
     expect(brain.requests.map((r) => [r.purpose, r.priority, r.promptVersion])).toEqual([
-      ["reflect-questions", "background", "reflect-questions@3"],
-      ["reflect-insights", "background", "reflect-insights@4"],
-      ["plan-day", "background", "plan-day@4"],
+      ["reflect-questions", "background", "reflect-questions@4"],
+      ["reflect-insights", "background", "reflect-insights@5"],
+      ["plan-day", "background", "plan-day@5"],
     ]);
     expect(outcome).toMatchObject({ questions: QUESTIONS.questions, plan: PLAN, failedAt: null });
     expect(brain.requests[1]?.messages[0]?.content).toContain(
@@ -230,4 +232,73 @@ it("does not store a blocked reflection or future goal", async () => {
   const result = await runReflections(night(), brain, { cast, logger: captureLogger() });
   expect(JSON.stringify(result.memories)).not.toContain("p0rn");
   expect(JSON.stringify(result.npcs)).not.toContain("p0rn");
+});
+
+it("resumes deferred reflection stages without spending each new hour repeating questions", async () => {
+  const { createCallBudget } = await import("@brain/call-budget");
+  const { createQueuedBrain } = await import("@brain/queue");
+  let minute = 1380;
+  const budget = createCallBudget(() => minute, { maxCallsPerGameHour: 1 });
+  const brain = createQueuedBrain(script(), { admission: budget });
+  const continuations = new Map<import("@shared/ids").NpcId, ReflectionOutcome>();
+  const initial = night();
+  let w: WorldState = { ...initial, reflections: { [mara]: initial.reflections[mara]! } };
+  const options = { cast, logger: captureLogger(), continuations };
+  w = await runReflections(w, brain, options);
+  expect(w.reflections[mara]?.status).toBe("queued");
+  expect(continuations.get(mara)?.questions).toEqual(QUESTIONS.questions);
+  expect(continuations.get(mara)?.insights).toBeNull();
+  minute += 60;
+  w = await runReflections(w, brain, options);
+  expect(w.reflections[mara]?.status).toBe("queued");
+  expect(continuations.get(mara)?.insights).toEqual(INSIGHTS.insights);
+  minute += 60;
+  w = await runReflections(w, brain, options);
+  expect(w.reflections[mara]?.status).toBe("done");
+  expect(w.npcs[mara]?.opinionOfPlayer).toBe(PLAN.opinionOfPlayer);
+  expect(continuations.size).toBe(0);
+  expect(memoriesOf(w, mara).filter((m) => m.kind === "reflection")).toHaveLength(1);
+});
+
+it("keeps heavy background work out of daytime and allows the sleep transition", async () => {
+  const initial = night();
+  const day: WorldState = {
+    ...initial,
+    time: { day: 1, minute: 12 * 60 },
+    reflections: { [mara]: initial.reflections[mara]! },
+  };
+  const brain = createMockBrain({
+    [REFLECTION_PURPOSES.questions]: [QUESTIONS],
+    [REFLECTION_PURPOSES.insights]: [INSIGHTS],
+    [REFLECTION_PURPOSES.planDay]: [PLAN],
+    importance: [{ importance: [7] }],
+  });
+  const deferred = await runBackgroundWork(day, brain, { cast, logger: captureLogger() });
+  expect(brain.calls).toHaveLength(0);
+  expect(deferred.reflections[mara]?.status).toBe("queued");
+  const slept = await runBackgroundWork(deferred, brain, {
+    cast,
+    logger: captureLogger(),
+    sleepTransition: true,
+  });
+  expect(slept.reflections[mara]?.status).toBe("done");
+  expect(brain.calls.map((call) => call.purpose)).toContain("importance");
+});
+
+it("admits nightly work at midnight but leaves it pending at 05:00", async () => {
+  const initial = night();
+  const morning = {
+    ...initial,
+    time: { day: 2, minute: 300 },
+    reflections: { [mara]: initial.reflections[mara]! },
+  };
+  const brain = script();
+  await runBackgroundWork(morning, brain, { cast, logger: captureLogger() });
+  expect(brain.calls).toHaveLength(0);
+  const midnight = await runBackgroundWork({ ...morning, time: { day: 2, minute: 0 } }, brain, {
+    cast,
+    logger: captureLogger(),
+  });
+  expect(midnight.reflections[mara]?.status).toBe("done");
+  expect(brain.calls.map((call) => call.purpose)).toContain(REFLECTION_PURPOSES.questions);
 });

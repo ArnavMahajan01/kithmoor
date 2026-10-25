@@ -13,7 +13,7 @@ import type { RelationshipsOf } from "@sim/relationships";
 import { conversationSoFarBlock, onYourMindBlock } from "./blocks/conversation";
 import { GROUNDING_RULE } from "./blocks/known-facts";
 import { memoryBlock } from "./blocks/memories";
-import { personaBlock } from "./blocks/persona";
+import { personaProfileBlock, personaStateBlock } from "./blocks/persona";
 import { relationshipBlock } from "./blocks/relationships";
 import { block, joinBlocks } from "./helpers";
 
@@ -21,8 +21,8 @@ import { block, joinBlocks } from "./helpers";
 // Change the wording and bump the version (the `prompt-change` skill).
 
 // turn@2 and reply@2 add the mystery's note on the villager to the persona, such as the culprit's guilt (spec 175).
-export const TURN_PROMPT_VERSION = "turn@4";
-export const REPLY_PROMPT_VERSION = "reply@5";
+export const TURN_PROMPT_VERSION = "turn@5";
+export const REPLY_PROMPT_VERSION = "reply@6";
 
 /** The most tokens a turn prompt may take; whole blocks are dropped, lowest priority first, to fit. */
 export const DEFAULT_TURN_BUDGET_TOKENS = 1500;
@@ -87,15 +87,10 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
   const { profile, names } = context;
   const partnerNames = joinNames(context.partners.map((id) => names.actors[id] ?? "someone"));
   const framing = [
-    `You are ${profile.name}, a villager in a small village, talking with ${partnerNames} at ${context.placeName}.`,
+    `You are ${profile.name}, a villager in a small village.`,
     "Stay in character. You know only what is written below: you cannot read anyone's mind.",
     GROUNDING_RULE,
     ...(forPlayer ? [PLAYER_WORDS_RULE] : []),
-    ...(forPlayer && context.justReceived?.length
-      ? [
-          `In your next say, thank the newcomer and explicitly name the gift: ${JSON.stringify(context.justReceived)}.`,
-        ]
-      : []),
   ].join(" ");
 
   const all = [
@@ -106,12 +101,21 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
       text: guardrailBlock(context.mildLanguage),
     },
     { part: "system", name: "framing", priority: 100, text: framing },
+    { part: "system", name: "persona", priority: 85, text: personaProfileBlock(profile) },
     { part: "system", name: "format", priority: 100, text: forPlayer ? REPLY_FORMAT : TURN_FORMAT },
     {
       part: "user",
-      name: "persona",
+      name: "persona state",
       priority: 85,
-      text: personaBlock(profile, context.state, context.personaNote),
+      text: personaStateBlock(context.state, context.personaNote),
+    },
+    {
+      part: "user",
+      name: "place",
+      priority: 95,
+      text: block("Where you are talking", [
+        `You are talking with ${partnerNames} at ${context.placeName}.`,
+      ]),
     },
     {
       part: "user",
@@ -146,7 +150,7 @@ function build(context: TurnPromptContext, forPlayer: boolean): TurnPrompt {
         forPlayer && context.justReceived?.length
           ? block("Just received from the newcomer", [
               ...context.justReceived,
-              "Acknowledge the gift by name in your next line.",
+              "Thank the newcomer and explicitly name the gift in your next line.",
             ])
           : "",
     },

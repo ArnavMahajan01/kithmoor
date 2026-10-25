@@ -50,3 +50,7 @@ A villager can get stuck in a loop. Each villager remembers their last three int
 Spec 330 adds optional `ApplyOptions.thinkGapMinutes`, forwarded to `scheduleNextThink` when an empty decision needs rescheduling. The default remains 30 minutes and non-thought interruption reasons remain immediate.
 
 Safety spec 338 checks generated decision strings, including planned speech, before applyDecision. Blocked decisions receive a checked profile fallback and no proposed plan. Dev raw output is redacted when blocked. The pure simulation still does not call a filter.
+
+Phase 28 derives default decision/referee priority from the player location and its neighbours. Near requests are submitted first, but results remain applied in stable NPC ID order. Explicit tool priorities still override the default.
+
+Under phase 28 queue pressure, a code-owned admission hook may bypass a distant unpinned NPC decision and start a checked routine wait with a short code-authored memory. The hook is checked after memory preparation too, so congestion arising within the batch is covered. It does not manufacture a Brain response, call ID or model summary.

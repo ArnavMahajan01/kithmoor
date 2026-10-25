@@ -1,3 +1,9 @@
+import { benchmarkModel } from "../bench-models/run";
+import { WorkerPerformanceSchema } from "@bridge/worker-performance";
+import { ADAPTIVE_TIME } from "@bridge/adaptive-time";
+import { createCallBudget } from "@brain/call-budget";
+import { routineModeConfig } from "@minds/performance/routine-mode";
+import { npcPriority } from "@minds/performance/distance";
 import { filterCounts } from "@shared/filter-counts";
 import { GenerationSchema } from "@shared/generation";
 import { LineReportSchema } from "@persistence/line-report";
@@ -154,7 +160,26 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     dialogueWorld.player.location,
   );
   const dialogue = createDialogueState().snapshot(dialogueSession.world).dialogue;
+  const modelBenchmark = await benchmarkModel(
+    "scripted-example",
+    createMockBrain(() => ({ thought: "A quiet morning.", intent: "wait", say: null, plan: [] })),
+    () => 0,
+  );
   const s: Record<string, unknown> = {
+    "tools/bench-models/run.ts#ModelBenchmark": modelBenchmark,
+    "src/bridge/worker-performance.ts#WorkerPerformance": WorkerPerformanceSchema.parse({
+      queued: mock.stats().queued,
+      inFlight: mock.stats().inFlight,
+      averageLatencyMs: mock.stats().averageLatencyMs,
+      callsThisHour: 0,
+      hourBudget: 60,
+      fallbacks: Object.values(w.npcs).reduce((sum, npc) => sum + npc.fallbacks, 0),
+    }),
+    "src/bridge/adaptive-time.ts#AdaptiveTimeConfig": ADAPTIVE_TIME,
+    "src/brain/call-budget.ts#CallBudgetConfig": { maxCallsPerGameHour: 60 },
+    "src/brain/call-budget.ts#CallBudgetStats": createCallBudget(() => 360).stats(),
+    "src/minds/performance/routine-mode.ts#RoutineModeConfig": routineModeConfig(),
+    "src/minds/performance/distance.ts#DistancePriority": npcPriority(createStarterWorld(42), TOM),
     "src/shared/filter-counts.ts#FilterCounts": filterCounts({ blocked_input_explicit: 1 }),
     "src/shared/generation.ts#Generation": GenerationSchema.parse({
       promptVersion: "reply@4",

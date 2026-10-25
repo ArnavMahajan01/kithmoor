@@ -42,7 +42,14 @@ export interface QueueStats {
   readonly lastSuccessAt: number | null;
 }
 
+/** Optional synchronous admission policy. A refused job returns deferred without running; callers retry later. */
+export interface QueueAdmission {
+  canStart(priority: Priority): boolean;
+  started(priority: Priority): void;
+}
+
 export interface QueueOptions {
+  readonly admission?: QueueAdmission | undefined;
   /** How many jobs may run at once (default 1). Should not exceed what the model server handles in parallel. */
   readonly maxConcurrent?: number | undefined;
   /** A millisecond clock for latency. Default `performance.now`. */
@@ -57,6 +64,8 @@ export interface BrainQueue {
 export interface QueuedBrain extends Brain, BrainQueue {}
 
 interface Waiting {
+  readonly priority: Priority;
+  defer(): void;
   cancelled: boolean;
   started: boolean;
   /**
@@ -141,6 +150,11 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
     while (inFlight < maxConcurrent) {
       const waiting = takeNext();
       if (waiting === null) return;
+      if (options.admission?.canStart(waiting.priority) === false) {
+        waiting.defer();
+        continue;
+      }
+      options.admission?.started(waiting.priority);
       waiting.started = true;
       inFlight += 1;
       const startedAt = now();
@@ -169,6 +183,14 @@ export function createBrainQueue(options: QueueOptions = {}): BrainQueue {
     return new Promise((resolve) => {
       const lane = lanes[job.priority];
       const waiting: Waiting = {
+        priority: job.priority,
+        defer: () => {
+          waiting.cancelled = true;
+          signal?.removeEventListener("abort", onAbort);
+          resolve(
+            err(brainError("deferred", "The game-hour call budget is exhausted; retry later.")),
+          );
+        },
         cancelled: false,
         started: false,
         execute: async (onFinished) => {

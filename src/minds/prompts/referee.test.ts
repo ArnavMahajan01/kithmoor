@@ -52,8 +52,8 @@ const digging = contextFor(elda, "loc:farm", {
 });
 
 describe("buildRefereePrompt", () => {
-  it("is version referee@3", () => {
-    expect(REFEREE_PROMPT_VERSION).toBe("referee@3");
+  it("is version referee@4", () => {
+    expect(REFEREE_PROMPT_VERSION).toBe("referee@4");
   });
 
   for (const [name, context] of [
@@ -91,13 +91,24 @@ describe("buildRefereePrompt", () => {
 
   it("tells the referee who, where, what is around, what they want, and why rules could not say", () => {
     const content = buildRefereePrompt(wading).messages[0]?.content ?? "";
-    expect(content).toContain("Tom, the fisherman, is at The River.");
+    expect(buildRefereePrompt(wading).system).toContain("Tom, the fisherman.");
+    expect(content).toContain("## Where they are\nThe River");
     expect(content).toContain("## What is around them");
     expect(content).toContain('"you" means them');
     expect(content).toContain("They want to: wade into the river to look for the child's ring");
     expect(content).toContain("walk to into the water");
     expect(content).toContain('Why: no place called "into the water"');
     expect(content.trimEnd().endsWith("Is it possible, and what happens?")).toBe(true);
+  });
+
+  it("keeps the system prefix when the place and attempted action change", () => {
+    const changed = buildRefereePrompt({
+      ...wading,
+      placeName: "The Chapel",
+      request: flying.request,
+    });
+    expect(changed.system).toBe(buildRefereePrompt(wading).system);
+    expect(changed.messages).not.toEqual(buildRefereePrompt(wading).messages);
   });
 
   it("is the same every time for the same context", () => {

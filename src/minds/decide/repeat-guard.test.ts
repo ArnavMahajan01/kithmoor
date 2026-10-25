@@ -52,7 +52,7 @@ describe("the loop warning in a scripted run", () => {
       } as typeof w;
       w = await runMindStep(onlyMara, brain, { cast });
       warned.push((brain.requests[asked]?.messages[0]?.content ?? "").includes(REPEAT_WARNING));
-      w = tick(w, 30);
+      w = tick(w, 90);
     }
     expect(warned).toEqual([false, false, false, true]);
   });

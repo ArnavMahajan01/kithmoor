@@ -32,6 +32,7 @@ function makeClient(): SimClient {
       const url = new URL("./worker.ts", import.meta.url);
       if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
       if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
+      if (parameters.has("slow")) url.searchParams.set("slow", "1");
       if (parameters.has("dawn")) url.searchParams.set("dawn", "1");
       return new Worker(url, { type: "module" });
     },
@@ -55,7 +56,9 @@ const game = startGame(gameHost, {
   },
 });
 const badge = document.createElement("div");
-badge.textContent = "Live 3D village · scripted decisions · real worker and simulation";
+badge.textContent = parameters.has("slow")
+  ? "Live 3D village · scripted decisions with a 9 s test delay"
+  : "Live 3D village · scripted decisions · real worker and simulation";
 badge.style.cssText =
   "position:fixed;bottom:4px;left:12px;pointer-events:none;color:var(--text-primary);background:var(--bg-panel);font:14px sans-serif;z-index:50;padding:4px";
 document.body.append(badge);

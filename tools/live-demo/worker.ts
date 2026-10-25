@@ -1,3 +1,4 @@
+import { createQueuedBrain } from "@brain/queue";
 import { tick } from "@sim/scheduler";
 import { learn } from "@sim/knowledge/knowledge";
 import { spreadRumor } from "@sim/knowledge/rumors";
@@ -12,7 +13,13 @@ const parameters = new URLSearchParams(scope.location.search);
 const relaxed = parameters.has("relaxed");
 const host = createWorkerHost({
   post: (message) => scope.postMessage(message),
-  createBrain: () => ({ brain: createDemoBrain(relaxed), model: "scripted-live-demo" }),
+  createBrain: (_id, _configuration, queueOptions) => {
+    const brain = createQueuedBrain(
+      createDemoBrain(relaxed, parameters.has("slow") ? 9000 : 500),
+      queueOptions,
+    );
+    return { brain, model: "scripted-live-demo", provider: "mock", stats: brain.stats };
+  },
   startingWorld(seed, mystery) {
     const base = startingWorld(seed, mystery);
     const initial = parameters.has("dawn") ? tick(base, 1438) : base;

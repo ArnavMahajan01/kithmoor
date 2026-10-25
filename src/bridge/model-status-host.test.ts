@@ -4,7 +4,7 @@ import { brainError } from "@brain/errors";
 import { createQueuedBrain } from "@brain/queue";
 import type { Brain } from "@brain/types";
 import { createLogger } from "@shared/logger";
-import { err } from "@shared/result";
+import { err, ok } from "@shared/result";
 import {
   PROBE_AFTER_QUIET_MS,
   PROBE_WHEN_DOWN_MS,
@@ -91,6 +91,46 @@ describe("the model status the worker posts (spec 279)", () => {
     await t.host.idle();
     expect(t.asked).toEqual(["health"]);
     expect(t.last()).toMatchObject({ state: "ready", queued: 0 });
+  });
+
+  it("warms a local model before checking it without blocking worker steps", async () => {
+    const purposes: string[] = [];
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const queued = createQueuedBrain(
+      createMockBrain((call) => {
+        purposes.push(call.purpose);
+        return { ok: true };
+      }),
+    );
+    const brain = {
+      ...queued,
+      warmUp: async (options?: { signal?: AbortSignal | undefined }) => {
+        expect(options?.signal).toBeInstanceOf(AbortSignal);
+        purposes.push("warm");
+        await held;
+        return ok({ model: "local", latencyMs: 1 });
+      },
+    };
+    const posted: FromWorker[] = [];
+    const host = createWorkerHost({
+      post: (m) => posted.push(m),
+      createBrain: () => ({ brain, provider: "ollama", model: "local", stats: queued.stats }),
+      logger: quiet,
+    });
+    host.receive(INIT);
+    host.receive({ type: "pause" });
+    host.step();
+    expect(purposes).toEqual(["warm"]);
+    expect(posted.some((m) => m.type === "snapshot")).toBe(true);
+    release();
+    await host.idle();
+    expect(purposes).toEqual(["warm", "health"]);
+    expect(posted.filter((m) => m.type === "modelStatus").at(-1)).toMatchObject({
+      status: { state: "ready" },
+    });
   });
 
   it("keeps posting every two seconds while the game is paused", () => {

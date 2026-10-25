@@ -1,3 +1,12 @@
+import type { GameTime } from "@sim/clock";
+import {
+  followRoutine,
+  routineModeConfig,
+  canFollowRoutine,
+  type RoutineModeConfig,
+} from "./performance/routine-mode";
+import { distanceThinkEligibility } from "./performance/thinking-lod";
+import { nearbyLocations, npcPriority } from "./performance/distance";
 import type { FilterObserver } from "@safety/types";
 import type { Brain, Priority } from "@brain/types";
 import type { NpcId } from "@shared/ids";
@@ -9,7 +18,7 @@ import { buildNames } from "@sim/perception-text";
 import { dueThinkers } from "@sim/scheduler";
 import { finishThinking, startThinking } from "@sim/thinking";
 import type { WorldState } from "@sim/world";
-import { castList, type Cast } from "./cast";
+import { castList, profileOf, type Cast } from "./cast";
 import { analyzeDecision, applyDecision, type RefereeAnswer } from "./decide/apply";
 import { decide, type DecideContext } from "./decide/decide";
 import { applyFallback } from "./decide/fallback";
@@ -25,14 +34,22 @@ import { onPrivateWorld, type WorldRef } from "./world-ref";
 // so the same replies always give the same world however the calls happen to finish.
 
 export interface MindStepOptions {
+  readonly farQueueDepth?: (() => number) | undefined;
+  readonly routineMode?: Partial<RoutineModeConfig> | undefined;
+  /** Replay admission override, not a queue statistic. */
+  readonly routineChoice?:
+    ((world: WorldState, id: NpcId, phase: "initial" | "prepared") => boolean) | undefined;
+  readonly onRoutine?:
+    ((id: NpcId, time: GameTime, phase: "initial" | "prepared") => void) | undefined;
   readonly mildLanguage?: boolean | undefined;
   readonly onFilterHit?: FilterObserver | undefined;
   readonly thinkGapMinutes?: number | undefined;
+  readonly lastThinkStarted?: ReadonlyMap<NpcId, number> | undefined;
   readonly allowThink?: ((world: WorldState, id: NpcId) => boolean) | undefined;
   readonly onDebug?: DecideContext["onDebug"];
   readonly onMemories?: DecideContext["onMemories"];
   readonly cast: Cast;
-  /** Who is waiting on the answers. Defaults to `far` until distance priority exists. */
+  /** Explicit priority override for tools/tests. Otherwise derived from the player location. */
   readonly priority?: Priority | undefined;
   readonly signal?: AbortSignal | undefined;
   /**
@@ -85,14 +102,45 @@ export async function runMindStepOn(
   options: MindStepOptions,
 ): Promise<void> {
   const start = ref.get();
-  const due: NpcId[] = dueThinkers(start).filter((id) => options.allowThink?.(start, id) ?? true);
+  const nearby = nearbyLocations(start);
+  const candidates = dueThinkers(start);
+  const eligible = distanceThinkEligibility(
+    start,
+    candidates,
+    options.thinkGapMinutes,
+    options.lastThinkStarted,
+  );
+  const due: NpcId[] = candidates.filter(
+    (id) => eligible.has(id) && (options.allowThink?.(start, id) ?? true),
+  );
   const config = resolveRefereeConfig(options.referee);
   const logger = options.logger ?? createLogger("referee");
   const perceptions = new Map<NpcId, Perception>();
   const names = buildNames(start, castList(options.cast));
 
   let marked = recordObservations(start, names);
+  const requested: NpcId[] = [];
+  const routine = routineModeConfig(options.routineMode);
+  let nearbyPlayerLocation = start.player.location;
+  let routineNearby = nearby;
+  const chooseRoutine = (world: WorldState, id: NpcId, phase: "initial" | "prepared") => {
+    if (world.player.location !== nearbyPlayerLocation) {
+      nearbyPlayerLocation = world.player.location;
+      routineNearby = nearbyLocations(world);
+    }
+    if (!canFollowRoutine(world, id, routineNearby)) return false;
+    return (
+      options.routineChoice?.(world, id, phase) ??
+      (options.farQueueDepth?.() ?? 0) > routine.farQueueThreshold
+    );
+  };
   for (const id of due) {
+    if (chooseRoutine(marked, id, "initial")) {
+      options.onRoutine?.(id, marked.time, "initial");
+      marked = followRoutine(marked, id, profileOf(options.cast, id), routine);
+      continue;
+    }
+    requested.push(id);
     const perception = perceive(marked, id);
     perceptions.set(id, perception);
     marked = startThinking(markPerceived(marked, id, perception), id);
@@ -101,28 +149,56 @@ export async function runMindStepOn(
   options.onThinking?.(marked);
 
   const asked = marked;
-  const answers = await Promise.all(
-    due.map((id) =>
-      decide(asked, id, brain, {
-        cast: options.cast,
-        mildLanguage: options.mildLanguage,
-        priority: options.priority,
-        signal: options.signal,
-        perception: perceptions.get(id),
-        memory: options.memory,
-        onMemories: options.onMemories,
-        onDebug: options.onDebug,
-        onFilterHit: options.onFilterHit,
-      }),
+  const nearDue: NpcId[] = [],
+    farDue: NpcId[] = [];
+  for (const id of requested)
+    (npcPriority(asked, id, nearby) === "near" ? nearDue : farDue).push(id);
+  // Submit nearby work first even when the queue was idle. Apply answers below in the original stable id order.
+  const requestOrder = options.priority ? requested : [...nearDue, ...farDue];
+  const answers = new Map(
+    await Promise.all(
+      requestOrder.map(
+        async (id) =>
+          [
+            id,
+            await decide(asked, id, brain, {
+              cast: options.cast,
+              useRoutine: () => {
+                const current = ref.get();
+                if (!chooseRoutine(current, id, "prepared")) return false;
+                options.onRoutine?.(id, current.time, "prepared");
+                ref.set(
+                  followRoutine(
+                    finishThinking(current, id, true),
+                    id,
+                    profileOf(options.cast, id),
+                    routine,
+                  ),
+                );
+                return true;
+              },
+              mildLanguage: options.mildLanguage,
+              priority: options.priority ?? npcPriority(asked, id, nearby),
+              signal: options.signal,
+              perception: perceptions.get(id),
+              memory: options.memory,
+              onMemories: options.onMemories,
+              onDebug: options.onDebug,
+              onFilterHit: options.onFilterHit,
+            }),
+          ] as const,
+      ),
     ),
   );
 
-  for (const [index, id] of due.entries()) {
-    const answer = answers[index];
-    if (!answer) continue;
+  for (const id of requested) {
+    const answer = answers.get(id);
+    if (!answer || (answer.ok && answer.value.routine)) continue;
     let current = finishThinking(ref.get(), id, answer.ok);
     if (!answer.ok) {
-      ref.set(applyFallback(current, id, options.cast));
+      ref.set(
+        answer.error.kind === "deferred" ? current : applyFallback(current, id, options.cast),
+      );
       continue;
     }
 
@@ -133,16 +209,20 @@ export async function runMindStepOn(
       // Over budget means not asked at all, and the step is refused like any the villager cannot manage.
       let verdict: RefereeVerdict | null = null;
       if (refereeCallsLeft(current, id, config) > 0) {
-        current = recordRefereeCall(current, id);
         ref.set(current);
         const asked = await referee(current, id, refereeRequestFor(decision, trigger), brain, {
           cast: options.cast,
           mildLanguage: options.mildLanguage,
           onFilterHit: options.onFilterHit,
-          priority: options.priority,
+          priority: options.priority ?? npcPriority(current, id),
           signal: options.signal,
         });
         current = ref.get();
+        if (!asked.ok && asked.error.kind === "deferred") {
+          ref.set(current);
+          continue;
+        }
+        current = recordRefereeCall(current, id);
         if (asked.ok) verdict = asked.value;
         else
           logger.warn(

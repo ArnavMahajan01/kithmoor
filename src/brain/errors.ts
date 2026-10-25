@@ -7,6 +7,7 @@ export const BRAIN_ERROR_KINDS = [
   "network", // the server could not be reached
   "http", // the server answered with an error status
   "timeout", // no answer in time
+  "deferred", // admission budget exhausted; retry later without a fallback
   "aborted", // the caller cancelled
   "bad_response", // the server's reply was not the shape the API promises
   "invalid_output", // the model's text was not valid JSON for the schema, even after the retry

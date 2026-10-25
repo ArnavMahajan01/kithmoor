@@ -1,0 +1,162 @@
+[
+  {
+    "id": "decision-01",
+    "npcId": "npc:mara",
+    "location": "loc:square",
+    "minute": 360,
+    "energy": 90,
+    "hunger": 10
+  },
+  {
+    "id": "decision-02",
+    "npcId": "npc:tom",
+    "location": "loc:chapel",
+    "minute": 720,
+    "energy": 50,
+    "hunger": 40
+  },
+  {
+    "id": "decision-03",
+    "npcId": "npc:elda",
+    "location": "loc:river",
+    "minute": 1080,
+    "energy": 20,
+    "hunger": 80
+  },
+  {
+    "id": "decision-04",
+    "npcId": "npc:mara",
+    "location": "loc:tavern",
+    "minute": 1380,
+    "energy": 70,
+    "hunger": 20
+  },
+  {
+    "id": "decision-05",
+    "npcId": "npc:tom",
+    "location": "loc:farm",
+    "minute": 360,
+    "energy": 90,
+    "hunger": 10
+  },
+  {
+    "id": "decision-06",
+    "npcId": "npc:elda",
+    "location": "loc:square",
+    "minute": 720,
+    "energy": 50,
+    "hunger": 40
+  },
+  {
+    "id": "decision-07",
+    "npcId": "npc:mara",
+    "location": "loc:chapel",
+    "minute": 1080,
+    "energy": 20,
+    "hunger": 80
+  },
+  {
+    "id": "decision-08",
+    "npcId": "npc:tom",
+    "location": "loc:river",
+    "minute": 1380,
+    "energy": 70,
+    "hunger": 20
+  },
+  {
+    "id": "decision-09",
+    "npcId": "npc:elda",
+    "location": "loc:tavern",
+    "minute": 360,
+    "energy": 90,
+    "hunger": 10
+  },
+  {
+    "id": "decision-10",
+    "npcId": "npc:mara",
+    "location": "loc:farm",
+    "minute": 720,
+    "energy": 50,
+    "hunger": 40
+  },
+  {
+    "id": "decision-11",
+    "npcId": "npc:tom",
+    "location": "loc:square",
+    "minute": 1080,
+    "energy": 20,
+    "hunger": 80
+  },
+  {
+    "id": "decision-12",
+    "npcId": "npc:elda",
+    "location": "loc:chapel",
+    "minute": 1380,
+    "energy": 70,
+    "hunger": 20
+  },
+  {
+    "id": "decision-13",
+    "npcId": "npc:mara",
+    "location": "loc:river",
+    "minute": 360,
+    "energy": 90,
+    "hunger": 10
+  },
+  {
+    "id": "decision-14",
+    "npcId": "npc:tom",
+    "location": "loc:tavern",
+    "minute": 720,
+    "energy": 50,
+    "hunger": 40
+  },
+  {
+    "id": "decision-15",
+    "npcId": "npc:elda",
+    "location": "loc:farm",
+    "minute": 1080,
+    "energy": 20,
+    "hunger": 80
+  },
+  {
+    "id": "decision-16",
+    "npcId": "npc:mara",
+    "location": "loc:square",
+    "minute": 1380,
+    "energy": 70,
+    "hunger": 20
+  },
+  {
+    "id": "decision-17",
+    "npcId": "npc:tom",
+    "location": "loc:chapel",
+    "minute": 360,
+    "energy": 90,
+    "hunger": 10
+  },
+  {
+    "id": "decision-18",
+    "npcId": "npc:elda",
+    "location": "loc:river",
+    "minute": 720,
+    "energy": 50,
+    "hunger": 40
+  },
+  {
+    "id": "decision-19",
+    "npcId": "npc:mara",
+    "location": "loc:tavern",
+    "minute": 1080,
+    "energy": 20,
+    "hunger": 80
+  },
+  {
+    "id": "decision-20",
+    "npcId": "npc:tom",
+    "location": "loc:farm",
+    "minute": 1380,
+    "energy": 70,
+    "hunger": 20
+  }
+]

@@ -11,19 +11,24 @@ import { block, joinBlocks } from "./helpers";
 // (questions), what they conclude (insights), and what they will do tomorrow (plan-day). Each has its own version; change
 // the wording and bump it (the `prompt-change` skill). They are background prompts, kept short for small models.
 
-export const REFLECT_QUESTIONS_PROMPT_VERSION = "reflect-questions@3";
+export const REFLECT_QUESTIONS_PROMPT_VERSION = "reflect-questions@4";
 /** reflect-insights@1 returned only insights (spec 134); @2 may also nudge relationships (spec 137). */
-export const REFLECT_INSIGHTS_PROMPT_VERSION = "reflect-insights@4";
+export const REFLECT_INSIGHTS_PROMPT_VERSION = "reflect-insights@5";
 /** plan-day@1 returned only goals (spec 135); @2 also a line on the newcomer (spec 139). */
-export const PLAN_DAY_PROMPT_VERSION = "plan-day@4";
+export const PLAN_DAY_PROMPT_VERSION = "plan-day@5";
 
 export interface ReflectionPrompt {
   readonly system: string;
   readonly messages: readonly ChatMessage[];
 }
 
-const prompt = (system: string, user: string, mildLanguage = false): ReflectionPrompt => ({
-  system: joinBlocks([guardrailBlock(mildLanguage), system]),
+const prompt = (
+  profile: NpcProfile,
+  system: string,
+  user: string,
+  mildLanguage = false,
+): ReflectionPrompt => ({
+  system: joinBlocks([guardrailBlock(mildLanguage), system, whoBlock(profile)]),
   messages: [{ role: "user", content: user }],
 });
 
@@ -49,6 +54,7 @@ export interface QuestionsPromptContext {
 /** Step 1: given today's memories, what is worth thinking about? Pure. Time O(size of the prompt). */
 export function buildQuestionsPrompt(context: QuestionsPromptContext): ReflectionPrompt {
   return prompt(
+    context.profile,
     joinBlocks([
       framing(context.profile),
       block("How to reply", [
@@ -57,7 +63,6 @@ export function buildQuestionsPrompt(context: QuestionsPromptContext): Reflectio
       ]),
     ]),
     joinBlocks([
-      whoBlock(context.profile),
       block("What happened today", memoryLines(context.memories, context.now)),
       "Given only what happened today, what are the most important questions you could ask yourself?",
     ]),
@@ -81,6 +86,7 @@ export interface InsightsPromptContext {
 /** Step 2: each question with the memories that fit it; what do you conclude? Pure. Time O(size of the prompt). */
 export function buildInsightsPrompt(context: InsightsPromptContext): ReflectionPrompt {
   return prompt(
+    context.profile,
     joinBlocks([
       framing(context.profile),
       block("How to reply", [
@@ -91,7 +97,6 @@ export function buildInsightsPrompt(context: InsightsPromptContext): ReflectionP
       ]),
     ]),
     joinBlocks([
-      whoBlock(context.profile),
       ...context.questions.map((entry, index) =>
         block(`Question ${index + 1}: ${entry.question}`, [
           "What you remember about it:",
@@ -121,6 +126,7 @@ export interface PlanDayPromptContext {
 /** Step 3: from who you are and what you concluded, tomorrow's goals and a line on the newcomer. Pure. */
 export function buildPlanDayPrompt(context: PlanDayPromptContext): ReflectionPrompt {
   return prompt(
+    context.profile,
     joinBlocks([
       framing(context.profile),
       block("How to reply", [
@@ -130,7 +136,6 @@ export function buildPlanDayPrompt(context: PlanDayPromptContext): ReflectionPro
       ]),
     ]),
     joinBlocks([
-      whoBlock(context.profile),
       block(
         "Your goals today",
         context.goals.length === 0

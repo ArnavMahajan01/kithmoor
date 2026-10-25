@@ -9,6 +9,14 @@ export const envSchema = z.object({
   BRAIN_PROVIDER: z.enum(["mock", "replay", "ollama", "cloud"]).default("mock"),
   OLLAMA_URL: z.url().default("http://localhost:11434"),
   OLLAMA_MODEL: z.string().min(1).optional(),
+  // Provider-specific queue limits; absent keeps the conservative one-call default.
+  OLLAMA_MAX_CONCURRENT: z.coerce.number().int().min(1).max(16).optional(),
+  MOCK_MAX_CONCURRENT: z.coerce.number().int().min(1).max(16).optional(),
+  REPLAY_MAX_CONCURRENT: z.coerce.number().int().min(1).max(16).optional(),
+  CLOUD_MAX_CONCURRENT: z.coerce.number().int().min(1).max(16).optional(),
+  MAX_CALLS_PER_GAME_HOUR: z.coerce.number().int().min(1).max(10000).optional(),
+  // Only applied to a server the local wrapper starts; never reconfigures an existing server.
+  OLLAMA_NUM_PARALLEL: z.coerce.number().int().min(1).max(16).optional(),
   EMBED_MODEL: z.string().min(1).optional(),
   CLOUD_PROXY_URL: z.url().optional(),
   MODERATION_ENABLED: z.enum(["true", "false"]).optional(),

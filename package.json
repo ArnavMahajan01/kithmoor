@@ -43,7 +43,10 @@
     "ui:preview": "vite --open /ui-preview.html",
     "ui:options": "vite --open /tools/ui-art/options.html",
     "demo:live": "vite --open '/tools/live-demo/index.html?graphics=medium&relaxed'",
-    "eval:injection": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx --env-file-if-exists=.env tools/eval-injection.ts"
+    "eval:injection": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx --env-file-if-exists=.env tools/eval-injection.ts",
+    "brain:parallel": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx --env-file-if-exists=.env tools/bench-parallel.ts",
+    "bench:prefix": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx --env-file-if-exists=.env tools/bench-prefix.ts",
+    "bench:models": "tsx --env-file-if-exists=.env tools/with-ollama.ts tsx --env-file-if-exists=.env tools/bench-models.ts"
   },
   "devDependencies": {
     "@babylonjs/inspector": "9.31.0",

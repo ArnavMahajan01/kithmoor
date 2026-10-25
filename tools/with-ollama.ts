@@ -10,8 +10,10 @@ if (command === undefined) {
   console.error("Usage: tsx tools/with-ollama.ts <command> [args...]");
   process.exitCode = 1;
 } else {
+  const env = loadEnv();
   process.exitCode = await runWithOllama(command, args, {
-    url: loadEnv().OLLAMA_URL,
+    url: env.OLLAMA_URL,
+    env: { OLLAMA_NUM_PARALLEL: String(env.OLLAMA_NUM_PARALLEL ?? 1) },
     log: (line) => console.log(`[ollama] ${line}`),
   });
 }

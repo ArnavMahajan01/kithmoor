@@ -1,6 +1,6 @@
 # Building the Prompt
 
-Covers: specs 094, 095, 096, 097, 098, 099, 108, and the night line from 109. Files: [prompts/helpers.ts](../../src/minds/prompts/helpers.ts), [prompts/blocks/persona.ts](../../src/minds/prompts/blocks/persona.ts), [world-rules.ts](../../src/minds/prompts/blocks/world-rules.ts), [perception.ts](../../src/minds/prompts/blocks/perception.ts), [goals.ts](../../src/minds/prompts/blocks/goals.ts), [prompts/decision.ts](../../src/minds/prompts/decision.ts); in the sim [routine.ts](../../src/sim/routine.ts). Tests beside each, with snapshots in `__snapshots__/` folders. Last updated: 2026-10-16.
+Covers: specs 094, 095, 096, 097, 098, 099, 108, and the night line from 109. Files: [prompts/helpers.ts](../../src/minds/prompts/helpers.ts), [prompts/blocks/persona.ts](../../src/minds/prompts/blocks/persona.ts), [world-rules.ts](../../src/minds/prompts/blocks/world-rules.ts), [perception.ts](../../src/minds/prompts/blocks/perception.ts), [goals.ts](../../src/minds/prompts/blocks/goals.ts), [prompts/decision.ts](../../src/minds/prompts/decision.ts); in the sim [routine.ts](../../src/sim/routine.ts). Tests beside each, with snapshots in `__snapshots__/` folders. Last updated: 2026-10-25.
 
 ## What it is
 
@@ -22,14 +22,14 @@ The text a villager's mind reads. Every part is a **pure function**: the same in
 
 ### Routine hints (spec 108)
 
-A villager's profile can list habits: `{ from: "dawn", hint: "usually fishing by now", activity: "fishing" }`. `currentRoutine(profile, phase)` picks the entry whose part of the day most recently began (before a villager's first habit of the day, the last one still applies, because the night carries over). The hint is shown as a habit and **never enforced by code**: a villager can ignore it. The `activity` is used by the fallback ([deciding and applying](04-deciding-and-applying.md)). The three starter villagers have habits for dawn, midday, evening, and night.
+A villager's profile can list habits: `{ from: "dawn", hint: "usually fishing by now", activity: "fishing" }`. `currentRoutine(profile, phase)` picks the entry whose part of the day most recently began (before a villager's first habit of the day, the last one still applies, because the night carries over). The hint is normally shown as a habit that a villager can ignore. Phase 28 also permits a code-chosen routine wait for distant unpinned NPCs when the far queue is backed up. The `activity` is used by the fallback ([deciding and applying](04-deciding-and-applying.md)). The three starter villagers have habits for dawn, midday, evening, and night.
 
 ## The decision prompt (spec 099)
 
-`buildDecisionPrompt(context)` returns `{ system, messages, tokens, dropped }`. Its version is `PROMPT_VERSION = "decision@6"` (`@2` added recalled memories, `@3` feelings about the people here, see [07-memory](../07-memory/02-recall.md); `@4` what the villager knows and the grounding rule, `@5` that a `will_lie` secret may be denied, see [08-knowledge](../08-knowledge/01-facts-and-knowledge.md); `@6` the mystery's note on the villager in the persona, such as the culprit's guilt, see [11-mystery](../11-mystery/01-the-seed.md)). **Changing the wording means bumping the version** and comparing harness runs before and after ([prompt-change skill](../../.claude/skills/prompt-change/SKILL.md)).
+`buildDecisionPrompt(context)` returns `{ system, messages, tokens, dropped }`. Its version is `PROMPT_VERSION = "decision@9"` (`@2` added recalled memories, `@3` feelings about the people here, see [07-memory](../07-memory/02-recall.md); `@4` what the villager knows and the grounding rule, `@5` that a `will_lie` secret may be denied, see [08-knowledge](../08-knowledge/01-facts-and-knowledge.md); `@6` the mystery's note on the villager in the persona, such as the culprit's guilt, see [11-mystery](../11-mystery/01-the-seed.md)). **Changing the wording means bumping the version** and comparing harness runs before and after ([prompt-change skill](../../.claude/skills/prompt-change/SKILL.md)).
 
-- **System message:** the role-play ("You are Mara, a villager in a small village. Stay in character. You know only what is written below… Only state things you know or remember. If unsure, say so."), the world rules, and how to reply (one JSON object with `thought`, `intent`, `say`, and `plan`, with the seven step shapes listed).
-- **User message:** persona, goals, what the villager knows (when they know anything), recalled memories (when there are any), perception, how the villager feels about the people here (when there is something to say), any notices, and the question **"What do you do next?"**
+- **System message:** safety guardrails, the role-play ("You are Mara, a villager in a small village. Stay in character. You know only what is written below… Only state things you know or remember. If unsure, say so."), the world rules, the fixed character profile, and how to reply (one JSON object with `thought`, `intent`, `say`, and `plan`, with the seven step shapes listed).
+- **User message:** current needs and the mystery note (`personaStateBlock`), goals, what the villager knows (when they know anything), recalled memories (when there are any), perception, how the villager feels about the people here (when there is something to say), any notices, and the question **"What do you do next?"**
 
 ### Fitting a budget
 
@@ -40,7 +40,7 @@ The whole prompt must fit `DEFAULT_PROMPT_BUDGET_TOKENS` (2,000), which leaves a
 | role-play framing, reply format, the question | 100 |
 | perception | 95 |
 | world rules | 90 |
-| persona | 85 |
+| fixed persona and current persona state | 85 |
 | notices (such as the repeat warning) | 70 |
 | goals | 60 |
 | what you know (spec 145) | 55 |
@@ -60,13 +60,15 @@ You are Mara, a villager in a small village. Stay in character. …
 You have a body. With it you can walk to a named place, pick up something you can see, …
 Places: Village Square; The Tavern; The River; …
 
+## Who you are
+You are Mara, 41, the chapel keeper. Your traits: careful, proud, soft-spoken, dutiful.
+How you speak: Speaks quietly and chooses each word with care. …
+
 ## How to reply
 Reply with one JSON object and nothing else, with these keys: …
 
 --- user message ---
-## Who you are
-You are Mara, 41, the chapel keeper. Your traits: careful, proud, soft-spoken, dutiful.
-How you speak: Speaks quietly and chooses each word with care. …
+## Right now
 Right now you feel calm, you are rested, and you are not hungry.
 
 ## What you want to do today
@@ -86,3 +88,5 @@ What do you do next?
 ```
 
 The full text for each starter villager is in the snapshot files [decision.test.ts.snap](../../src/minds/prompts/__snapshots__/decision.test.ts.snap); change the prompt on purpose and the snapshot test tells you.
+
+Spec 350 separates fixed persona text from changing state so local servers can reuse a per-character prefix. Safety wording entered at @7/@8; @9 changes block placement. The legacy `personaBlock` composes the same profile/state helpers for tools. See [performance measurements](../28-performance/00-overview.md#reusing-a-character-prefix).

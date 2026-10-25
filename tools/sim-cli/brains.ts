@@ -24,7 +24,8 @@ export function brainBuilder(choice: BrainChoice): BrainBuilder {
     if (choice.provider === "mock") {
       const adapter = createHarnessMockBrain({ seed: choice.seed, cast, world });
       const logged = withCallLog(adapter, log, { runId: choice.runId });
-      return { brain: createQueuedBrain(logged, { maxConcurrent: 1 }), model: "mock" };
+      const brain = createQueuedBrain(logged, { maxConcurrent: 1 });
+      return { brain, model: "mock", stats: brain.stats };
     }
     const brain = createBrain(
       {
@@ -34,6 +35,6 @@ export function brainBuilder(choice: BrainChoice): BrainBuilder {
       },
       { runId: choice.runId, callLog: log, replayEntries: choice.replayEntries, maxConcurrent: 1 },
     );
-    return { brain, model: brain.model };
+    return { brain, model: brain.model, stats: brain.stats };
   };
 }

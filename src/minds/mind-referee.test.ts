@@ -126,7 +126,8 @@ describe("the referee in runMindStep", () => {
     expect(referees(brain)).toBe(1);
 
     // Mara thinks again later the same day.
-    const again = dueAgain(first);
+    const ready = dueAgain(first);
+    const again = { ...ready, player: { ...ready.player, location: ready.npcs[mara]!.location } };
     expect(dueThinkers(again)).toContain(mara);
     const second = await runMindStep(again, brain, { cast, referee: config, logger: quiet() });
 
@@ -193,4 +194,15 @@ describe("the referee in runMindStep", () => {
     await runMindStep(justMara(world()), brainFor(odd, elsewhere), { cast, logger: log });
     expect(log.lines.join("\n")).toContain('ignored the referee\'s change to "rope"');
   });
+});
+
+it("does not spend the daily referee allowance or apply a refused plan when budget-deferred", async () => {
+  const brain = createMockBrain({
+    [DECISION_PURPOSE]: [odd],
+    [REFEREE_PURPOSE]: [mockFailure(brainError("deferred", "Try next hour"))],
+  });
+  const after = await runMindStep(justMara(world()), brain, { cast, logger: quiet() });
+  expect(refereeCallsFor(after, 1, mara)).toBe(0);
+  expect(after.npcs[mara]?.thinking).toBe(false);
+  expect(after.events.some((e) => e.type === "action_rejected")).toBe(false);
 });

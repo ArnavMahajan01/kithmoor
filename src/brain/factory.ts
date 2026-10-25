@@ -6,7 +6,7 @@ import { createOllamaBrain, type OllamaBrain } from "./adapters/ollama";
 import { createReplayBrain } from "./adapters/replay";
 import { createMemoryCallLog, withCallLog, type CallLogEntry, type CallLogger } from "./call-log";
 import { HEALTH_PURPOSE } from "./health";
-import { createQueuedBrain, type QueuedBrain } from "./queue";
+import { createQueuedBrain, type QueuedBrain, type QueueAdmission } from "./queue";
 import type { Brain } from "./types";
 import type { Warmable } from "./warmup";
 
@@ -16,9 +16,33 @@ import type { Warmable } from "./warmup";
 // The queue orders calls by priority. The log sits inside it so call numbers match the order the model really saw.
 
 /** The settings the factory reads from the environment. */
-export type BrainEnv = Pick<Env, "BRAIN_PROVIDER" | "OLLAMA_URL" | "OLLAMA_MODEL">;
+export type BrainEnv = Pick<Env, "BRAIN_PROVIDER" | "OLLAMA_URL" | "OLLAMA_MODEL"> &
+  Partial<
+    Pick<
+      Env,
+      | "OLLAMA_MAX_CONCURRENT"
+      | "MOCK_MAX_CONCURRENT"
+      | "REPLAY_MAX_CONCURRENT"
+      | "CLOUD_MAX_CONCURRENT"
+    >
+  >;
+
+/** Explicit per-provider queue capacity; no server probing or auto-tuning. */
+export function providerMaxConcurrent(env: BrainEnv): number {
+  switch (env.BRAIN_PROVIDER) {
+    case "ollama":
+      return env.OLLAMA_MAX_CONCURRENT ?? 1;
+    case "mock":
+      return env.MOCK_MAX_CONCURRENT ?? 1;
+    case "replay":
+      return env.REPLAY_MAX_CONCURRENT ?? 1;
+    case "cloud":
+      return env.CLOUD_MAX_CONCURRENT ?? 1;
+  }
+}
 
 export interface CreateBrainOptions {
+  readonly admission?: QueueAdmission | undefined;
   readonly runId: string;
   readonly logger?: Logger | undefined;
   /** Where call records go. Default: an in-memory log of the last 1000 calls. */
@@ -111,7 +135,8 @@ export function createBrain(env: BrainEnv, options: CreateBrainOptions): Configu
     now: options.now,
   });
   const queued = createQueuedBrain(logged, {
-    maxConcurrent: options.maxConcurrent,
+    maxConcurrent: options.maxConcurrent ?? providerMaxConcurrent(env),
+    admission: options.admission,
     now: options.now,
   });
 

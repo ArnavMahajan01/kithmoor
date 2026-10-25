@@ -17,15 +17,17 @@ import type { MemoryRecord } from "@sim/memory/types";
 import { createDialogueState } from "./dialogue-state";
 import { generateQuickReplies } from "@minds/prompts/quick-replies";
 import { createBrain } from "@brain/factory";
-import { checkBrainHealth } from "@brain/health";
-import type { QueueStats } from "@brain/queue";
+import { warmUpBrain } from "@brain/warmup";
+import { createAdaptiveTime } from "./adaptive-time";
+import { createCallBudget } from "@brain/call-budget";
+import type { QueueOptions, QueueStats } from "@brain/queue";
 import type { Brain } from "@brain/types";
 import { STARTER_NPCS } from "@content/npcs";
 import { castList, createCast } from "@minds/cast";
 import { replyToPlayerOn } from "@minds/conversation/player";
 import { runConversationStepOn } from "@minds/conversation/turns";
 import { runMindStepOn } from "@minds/mind-loop";
-import { runBackgroundWorkOn } from "@minds/reflection/reflect";
+import { runBackgroundWorkOn, type ReflectionOutcome } from "@minds/reflection/reflect";
 import { worldRef, type WorldRef } from "@minds/world-ref";
 import { assertNever } from "@shared/assert-never";
 import { isDevBuild, loadEnv } from "@shared/env";
@@ -80,6 +82,7 @@ export const BACKGROUND_EVERY_MINUTES = 10;
 export const MAX_FAILED_STEPS = 3;
 
 export interface WorkerHostOptions {
+  readonly maxCallsPerGameHour?: number | undefined;
   readonly moderation?: ContentFilter | undefined;
   readonly embeddingCache?: CachedEmbedder;
   /** Sends a message to the main thread. */
@@ -93,6 +96,7 @@ export interface WorkerHostOptions {
     | ((
         runId: string,
         configuration?: BrainConfiguration,
+        queueOptions?: Pick<QueueOptions, "admission">,
       ) => {
         brain: Brain;
         model: string;
@@ -140,19 +144,30 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function defaultBrain(runId: string, logger: Logger, configuration?: BrainConfiguration) {
+function defaultBrain(
+  runId: string,
+  logger: Logger,
+  configuration?: BrainConfiguration,
+  queueOptions: Pick<QueueOptions, "admission"> = {},
+) {
   const env = loadEnv();
   const brain = createBrain(
     configuration
       ? {
+          ...env,
           BRAIN_PROVIDER: configuration.provider,
           OLLAMA_URL: configuration.ollamaUrl,
           OLLAMA_MODEL: configuration.ollamaModel,
         }
       : env,
-    { runId, logger },
+    { runId, logger, ...queueOptions },
   );
-  return { brain, model: brain.model, provider: brain.provider, stats: brain.stats };
+  return {
+    brain,
+    model: brain.model,
+    provider: brain.provider,
+    stats: brain.stats,
+  };
 }
 
 export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
@@ -160,7 +175,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   const tick = options.tick ?? simTick;
   const moderation = options.moderation ?? configuredModeration(loadEnv());
   let mildLanguage = false;
-  const mindOptions = () => ({ cast, logger, moderation, mildLanguage });
+  const continuations = new Map<NpcId, ReflectionOutcome>();
+  const mindOptions = () => ({ cast, logger, moderation, mildLanguage, continuations });
   const inspectorDebugEnabled = import.meta.env?.DEV ?? isDevBuild();
   const decisionDebug = inspectorDebugEnabled ? new Map<NpcId, DecisionDebug>() : null;
   const recalled = new Map<NpcId, readonly MemoryRecord[]>();
@@ -172,8 +188,18 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   let suggestionVersion = 0;
   let gifts: string[] = [];
   let running: Running | null = null;
+  const callBudget = createCallBudget(
+    () => (running ? toTotalMinutes(running.ref.get().time) : 0),
+    { maxCallsPerGameHour: options.maxCallsPerGameHour ?? loadEnv().MAX_CALLS_PER_GAME_HOUR ?? 60 },
+  );
+  const queueOptions = { admission: callBudget };
   let paused = false;
   let speed = DEFAULT_SPEED;
+  const adaptiveTime = createAdaptiveTime();
+  const loopState = (world: WorldState) => {
+    const adaptiveTimeScale = adaptiveTime.observe(world, clock());
+    return { speed: speed * adaptiveTimeScale, requestedSpeed: speed, adaptiveTimeScale, paused };
+  };
   let performancePreset: PerformancePreset | null = null;
   const lastThinkStarted = new Map<NpcId, number>();
   /** Game time built up but not yet ticked, in game milliseconds (less than a minute after each step). Whole numbers
@@ -249,6 +275,24 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
 
   /** The model status for the HUD, and a health probe if the model has been quiet (spec 279). */
   function postModelStatus(state: Running): void {
+    if (inspectorDebugEnabled) {
+      const stats = state.stats?.(),
+        budget = callBudget.stats();
+      post({
+        type: "performance",
+        performance: {
+          queued: stats?.queued ?? null,
+          inFlight: stats?.inFlight ?? null,
+          averageLatencyMs: stats?.averageLatencyMs ?? null,
+          callsThisHour: budget.calls,
+          hourBudget: budget.limit,
+          fallbacks: Object.values(state.ref.get().npcs).reduce(
+            (sum, npc) => sum + npc.fallbacks,
+            0,
+          ),
+        },
+      });
+    }
     const input = {
       provider: state.provider,
       model: state.model,
@@ -260,7 +304,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     probing = true;
     background(async () => {
       try {
-        const health = await checkBrainHealth(state.brain);
+        const health = await warmUpBrain(state.brain, { signal: state.controller.signal });
         if (running === state) probe = { ok: health.ok, at: clock() };
       } finally {
         if (running === state) probing = false;
@@ -273,7 +317,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     if (running && world !== running.ref.get()) return;
     post({
       type: "snapshot",
-      snapshot: { ...buildRenderSnapshot(world, { speed, paused }), ...dialogue.snapshot(world) },
+      snapshot: { ...buildRenderSnapshot(world, loopState(world)), ...dialogue.snapshot(world) },
     });
   }
 
@@ -288,8 +332,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       try {
         const state: Running = running;
         const next = options.createBrain
-          ? options.createBrain(`game-${state.seed}`, configuration)
-          : defaultBrain(`game-${state.seed}`, logger, configuration);
+          ? options.createBrain(`game-${state.seed}`, configuration, queueOptions)
+          : defaultBrain(`game-${state.seed}`, logger, configuration, queueOptions);
         running = {
           ...state,
           brain: next.brain,
@@ -333,6 +377,8 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
           onFilterHit: countFilterHits(state),
           memory: { k: profile.memories },
           thinkGapMinutes: profile.thinkGapMinutes,
+          lastThinkStarted,
+          farQueueDepth: () => state.stats?.().queued.far ?? 0,
           allowThink: (world, id) =>
             performancePreset === null ||
             toTotalMinutes(world.time) - (lastThinkStarted.get(id) ?? -Infinity) >=
@@ -347,6 +393,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
             if (running === state) recalled.set(id, memories.slice(0, 8));
           },
           onThinking: (world) => {
+            adaptiveTime.observe(world, clock());
             for (const [id, npc] of entriesOf(world.npcs))
               if (npc.thinking) lastThinkStarted.set(id, toTotalMinutes(world.time));
             flush(world);
@@ -542,7 +589,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         carryOut(state, command);
         flush(state.ref.get());
       }
-      owedMs += STEP_MS * speed;
+      owedMs += STEP_MS * loopState(state.ref.get()).speed;
       const minutes = Math.floor(owedMs / 1000);
       if (minutes > 0) {
         owedMs -= minutes * 1000;
@@ -589,8 +636,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     }
     const world = (options.startingWorld ?? startingWorld)(message.seed, message.mystery);
     const { brain, model, provider, stats } = (
-      options.createBrain ?? ((id) => defaultBrain(id, logger))
-    )(`game-${message.seed}`);
+      options.createBrain ??
+      ((id, configuration, settings) => defaultBrain(id, logger, configuration, settings))
+    )(`game-${message.seed}`, undefined, queueOptions);
     running = {
       controller: new AbortController(),
       ref: worldRef(world),
@@ -795,6 +843,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         recalled.clear();
         decisionDebug?.clear();
         const world = restoreSavedWorld(save);
+        callBudget.reset();
+        adaptiveTime.reset();
+        continuations.clear();
         running = {
           ...state,
           controller: new AbortController(),
@@ -815,7 +866,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         probing = false;
         statusSteps = 0;
         const snapshot = {
-          ...buildLoadedSnapshot(world, { speed, paused }),
+          ...buildLoadedSnapshot(world, loopState(world)),
           ...dialogue.snapshot(world),
         };
         post({ type: "loaded", snapshot });

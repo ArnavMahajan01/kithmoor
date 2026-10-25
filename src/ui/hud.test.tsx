@@ -294,3 +294,26 @@ it("shows the safe blocked-input message in production without exposing arbitrar
     "Something went wrong in the village simulation.",
   );
 });
+
+it("explains adaptive slow time while preserving the selected speed button", async () => {
+  const feed = fixture();
+  feed.snapshot.value = {
+    ...feed.snapshot.value,
+    speed: 0.5,
+    requestedSpeed: 1,
+    adaptiveTimeScale: 0.5,
+  };
+  mounted = await mount(
+    <SimProvider feed={feed}>
+      <Hud />
+    </SimProvider>,
+  );
+  expect(mounted.container.textContent).toContain("Time slows while nearby villagers think.");
+  expect(
+    mounted.container.querySelector('[aria-label="Speed 1×"]')?.getAttribute("aria-pressed"),
+  ).toBe("true");
+  await mounted.act(() => {
+    feed.snapshot.value = { ...feed.snapshot.value, speed: 1, adaptiveTimeScale: 1 };
+  });
+  expect(mounted.container.textContent).not.toContain("Time slows while nearby villagers think.");
+});

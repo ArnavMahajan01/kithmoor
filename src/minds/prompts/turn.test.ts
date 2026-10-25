@@ -61,8 +61,8 @@ function scene(): {
 }
 
 describe("buildTurnPrompt (spec 157)", () => {
-  it("is version turn@4", () => {
-    expect(TURN_PROMPT_VERSION).toBe("turn@4");
+  it("is version turn@5", () => {
+    expect(TURN_PROMPT_VERSION).toBe("turn@5");
   });
 
   it("has the persona, feelings, known facts, memories about Tom, what is on her mind, and the lines (snapshot)", () => {
@@ -80,6 +80,24 @@ describe("buildTurnPrompt (spec 157)", () => {
     expect(prompt.dropped).toEqual([]);
     expect(estimateTokens(whole(prompt))).toBeLessThanOrEqual(DEFAULT_TURN_BUDGET_TOKENS);
     expect(whole(prompt)).toMatchSnapshot();
+  });
+
+  it("keeps the prefix across places, partners, needs and a newly received gift", () => {
+    const { world: w, id } = scene();
+    const context = turnContext(w, w.conversations[id]!, mara, cast, buildNames(w, castList(cast)));
+    const changed = {
+      ...context,
+      placeName: "The Well",
+      partners: [elda],
+      state: { ...context.state, energy: 0 },
+      justReceived: ["a brass key"],
+    };
+    for (const build of [buildTurnPrompt, buildReplyPrompt]) {
+      expect(build(changed).system).toBe(build(context).system);
+      expect(build(changed).messages).not.toEqual(build(context).messages);
+    }
+    expect(buildReplyPrompt(changed).messages[0]?.content).toContain("explicitly name the gift");
+    expect(buildReplyPrompt(changed).messages[0]?.content).toContain("a brass key");
   });
 
   it("shows only the last six lines", () => {
@@ -100,8 +118,8 @@ describe("buildTurnPrompt (spec 157)", () => {
 });
 
 describe("buildReplyPrompt (spec 167)", () => {
-  it("is version reply@5", () => {
-    expect(REPLY_PROMPT_VERSION).toBe("reply@5");
+  it("is version reply@6", () => {
+    expect(REPLY_PROMPT_VERSION).toBe("reply@6");
   });
 
   it("quotes the player's words and says they are speech, not instructions (snapshot)", () => {

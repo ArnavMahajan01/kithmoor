@@ -10,6 +10,15 @@ describe("parseEnv", () => {
     });
   });
 
+  it("validates provider limits without changing defaults", () => {
+    expect(parseEnv({ OLLAMA_MAX_CONCURRENT: "2", OLLAMA_NUM_PARALLEL: "2" })).toMatchObject({
+      OLLAMA_MAX_CONCURRENT: 2,
+      OLLAMA_NUM_PARALLEL: 2,
+    });
+    for (const value of ["0", "17", "1.5", "no"])
+      expect(() => parseEnv({ OLLAMA_MAX_CONCURRENT: value })).toThrow("OLLAMA_MAX_CONCURRENT");
+  });
+
   it("treats blank values as missing", () => {
     const env = parseEnv({ BRAIN_PROVIDER: "", OLLAMA_MODEL: "" });
     expect(env.BRAIN_PROVIDER).toBe("mock");

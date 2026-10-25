@@ -1,3 +1,4 @@
+import type { WorkerPerformance } from "./worker-performance";
 import type { PerformancePreset, PerformanceProfile } from "./performance-preset";
 import { BrainConfigurationSchema, type BrainConfiguration } from "./brain-configuration";
 import { deserializeSave } from "@persistence/serialize";
@@ -69,6 +70,7 @@ export interface SimClient {
   onEvents(listener: (events: readonly WorldEvent[]) => void): () => void;
   onThinking(listener: (npcIds: readonly NpcId[]) => void): () => void;
   /** Whether the language model is reachable and how busy it is, every 2 seconds (spec 279). */
+  onPerformance?(listener: (performance: WorkerPerformance) => void): () => void;
   onModelStatus(listener: (status: ModelStatus) => void): () => void;
   onError(listener: (error: SimError) => void): () => void;
   /** Stops the worker. Pending requests are rejected. */
@@ -119,6 +121,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   const thinking = listeners<readonly NpcId[]>();
   const errors = listeners<SimError>();
   const modelStatuses = listeners<ModelStatus>();
+  const performances = listeners<WorkerPerformance>();
   const minds: Waiting<NpcMind | null>[] = [];
   const saves: Waiting<string>[] = [];
   const journals: Waiting<JournalView>[] = [];
@@ -157,6 +160,9 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         return;
       case "thinking":
         thinking.emit(message.npcIds);
+        return;
+      case "performance":
+        performances.emit(message.performance);
         return;
       case "modelStatus":
         modelStatuses.emit(message.status);
@@ -298,6 +304,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
     onSnapshot: (listener) => snapshots.add(listener),
     onEvents: (listener) => events.add(listener),
     onThinking: (listener) => thinking.add(listener),
+    onPerformance: (listener) => performances.add(listener),
     onModelStatus: (listener) => modelStatuses.add(listener),
     onError: (listener) => errors.add(listener),
     stop() {

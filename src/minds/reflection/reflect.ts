@@ -1,3 +1,4 @@
+import { isHeavyWorkWindow } from "../performance/night-work";
 import { inspectNpcOutput } from "@safety/npc-output";
 import type { FilterObserver } from "@safety/types";
 import type { ZodType } from "zod";
@@ -79,6 +80,7 @@ export const REFLECTION_CONFIG = {
 
 /** What a reflection produced. A step that failed or never ran is null. */
 export interface ReflectionOutcome {
+  readonly deferred?: boolean | undefined;
   readonly npcId: NpcId;
   readonly day: number;
   readonly questions: readonly string[] | null;
@@ -90,6 +92,10 @@ export interface ReflectionOutcome {
 }
 
 export interface ReflectionOptions {
+  /** Background runner only: perform heavy work during the explicit player-sleep transition. */
+  readonly sleepTransition?: boolean | undefined;
+  /** Runtime-only partial stages, keyed by NPC/day. Clear on world replacement. */
+  readonly continuations?: Map<NpcId, ReflectionOutcome> | undefined;
   readonly mildLanguage?: boolean | undefined;
   readonly onFilterHit?: FilterObserver | undefined;
   readonly cast: Cast;
@@ -147,6 +153,8 @@ export async function reflect(
   options: ReflectionOptions,
 ): Promise<ReflectionOutcome> {
   const { npcId, day } = job;
+  const cached = options.continuations?.get(npcId);
+  const previous = cached?.day === day ? cached : undefined;
   const profile = profileOf(options.cast, npcId);
   const npc = world.npcs[npcId];
   if (!npc) throw new RangeError(`Unknown villager ${npcId}`);
@@ -181,14 +189,20 @@ export async function reflect(
     kind: string,
     partial: Partial<ReflectionOutcome>,
   ) => {
-    logger.warn(`${npcId}: reflection step ${REFLECTION_PURPOSES[step]} failed (${kind})`);
-    return { ...outcome, ...partial, failedAt: step };
+    if (kind !== "deferred")
+      logger.warn(`${npcId}: reflection step ${REFLECTION_PURPOSES[step]} failed (${kind})`);
+    return {
+      ...outcome,
+      ...partial,
+      failedAt: step,
+      ...(kind === "deferred" ? { deferred: true } : {}),
+    };
   };
 
   // 1. Questions, only if the day left any memories.
-  let questions: string[] = [];
+  let questions: readonly string[] = previous?.questions ?? [];
   const today = dayMemories(world, npcId, day);
-  if (today.length > 0) {
+  if (today.length > 0 && previous?.questions == null) {
     const asked = await call(
       "questions",
       REFLECT_QUESTIONS_PROMPT_VERSION,
@@ -207,9 +221,9 @@ export async function reflect(
   }
 
   // 2. Insights, only if there was something to ask.
-  let insights: Insight[] = [];
-  let relationshipChanges: RelationshipNudge[] = [];
-  if (questions.length > 0) {
+  let insights: readonly Insight[] = previous?.insights ?? [];
+  let relationshipChanges: readonly RelationshipNudge[] = previous?.relationshipChanges ?? [];
+  if (questions.length > 0 && previous?.insights == null) {
     const answered = await call(
       "insights",
       REFLECT_INSIGHTS_PROMPT_VERSION,
@@ -278,6 +292,7 @@ export function applyReflection(
   cast: Cast,
   onIgnored: (message: string) => void = () => undefined,
 ): WorldState {
+  if (outcome.deferred) return world;
   const { npcId } = outcome;
   const book = buildNameBook(world, cast);
   const actors = book.actors.filter((candidate) => candidate.id !== npcId);
@@ -364,6 +379,12 @@ export async function runReflectionsOn(
   const logger = options.logger ?? createLogger("reflection");
   for (const job of queuedReflections(ref.get())) {
     const outcome = await reflect(ref.get(), job, brain, { ...options, logger });
+    const key = job.npcId;
+    if (outcome.deferred) {
+      options.continuations?.set(key, outcome);
+      continue;
+    }
+    options.continuations?.delete(key);
     ref.set(applyReflection(ref.get(), outcome, options.cast, (message) => logger.warn(message)));
   }
 }
@@ -393,12 +414,14 @@ export async function runBackgroundWorkOn(
     signal: options.signal,
     logger: options.logger,
   });
-  await runReflectionsOn(ref, brain, options);
-  await runImportanceScoringOn(ref, brain, {
-    cast: options.cast,
-    signal: options.signal,
-    logger: options.logger,
-  });
+  if (isHeavyWorkWindow(ref.get().time, options.sleepTransition)) {
+    await runReflectionsOn(ref, brain, options);
+    await runImportanceScoringOn(ref, brain, {
+      cast: options.cast,
+      signal: options.signal,
+      logger: options.logger,
+    });
+  }
   if (options.vectors) {
     const scored = ref.get();
     const live = new Set<string>();
