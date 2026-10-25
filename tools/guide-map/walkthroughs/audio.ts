@@ -1,3 +1,4 @@
+import { audioAssetUrl } from "@game/audio/assets";
 import { AudioPreferencesSchema, DEFAULT_AUDIO_PREFERENCES } from "@bridge/audio-preferences";
 import { createAudioManager } from "@game/audio/audio-manager";
 import { createSettingsStore } from "@ui/settings";
@@ -30,6 +31,12 @@ export const AUDIO: Walkthroughs = {
       const resumed = await manager.resume();
       manager.dispose();
       return [
+        {
+          title: "A local licensed clip",
+          text: "The river lookup resolves a bundled derivative. Originals, licence evidence and editing notes remain in the asset library, with no live audio server.",
+          code: ["src/game/audio/assets.ts#audioAssetUrl"],
+          show: audioAssetUrl("river"),
+        },
         {
           title: "Three independent preferences",
           text: "Music, effects and ambience have checked levels, separate from the saved village.",

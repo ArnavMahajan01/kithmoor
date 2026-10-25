@@ -52,3 +52,17 @@ Fifteen original Meadow-palette props in `assets/art/objects/`, built by `tools/
 | JetBrains Mono | The JetBrains Mono Project Authors | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono, via @fontsource/jetbrains-mono 5.3.0 | Debug and call logs |
 
 Font files are the Latin subsets in `assets/fonts/<family>/`, each with its OFL licence text. Baloo 2 and Nunito were the other two display-face candidates (spec 262); the author chose Fredoka on 2026-10-22 and their files were removed.
+
+## Audio (phase 29)
+
+| Asset | Author | Licence | Source | Used for |
+|---|---|---|---|---|
+| kenney-interface | Kenney | CC0 1.0 | https://kenney.nl/assets/interface-sounds | UI click, panel open/close, clue/item cues and a short pitched speech blip |
+| day-overworld | IntelligentGene / Another Page Studio | CC0 1.0 | https://opengameart.org/content/overworld-bgm | Day music loop |
+| night-forest | TinyWorlds | CC0 1.0 | https://opengameart.org/content/forest-ambience | Night music loop |
+| river | RandomMind | CC0 1.0 | https://opengameart.org/content/sea-and-river-wave-sounds | River ambience excerpt |
+| birds | isaiah658 | CC0 1.0 | https://opengameart.org/content/ambient-bird-sounds | Daytime birds ambience |
+| crickets | Wolfgang_ | CC0 1.0 | https://opengameart.org/content/crickets-ambient-noise-loopable | Nighttime cricket loop |
+| crowd | StarNinjas | CC0 1.0 | https://opengameart.org/content/crowd-shoutingspeaking-ambience | Filtered crowd bed for the tavern (not generated NPC speech) |
+
+Originals, shipped/transcribed licences, source-page evidence and hashes: `assets/third-party/audio/`. Modified playback files and reproduction notes: `assets/art/audio/NOTES.md`. All seven sources were checked on2026-10-25. CC0 credit is not required; the creators are credited here anyway. No custom recording is used.

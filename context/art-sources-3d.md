@@ -182,3 +182,15 @@ The author's `kithmoor-art-B/C/D-2026-10-18.zip` files supplied 61 source assets
 ## Terrain assets adopted (2026-10-19)
 
 Poly Haven Leafy Grass, Grass Path 3 and Grassy Cobblestone now supply CC0 diffuse and OpenGL normal maps. Originals, author names, download hashes and the licence record are retained in `assets/third-party/polyhaven-terrain/`; derived WebP maps in `assets/art/terrain/`. No paid pack. See [environment detail](environment-detail.md) for the research, implementation and next art steps.
+
+## Audio sources verified on 2026-10-25
+
+Audio is not model geometry, but shares the same licensing/provenance policy. These free CC0 pages supply the phase29 source files, with original licence evidence and hashes under `assets/third-party/audio/`. Edited playback copies belong under `assets/art/audio/`.
+
+- [kenney-interface](https://kenney.nl/assets/interface-sounds) — Kenney, CC0 1.0.
+- [day-overworld](https://opengameart.org/content/overworld-bgm) — IntelligentGene / Another Page Studio, CC0 1.0.
+- [night-forest](https://opengameart.org/content/forest-ambience) — TinyWorlds, CC0 1.0.
+- [river](https://opengameart.org/content/sea-and-river-wave-sounds) — RandomMind, CC0 1.0.
+- [birds](https://opengameart.org/content/ambient-bird-sounds) — isaiah658, CC0 1.0.
+- [crickets](https://opengameart.org/content/crickets-ambient-noise-loopable) — Wolfgang_, CC0 1.0.
+- [crowd](https://opengameart.org/content/crowd-shoutingspeaking-ambience) — StarNinjas, CC0 1.0.

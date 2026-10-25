@@ -1,0 +1,230 @@
+[
+  {
+    "id": "music-day",
+    "source": "day-overworld/overworld.mp3",
+    "sourceSha256": "d32949f8467ac463a52ca88ed250e505545bc98a46e4e472c1f994bf447a1beb",
+    "file": "music-day.ogg",
+    "sha256": "f6956195cd1ae0c26dd63f9c6d4129faa6d29ef6b487c4bf1179082c932a879f",
+    "durationSeconds": 9.7959,
+    "sampleRate": 44100,
+    "channels": 2,
+    "rmsBeforeEncoding": 0.10406,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "2channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "music-night",
+    "source": "night-forest/Forest_Ambience.mp3",
+    "sourceSha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+    "file": "music-night.ogg",
+    "sha256": "55f7c95dbf2baac8a6854d881eb195c962a4eeb03babef448c816fb3d8534bb9",
+    "durationSeconds": 44.736,
+    "sampleRate": 44100,
+    "channels": 2,
+    "rmsBeforeEncoding": 0.03293,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "2channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "river",
+    "source": "river/VistulaShort_0.mp3",
+    "sourceSha256": "8c24607e41edd6f018ec3582a07e5a8dbc57347276339cb68440951a0fb4cfb1",
+    "file": "river.ogg",
+    "sha256": "ff6d090b32f9aeadcb176d61d473934ff0986db286f086e7b84e19fcfb40660f",
+    "durationSeconds": 16.0,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.05375,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45",
+      "Cyclic end/start blend (at most1second)",
+      "Excerpt from60s",
+      "At most17s input"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "birds",
+    "source": "birds/birds-isaiah658_0.ogg",
+    "sourceSha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f",
+    "file": "birds.ogg",
+    "sha256": "755ad860dd65f10e75b31b9be7a6a65f7ea32c7ee3b5ee1a3b985369bdafa3f2",
+    "durationSeconds": 16.0,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.03201,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45",
+      "Cyclic end/start blend (at most1second)",
+      "At most17s input"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "crickets",
+    "source": "crickets/crickets_1.mp3",
+    "sourceSha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0",
+    "file": "crickets.ogg",
+    "sha256": "5ae4f8a79536eb64db651d31764837dab3a3f2ae492982c10661654bce7dc4c5",
+    "durationSeconds": 10.4521,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.07734,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45",
+      "Cyclic end/start blend (at most1second)",
+      "At most17s input"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "tavern",
+    "source": "crowd/crowd_shouting_0.ogg",
+    "sourceSha256": "a2c23a64c127c77717cbe4abb21f138bac9d9aa6cb3cc89d62bab5d0d96dd7ca",
+    "file": "tavern.ogg",
+    "sha256": "1ce94201057a553978d272cbf346ee897965523689778f48ddc7c9ada9cb233e",
+    "durationSeconds": 16.0,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.15193,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45",
+      "Cyclic end/start blend (at most1second)",
+      "At most17s input",
+      "lowpass=f=1200"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "ui-click",
+    "source": "kenney-interface/originals/click_001.ogg",
+    "sourceSha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+    "file": "ui-click.ogg",
+    "sha256": "e2181983d5c2cd9526ebe45e8c45931412f8b8dca51ae430f848799aa067529b",
+    "durationSeconds": 0.0971,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.02518,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "panel-open",
+    "source": "kenney-interface/originals/open_001.ogg",
+    "sourceSha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648",
+    "file": "panel-open.ogg",
+    "sha256": "744e05947493e661351c7b7d280c0fc016dfa0ae1510cc007851c42bcf9b460f",
+    "durationSeconds": 0.1478,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.09063,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "panel-close",
+    "source": "kenney-interface/originals/close_001.ogg",
+    "sourceSha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4",
+    "file": "panel-close.ogg",
+    "sha256": "32f203411cebfda0de73770115dab84661aee2bb5b66d592171a9b672284f190",
+    "durationSeconds": 0.1478,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.09134,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "new-clue",
+    "source": "kenney-interface/originals/confirmation_001.ogg",
+    "sourceSha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+    "file": "new-clue.ogg",
+    "sha256": "98e3a53d9fbd246d9c68091d5b8bde963af433f68c87776a6996437191efe87d",
+    "durationSeconds": 0.2898,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.13616,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "pickup",
+    "source": "kenney-interface/originals/drop_001.ogg",
+    "sourceSha256": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+    "file": "pickup.ogg",
+    "sha256": "709ba6d15d6f396ca2d03f6b39f84fe50a3ec0fad21846ae44cd04c3aa96bdf8",
+    "durationSeconds": 0.1321,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.04354,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45"
+    ],
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "speech-blip",
+    "source": "kenney-interface/originals/select_001.ogg",
+    "sourceSha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a",
+    "file": "speech-blip.ogg",
+    "sha256": "4d5b4d9ab98cc4f89f7858664559b5fb3c3629ec2e41535ed6615c633010ae0c",
+    "durationSeconds": 0.0404,
+    "sampleRate": 44100,
+    "channels": 1,
+    "rmsBeforeEncoding": 0.08287,
+    "peakBeforeEncoding": 0.45,
+    "operations": [
+      "Resampled to44.1kHz",
+      "1channel(s)",
+      "peak-normalized to0.45",
+      "At most55ms excerpt with up to5ms edge fades",
+      "At most0.055s input"
+    ],
+    "license": "CC0-1.0"
+  }
+]

@@ -729,4 +729,5 @@ The first real screen on the overlay: what the player sees all the time.
 - Adds: One Web Audio owner and independent music/SFX/ambient gain buses.
 - Builds on: [Settings](../guides/26-settings/00-overview.md), [the rendering states](../guides/14-babylon-bootstrap/00-overview.md).
 - Changes: The Audio tab forwards checked persisted/live volumes through a UI port; gesture unlock and disposal stay outside the sim.
-- Leads to: Licensed assets, ambient/music transitions and event feedback.
+- Changes: Seven verified CC0 sources retain originals/licences/hashes, while twelve local playback derivatives have reproducible editing notes.
+- Leads to: Ambient/music transitions and event feedback.

@@ -1,6 +1,6 @@
 # Sound belongs to one mixer
 
-Covers: spec 357. Last updated: 2026-10-25.
+Covers: specs 357–358. Last updated: 2026-10-25.
 
 [audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. This first spec has no sound assets.
 
@@ -13,3 +13,12 @@ A voice connects its source through its own gain to the chosen bus. Callers can 
 Ended voices disconnect their source and gain. Immediate stop also cleans them up; disposing the manager overrides a pending fade, stops all voices, disconnects buses/master and closes its context once. At most 64 voices are retained, so a burst of effects cannot grow the set indefinitely.
 
 Tests use a labelled fake Web Audio backend to inspect bus routing, ramps and cleanup, plus an actual UI preference subscription. The walkthrough below exercises checked settings and the unavailable-backend path without pretending to play sound. Licensed assets, zone/music transitions, event effects and speech blips are the remaining audio specs.
+
+
+## Licensed inputs, local playback files
+
+Spec358 adds seven verified CC0 sources: Kenney's Interface Sounds, Another Page Studio's Overworld, TinyWorlds' Forest Ambience, RandomMind's river, isaiah658's birds, Wolfgang_'s crickets and StarNinjas' crowd. [Credits](../../assets/CREDITS.md#audio-phase-29) link each creator's page. The original archive/audio, exact shipped or explicitly transcribed licence, full CC0 text, dated source page and hashes remain under `assets/third-party/audio/`. Nothing uses a paid tier or a custom recording.
+
+Modified playback copies belong under `assets/art/audio/`, with [reproduction notes](../../assets/art/audio/NOTES.md) and a checked manifest of source/output hashes. Music remains stereo, ambience/effects are mono. All are44.1kHz Ogg/Vorbis with peak headroom. Ambient excerpts blend their end/start into a cycle. The crowd is filtered for a distant tavern bed; it is not generated NPC dialogue. A short Kenney select cue supplies the later pitched blip. The source recording is preserved rather than labelled as our own work.
+
+`audioAssetUrl` returns only bundled local URLs for the twelve selected clips. The manifest includes day/night music, river/birds/crickets/tavern ambience, click/panel/clue/item cues and a speech blip. Playback wiring follows in later specs. `npm run audio:check` verifies all source/derivative hashes, provenance files and creator credit. Browser decode checks establish that the prepared files contain finite, non-silent samples with headroom; they do not claim a subjective listening review.

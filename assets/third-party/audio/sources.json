@@ -1,0 +1,72 @@
+[
+  {
+    "key": "kenney-interface",
+    "author": "Kenney",
+    "page": "https://kenney.nl/assets/interface-sounds",
+    "url": "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip",
+    "file": "kenney-interface/kenney_interface-sounds.zip",
+    "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+    "bytes": 834536,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "day-overworld",
+    "author": "IntelligentGene / Another Page Studio",
+    "page": "https://opengameart.org/content/overworld-bgm",
+    "url": "https://opengameart.org/sites/default/files/overworld.mp3",
+    "file": "day-overworld/overworld.mp3",
+    "sha256": "d32949f8467ac463a52ca88ed250e505545bc98a46e4e472c1f994bf447a1beb",
+    "bytes": 275424,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "night-forest",
+    "author": "TinyWorlds",
+    "page": "https://opengameart.org/content/forest-ambience",
+    "url": "https://opengameart.org/sites/default/files/Forest_Ambience.mp3",
+    "file": "night-forest/Forest_Ambience.mp3",
+    "sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+    "bytes": 716670,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "river",
+    "author": "RandomMind",
+    "page": "https://opengameart.org/content/sea-and-river-wave-sounds",
+    "url": "https://opengameart.org/sites/default/files/VistulaShort_0.mp3",
+    "file": "river/VistulaShort_0.mp3",
+    "sha256": "8c24607e41edd6f018ec3582a07e5a8dbc57347276339cb68440951a0fb4cfb1",
+    "bytes": 12004407,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "birds",
+    "author": "isaiah658",
+    "page": "https://opengameart.org/content/ambient-bird-sounds",
+    "url": "https://opengameart.org/sites/default/files/birds-isaiah658_0.ogg",
+    "file": "birds/birds-isaiah658_0.ogg",
+    "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f",
+    "bytes": 544669,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "crickets",
+    "author": "Wolfgang_",
+    "page": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+    "url": "https://opengameart.org/sites/default/files/crickets_1.mp3",
+    "file": "crickets/crickets_1.mp3",
+    "sha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0",
+    "bytes": 184393,
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "crowd",
+    "author": "StarNinjas",
+    "page": "https://opengameart.org/content/crowd-shoutingspeaking-ambience",
+    "url": "https://opengameart.org/sites/default/files/crowd_shouting_0.ogg",
+    "file": "crowd/crowd_shouting_0.ogg",
+    "sha256": "a2c23a64c127c77717cbe4abb21f138bac9d9aa6cb3cc89d62bab5d0d96dd7ca",
+    "bytes": 335526,
+    "license": "CC0-1.0"
+  }
+]

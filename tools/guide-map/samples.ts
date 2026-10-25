@@ -167,6 +167,7 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     () => 0,
   );
   const s: Record<string, unknown> = {
+    "src/game/audio/assets.ts#AudioClipId": "river",
     "src/bridge/audio-preferences.ts#AudioPreferences": DEFAULT_AUDIO_PREFERENCES,
     "src/game/audio/audio-manager.ts#AudioBus": "music",
     "tools/bench-models/run.ts#ModelBenchmark": modelBenchmark,
