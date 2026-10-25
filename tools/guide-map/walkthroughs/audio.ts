@@ -1,3 +1,5 @@
+import { STARTER_NPCS } from "@content/npcs";
+import { createSpeechBlips } from "@game/audio/speech-blips";
 import { musicForMinute } from "@game/audio/music";
 import { ambientLevels } from "@game/audio/ambient";
 import { RIVER, WELL, TAVERN } from "@content/locations";
@@ -32,8 +34,25 @@ export const AUDIO: Walkthroughs = {
       const applied = manager.setVolumes(volumes);
       const rejected = manager.setVolumes({ ...volumes, musicVolume: 2 });
       const resumed = await manager.resume();
+      const speech = createSpeechBlips(
+        manager,
+        () => Promise.resolve(null),
+        STARTER_NPCS,
+        () => 0,
+      );
+      await Promise.resolve();
+      speech.reset();
+      speech.dispose();
       manager.dispose();
       return [
+        {
+          title: "Three distinct pitches",
+          text: "The speech controller reads these checked profile rates. This walkthrough has no decoded device audio; the live game triggers short cues only for new visible bubble text.",
+          code: ["src/game/audio/speech-blips.ts#createSpeechBlips"],
+          show: JSON.stringify(
+            STARTER_NPCS.map((profile) => ({ name: profile.name, pitch: profile.voicePitch })),
+          ),
+        },
         {
           title: "Music crosses dusk",
           text: "The same two music loops follow village time. At 18:00 the old track fades out as the new track rises over three seconds, independently of ambience.",

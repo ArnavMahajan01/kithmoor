@@ -1,6 +1,6 @@
 # Sound belongs to one mixer
 
-Covers: specs 357–361. Last updated: 2026-10-25.
+Covers: specs 357–362. Last updated: 2026-10-25.
 
 [audio-manager.ts](../../src/game/audio/audio-manager.ts) owns one lazily created Web Audio context. Music, sound effects and ambience each connect through an independent gain bus to a master gain and the output. Audio is renderer/browser state, with no model call, simulation rule or saved investigation state. The manager separates browser sound ownership from asset data.
 
@@ -49,3 +49,12 @@ The native browser check starts at17:59, observes both music voices during the t
 `createSimFeed` emits a new-clue cue only when an established journal count increases. Initial snapshots and restored saves establish a baseline without chiming. Player `picked_up` events emit pickup cues; a bounded512-event ID set suppresses repeated deliveries and resets on load. NPC pickups do not sound like player actions.
 
 Game main creates a separate effects decode cache after asset loading, retained across world/title changes. `createSoundEffects` predecodes five bundled clips, routes each accepted cue once through the SFX bus and drops actions before readiness/unlock. It never replays pending actions after a decode. Shutdown ignores late results and releases resources. There is no voice playback.
+
+
+## Small blips follow visible text
+
+`NpcProfile.voicePitch` is an optional checked playback rate from0.5 to2. Mara uses1.15, Tom0.8 and Elda1.4. Old profiles remain valid with a default rate of1. This field is presentation data and never enters a prompt or changes NPC behaviour.
+
+`createSpeechBlips` decodes the40ms local select cue once. The villager renderer calls it after projecting the bubble layer, with actual revealed lines and visibility. New nonspace characters may trigger one quiet SFX voice per120ms per villager. Unchanged text, whitespace, hidden/indoor/off-screen/distant speakers and already-completed text stay quiet. Hidden text advances the cursor without a later catch-up burst. A local queue line identity distinguishes consecutive identical utterances and page changes.
+
+The rate limit continues across a gap between lines. Loading clears runtime cursors, and world exit ignores late decode results. This is pitched interface audio without TTS, recorded speech or synthesized words. The3D scene still reads ordinary `said` events, and the simulation never handles audio.

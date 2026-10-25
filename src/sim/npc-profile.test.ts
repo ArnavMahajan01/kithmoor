@@ -120,3 +120,11 @@ describe("goals and routine", () => {
     );
   });
 });
+
+it("checks optional presentation-only voice pitches without requiring them in old profiles", () => {
+  expect(parse({ voicePitch: 0.8 }).success).toBe(true);
+  expect(parse({ voicePitch: 0.49 }).success).toBe(false);
+  expect(parse({ voicePitch: 2.01 }).success).toBe(false);
+  expect(parse({ voicePitch: Number.NaN }).success).toBe(false);
+  expect(NpcProfileSchema.safeParse(mara).success).toBe(true);
+});

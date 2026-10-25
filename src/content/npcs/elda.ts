@@ -5,6 +5,7 @@ import { ELDA, MARA, TOM } from "./ids";
 export const elda: NpcProfile = {
   id: ELDA,
   name: "Elda",
+  voicePitch: 1.4,
   fallbackLine: "Never mind that. Shall we get back to the village?",
   age: 58,
   role: "Tavern owner",

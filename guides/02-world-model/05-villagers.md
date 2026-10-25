@@ -103,3 +103,6 @@ An inventory is **not stored** anywhere. It is worked out from `world.placements
 | `canCarryMore(world, actorId)` | True if they hold fewer than `CARRY_LIMIT` (6) |
 
 Nothing here picks things up or puts them down yet; that comes with actions. The carry limit is already enforced by the invariant checker ([09-time-and-thinking.md](09-time-and-thinking.md)).
+
+
+The optional `voicePitch` field (spec362) is checked from0.5 to2 and read only by speech-blip playback. It defaults to1 for older profiles. It is not an NPC need, decision input or rule; see [audio](../29-audio/00-overview.md).

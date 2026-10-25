@@ -733,4 +733,5 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Snapshot zones/time select three ambience layers, with cached decoding, two-second crossfades and late-result protection.
 - Changes: Two music loops follow dawn/dusk with three-second crossfades on their own bus, sharing the world decode cache.
 - Changes: A presentation cue port coalesces click/panel transitions, while established clue-count increases and deduplicated player pickups trigger effects.
-- Leads to: Speech blips and focus muting.
+- Changes: Distinct profile pitches drive short cues only as visible bubble characters appear, with per-villager rate limits and load resets.
+- Leads to: Focus muting.

@@ -60,6 +60,8 @@ export const NpcProfileSchema = z.strictObject({
   relationships: z.record(z.string(), RelationshipSchema).optional(),
   /** How they look in the game (spec 238). Optional: a villager without one isn't drawn. */
   look: NpcLookSchema.optional(),
+  /** Presentation-only playback rate for short speech blips; never prompt text or a game rule. */
+  voicePitch: z.number().min(0.5).max(2).optional(),
 });
 
 export type NpcProfile = z.infer<typeof NpcProfileSchema>;

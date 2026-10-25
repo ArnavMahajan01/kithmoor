@@ -1,3 +1,4 @@
+import type { SpeechBlips } from "../audio/speech-blips";
 import type { GamePreferences } from "@bridge/game-preferences";
 import type { Camera } from "@babylonjs/core/Cameras/camera";
 import type { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
@@ -67,6 +68,7 @@ function debugPaths(): { all: boolean; between: [string, string] | null } {
 }
 
 export function createVillagers(options: {
+  readonly speechAudio?: SpeechBlips | undefined;
   readonly bubblePreferences?:
     (() => Pick<GamePreferences, "textSpeed" | "bubbleDuration">) | undefined;
   readonly scene: Scene;
@@ -234,6 +236,7 @@ export function createVillagers(options: {
       clock.reset(snapshot, options.now());
       paths.clear();
       bubbles.clear();
+      options.speechAudio?.reset();
       latest.clear();
       const minute = clock.minutes(options.now());
       for (const actor of snapshot.actors) {
@@ -304,6 +307,14 @@ export function createVillagers(options: {
         });
       }
       layer?.update();
+      if (options.speechAudio)
+        for (const [id, model] of actors) {
+          options.speechAudio.update(
+            id,
+            bubbles.view(id),
+            model.opacity > 0.05 && inEarshot(id) && pins.get(id)?.screen != null,
+          );
+        }
       // Animated villagers must refresh the otherwise cached sun shadow map (as the player does).
       if (actors.size > 0) shadows?.getShadowMap()?.resetRefreshCounter();
     },

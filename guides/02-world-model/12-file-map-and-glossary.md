@@ -1,6 +1,6 @@
 # File Map and Glossary
 
-Covers: specs 025–052e. Last updated: 2026-10-24.
+Covers: specs 025–052e. Last updated: 2026-10-25.
 
 ## File map
 
@@ -18,7 +18,7 @@ Every file from this phase, what it is for, and the main things it exports. Each
 | [objects.ts](../../src/sim/objects.ts) | What an object is | `ObjectSchema`, `WorldObject`, `isContainer`, `isClosed`, `CONTAINER_TAG` |
 | [placement.ts](../../src/sim/placement.ts) | Where objects are | `PlacementSchema`, `Placement`, `locationOf`, `contentsOf`, `validatePlacements`, `missingPlacements` |
 | [actors.ts](../../src/sim/actors.ts) | What every actor shares | `ActorState`, `PendingAction`, `ActorId`, `PLAYER`, `actorsAt`, `getActor`, `isBusy`, `IDLE_ACTIVITY` |
-| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality, and how they look in the game (read only by rendering) | `NpcProfileSchema`, `NpcProfile`, `NpcLookSchema`, `RoutineEntrySchema`, `GOALS_MAX`, limits |
+| [npc-profile.ts](../../src/sim/npc-profile.ts) | A villager's fixed personality, and their look/speech pitch (read only by presentation) | `NpcProfileSchema`, `NpcProfile`, `NpcLookSchema`, `RoutineEntrySchema`, `GOALS_MAX`, limits |
 | [routine.ts](../../src/sim/routine.ts) | The habit that applies now | `currentRoutine` |
 | [npc-state.ts](../../src/sim/npc-state.ts) | A villager's changing condition | `NpcState`, `clampStat`, `withEnergy`, `withHunger`, `createNpcState`, `NPC_START` |
 | [inventory.ts](../../src/sim/inventory.ts) | What an actor carries (derived) | `inventoryOf`, `isHolding`, `canCarryMore`, `CARRY_LIMIT` |

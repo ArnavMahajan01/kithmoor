@@ -1,3 +1,4 @@
+import { createSpeechBlips } from "../audio/speech-blips";
 import { createMusicAudio } from "../audio/music";
 import { createAudioLibrary } from "../audio/audio-library";
 import { createAmbientAudio } from "../audio/ambient";
@@ -185,6 +186,13 @@ export function createWorldState(context: GameContext): WorldGameState {
           () => music.dispose(),
           sim.onSnapshot((snapshot) => music.snapshot(snapshot)),
         );
+      const speechAudio =
+        context.audio && soundLibrary
+          ? createSpeechBlips(context.audio, soundLibrary.load, STARTER_NPCS, () =>
+              performance.now(),
+            )
+          : undefined;
+      if (speechAudio) disposers.push(() => speechAudio.dispose());
       const ready = await sim.start(context.start);
       if (mine !== session) return; // exited while the worker was starting
       context.ui?.setSimClient(sim, ready);
@@ -275,6 +283,7 @@ export function createWorldState(context: GameContext): WorldGameState {
       const villagers =
         places && village
           ? createVillagers({
+              speechAudio,
               bubblePreferences: context.ui?.gamePreferences
                 ? () => context.ui!.gamePreferences!()
                 : undefined,

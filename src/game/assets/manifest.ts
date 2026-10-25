@@ -31,7 +31,7 @@ export const OBJECT_MANIFEST: AssetManifest = Object.entries(OBJECT_URLS).map(([
   key: path.split("/").at(-1)!.replace(/\.glb$/, ""), kind: "model", url,
 }));
 
-export const AUDIO_MANIFEST: AssetManifest = (["river", "birds", "crickets", "tavern", "music-day", "music-night", "ui-click", "panel-open", "panel-close", "new-clue", "pickup"] as const).map((id) => ({ key: audioAssetKey(id), kind: "audio", url: audioAssetUrl(id) }));
+export const AUDIO_MANIFEST: AssetManifest = (["river", "birds", "crickets", "tavern", "music-day", "music-night", "ui-click", "panel-open", "panel-close", "new-clue", "pickup", "speech-blip"] as const).map((id) => ({ key: audioAssetKey(id), kind: "audio", url: audioAssetUrl(id) }));
 
 export const MANIFEST = [
   ...OBJECT_MANIFEST,

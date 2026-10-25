@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–361 complete; 362 in progress. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
+- **Audio (2026-10-25):** on `feature/29-audio`, specs 357–362 complete; 363 in progress. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
 - **Safety (2026-10-25):** specs 334–346 complete on `feature/27-safety`; [verification](progress/27-safety-verification.md), article 38 and two 82.40-second videos. Local commit `a602092` preserved.
 
@@ -462,20 +462,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 361 | [UI Sound Effects](progress/361-ui-sfx.md) | Single UI/action cues through a presentation port. | ✅ Done | 2026-10-25 |
 
+| 362 | [Speech Blips](progress/362-speech-blips.md) | Profile-pitched blips follow visible revealing speech. | ✅ Done | 2026-10-25 |
+
 ## In Progress
 
-- Phase 29-audio on `feature/29-audio`: spec 361 complete, 362 next.
+- Phase 29-audio on `feature/29-audio`: spec 362 complete, 363 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 362 | Speech Blips |
 | 363 | Mute When Unfocused |
 | 364 | Locations for the Full Cast |
 | 365 | Village Map v2 |
 | 366 | Objects for the Full Cast |
+| 367 | Villager: Pip |
 
 ## Follow-ups
 

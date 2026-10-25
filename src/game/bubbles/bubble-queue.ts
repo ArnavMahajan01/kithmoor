@@ -16,6 +16,8 @@ export type BubbleView =
   | { readonly kind: "thinking" }
   | {
       readonly kind: "speech";
+      /** Runtime queue identity, including consecutive identical lines. */
+      readonly line: number;
       readonly lines: readonly string[];
       /** 1-based page number, and how many pages the line has. */
       readonly page: number;
@@ -146,6 +148,7 @@ export function createBubbleQueue(
       if (item)
         return {
           kind: "speech",
+          line: item.order,
           lines: preferences
             ? (item.pages[item.page] ?? [])
                 .join("\n")

@@ -470,6 +470,7 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     },
     "src/game/bubbles/bubble-queue.ts#BubbleView": {
       kind: "speech",
+      line: 0,
       lines: paginate("Only Mara, with her lantern.")[0],
       page: 1,
       pages: 1,
