@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–372. Last updated: 2026-10-26.
+Covers: specs364–373. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -55,3 +55,7 @@ Spec371 adds Elda's nephew and tavern helper, living above the tavern. Sweeping,
 ## Old Cass
 
 Spec372 adds the retired soldier at Cass's cottage. Proud, nosy storytelling and an audience-seeking routine make a rumor source without granting true theft knowledge. The prepared woodcutter model has a lavender-grey tint and0.7 blip pitch. Spec375 supplies the untrue speculation as a belief, keeping rumor provenance and truth separate. Existing villagers are unchanged; real-model behavior remains pending the external GPU.
+
+## Lune
+
+Spec373 completes the ten-profile composed cast with the charming, transactional peddler. Market work, fair exchanges and road news shape the goals and habits. Lune uses the prepared Mara model with a rose tint and1.2 blip pitch. The declined offer to sell the relic belongs to seed375; willingness to trade information belongs to the persona. Spec376 supplies an actual Day2 morning arrival and keeps Lune off-map before it. Until then this profile-only offline mechanics fixture starts everyone at home and does not claim to verify arrival. Runtime defaults remain the starter cast until377. The model behavior evaluation remains deferred to the external GPU.

@@ -1,6 +1,7 @@
 import type { NpcProfile } from "@sim/npc-profile";
 import { elda } from "./elda";
 import { mara } from "./mara";
+import { lune } from "./lune";
 import { cass } from "./cass";
 import { jory } from "./jory";
 import { wren } from "./wren";
@@ -9,7 +10,7 @@ import { bram } from "./bram";
 import { pip } from "./pip";
 import { tom } from "./tom";
 
-export { ELDA, MARA, TOM, PIP, BRAM, HOLLIS, WREN, JORY, CASS } from "./ids";
+export { ELDA, MARA, TOM, PIP, BRAM, HOLLIS, WREN, JORY, CASS, LUNE } from "./ids";
 
 /** The phase 0 cast. */
 export const STARTER_NPCS: readonly NpcProfile[] = [mara, tom, elda];
@@ -23,4 +24,5 @@ export const ALL_NPCS: readonly NpcProfile[] = [
   wren,
   jory,
   cass,
+  lune,
 ];

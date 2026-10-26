@@ -17,3 +17,5 @@ export const WREN = npcId("npc:wren");
 export const JORY = npcId("npc:jory");
 
 export const CASS = npcId("npc:cass");
+
+export const LUNE = npcId("npc:lune");

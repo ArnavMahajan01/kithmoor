@@ -6,6 +6,7 @@ import { TIME_OF_DAY_ORDER } from "./clock";
 import { currentRoutine } from "./routine";
 
 it("validates the expanded profiles, home references, distinct voices and every daily habit while preserving the starter cast", () => {
+  expect(ALL_NPCS).toHaveLength(10);
   expect(ALL_NPCS.slice(0, 3)).toEqual(STARTER_NPCS);
   expect(new Set(ALL_NPCS.map((n) => n.id)).size).toBe(ALL_NPCS.length);
   expect(new Set(ALL_NPCS.map((n) => n.voicePitch)).size).toBe(ALL_NPCS.length);
