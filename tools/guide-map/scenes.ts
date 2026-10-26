@@ -877,7 +877,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   "30-full-cast/00-overview.md": {
     unlocks: [],
     helped: ["Six new named places form a checked connected graph, with authored layout areas and fifteen trade props."],
-    notYet: ["All ten profiles and notable relationships are composed; mystery hooks, arrival and default activation follow."],
+    notYet: ["The ten-profile seed adds witnesses and mistaken beliefs; arrival and default activation follow."],
     tryThis: ["Use the walkthrough to inspect the market paths and a rejected self-edge."],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------

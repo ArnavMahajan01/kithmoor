@@ -1,5 +1,7 @@
 import { ALL_NPCS, STARTER_NPCS } from "@content/npcs";
 import { FULL_CAST_RELATIONSHIPS } from "@content/relationships";
+import { STOLEN_RELIC_FULL } from "@content/mysteries/stolen-relic";
+import { checkSolvable } from "@sim/mystery/solvable";
 import layoutData from "../../../assets/maps/village.layout.json";
 import { parseLayout } from "@game/map/layout";
 import {
@@ -34,6 +36,7 @@ export const FULL_CAST: Walkthroughs = {
             starter: STARTER_NPCS.length,
             expanded: ALL_NPCS.map((npc) => npc.name),
             relationships: FULL_CAST_RELATIONSHIPS,
+            seedProblems: checkSolvable(STOLEN_RELIC_FULL),
           }),
         },
         {

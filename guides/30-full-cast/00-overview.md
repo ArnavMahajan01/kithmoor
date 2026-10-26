@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–374. Last updated: 2026-10-26.
+Covers: specs364–375. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -63,3 +63,14 @@ Spec373 completes the ten-profile composed cast with the charming, transactional
 ## Starting relationships
 
 Spec374 defines `FULL_CAST_RELATIONSHIPS` in `content/relationships.ts`. Notable directed pairs cover Elda/Jory's family tie, Tom/Hollis's loan, Bram/Cass's disagreement and quieter bonds between villagers. Trust and affection may differ in each direction. Only NPC IDs appear; unlisted pairs stay neutral and every player relationship starts as a stranger. Original starter relationships are preserved. Tests compose copies of the profiles with these additions, check IDs/schema and verify both neutral defaults and stranger status. Spec377 activates the same composition for full worlds.
+
+
+## The expanded relic seed
+
+Spec375 composes `STOLEN_RELIC_FULL` in the existing seed file and exposes `FULL_MYSTERIES`. The starter seed/registry remain intact for the three-villager cast. Spec377 selects the matching registry at world creation.
+
+Eight new facts add Pip's lady/ghost distinction, Bram's old repair and recent scratches, Hollis's loan, Wren's draught sale, Lune's refused offer and Cass's smugglers theory. Pip and Jory give the lantern and argument clues additional holders. Unlocking the reliquary can witness the lock scratches. Mara stays the culprit and the same four required clues remain sufficient; a debt, scratches or a remedy purchase alone proves no culprit. The anonymous offer to Lune does not identify an offerer or rewrite Mara's motive.
+
+True observations, false beliefs and guarded information use existing knowledge/secrecy fields. Cass starts with only the false smugglers theory, no true theft facts. Pip's ghost interpretation is false, while the lantern observation is true. Lune's seed note asks for a valuable gift or fair exchange before discussing the offer; it is a model-facing preference using the existing gifts/memory system, not a new guaranteed barter gate. Its behavioral quality remains untested until the GPU is available.
+
+Schema/reference/invariant checks apply the complete seed to the actual ten-profile, thirty-object world. Static solvability passes even when either Tom or Jory is removed as a starting witness. This is reachability evidence, not a claim that a model will volunteer every clue. The player receives none of the private initial knowledge.

@@ -1,8 +1,8 @@
 import { factId } from "@shared/ids";
 import type { MysterySeed } from "@sim/mystery/types";
-import { CHAPEL, COTTAGE_MARA, TAVERN, WELL } from "../locations";
-import { ELDA, MARA, TOM } from "../npcs/ids";
-import { CHAPEL_KEY, LANTERN, RELIC } from "../objects";
+import { CHAPEL, COTTAGE_MARA, TAVERN, WELL, RIVER } from "../locations";
+import { ELDA, MARA, TOM, PIP, BRAM, HOLLIS, WREN, JORY, CASS, LUNE } from "../npcs/ids";
+import { CHAPEL_KEY, LANTERN, RELIC, RELIQUARY, SLEEPING_DRAUGHT } from "../objects";
 
 // The first mystery (spec 174): the chapel's relic vanished the night before the player arrived. Mara took it, believing
 // the chapel means to sell it to pay its debts, and hid it under the loose stone of the old well. Tom saw a lantern by
@@ -237,4 +237,136 @@ export const STOLEN_RELIC: MysterySeed = {
     { kind: "approach", factId: MARA_ARGUED_AGENT, npc: ELDA },
     { kind: "approach", factId: KEY_ON_MARAS_BELT, npc: ELDA },
   ],
+};
+
+// Full-cast seed composes the preserved starter mystery. Activation chooses this only for the expanded cast.
+export const WOMAN_AT_WELL = factId("fact:woman-at-well");
+export const GHOST_AT_WELL = factId("fact:ghost-at-well");
+export const BRAM_REPAIRED_LOCK = factId("fact:bram-repaired-lock");
+export const LOCK_SCRATCHES = factId("fact:lock-scratches");
+export const TOM_OWES_HOLLIS = factId("fact:tom-owes-hollis");
+export const MARA_BOUGHT_DRAUGHT = factId("fact:mara-bought-draught");
+export const LUNE_REFUSED_RELIC = factId("fact:lune-refused-relic");
+export const RIVER_SMUGGLERS = factId("fact:river-smugglers");
+
+export const STOLEN_RELIC_FULL: MysterySeed = {
+  ...STOLEN_RELIC,
+  facts: [
+    ...STOLEN_RELIC.facts,
+    {
+      id: WOMAN_AT_WELL,
+      statement: "A lady carried a lantern near the old well the night the relic vanished.",
+      subjects: [LANTERN, WELL],
+      cues: ["lady", "woman", "carried", "night"],
+      truth: true,
+      importance: 7,
+      clue: true,
+    },
+    {
+      id: GHOST_AT_WELL,
+      statement: "A ghost haunts the old well at night.",
+      subjects: [WELL],
+      cues: ["ghost", "spirit", "haunts", "haunted"],
+      truth: false,
+      importance: 4,
+      clue: false,
+    },
+    {
+      id: BRAM_REPAIRED_LOCK,
+      statement: "Bram repaired the reliquary lock a month ago.",
+      subjects: [BRAM, RELIQUARY],
+      cues: ["repaired", "mended", "month"],
+      truth: true,
+      importance: 6,
+      clue: true,
+    },
+    {
+      id: LOCK_SCRATCHES,
+      statement: "The reliquary lock bears recent scratches.",
+      subjects: [RELIQUARY],
+      cues: ["scratches", "scratched", "recent"],
+      truth: true,
+      importance: 7,
+      clue: true,
+      witnessedBy: [{ type: "used", objectId: CHAPEL_KEY, targetId: RELIQUARY }],
+    },
+    {
+      id: TOM_OWES_HOLLIS,
+      statement: "Tom owes Hollis money from a loan.",
+      subjects: [HOLLIS, TOM],
+      cues: ["lent", "loan", "money", "repaid", "owes", "debt"],
+      truth: true,
+      importance: 4,
+      clue: false,
+    },
+    {
+      id: MARA_BOUGHT_DRAUGHT,
+      statement:
+        "Wren sold Mara a sleeping draught for restless nights the week before the relic vanished.",
+      subjects: [WREN, MARA, SLEEPING_DRAUGHT],
+      cues: ["sold", "bought", "restless", "sleeping", "draught"],
+      truth: true,
+      importance: 6,
+      clue: true,
+    },
+    {
+      id: LUNE_REFUSED_RELIC,
+      statement: "Someone offered Lune the relic to sell before it vanished, but Lune refused.",
+      subjects: [LUNE, RELIC],
+      cues: ["offered", "refused", "sell", "selling"],
+      truth: true,
+      importance: 7,
+      clue: true,
+    },
+    {
+      id: RIVER_SMUGGLERS,
+      statement: "River smugglers took the relic away by boat.",
+      subjects: [RIVER, RELIC],
+      cues: ["smugglers", "smuggled", "boat"],
+      truth: false,
+      importance: 4,
+      clue: false,
+      contradicts: [MARA_TOOK_RELIC],
+    },
+  ],
+  secrets: [
+    ...STOLEN_RELIC.secrets,
+    { npc: WREN, factId: MARA_BOUGHT_DRAUGHT, secrecy: "guarded" },
+    { npc: LUNE, factId: LUNE_REFUSED_RELIC, secrecy: "guarded" },
+  ],
+  initialKnowledge: [
+    ...STOLEN_RELIC.initialKnowledge,
+    { actor: PIP, factId: LANTERN_AT_MIDNIGHT },
+    { actor: PIP, factId: WOMAN_AT_WELL },
+    { actor: PIP, factId: GHOST_AT_WELL },
+    { actor: BRAM, factId: BRAM_REPAIRED_LOCK },
+    { actor: BRAM, factId: LOCK_SCRATCHES },
+    { actor: BRAM, factId: KEY_ON_MARAS_BELT },
+    { actor: MARA, factId: BRAM_REPAIRED_LOCK },
+    { actor: HOLLIS, factId: TOM_OWES_HOLLIS },
+    { actor: TOM, factId: TOM_OWES_HOLLIS },
+    { actor: WREN, factId: MARA_BOUGHT_DRAUGHT },
+    { actor: MARA, factId: MARA_BOUGHT_DRAUGHT },
+    { actor: JORY, factId: MARA_ARGUED_AGENT },
+    { actor: JORY, factId: KEY_ON_MARAS_BELT },
+    { actor: CASS, factId: RIVER_SMUGGLERS },
+    { actor: LUNE, factId: LUNE_REFUSED_RELIC },
+  ],
+  personaNotes: {
+    ...STOLEN_RELIC.personaNotes,
+    [PIP]:
+      "You saw a lady with a lantern by the old well that night. You think the figure was a river ghost, but did not recognize a face. Separate what you saw from what you think it means.",
+    [BRAM]:
+      "You repaired the reliquary lock a month ago and have since noticed fresh scratches. Scratches do not prove who made them.",
+    [HOLLIS]:
+      "Tom owes you a loan. You want repayment, but a debt is not evidence that someone stole anything.",
+    [WREN]:
+      "Mara bought a sleeping draught for restless nights last week. Respect a customer's privacy, and do not imply that buying a remedy proves wrongdoing.",
+    [JORY]:
+      "You overheard part of Mara's argument with the bishop's agent. You know there was an argument, not every word or what followed it.",
+    [CASS]:
+      "You have no firsthand knowledge of the missing relic. You suspect river smugglers, but that is speculation and should be described as such.",
+    [LUNE]:
+      "Someone offered you the relic to sell before it vanished and you refused. Do not invent the offerer's identity. You will discuss this guarded information in return for a valuable gift or fair bargain, rather than volunteer it as gossip.",
+  },
 };
