@@ -6,6 +6,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
+- **Game flow (2026-10-26):** on `feature/31-game-flow`,379 complete,380 next. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
+
 - **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
@@ -496,20 +498,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 377 | [Switch to the Full Cast](progress/377-full-cast-switch.md) | Game/harness default to full cast; explicit starter option, recorded casts and exact offline replay. | ✅ Done | 2026-10-26 |
 
+| 379 | [Title Screen](progress/379-title-scene.md) | Static title with New Game, checked-save Continue, Settings and desktop-only Quit. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase30 implementation complete. [378](progress/378-full-cast-gate.md) and367–373 model behavior checks are deferred by author. Continue379–386 on feature/31-game-flow.
+- Phase 31-game-flow on `feature/31-game-flow`: spec 379 complete, 380 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 379 | Title Screen |
 | 380 | New Game |
 | 381 | Arrival Intro |
 | 382 | Tutorial Hints |
 | 383 | Player Sleeping |
+| 384 | Day Card |
 
 ## Follow-ups
 

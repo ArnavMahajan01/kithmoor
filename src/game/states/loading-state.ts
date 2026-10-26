@@ -56,7 +56,7 @@ export function createLoadingState(context: GameContext): GameState {
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, FULL_BAR_HOLD_MS));
-      if (!left) void context.go("world");
+      if (!left) void context.go(context.startAtTitle ? "title" : "world");
     },
     exit() {
       left = true;

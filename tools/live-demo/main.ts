@@ -28,7 +28,10 @@ function makeClient(): SimClient {
   latest = null;
   events.length = 0;
   const next = createSimClient({
-    saveStore: createSaveStore(parameters.get("storage") ?? "kithmoor-live-demo-saves"),
+    saveStore: createSaveStore(
+      parameters.get("storage") ??
+        (parameters.has("title") ? "kithmoor-saves" : "kithmoor-live-demo-saves"),
+    ),
     createWorker: () => {
       const url = new URL("./worker.ts", import.meta.url);
       if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
@@ -53,6 +56,7 @@ function makeClient(): SimClient {
   return next;
 }
 const game = startGame(gameHost, {
+  startAtTitle: parameters.has("title"),
   ui: overlay,
   createSimClient: () => {
     client = makeClient();
@@ -92,6 +96,7 @@ export interface DemoControls {
   positions: () => Record<string, number[]>;
   graphics: () => { hardwareScale: number | null; meshes: number };
   start: () => void;
+  title: () => void;
   save: (slot: SaveSlot) => Promise<string>;
   load: (slot: SaveSlot) => Promise<void>;
   ready: () => boolean;
@@ -107,7 +112,7 @@ declare global {
   }
 }
 window.liveVillageDemo = {
-  snapshot: () => latest,
+  snapshot: () => (ui.titleVisible.peek() ? null : latest),
   graphics: () => ({
     hardwareScale: EngineStore.LastCreatedEngine?.getHardwareScalingLevel() ?? null,
     meshes: EngineStore.LastCreatedScene?.meshes.length ?? 0,
@@ -130,7 +135,8 @@ window.liveVillageDemo = {
   },
   save: (slot) => (client ? client.save(slot) : Promise.reject(new Error("Demo not ready"))),
   load: (slot) => (client ? client.load(slot) : Promise.reject(new Error("Demo not ready"))),
-  ready: () => ready,
+  ready: () => ready && !ui.titleVisible.peek(),
+  title: () => ui.gameActions.peek()?.title(),
   events: () => events,
   follow: (id) => {
     follow = id !== null;

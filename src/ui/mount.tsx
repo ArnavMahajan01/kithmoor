@@ -37,6 +37,7 @@ export interface UiHandle {
   graphicsPreset?(): PerformancePreset;
   /** Starts feeding the overlay from a running sim, or null when the world stops. */
   setTitleVisible?(visible: boolean): void;
+  setTitleError?(message: string | null): void;
   setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;
   selectNpc?(id: NpcId): void;
@@ -107,6 +108,9 @@ export function mountUi(host: HTMLElement): UiHandle {
     keyBindings: () => settings.value.peek().keyBindings,
     gamePreferences: () => settings.value.peek(),
     graphicsPreset: () => settings.value.peek().preset,
+    setTitleError: (message) => {
+      ui.titleError.value = message;
+    },
     setTitleVisible: (visible) => {
       ui.titleVisible.value = visible;
     },

@@ -242,3 +242,5 @@ Live history, streaming, suggestions, gifts, deferred offers, and overheard rumo
 ## The larger village
 
 - [More homes around the village](30-full-cast/00-overview.md): six new locations, paths and the full-cast content work.
+
+- [Starting and leaving an investigation](31-game-flow/00-overview.md): title menu, save continuation and player flow.

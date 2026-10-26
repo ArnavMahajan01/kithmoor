@@ -33,6 +33,9 @@ export interface RunningGame {
 }
 
 export interface GameOptions {
+  readonly startAtTitle?: boolean | undefined;
+  /** A desktop shell may provide its own shutdown action. */
+  readonly quit?: (() => void) | undefined;
   /** Host-supplied sim for dev demos and integration tests; the normal game uses its bundled worker. */
   readonly createSimClient?: (() => SimClient) | undefined;
   /** The HTML overlay (src/ui), which the world state feeds with the sim and asks about text focus. */
@@ -109,6 +112,8 @@ export function startGame(host: HTMLElement, options: GameOptions = {}): Running
     audio,
     createSimClient: makeClient,
     start: DEFAULT_START,
+    startAtTitle: options.startAtTitle ?? options.createSimClient === undefined,
+    quit: options.quit,
     go: (name) => {
       if ((name === "world" || name === "title") && !effects) {
         effectLibrary = createAudioLibrary(audio, (id) => assets.audio(audioAssetKey(id)), logger);

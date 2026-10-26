@@ -1,5 +1,5 @@
 import { ReportDialog } from "./report-line";
-import { TitleSettingsEntry } from "./settings-modal";
+import { TitleScreen } from "./title-screen";
 import { EndingScreen } from "./ending";
 import { Journal } from "./journal";
 import { MindInspector } from "./mind-inspector";
@@ -13,7 +13,7 @@ import { DevBench } from "./dev-bench";
 export function App() {
   return (
     <>
-      <TitleSettingsEntry />
+      <TitleScreen />
       <Hud />
       <Inventory />
       <MindInspector />

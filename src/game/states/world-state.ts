@@ -188,13 +188,14 @@ export function createWorldState(context: GameContext): WorldGameState {
         );
       const speechAudio =
         context.audio && soundLibrary
-          ? createSpeechBlips(context.audio, soundLibrary.load, ALL_NPCS, () =>
-              performance.now(),
-            )
+          ? createSpeechBlips(context.audio, soundLibrary.load, ALL_NPCS, () => performance.now())
           : undefined;
       if (speechAudio) disposers.push(() => speechAudio.dispose());
       const ready = await sim.start(context.start);
       if (mine !== session) return; // exited while the worker was starting
+      const loadSlot = context.pendingLoad;
+      context.pendingLoad = undefined;
+      if (loadSlot) sim.pause();
       context.ui?.setSimClient(sim, ready);
       context.ui?.setGameActions?.({
         newGame: () => {
@@ -477,6 +478,18 @@ export function createWorldState(context: GameContext): WorldGameState {
           return snapshotCount;
         },
       };
+      if (loadSlot) {
+        try {
+          await sim.load(loadSlot);
+          if (mine === session) sim.resume();
+        } catch (error) {
+          context.logger.error("Continue failed", error);
+          context.ui?.setTitleError?.(
+            "That saved game could not be opened. Please choose another game.",
+          );
+          void context.go("title");
+        }
+      }
     },
     exit() {
       session += 1;

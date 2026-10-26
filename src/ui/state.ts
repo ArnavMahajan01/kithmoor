@@ -42,6 +42,7 @@ export type JournalTab = "clues" | "rumors" | "people" | "places" | "notes" | "a
 
 export interface UiStore {
   readonly titleVisible: Signal<boolean>;
+  readonly titleError: Signal<string | null>;
   readonly worldRevision: Signal<number>;
   readonly gameActions: Signal<GameFlowActions | null>;
   readonly journalUnread: Signal<boolean>;
@@ -86,6 +87,7 @@ export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
   const titleVisible = signal(false);
+  const titleError = signal<string | null>(null);
   const worldRevision = signal(0);
   const gameActions = signal<GameFlowActions | null>(null);
   const journalUnread = signal(false);
@@ -110,6 +112,7 @@ export function createUiStore(): UiStore {
 
   return {
     titleVisible,
+    titleError,
     worldRevision,
     gameActions,
     journalUnread,
@@ -160,6 +163,7 @@ export function createUiStore(): UiStore {
     },
     reset() {
       titleVisible.value = false;
+      titleError.value = null;
       worldRevision.value++;
       gameActions.value = null;
       journalUnread.value = false;

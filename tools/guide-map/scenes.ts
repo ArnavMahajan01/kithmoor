@@ -880,6 +880,12 @@ export const SCENES: Readonly<Record<string, Scene>> = {
     notYet: ["The game and harness now default to the full cast; GPU quality evaluation is deferred by the author."],
     tryThis: ["Use the walkthrough to inspect the market paths and a rejected self-edge."],
   },
+  "31-game-flow/00-overview.md": {
+    unlocks: [],
+    helped: ["The title selects a run before a simulation worker starts."],
+    notYet: ["Seed editing, intro and the rest of player flow follow the title."],
+    tryThis: ["Open the main game for New Game, saved-game Continue and Settings."],
+  },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {
     unlocks: [],

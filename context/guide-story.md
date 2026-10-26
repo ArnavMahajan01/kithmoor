@@ -755,3 +755,11 @@ The first real screen on the overlay: what the player sees all the time.
 - Leads to: Deferred GPU evaluation and player-facing game flow.
 
 Spec366 extends the full-cast overview with composed trade objects, checked use rules, fixed points/slots and original prop builds. The graph remains separate from art; subsequent profiles use these places and tools.
+
+## 31-game-flow: Starting and leaving an investigation
+
+### [31-game-flow/00-overview.md](../guides/31-game-flow/00-overview.md): Starting and leaving an investigation
+- Adds: A static title with New Game, valid-save Continue, Settings and host-supplied desktop Quit.
+- Builds on: [Save/load](../guides/25-save-load/00-overview.md), [Settings](../guides/26-settings/00-overview.md), the existing state machine and world lifecycle.
+- Changes: The normal entry reaches a title before creating a worker, and saved-slot restoration runs after renderer listeners are installed.
+- Leads to: Editable seeds, intro, hints, sleep, day cards, confirmed quit and credits.

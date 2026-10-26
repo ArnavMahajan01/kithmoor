@@ -1,3 +1,4 @@
+import { GAME_FLOW } from "./game-flow";
 import { FULL_CAST } from "./full-cast";
 import { AUDIO } from "./audio";
 import { PERFORMANCE } from "./performance";
@@ -34,6 +35,7 @@ import { REFEREE } from "./referee";
 import { WORLD_MODEL } from "./world-model";
 
 export const WALKTHROUGHS: Walkthroughs = {
+  ...GAME_FLOW,
   ...FULL_CAST,
   ...SAFETY,
   ...PERFORMANCE,

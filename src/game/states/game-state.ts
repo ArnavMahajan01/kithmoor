@@ -1,3 +1,4 @@
+import type { SaveSlot } from "@persistence/save-slot";
 import type { AudioCue } from "@bridge/audio-cue";
 import type { AudioManager } from "../audio/audio-manager";
 import type { AudioPreferences } from "@bridge/audio-preferences";
@@ -42,6 +43,7 @@ export interface GameUiLink {
   gamePreferences?(): GamePreferences;
   graphicsPreset?(): PerformancePreset;
   setTitleVisible?(visible: boolean): void;
+  setTitleError?(message: string | null): void;
   /** Gives the overlay the sim client the world runs on, or null when that world stops. */
   setGameActions?(actions: GameFlowActions | null): void;
   inspectorOpen?(): boolean;
@@ -54,6 +56,9 @@ export interface GameUiLink {
 
 /** What the states share. Passed in, never a global. */
 export interface GameContext {
+  readonly startAtTitle?: boolean | undefined;
+  readonly quit?: (() => void) | undefined;
+  pendingLoad?: SaveSlot | undefined;
   readonly audio?: AudioManager | undefined;
   readonly engine: AbstractEngine;
   /**
