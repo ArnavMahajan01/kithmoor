@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–368. Last updated: 2026-10-26.
+Covers: specs364–369. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -39,3 +39,7 @@ Pip uses a child-sized derivative of the existing Kenney character, with a warm 
 ## Bram
 
 Spec368 adds the fair, gruff blacksmith to the composed cast. Forge work, repairs and farm deliveries ground the daily habits; gossip is explicitly distrusted. Bram lives at the smithy, uses the prepared woodcutter model with a warm muted tint, and has a low0.65 blip pitch. The seed will supply the repaired reliquary lock and recent scratches as private knowledge. Existing villagers remain unchanged; the real-model three-day behavior check is deferred to the external GPU.
+
+## Hollis
+
+Spec369 adds the practical farmer at the farmhouse, with crop/seed/weather concerns and field-to-market habits. The prepared woodcutter model has a green tint and0.95 blip pitch. Ordinary goals mention settling loans without exposing a seed fact; the loan to Tom is private initial knowledge added by375. The starter villagers remain unchanged, and model behavior quality remains deferred to the external GPU.

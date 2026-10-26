@@ -9,3 +9,5 @@ export const ELDA = npcId("npc:elda");
 export const PIP = npcId("npc:pip");
 
 export const BRAM = npcId("npc:bram");
+
+export const HOLLIS = npcId("npc:hollis");

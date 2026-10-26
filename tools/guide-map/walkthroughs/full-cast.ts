@@ -27,7 +27,7 @@ export const FULL_CAST: Walkthroughs = {
       return [
         {
           title: "Different villagers share the composed cast",
-          text: "The expanded profiles include Pip and Bram, with homes, ordinary goals and daily habits. The starter array remains three; the private sighting belongs in the mystery seed.",
+          text: "The expanded profiles include Pip, Bram and Hollis, with homes, ordinary goals and daily habits. The starter array remains three; the private sighting belongs in the mystery seed.",
           code: ["src/sim/routine.ts#currentRoutine"],
           show: JSON.stringify({
             starter: STARTER_NPCS.length,

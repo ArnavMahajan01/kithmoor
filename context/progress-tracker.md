@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–365 complete;366 in progress. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–369 implemented with model checks deferred;370 next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
@@ -478,20 +478,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 368 | [Villager: Bram](progress/368-villager-bram.md) | Bram blacksmith profile with forge habits, distinct tint/pitch; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
 
+| 369 | [Villager: Hollis](progress/369-villager-hollis.md) | Hollis farmer profile and harvest habits; GPU behavior check deferred. | Implemented; GPU check deferred | 2026-10-26 |
+
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 368 complete, 369 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 369 complete, 370 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 369 | Villager: Hollis |
 | 370 | Villager: Wren |
 | 371 | Villager: Jory |
 | 372 | Villager: Old Cass |
 | 373 | Villager: Lune |
+| 374 | Relationship Matrix |
 
 ## Follow-ups
 
