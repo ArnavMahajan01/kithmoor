@@ -1,8 +1,8 @@
 import { ALL_LOCATION_EDGES, ALL_LOCATIONS } from "@content/locations";
 import { MYSTERIES } from "@content/mysteries";
 import { STARTER_NPCS } from "@content/npcs";
-import { starterObjects, starterPlacements } from "@content/objects";
-import { starterUseRules } from "@content/use-rules";
+import { ALL_OBJECTS, ALL_PLACEMENTS } from "@content/objects";
+import { ALL_USE_RULES } from "@content/use-rules";
 import { applyMysterySeed } from "@sim/mystery/apply";
 import { createWorld, type WorldState } from "@sim/world";
 
@@ -15,10 +15,10 @@ export function createStarterWorld(seed: number): WorldState {
     seed,
     locations: ALL_LOCATIONS,
     edges: ALL_LOCATION_EDGES,
-    objects: starterObjects,
-    placements: starterPlacements,
+    objects: ALL_OBJECTS,
+    placements: ALL_PLACEMENTS,
     npcs: STARTER_NPCS,
-    useRules: starterUseRules,
+    useRules: ALL_USE_RULES,
   });
 }
 

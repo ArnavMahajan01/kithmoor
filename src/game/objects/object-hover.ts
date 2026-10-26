@@ -2,7 +2,7 @@ import "@babylonjs/core/Culling/ray";
 import type { Scene } from "@babylonjs/core/scene";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import { starterObjects } from "@content/objects";
+import { ALL_OBJECTS } from "@content/objects";
 import type { ObjectId } from "@shared/ids";
 import type { ObjectModel } from "./object-model";
 import type { BubbleLayer } from "../bubbles/bubble-layer";
@@ -18,7 +18,7 @@ export function createObjectHover(
   layer: BubbleLayer | null,
 ) {
   const canvas = scene.getEngine().getRenderingCanvas();
-  const names = new Map(starterObjects.map((object) => [object.id, object.name]));
+  const names = new Map(ALL_OBJECTS.map((object) => [object.id, object.name]));
   let pointer: { x: number; y: number } | null = null;
   let current: ObjectModel | null = null;
   const overlays: Mesh[] = [];

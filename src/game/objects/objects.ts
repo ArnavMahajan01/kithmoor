@@ -2,7 +2,7 @@ import type { GraphicsSettings } from "../graphics-settings";
 import { createObjectEffects, type ObjectEffects } from "./property-visuals";
 import type { Scene } from "@babylonjs/core/scene";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
-import { starterObjects } from "@content/objects";
+import { ALL_OBJECTS } from "@content/objects";
 import type { ObjectId } from "@shared/ids";
 import type { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
 import type { AssetStore } from "../assets/asset-store";
@@ -29,7 +29,7 @@ export function createObjects(options: {
   reducedMotion: () => boolean;
 }): Objects {
   const pool = createObjectModels(options.scene, options.assets);
-  const content = new Map(starterObjects.map((object) => [object.id, object]));
+  const content = new Map(ALL_OBJECTS.map((object) => [object.id, object]));
   const models = new Map<ObjectId, ObjectModel>();
   let paused = false;
   const effects = new Map<ObjectId, ObjectEffects>();

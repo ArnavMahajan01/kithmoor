@@ -453,7 +453,14 @@
     {"id":"anchor-market-stall-3","kind":"anchor","location":"market-stall","index":3,"position":[14.5,0,9],"facing":180},
     {"id":"anchor-market-stall-4","kind":"anchor","location":"market-stall","index":4,"position":[16.5,0,9],"facing":180},
     {"id":"slot-market-stall-1","kind":"slot","location":"market-stall","index":1,"position":[10.5,0,15.8]},
-    {"id":"slot-market-stall-2","kind":"slot","location":"market-stall","index":2,"position":[15.5,0,15.8]}
+    {"id":"slot-market-stall-2","kind":"slot","location":"market-stall","index":2,"position":[13,0,16.5]},
+    {"id":"point-anvil","kind":"point","object":"anvil","position":[-29.8,0,-0.6]},
+    {"id":"block-anvil","kind":"block","name":"anvil","position":[-29.8,0,-0.6],"size":[1.2,3,0.8]},
+    {"id":"point-cart","kind":"point","object":"cart","position":[15.5,0,16]},
+    {"id":"block-market-handcart","kind":"block","name":"market-handcart","position":[15.5,0,16],"size":[1.5,3,1.8]},
+    {"id":"slot-market-stall-3","kind":"slot","location":"market-stall","index":3,"position":[17,0,15.5]},
+    {"id":"slot-herb-hut-3","kind":"slot","location":"herb-hut","index":3,"position":[43,0,-13]},
+    {"id":"slot-tavern-5","kind":"slot","location":"tavern","index":5,"position":[12.8,0,6.5]}
   ],
   "ground": {"origin":[-48,-48],"cells":[192,168],"cell":0.5,"heights":"village.ground/heights.f32","paint":"village.ground/paint.u8","layers":["grass","grass-dark","grass-dry","flowers","dirt","mud","sand","stone"]},
   "paths": [

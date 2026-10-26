@@ -491,5 +491,6 @@ def build(key):
     print(f"built {key}: {tris} triangles, parts {[o.name for o in bpy.data.objects]}")
 
 
-for key in MODELS:
-    build(key)
+if __name__ == "__main__":
+    for key in MODELS:
+        build(key)

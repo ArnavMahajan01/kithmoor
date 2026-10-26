@@ -3,7 +3,7 @@ import type { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { RenderSnapshot } from "@bridge/render-snapshot";
-import { starterObjects } from "@content/objects";
+import { ALL_OBJECTS } from "@content/objects";
 import { iconFor } from "@ui/item-icons";
 import type { AssetStore } from "../assets/asset-store";
 import type { BubbleLayer, Pin } from "../bubbles/bubble-layer";
@@ -52,7 +52,7 @@ export function createHeldItems(options: {
   reducedMotion: () => boolean;
 }) {
   const pool = createObjectModels(options.scene, options.assets);
-  const content = new Map(starterObjects.map((object) => [object.id, object]));
+  const content = new Map(ALL_OBJECTS.map((object) => [object.id, object]));
   const items = new Map<
     string,
     { signature: string; model: ObjectModel | null; pin: Pin | null; effects: ObjectEffects | null }

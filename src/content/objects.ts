@@ -1,7 +1,20 @@
 import { objectId } from "@shared/ids";
 import type { WorldObject } from "@sim/objects";
 import type { Placements } from "@sim/placement";
-import { CHAPEL, COTTAGE_TOM, FARM, RIVER, TAVERN, WELL } from "./locations";
+import {
+  CHAPEL,
+  COTTAGE_TOM,
+  FARM,
+  RIVER,
+  TAVERN,
+  WELL,
+  SMITHY,
+  HERB_HUT,
+  FARMHOUSE,
+  MARKET_STALL,
+  COTTAGE_PIP,
+  COTTAGE_CASS,
+} from "./locations";
 import { MARA } from "./npcs/ids";
 
 // The phase 0 objects and where each one starts. Properties come from the closed vocabulary (spec 032).
@@ -257,4 +270,178 @@ export const starterPlacements: Placements = {
   [RING]: { at: RIVER },
   [CANDLE]: { at: CHAPEL },
   [PRAYER_BOOK]: { at: CHAPEL },
+};
+
+// Trade tools and everyday belongings for the larger village (366). Original objects/placements stay available.
+export const ANVIL = objectId("obj:anvil");
+export const HAMMER = objectId("obj:hammer");
+export const TONGS = objectId("obj:tongs");
+export const HERBS = objectId("obj:herbs");
+export const HERB_BASKET = objectId("obj:herb-basket");
+export const PLANT_POT = objectId("obj:plant-pot");
+export const SEED_SACK = objectId("obj:seed-sack");
+export const HOE = objectId("obj:hoe");
+export const CART = objectId("obj:cart");
+export const MARKET_GOODS = objectId("obj:market-goods");
+export const TOY_BOAT = objectId("obj:toy-boat");
+export const WOODEN_SWORD = objectId("obj:wooden-sword");
+export const SLEEPING_DRAUGHT = objectId("obj:sleeping-draught");
+export const COIN_PURSE = objectId("obj:coin-purse");
+export const COPPER_POT = objectId("obj:copper-pot");
+
+export const ALL_OBJECTS: readonly WorldObject[] = [
+  ...starterObjects,
+  {
+    id: ANVIL,
+    modelKey: "item-anvil",
+    name: "Anvil",
+    description: "A scarred iron anvil on a stout wooden base outside the smithy.",
+    tags: ["furniture", "metal", "work"],
+    properties: { heavy: true, value: 40 },
+  },
+  {
+    id: HAMMER,
+    modelKey: "item-hammer",
+    name: "Smith's Hammer",
+    aliases: ["hammer"],
+    description: "Bram's short iron hammer has a polished ash handle.",
+    tags: ["tool", "hammer", "metal"],
+    properties: { value: 12, broken: false },
+  },
+  {
+    id: TONGS,
+    modelKey: "item-tongs",
+    name: "Forge Tongs",
+    aliases: ["tongs"],
+    description: "Long iron tongs keep a smith's hands away from hot metal.",
+    tags: ["tool", "metal"],
+    properties: { value: 8 },
+  },
+  {
+    id: HERBS,
+    modelKey: "item-herbs",
+    name: "Bundle of Herbs",
+    aliases: ["herbs", "herb bundle"],
+    description: "Fresh mint and meadow leaves are tied together with twine.",
+    tags: ["herb", "small"],
+    properties: { value: 5, wet: false },
+  },
+  {
+    id: HERB_BASKET,
+    modelKey: "item-herb-basket",
+    name: "Herb Basket",
+    description: "A light woven basket leaves room for gathered plants.",
+    tags: ["container", "woven"],
+    properties: { flammable: true },
+    capacity: 4,
+  },
+  {
+    id: PLANT_POT,
+    modelKey: "item-plant-pot",
+    name: "Potted Thyme",
+    aliases: ["thyme", "plant pot"],
+    description: "A clay pot holds a small fragrant thyme plant.",
+    tags: ["plant", "herb"],
+    properties: { wet: false, broken: false, value: 6 },
+  },
+  {
+    id: SEED_SACK,
+    modelKey: "item-seed-sack",
+    name: "Seed Sack",
+    aliases: ["seeds"],
+    description: "A tied linen sack holds next season's planting seed.",
+    tags: ["seed", "cloth"],
+    properties: { value: 10, flammable: true },
+  },
+  {
+    id: HOE,
+    modelKey: "item-hoe",
+    name: "Farm Hoe",
+    aliases: ["hoe"],
+    description: "A broad iron blade is fitted across a long wooden shaft.",
+    tags: ["tool", "hoeing"],
+    properties: { value: 9, broken: false },
+  },
+  {
+    id: CART,
+    modelKey: "item-cart",
+    name: "Handcart",
+    aliases: ["cart"],
+    description: "A heavy two-wheeled handcart waits beside the market pitch.",
+    tags: ["furniture", "container", "wood"],
+    properties: { heavy: true, broken: false },
+    capacity: 5,
+  },
+  {
+    id: MARKET_GOODS,
+    modelKey: "item-market-goods",
+    name: "Crate of Market Goods",
+    aliases: ["market goods", "goods crate"],
+    description: "A small wooden crate holds a mixed lot of sale goods.",
+    tags: ["valuable", "trade"],
+    properties: { value: 30, flammable: true },
+  },
+  {
+    id: TOY_BOAT,
+    modelKey: "item-toy-boat",
+    name: "Toy Boat",
+    aliases: ["boat"],
+    description: "A carved wooden hull carries a little cream-coloured sail.",
+    tags: ["toy", "toy-boat", "wood"],
+    properties: { wet: false, flammable: true, value: 2 },
+  },
+  {
+    id: WOODEN_SWORD,
+    modelKey: "item-wooden-sword",
+    name: "Wooden Sword",
+    description: "A blunt practice sword bears a faded soldier's mark.",
+    tags: ["toy", "wood"],
+    properties: { value: 4, flammable: true, broken: false },
+  },
+  {
+    id: SLEEPING_DRAUGHT,
+    modelKey: "item-sleeping-draught",
+    name: "Sleeping Draught",
+    aliases: ["draught"],
+    description: "Wren's corked blue bottle is labelled for a quiet rest.",
+    tags: ["draught", "vessel"],
+    properties: { value: 15, wet: false, broken: false },
+  },
+  {
+    id: COIN_PURSE,
+    modelKey: "item-coin-purse",
+    name: "Coin Purse",
+    aliases: ["purse"],
+    description: "A tied leather purse holds a modest payment in silver.",
+    tags: ["valuable", "trade", "small"],
+    properties: { value: 25 },
+  },
+  {
+    id: COPPER_POT,
+    modelKey: "item-copper-pot",
+    name: "Copper Pot",
+    aliases: ["pot"],
+    description: "A small copper cooking pot has a dark iron handle.",
+    tags: ["vessel", "metal"],
+    properties: { wet: false, value: 12 },
+  },
+];
+
+export const ALL_PLACEMENTS: Placements = {
+  ...starterPlacements,
+  [ANVIL]: { at: SMITHY },
+  [HAMMER]: { at: SMITHY },
+  [TONGS]: { at: SMITHY },
+  [HERB_BASKET]: { at: HERB_HUT },
+  [HERBS]: { inside: HERB_BASKET },
+  [PLANT_POT]: { at: HERB_HUT },
+  [SLEEPING_DRAUGHT]: { at: HERB_HUT },
+  [SEED_SACK]: { at: FARMHOUSE },
+  [HOE]: { at: FARMHOUSE },
+  [CART]: { at: MARKET_STALL },
+  [MARKET_GOODS]: { inside: CART },
+  [COIN_PURSE]: { at: MARKET_STALL },
+  [TOY_BOAT]: { at: COTTAGE_PIP },
+  [WOODEN_SWORD]: { at: COTTAGE_CASS },
+  [COPPER_POT]: { at: TAVERN },
 };

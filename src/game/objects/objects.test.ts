@@ -7,7 +7,7 @@ import { createAssetStore } from "../assets/asset-store";
 import { loadGlbFile } from "../map/test-village";
 import { createObjectModels } from "./object-model";
 import { objectPlacements } from "./object-placement";
-import { starterObjects, LANTERN, BASKET, BREAD } from "@content/objects";
+import { ALL_OBJECTS, starterObjects, LANTERN, BASKET, BREAD } from "@content/objects";
 import { TAVERN } from "@content/locations";
 import type { ObjectPoints } from "../map/object-points";
 
@@ -45,6 +45,23 @@ describe("object models and placement", () => {
     pool.dispose();
     expect(scene.meshes.length).toBe(before);
     assets.dispose();
+  });
+  it("loads each new trade prop with visible geometry and bounded display size", async () => {
+    for (const object of ALL_OBJECTS.slice(15)) {
+      const model = await loadGlbFile(scene, `assets/art/objects/${object.modelKey}.glb`);
+      const meshes = model.meshes.filter((mesh) => mesh.getTotalVertices() > 0);
+      expect(meshes.length, object.id).toBeGreaterThan(0);
+      expect(
+        model.getNodes().some((node) => node.name === "body"),
+        object.id,
+      ).toBe(true);
+      for (const mesh of meshes) {
+        mesh.computeWorldMatrix(true);
+        const size = mesh.getBoundingInfo().boundingBox.extendSizeWorld.scale(2);
+        expect(Math.max(size.x, size.y, size.z), object.id).toBeLessThan(3);
+      }
+      model.dispose();
+    }
   });
   it("places contents beside their visible parent and omits missing parents or slots", () => {
     const points: ObjectPoints = {

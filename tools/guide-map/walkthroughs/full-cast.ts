@@ -7,6 +7,7 @@ import {
   MARKET_STALL,
   starterLocations,
 } from "@content/locations";
+import { ALL_OBJECTS, ALL_PLACEMENTS } from "@content/objects";
 import { buildLocationGraph } from "@sim/locations";
 import type { Walkthroughs } from "./types";
 export const FULL_CAST: Walkthroughs = {
@@ -23,6 +24,15 @@ export const FULL_CAST: Walkthroughs = {
       const layout = parseLayout(layoutData);
       if (!layout.ok) throw Error(layout.error.join("\n"));
       return [
+        {
+          title: "Trades have real tools",
+          text: "Thirty objects compose the preserved fifteen with trade props. Herbs and market goods start inside their containers; placement and use rules stay ordinary content.",
+          code: ["src/sim/objects.ts#isClosed"],
+          show: JSON.stringify({
+            objects: ALL_OBJECTS.length,
+            placements: Object.keys(ALL_PLACEMENTS).length,
+          }),
+        },
         {
           title: "The areas are authored",
           text: "The current layout has sixteen named zones and all six new buildings. The legacy GLB remains preserved with its original ten zones.",

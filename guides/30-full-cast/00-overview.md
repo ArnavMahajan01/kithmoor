@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–365. Last updated: 2026-10-26.
+Covers: specs364–366. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -20,3 +20,12 @@ Spec365 extends the existing layout-based map pipeline, which supersedes the old
 Navigation is rebuilt at runtime from the unchanged ground source and expanded blocker markers. Tests load the actual models, construct Recast navigation and check all anchors against walkable ground without snapping warnings and routes every anchor from the player spawn. Both the current sixteen-zone layout and preserved ten-zone GLB have explicit consistency checks. Fixed object points follow with the objects in366; the new slots already reserve positions for their trades.
 
 The runtime reader recognizes only the exact complete legacy ten-zone set as the preserved legacy map. Missing zones in a damaged full layout still fail loudly against the sixteen-place contract. Verification updates distinguish new blockers from old open-ground coordinates and preserve every old marker position.
+
+
+## Tools and household objects
+
+`ALL_OBJECTS`, `ALL_PLACEMENTS` and `ALL_USE_RULES` compose the preserved starter content with fifteen trade props. The smithy has an anvil, hammer and tongs; the herb hut holds herbs inside a basket, potted thyme and a sleeping draught; the farmhouse has seeds and a hoe. The market cart contains goods, with a coin purse nearby. Pip has a toy boat, Cass a wooden sword, and the tavern a copper pot.
+
+The existing use interpreter handles hammer repairs, hoeing, floating and retrieving the toy boat, watering plants with a filled vessel, and consuming a draught for energy. No crafting or new primitive is added. Fixed anvil/cart points have blockers; additional loose-object slots keep their trades visible. Content checks include container capacities and complete placement coverage.
+
+The fifteen new GLBs are original Meadow models built by `tools/art/build-full-cast-objects.py`, which imports the starter builder without rebuilding its assets. Named `body` meshes survive the existing glTF optimization pipeline. The runtime manifest discovers the new files; world and held-object rendering now resolve the composed content. Tests load the actual files and exercise the existing use interpreter.

@@ -1,3 +1,4 @@
+import { ALL_OBJECTS, ALL_PLACEMENTS } from "@content/objects";
 // Layout checks shared by the editor and map:check (220o). Warnings never prohibit saving.
 import { ALL_LOCATIONS, ALL_LOCATION_EDGES } from "@content/locations";
 import { triangleBudget, type CatalogEntry } from "../catalog";
@@ -75,7 +76,10 @@ export function checkLayout(
   ) => problems.push({ rule, severity, message, ids, ...extra });
   const nodes = layoutNodes(layout),
     byName = new Map(layout.markers.map((m) => [markerNodeName(m), m.id]));
-  for (const message of checkScene(nodes, villageContent(ALL_LOCATIONS))) {
+  for (const message of checkScene(
+    nodes,
+    villageContent(ALL_LOCATIONS, ALL_OBJECTS, ALL_PLACEMENTS),
+  )) {
     const names =
       message.match(/(?:zone|spawn|anchor|point|slot|door|block):[a-z0-9_-]+(?::\d+)?/g) ?? [];
     const ids = names.flatMap((n) => (byName.has(n) ? [byName.get(n)!] : []));

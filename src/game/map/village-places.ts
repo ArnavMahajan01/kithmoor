@@ -2,7 +2,7 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import type { Scene } from "@babylonjs/core/scene";
 import { ALL_LOCATIONS, starterLocations } from "@content/locations";
-import { starterObjects } from "@content/objects";
+import { ALL_OBJECTS, starterObjects } from "@content/objects";
 import type { Logger } from "@shared/logger";
 import type { VillageScene } from "./load-village";
 import { createNavmesh, type Navmesh } from "./navmesh";
@@ -51,7 +51,7 @@ export async function readVillagePlaces(
   const zones = readZones(village, locationIds);
   const spawns = readSpawnPoints(village, navmesh, locationIds);
   for (const warning of spawns.warnings) logger.warn(`spawn points: ${warning}`);
-  const objects = readObjectPoints(village, starterObjects, locationIds);
+  const objects = readObjectPoints(village, legacy ? starterObjects : ALL_OBJECTS, locationIds);
   for (const problem of objects.problems) logger.warn(`object points: ${problem}`);
 
   if (navmesh && showNavmesh()) {

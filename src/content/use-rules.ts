@@ -104,3 +104,45 @@ export const starterUseRules: readonly UseRule[] = [
     message: "You eat {object}.",
   },
 ];
+
+/** New trade tools reuse the same checked primitive/property/needs rules, without a crafting system. */
+export const ALL_USE_RULES: readonly UseRule[] = [
+  {
+    id: "repair-with-hammer",
+    when: { objectTags: ["hammer"], targetProps: { broken: true } },
+    effects: [{ on: "target", set: "broken", value: false }],
+    minutes: 10,
+    message: "You mend {target} with {object}.",
+  },
+  {
+    id: "hoe-farmland",
+    when: { objectTags: ["hoeing"], targetTags: ["work"] },
+    effects: [{ on: "here", set: "hidden", value: false }],
+    minutes: 10,
+    message: "You loosen the soil with {object}.",
+  },
+  {
+    id: "rest-with-draught",
+    when: { objectTags: ["draught"], targetTags: ["self"] },
+    effects: [],
+    needs: { energy: 30 },
+    consumes: true,
+    minutes: 5,
+    message: "You drink {object} and rest quietly.",
+  },
+  {
+    id: "float-toy-boat",
+    when: { objectTags: ["toy-boat"], targetTags: ["water"] },
+    effects: [{ on: "object", set: "wet", value: true }],
+    minutes: 2,
+    message: "You float {object} on the water, then pull it back.",
+  },
+  {
+    id: "water-potted-plant",
+    when: { objectTags: ["vessel"], objectProps: { wet: true }, targetTags: ["plant"] },
+    effects: [{ on: "target", set: "wet", value: true }],
+    minutes: 2,
+    message: "You water {target} with {object}.",
+  },
+  ...starterUseRules,
+];

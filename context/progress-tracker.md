@@ -472,20 +472,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 365 | [Village Map v2](progress/365-map-v2.md) | Six map areas with connected nav and preserved legacy assets. | ✅ Done | 2026-10-26 |
 
+| 366 | [Objects for the Full Cast](progress/366-cast-objects.md) | Fifteen original trade props, composed content/use rules and mapped placement points. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 365 complete, 366 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 366 complete, 367 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 366 | Objects for the Full Cast |
 | 367 | Villager: Pip |
 | 368 | Villager: Bram |
 | 369 | Villager: Hollis |
 | 370 | Villager: Wren |
+| 371 | Villager: Jory |
 
 ## Follow-ups
 
