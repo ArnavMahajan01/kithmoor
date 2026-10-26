@@ -16,6 +16,12 @@ export const GAME_FLOW: Walkthroughs = {
       };
       return [
         {
+          title: "Notice a new morning",
+          text: "A forward dawn crossing shows the new day for two seconds. Sleep waits for its finished night; a loaded save does not repeat an old morning.",
+          code: ["src/bridge/day-card.ts#crossedDawn"],
+          show: "04:59 →05:00: Day N — Morning",
+        },
+        {
           title: "The village continues overnight",
           text: "The bed validates night and proximity. Ordinary ticks and NPC stages advance until06:00, finish reflections and save the awake world before revealing the morning.",
           code: ["src/bridge/sleep-runner.ts#runSleepTransition"],

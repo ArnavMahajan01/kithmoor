@@ -41,6 +41,7 @@ function makeClient(): SimClient {
       if (parameters.has("slow")) url.searchParams.set("slow", "1");
       if (parameters.has("arrival")) url.searchParams.set("arrival", "1");
       if (parameters.has("full")) url.searchParams.set("full", "1");
+      if (parameters.has("daycard")) url.searchParams.set("daycard", "1");
       if (parameters.has("dawn")) url.searchParams.set("dawn", "1");
       return new Worker(url, { type: "module" });
     },

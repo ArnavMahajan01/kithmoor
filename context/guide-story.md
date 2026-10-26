@@ -768,3 +768,5 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Leads to: Sleep, day cards, confirmed quit and credits.
 
 Game flow383 extends the same lifecycle with a checked bed interaction: presentation fades while ordinary worker stages and staged reflections continue, then the saved awake world receives a morning card.
+
+Game flow384 adds ordinary dawn observation and a two-second skippable day card, sharing the completed-sleep presentation without repeating cards on save restoration.

@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–383. Last updated: 2026-10-26.
+Covers: specs379–384. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -58,3 +58,8 @@ Spec383 adds an original wooden bed on the tavern porch. Interact at night to fa
 `runSleepTransition` advances ordinary simulation ticks in ten-minute intervals and runs decisions, conversations and background work between them. Present villagers finish their staged reflections before the awake world is autosaved. Regular real-time stepping is suspended during this work; failure after a partial night leaves the village paused with a useful message. Invalid requests leave its previous pause state intact.
 
 The overlay only owns the fade and a skippable two-second Day N — Morning card. Session guards discard late completions after leaving a world. The new bed is original procedural geometry; existing assets and map item IDs are preserved. The live fixture's labelled `?sleep` uses the offline harness brain to exercise real reflection stages without local model inference.
+
+
+## Each dawn
+
+Spec384 observes forward snapshot crossings of the existing05:00 dawn boundary, including ticks that skip the exact minute. A two-second, skippable Day N — Morning card marks the latest day. Initial snapshots and restored saves establish a baseline without replaying old mornings. Overnight sleep suppresses intermediate dawn presentation and supplies its own card after06:00; world replacement clears the presentation. No clock is changed by the overlay.

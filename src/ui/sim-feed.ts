@@ -1,3 +1,4 @@
+import { crossedDawn } from "@bridge/day-card";
 import type { AudioCue } from "@bridge/audio-cue";
 import { isInputRefusal } from "@safety/player-input";
 import { signal, type Signal } from "@preact/signals";
@@ -63,6 +64,7 @@ export function createSimFeed(
   const modelStatus = signal<ModelStatus>(startingModelStatus(ready));
   const loaded = client.onLoaded?.((restored) => {
     snapshot.value = restored;
+    ui.dayCard.value = null;
     journalCounts = restored.journalCounts;
     heardPickups.clear();
     thinking.value = [];
@@ -98,6 +100,9 @@ export function createSimFeed(
       ui.toast(simErrorMessage(error.message, import.meta.env.DEV), "warning");
     }),
     client.onSnapshot((next) => {
+      const before = snapshot.peek();
+      if (before && !ui.sleeping.peek() && !next.outcome && crossedDawn(before.time, next.time))
+        ui.dayCard.value = next.time.day;
       if (next.journalCounts) {
         if (journalCounts) {
           const clue = next.journalCounts.clues > journalCounts.clues;

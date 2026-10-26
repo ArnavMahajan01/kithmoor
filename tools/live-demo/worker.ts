@@ -31,15 +31,17 @@ const host = createWorkerHost({
   },
   startingWorld(seed, mystery) {
     const base = startingWorld(seed, mystery, parameters.has("full") ? "full" : "starter");
-    const initial = parameters.has("sleep")
-      ? tick(base, 959)
-      : parameters.has("arrival")
-        ? tick(base, 26 * 60 - 1)
-        : parameters.has("dawn")
-          ? tick(base, 1438)
-          : parameters.has("night")
-            ? tick(base, 719)
-            : base;
+    const initial = parameters.has("daycard")
+      ? tick(base, 1379)
+      : parameters.has("sleep")
+        ? tick(base, 959)
+        : parameters.has("arrival")
+          ? tick(base, 26 * 60 - 1)
+          : parameters.has("dawn")
+            ? tick(base, 1438)
+            : parameters.has("night")
+              ? tick(base, 719)
+              : base;
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
     let world = addMemory(initial, {
