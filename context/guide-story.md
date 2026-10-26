@@ -751,6 +751,7 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Directed starting relationships add family ties, debts and disagreements without player entries.
 - Changes: A composed relic seed adds private witnesses and false beliefs while preserving the original culprit and four required clues.
 - Changes: Named timeline arrivals keep Lune off-map until Day2 and preserve optional save fields.
-- Leads to: Full-cast runtime activation.
+- Changes: Game/harness default to ten profiles, matching the full seed; explicit starter selection and saved-world casts preserve prior scenarios.
+- Leads to: Deferred GPU evaluation and player-facing game flow.
 
 Spec366 extends the full-cast overview with composed trade objects, checked use rules, fixed points/slots and original prop builds. The graph remains separate from art; subsequent profiles use these places and tools.

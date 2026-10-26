@@ -65,7 +65,7 @@ const ASKING = /relic|chapel|steal|stole|took|taken|missing|saw|see|know|night|l
 
 /** The villager a prompt speaks to, from "You are Mara, …". */
 function whoIn(text: string): string {
-  return /You are (\w+)/.exec(text)?.[1] ?? "";
+  return /You are ([^,\n.]+)/.exec(text)?.[1]?.trim() ?? "";
 }
 
 /** True clue facts and harmless facts the villager holds and believes and doesn't keep secret, in id order. */

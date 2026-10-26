@@ -1,3 +1,4 @@
+import { CastSelectionSchema } from "@shared/cast-selection";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,6 +35,7 @@ export {
 export const BATCH_USAGE = `Usage: npm run sim:batch -- --seeds <from..to | a,b,c> [options]
 
   --seeds <list>         seeds to run, e.g. 1..10 or 3,7,9 (required)
+  --cast <starter|full>   content cast (default full)
   --days <n>             in-game days per run (default 30)
   --brain <provider>     mock or ollama (default: BRAIN_PROVIDER from .env, else mock)
   --mystery <id|none>    default stolen-relic
@@ -58,6 +60,7 @@ export function parseSeeds(text: string): Result<number[], string> {
 }
 
 const BatchArgsSchema = z.strictObject({
+  cast: CastSelectionSchema.default("full"),
   seeds: z.string(),
   days: z.coerce.number().int().min(1).default(30),
   brain: z.enum(["mock", "ollama"]).optional(),
@@ -77,6 +80,7 @@ export function parseBatchArgs(argv: readonly string[]): Result<BatchArgs, strin
       args: [...argv],
       options: {
         seeds: { type: "string" },
+        cast: { type: "string" },
         days: { type: "string" },
         brain: { type: "string" },
         mystery: { type: "string" },
@@ -111,6 +115,7 @@ export async function runBatch(args: BatchArgs, io: CliIo): Promise<{ code: numb
   for (const seed of args.seedList) {
     const result = await simulate(
       {
+        cast: args.cast,
         days: args.days,
         seed,
         brain: args.brain,
@@ -135,6 +140,7 @@ export async function runBatch(args: BatchArgs, io: CliIo): Promise<{ code: numb
   for (const line of table) io.print(line);
   const file: BatchFile = {
     batchId,
+    cast: args.cast,
     days: args.days,
     brain: args.brain ?? io.env.BRAIN_PROVIDER,
     playerScript: script ?? null,

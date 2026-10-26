@@ -17,7 +17,7 @@ import type { Walkthroughs } from "./types";
 export const FULL_CAST: Walkthroughs = {
   "30-full-cast/00-overview.md": {
     intro:
-      "Add six named places without putting coordinates or a new movement rule into the simulation.",
+      "Compose ten villagers, their trades and mystery witnesses while keeping simulation rules generic.",
     run() {
       const graph = buildLocationGraph(ALL_LOCATIONS, ALL_LOCATION_EDGES);
       if (!graph.ok) throw Error(graph.error.join("\n"));

@@ -1,3 +1,4 @@
+import { CastSelectionSchema } from "@shared/cast-selection";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,6 +18,7 @@ import type { RunConfig } from "./runner";
 // `runs/` is gitignored.
 
 export const RunConfigSchema = z.strictObject({
+  cast: CastSelectionSchema.optional(),
   runId: z.string().min(1),
   createdAt: z.string(),
   seed: z.number().int(),

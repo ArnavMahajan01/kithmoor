@@ -21,7 +21,7 @@ import { createPlayerController } from "../actors/player-controller";
 import { PREFABS } from "../map/prefab-files";
 import { createPlayerActor, PLAYER_MODEL_KEY, type PlayerActor } from "../actors/player-actor";
 import { createVillagers, type Villagers } from "../actors/villagers";
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS } from "@content/npcs";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Ready, SimClient } from "@bridge/sim-client";
@@ -188,7 +188,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         );
       const speechAudio =
         context.audio && soundLibrary
-          ? createSpeechBlips(context.audio, soundLibrary.load, STARTER_NPCS, () =>
+          ? createSpeechBlips(context.audio, soundLibrary.load, ALL_NPCS, () =>
               performance.now(),
             )
           : undefined;
@@ -296,7 +296,7 @@ export function createWorldState(context: GameContext): WorldGameState {
               north: village.north,
               shadows: lighting.shadows,
               people: ready.people,
-              profiles: STARTER_NPCS,
+              profiles: ALL_NPCS,
               player: () => player?.position ?? null,
               interaction,
               reducedMotion: motion,
@@ -336,7 +336,7 @@ export function createWorldState(context: GameContext): WorldGameState {
         );
       }
       const actorModels = new Map(
-        STARTER_NPCS.map((profile) => [profile.id, profile.look?.modelKey ?? ""]),
+        ALL_NPCS.map((profile) => [profile.id, profile.look?.modelKey ?? ""]),
       );
       const held = createHeldItems({
         scene: context.scene,

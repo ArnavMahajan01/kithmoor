@@ -1,3 +1,4 @@
+import { CastSelectionSchema } from "@shared/cast-selection";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { MYSTERIES } from "@content/mysteries";
@@ -8,6 +9,7 @@ import { err, ok, type Result } from "@shared/result";
 
 export const USAGE = `Usage: npm run sim -- [options]
 
+  --cast <starter|full>   content cast (default full)
   --days <n>             in-game days to run (default 1)
   --seed <n>             world seed (default 42)
   --brain <provider>     mock or ollama (default: BRAIN_PROVIDER from .env, else mock)
@@ -23,6 +25,7 @@ const positiveInt = z.coerce.number().int().min(1);
 
 const SimArgsSchema = z
   .strictObject({
+    cast: CastSelectionSchema.default("full"),
     days: positiveInt.default(1),
     seed: z.coerce.number().int().default(42),
     brain: z.enum(["mock", "ollama"]).optional(),
@@ -50,6 +53,7 @@ const SimArgsSchema = z
 export type SimArgs = z.infer<typeof SimArgsSchema>;
 
 const OPTIONS = {
+  cast: { type: "string" },
   days: { type: "string" },
   seed: { type: "string" },
   brain: { type: "string" },

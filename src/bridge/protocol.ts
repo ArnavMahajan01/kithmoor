@@ -1,3 +1,4 @@
+import { CastSelectionSchema } from "@shared/cast-selection";
 import { WorkerPerformanceSchema } from "./worker-performance";
 import { PerformancePresetSchema, PerformanceProfileSchema } from "./performance-preset";
 import { BrainConfigurationSchema } from "./brain-configuration";
@@ -31,6 +32,7 @@ export const ToWorkerSchema = z.discriminatedUnion("type", [
   /** Build the world and the brain, then answer `ready`. Sent once. */
   z.strictObject({
     type: z.literal("init"),
+    cast: CastSelectionSchema.optional(),
     seed: z.number().int(),
     /** A mystery id from `MYSTERIES`, or null for the village without one. */
     mystery: z.string().min(1).nullable(),

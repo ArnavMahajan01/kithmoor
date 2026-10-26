@@ -15,18 +15,20 @@ const host = createWorkerHost({
   post: (message) => scope.postMessage(message),
   createBrain: (_id, _configuration, queueOptions) => {
     const brain = createQueuedBrain(
-      createDemoBrain(relaxed, parameters.has("slow") ? 9000 : 500),
+      createDemoBrain(relaxed, parameters.has("slow") ? 9000 : 500, parameters.has("full")),
       queueOptions,
     );
     return { brain, model: "scripted-live-demo", provider: "mock", stats: brain.stats };
   },
   startingWorld(seed, mystery) {
-    const base = startingWorld(seed, mystery);
-    const initial = parameters.has("dawn")
-      ? tick(base, 1438)
-      : parameters.has("night")
-        ? tick(base, 719)
-        : base;
+    const base = startingWorld(seed, mystery, parameters.has("full") ? "full" : "starter");
+    const initial = parameters.has("arrival")
+      ? tick(base, 26 * 60 - 1)
+      : parameters.has("dawn")
+        ? tick(base, 1438)
+        : parameters.has("night")
+          ? tick(base, 719)
+          : base;
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
     let world = addMemory(initial, {
@@ -56,7 +58,10 @@ const host = createWorkerHost({
     return {
       ...world,
       npcs: Object.fromEntries(
-        Object.entries(world.npcs).map(([id, npc]) => [id, { ...npc, location: square }]),
+        Object.entries(world.npcs).map(([id, npc]) => [
+          id,
+          { ...npc, location: parameters.has("full") ? npc.location : square },
+        ]),
       ),
       placements: {
         ...world.placements,

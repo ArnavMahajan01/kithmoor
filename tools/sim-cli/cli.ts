@@ -1,3 +1,4 @@
+import type { CastSelection } from "@shared/cast-selection";
 import { join } from "node:path";
 import { readCallLogFile, createFileCallLog } from "@brain/call-log-file";
 import type { CallLogEntry } from "@brain/call-log";
@@ -31,6 +32,7 @@ export interface CliResult {
 }
 
 interface Plan {
+  readonly cast: CastSelection;
   readonly seed: number;
   readonly days: number;
   readonly mystery: string | null;
@@ -59,6 +61,7 @@ function planFrom(args: SimArgs, io: CliIo): Plan | string {
     const entries = readCallLogFile(join(args.replay, "calls.jsonl"));
     if (!entries.ok) return entries.error;
     return {
+      cast: config.value.cast ?? "starter",
       seed: config.value.seed,
       days: config.value.days,
       mystery: config.value.mystery,
@@ -84,6 +87,7 @@ function planFrom(args: SimArgs, io: CliIo): Plan | string {
     commands = script.value;
   }
   return {
+    cast: args.cast,
     seed: args.seed,
     days: args.days,
     mystery: args.mystery === "none" ? null : args.mystery,
@@ -105,6 +109,7 @@ export async function simulate(args: SimArgs, io: CliIo): Promise<CliResult> {
   dir.writeConfig({
     runId,
     createdAt: new Date().toISOString(),
+    cast: plan.cast,
     seed: plan.seed,
     days: plan.days,
     mystery: plan.mystery,
@@ -142,6 +147,7 @@ export async function simulate(args: SimArgs, io: CliIo): Promise<CliResult> {
   const result = await runSim(
     {
       runId,
+      cast: plan.cast,
       seed: plan.seed,
       days: plan.days,
       mystery: plan.mystery,

@@ -31,6 +31,7 @@ const fixture = () => {
   return parsed.value;
 };
 const config = (overrides: Partial<RunConfig> = {}): RunConfig => ({
+  cast: "starter",
   runId: "walkthrough",
   seed: 1,
   days: 1,
@@ -212,7 +213,7 @@ export const HARNESS: Walkthroughs = {
       "The scripted player that asks everyone about the relic, and what typed commands turn into.",
     async run() {
       const script = fixture();
-      const start = startingWorld(1, "stolen-relic");
+      const start = startingWorld(1, "stolen-relic", "starter");
       const due = scheduleScript(script, start.time, { day: 2, minute: 0 });
       const {
         report,

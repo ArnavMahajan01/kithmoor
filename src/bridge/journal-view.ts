@@ -1,4 +1,4 @@
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS } from "@content/npcs";
 import { idSchema } from "@shared/id-schemas";
 import { GameTimeSchema } from "@sim/clock";
 import { ActorIdSchema } from "@sim/actors";
@@ -86,7 +86,7 @@ export function getJournal(world: WorldState): JournalView {
     for (const subject of (original?.factId ? world.facts[original.factId]?.subjects : []) ?? [])
       add(subject, "rumors", rumor.statement);
   }
-  const profiles = new Map(STARTER_NPCS.map((profile) => [profile.id, profile]));
+  const profiles = new Map(ALL_NPCS.map((profile) => [profile.id, profile]));
   const people = world.journal.metPeople.flatMap((id) => {
     const profile = profiles.get(id);
     if (!profile) return [];

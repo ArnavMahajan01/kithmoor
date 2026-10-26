@@ -7,6 +7,7 @@ import { startGame } from "@game/main";
 import { createSimClient, type SimClient } from "@bridge/sim-client";
 import { mountUi } from "@ui/mount";
 import { ui } from "@ui/state";
+import { ALL_NPCS } from "@content/npcs";
 import { npcId } from "@shared/ids";
 
 /** Dev-only full 3D game with real workers and navmesh, using labelled scripted brains for repeatable captures. */
@@ -34,6 +35,8 @@ function makeClient(): SimClient {
       if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
       if (parameters.has("night")) url.searchParams.set("night", "1");
       if (parameters.has("slow")) url.searchParams.set("slow", "1");
+      if (parameters.has("arrival")) url.searchParams.set("arrival", "1");
+      if (parameters.has("full")) url.searchParams.set("full", "1");
       if (parameters.has("dawn")) url.searchParams.set("dawn", "1");
       return new Worker(url, { type: "module" });
     },
@@ -111,7 +114,12 @@ window.liveVillageDemo = {
   }),
   positions: () =>
     Object.fromEntries(
-      ["npc:mara", "npc:tom", "npc:elda", "player"].map((id) => {
+      [
+        ...(parameters.has("full")
+          ? ALL_NPCS.map((npc) => npc.id)
+          : ["npc:mara", "npc:tom", "npc:elda"]),
+        "player",
+      ].map((id) => {
         const p = EngineStore.LastCreatedScene?.getTransformNodeByName(id)?.position;
         return [id, p ? [p.x, p.y, p.z] : []];
       }),
@@ -136,6 +144,10 @@ window.liveVillageDemo = {
     if (!player || !anchor) return false;
     follow = false;
     player.position.copyFrom(anchor.getAbsolutePosition());
+    if (parameters.has("full") && place === "loc:well")
+      player.position.addInPlace(new Vector3(-0.5, 0, -2));
+    if (parameters.has("full") && place === "loc:market-stall")
+      player.position.addInPlace(new Vector3(0.8, 0, -0.3));
     return true;
   },
 };

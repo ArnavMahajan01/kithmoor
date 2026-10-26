@@ -22,7 +22,8 @@ import { createAdaptiveTime } from "./adaptive-time";
 import { createCallBudget } from "@brain/call-budget";
 import type { QueueOptions, QueueStats } from "@brain/queue";
 import type { Brain } from "@brain/types";
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS } from "@content/npcs";
+import type { CastSelection } from "@shared/cast-selection";
 import { castList, createCast } from "@minds/cast";
 import { replyToPlayerOn } from "@minds/conversation/player";
 import { runConversationStepOn } from "@minds/conversation/turns";
@@ -58,7 +59,7 @@ import {
   type ToWorker,
 } from "./protocol";
 import { buildRenderSnapshot } from "./render-snapshot";
-import { startingWorld } from "./starting-world";
+import { startingWorld, profilesForWorld } from "./starting-world";
 
 // Everything the sim worker does (specs 200–206), as a plain object so tests can drive it step by step without a real
 // Worker; sim-worker.ts only wires it to `self` and a 100 ms timer.
@@ -107,7 +108,8 @@ export interface WorkerHostOptions {
   /** A millisecond clock for the health probe. Tests replace it. Defaults to `performance.now`. */
   readonly now?: (() => number) | undefined;
   /** The world `init` starts from. Tests replace it to set a scene. Defaults to `startingWorld`. */
-  readonly startingWorld?: ((seed: number, mystery: string | null) => WorldState) | undefined;
+  readonly startingWorld?:
+    ((seed: number, mystery: string | null, selection?: CastSelection) => WorldState) | undefined;
   /** The clock. Tests replace it to make a step fail. Defaults to the sim's `tick`. */
   readonly tick?: ((world: WorldState, minutes: number) => WorldState) | undefined;
   readonly logger?: Logger | undefined;
@@ -137,8 +139,6 @@ interface Running {
   readonly seed: number;
   readonly mystery: string | null;
 }
-
-const cast = createCast(STARTER_NPCS);
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -171,6 +171,7 @@ function defaultBrain(
 }
 
 export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
+  let cast = createCast(ALL_NPCS);
   const logger = options.logger ?? createLogger("bridge");
   const tick = options.tick ?? simTick;
   const moderation = options.moderation ?? configuredModeration(loadEnv());
@@ -634,7 +635,12 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       reportError(new Error("The worker has already started"));
       return;
     }
-    const world = (options.startingWorld ?? startingWorld)(message.seed, message.mystery);
+    const world = (options.startingWorld ?? startingWorld)(
+      message.seed,
+      message.mystery,
+      message.cast,
+    );
+    cast = createCast(profilesForWorld(world));
     const { brain, model, provider, stats } = (
       options.createBrain ??
       ((id, configuration, settings) => defaultBrain(id, logger, configuration, settings))
@@ -843,6 +849,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         recalled.clear();
         decisionDebug?.clear();
         const world = restoreSavedWorld(save);
+        cast = createCast(profilesForWorld(world));
         callBudget.reset();
         adaptiveTime.reset();
         continuations.clear();

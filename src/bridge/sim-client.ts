@@ -1,3 +1,4 @@
+import type { CastSelection } from "@shared/cast-selection";
 import type { WorkerPerformance } from "./worker-performance";
 import type { PerformancePreset, PerformanceProfile } from "./performance-preset";
 import { BrainConfigurationSchema, type BrainConfiguration } from "./brain-configuration";
@@ -31,6 +32,7 @@ export interface WorkerLike {
 export type Ready = Extract<FromWorker, { type: "ready" }>;
 
 export interface StartOptions {
+  readonly cast?: CastSelection | undefined;
   readonly seed: number;
   /** A mystery id, or null for the village without one. */
   readonly mystery: string | null;
@@ -222,7 +224,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   }
 
   return {
-    start({ seed, mystery }) {
+    start({ seed, mystery, cast }) {
       if (worker) return Promise.reject(new Error("The sim client has already started"));
       const started = (options.createWorker ?? startSimWorker)();
       worker = started;
@@ -246,7 +248,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         fail({ message: "A message from the worker could not be read", stopped: false });
       return new Promise<Ready>((resolve, reject) => {
         starting = { resolve, reject };
-        started.postMessage({ type: "init", seed, mystery });
+        started.postMessage({ type: "init", seed, mystery, ...(cast ? { cast } : {}) });
       });
     },
     configurePerformance: (preset) =>

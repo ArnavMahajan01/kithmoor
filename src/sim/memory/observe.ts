@@ -38,13 +38,15 @@ export const UNREMEMBERED_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
 
 /** The villagers who witness an event: everyone now at its location, and the villager who did it. Id order. O(N). */
 export function witnessesOf(world: WorldState, event: WorldEvent): NpcId[] {
-  return sortedKeys(world.npcs).filter(
-    (id) =>
-      !world.npcs[id]?.offMap &&
-      (!world.npcs[id]?.presentSince ||
-        compareTime(event.time, world.npcs[id]!.presentSince!) >= 0) &&
-      (id === event.actorId || world.npcs[id]?.location === event.locationId),
-  );
+  return sortedKeys(world.npcs).filter((id) => {
+    const npc = world.npcs[id];
+    return (
+      npc !== undefined &&
+      !npc.offMap &&
+      (!npc.presentSince || compareTime(event.time, npc.presentSince) >= 0) &&
+      (id === event.actorId || npc.location === event.locationId)
+    );
+  });
 }
 
 /**

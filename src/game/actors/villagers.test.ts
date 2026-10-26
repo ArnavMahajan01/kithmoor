@@ -46,7 +46,7 @@ function scriptedWorker(start: (world: WorldState) => WorldState): TestWorker {
   const host = createWorkerHost({
     post: (message) =>
       worker.onmessage?.({ data: structuredClone(message) } as MessageEvent<unknown>),
-    startingWorld: (seed, mystery) => start(startingWorld(seed, mystery)),
+    startingWorld: (seed, mystery) => start(startingWorld(seed, mystery, "starter")),
     logger: quiet,
   });
   worker.host = host;
@@ -95,7 +95,7 @@ async function villageWorld(script?: (world: WorldState) => WorldState): Promise
           createSimClient({ createWorker: () => worker, logger: game!.context.logger }),
       }
     : game.context;
-  const world = createWorldState(context);
+  const world = createWorldState({ ...context, start: { ...context.start, cast: "starter" } });
   await world.enter();
   const events: WorldEvent[] = [];
   world.services!.sim.onEvents((batch) => events.push(...batch));

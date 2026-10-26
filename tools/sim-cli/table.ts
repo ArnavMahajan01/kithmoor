@@ -1,3 +1,4 @@
+import { CastSelectionSchema } from "@shared/cast-selection";
 import { z } from "zod";
 import { mean, type RunReport } from "./report";
 
@@ -24,6 +25,7 @@ export const BatchRowSchema = z.strictObject({
 export type BatchRow = z.infer<typeof BatchRowSchema>;
 
 export const BatchFileSchema = z.strictObject({
+  cast: CastSelectionSchema.optional(),
   batchId: z.string(),
   days: z.number().int(),
   brain: z.string(),

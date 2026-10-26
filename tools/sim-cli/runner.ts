@@ -10,8 +10,9 @@ import { loadEnv } from "@shared/env";
 import { checkPlayerInput, PLAYER_INPUT_BLOCKED } from "@safety/player-input";
 import type { CallLogEntry, CallLogger } from "@brain/call-log";
 import type { Brain } from "@brain/types";
-import { startingWorld } from "@bridge/starting-world";
-import { STARTER_NPCS } from "@content/npcs";
+import type { CastSelection } from "@shared/cast-selection";
+import { startingWorld, profilesForWorld } from "@bridge/starting-world";
+import { ALL_NPCS } from "@content/npcs";
 import { castList, createCast } from "@minds/cast";
 import { replyToPlayer } from "@minds/conversation/player";
 import { runConversationStep } from "@minds/conversation/turns";
@@ -51,12 +52,13 @@ import { daySummaryLines, transcriptLines, type TranscriptLine } from "./transcr
 /** Game minutes per tick. The loop also stops at any minute a player command is due. */
 export const TICK_MINUTES = 10;
 
-export const cast = createCast(STARTER_NPCS);
+export const cast = createCast(ALL_NPCS);
 
 /** What a run is: everything needed to run it again (written as `config.json`). */
 export interface RunConfig {
   readonly runId: string;
   readonly replayRoutineChoices?: readonly RoutineChoice[] | undefined;
+  readonly cast?: CastSelection | undefined;
   readonly seed: number;
   readonly days: number;
   /** A mystery id from `MYSTERIES`, or null to run the village without one. */
@@ -115,7 +117,8 @@ export async function runSim(
   extraLog?: CallLogger,
 ): Promise<RunResult> {
   const startedAt = performance.now();
-  let world = startingWorld(config.seed, config.mystery);
+  let world = startingWorld(config.seed, config.mystery, config.cast);
+  const cast = createCast(profilesForWorld(world));
   const calls: CallRecord[] = [];
   const log: CallLogger = {
     append(entry: CallLogEntry) {

@@ -2,16 +2,53 @@ import { createMockBrain } from "@brain/adapters/mock";
 import type { Brain } from "@brain/types";
 
 /** Scripted decisions pass the same schema/plan checks as a model. No game rules live here. */
-export function createDemoBrain(relaxed = false, decisionDelayMs = 500): Brain {
+export function createDemoBrain(relaxed = false, decisionDelayMs = 500, full = false): Brain {
   const decisions = new Map<string, number>();
   let turn = 0,
     reply = 0;
   const mock = createMockBrain((call) => {
     const text = call.messages.map((message) => message.content).join("\n");
-    const who = /You are (Mara|Tom|Elda)\b/.exec(text)?.[1] ?? "Tom";
+    const who =
+      /You are (Mara|Tom|Elda|Pip|Bram|Hollis|Wren|Jory|Old Cass|Lune)\b/.exec(text)?.[1] ?? "Tom";
     if (call.purpose === "decision") {
       const count = decisions.get(who) ?? 0;
       decisions.set(who, count + 1);
+      if (full) {
+        const plans: Record<string, readonly { place: string; line: string }[]> = {
+          Mara: [{ place: "the chapel", line: "The candles need tending." }],
+          Tom: [{ place: "the river", line: "A quiet bank for the morning catch." }],
+          Elda: [{ place: "the tavern", line: "There is breakfast to prepare." }],
+          Pip: [{ place: "the well", line: "Did that lantern belong to a ghost?" }],
+          Bram: [{ place: "the smithy", line: "A sound tool first. Stories later." }],
+          Hollis: [{ place: "the farm", line: "Those rows need work before the rain." }],
+          Wren: [{ place: "the forest edge", line: "Leave the youngest leaves to grow." }],
+          Jory: [{ place: "the well", line: "Aunt Elda needs water for the kitchen." }],
+          "Old Cass": [
+            { place: "the village square", line: "Reminds me of a campaign, this weather." },
+          ],
+          Lune: [{ place: "the market stall", line: "A fair price for useful things." }],
+        };
+        const routine = plans[who]?.[0];
+        if (who === "Jory" && count === 1)
+          return {
+            thought: "Pip is playing by the well.",
+            intent: "Ask Pip about the boat",
+            say: null,
+            plan: [
+              {
+                type: "say",
+                to: "Pip",
+                text: "Is that little boat yours, Pip? I am fetching water for Aunt Elda.",
+              },
+            ],
+          };
+        return {
+          thought: routine?.line ?? "A morning in the village.",
+          intent: "Attend to morning work",
+          say: count === 1 ? (routine?.line ?? null) : null,
+          plan: count === 0 && routine ? [{ type: "move_to", place: routine.place }] : [],
+        };
+      }
       if (relaxed && who === "Mara")
         return {
           thought: "There is work to do at the chapel this morning.",

@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–376. Last updated: 2026-10-26.
+Covers: specs364–377. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -83,3 +83,12 @@ Spec376 adds the `peddler-arrives` timeline entry at Day2 08:00. Its optional `n
 At the first tick at or after the due time, `runTimeline` clears the staging flag, places the villager at the market, records `presentSince`, advances the speech cursor and makes thinking due. The existing typed arrival scene is emitted once and the timeline entry is marked done. The timestamp prevents delayed observation processing from assigning earlier village events to a newcomer. The speech cursor prevents old market dialogue being heard on arrival. No villager ID is hardcoded into these simulation rules.
 
 `offMap` and `presentSince` are optional save fields, without defaults that would rewrite old world hashes. Tests cover absent presence, talk, witnesses, needs/reflections, exact08:00 activation, large clock jumps, one-time scenes, another NPC reference using the same mechanism, rendered9→10 counts and save/hash preservation.
+
+
+## Choosing the cast
+
+Spec377 makes the full cast the default for the game and harness. `createGameWorld` composes the ten profiles and notable relationships, then `startingWorld` selects the full seed. `createStarterWorld` remains the preserved three-profile entry point; `startingWorld(seed, mystery, "starter")` selects that cast and original seed explicitly. `CastSelectionSchema` validates the optional worker init field and CLI choices.
+
+The harness and batch accept `--cast full` or `--cast starter`. Run configs and batch records retain the choice, and replay reads the recorded cast. Older configs without a cast field select starter. The mock adapter derives profiles from the actual world and recognizes multiword names such as Old Cass. Worker initialization and save restoration likewise derive their cast from saved NPC IDs, so loading a preserved starter world does not ask nonexistent villagers to think. Rendering, item hands, speech rates, journal labels and endings resolve the complete profile catalog.
+
+The live3D fixture retains its original starter behavior unless `?full` is selected. Full captures begin at scattered homes, then send villagers to work around the map. Pip and Jory meet and converse at the well while the other villagers stay distributed. `?full&arrival` starts at Day2 07:59 so the real timeline activation can be observed at normal speed. These are explicitly scripted visual checks, not real-model quality evaluations.

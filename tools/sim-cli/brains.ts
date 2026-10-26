@@ -3,7 +3,9 @@ import { createBrain } from "@brain/factory";
 import { createQueuedBrain } from "@brain/queue";
 import type { Env } from "@shared/env";
 import { createHarnessMockBrain } from "./mock-brain";
-import { cast, type BrainBuilder } from "./runner";
+import type { BrainBuilder } from "./runner";
+import { createCast } from "@minds/cast";
+import { profilesForWorld } from "@bridge/starting-world";
 
 // The run's brain, by provider. Every one sits behind the same layers as in the game (queue → call log → adapter), with
 // one call at a time, so the call order (and so a replay) doesn't depend on timing.
@@ -22,7 +24,11 @@ export interface BrainChoice {
 export function brainBuilder(choice: BrainChoice): BrainBuilder {
   return (log, world) => {
     if (choice.provider === "mock") {
-      const adapter = createHarnessMockBrain({ seed: choice.seed, cast, world });
+      const adapter = createHarnessMockBrain({
+        seed: choice.seed,
+        cast: createCast(profilesForWorld(world())),
+        world,
+      });
       const logged = withCallLog(adapter, log, { runId: choice.runId });
       const brain = createQueuedBrain(logged, { maxConcurrent: 1 });
       return { brain, model: "mock", stats: brain.stats };

@@ -6,6 +6,7 @@ describe("parseSimArgs (spec 186)", () => {
     expect(parseSimArgs([])).toEqual({
       ok: true,
       value: {
+        cast: "full",
         days: 1,
         seed: 42,
         mystery: "stolen-relic",
@@ -69,4 +70,12 @@ describe("parseSimArgs (spec 186)", () => {
       value: { replay: "runs/x" },
     });
   });
+});
+
+it("selects the preserved starter cast explicitly and rejects unknown casts", () => {
+  expect(parseSimArgs(["--cast", "starter"])).toMatchObject({
+    ok: true,
+    value: { cast: "starter" },
+  });
+  expect(parseSimArgs(["--cast", "many"]).ok).toBe(false);
 });

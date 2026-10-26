@@ -15,6 +15,7 @@ const askEveryone = (() => {
 
 function config(overrides: Partial<RunConfig> = {}): RunConfig {
   return {
+    cast: "starter",
     runId: "test",
     seed: 42,
     days: 1,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS } from "@content/npcs";
 import { buildNames } from "@sim/perception-text";
 import { endingSummary } from "@sim/mystery/ending";
 import type { WorldState } from "@sim/world";
@@ -14,7 +14,7 @@ export type EndingView = z.infer<typeof EndingViewSchema>;
 export function buildEndingView(world: WorldState): EndingView | null {
   if (world.outcome === null) return null;
   return {
-    summary: endingSummary(world, buildNames(world, STARTER_NPCS)),
+    summary: endingSummary(world, buildNames(world, ALL_NPCS)),
     days: world.time.day,
     clues: world.journal.clues.reduce(
       (count, clue) => count + (world.facts[clue.factId]?.truth ? 1 : 0),

@@ -20,7 +20,7 @@ function hide(world: WorldState, id: ReturnType<typeof objectId>): WorldState {
 }
 
 describe("buildRenderSnapshot", () => {
-  const world = startingWorld(1, "stolen-relic");
+  const world = startingWorld(1, "stolen-relic", "starter");
   const snapshot = buildRenderSnapshot(world, LOOP);
 
   it("matches its schema and stays under 20 KB for the starter village", () => {
@@ -69,7 +69,7 @@ describe("buildRenderSnapshot", () => {
 
 describe("held item render snapshots", () => {
   it("shows only the first non-hidden directly carried item per actor, separately from world objects", () => {
-    const world = startingWorld(1, "stolen-relic");
+    const world = startingWorld(1, "stolen-relic", "starter");
     const tom = npcId("npc:tom");
     const rod = objectId("obj:fishing-rod"),
       lantern = objectId("obj:lantern");

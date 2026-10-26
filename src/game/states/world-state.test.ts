@@ -84,7 +84,8 @@ describe("world state (specs 211, 215, 219 and 220d)", () => {
 
     await world.enter();
     expect(world.services?.ready.seed).toBe(1);
-    expect(world.services?.ready.people.length).toBe(3);
+    expect(world.services?.ready.people.length).toBe(10);
+    expect(world.services?.latest?.actors.length).toBe(9);
     expect(scene.activeCamera?.name).toBe("follow-camera");
     expect(scene.lights.map((l) => l.name).sort()).toEqual(["sky-fill", "sun"]);
     expect(scene.meshes.some((m) => m.name.startsWith("scenery-chapel"))).toBe(true);

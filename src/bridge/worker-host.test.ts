@@ -18,7 +18,7 @@ import { FromWorkerSchema, type FromWorker, type ToWorker } from "./protocol";
 import { createWorkerHost, MAX_FAILED_STEPS, SNAPSHOT_MS, STEP_MS } from "./worker-host";
 
 const quiet = createLogger("test", { sink: () => {} });
-const INIT: ToWorker = { type: "init", seed: 1, mystery: "stolen-relic" };
+const INIT: ToWorker = { type: "init", seed: 1, mystery: "stolen-relic", cast: "starter" };
 const STEPS_PER_MINUTE = 1000 / STEP_MS;
 
 /** Villagers say good morning; everything else gets no answer (and so the fallbacks). */
