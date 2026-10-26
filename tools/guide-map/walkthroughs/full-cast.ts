@@ -1,4 +1,5 @@
 import { ALL_NPCS, STARTER_NPCS } from "@content/npcs";
+import { FULL_CAST_RELATIONSHIPS } from "@content/relationships";
 import layoutData from "../../../assets/maps/village.layout.json";
 import { parseLayout } from "@game/map/layout";
 import {
@@ -32,6 +33,7 @@ export const FULL_CAST: Walkthroughs = {
           show: JSON.stringify({
             starter: STARTER_NPCS.length,
             expanded: ALL_NPCS.map((npc) => npc.name),
+            relationships: FULL_CAST_RELATIONSHIPS,
           }),
         },
         {

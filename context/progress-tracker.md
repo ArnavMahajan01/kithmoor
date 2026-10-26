@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374 next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374 complete;375 next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
@@ -488,20 +488,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 373 | [Villager: Lune](progress/373-villager-lune.md) | Lune peddler completes ten profiles, market/trade habits; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
 
+| 374 | [Relationship Matrix](progress/374-relationship-matrix.md) | Directed notable relationships for ten villagers; neutral pairs and player strangers preserved. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 373 complete, 374 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 374 complete, 375 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 374 | Relationship Matrix |
 | 375 | Relic Seed v2 |
 | 376 | Peddler Arrival |
 | 377 | Switch to the Full Cast |
 | 378 | Full Cast Evaluation |
+| 379 | Title Screen |
 
 ## Follow-ups
 

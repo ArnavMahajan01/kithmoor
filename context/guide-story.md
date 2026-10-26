@@ -748,6 +748,7 @@ The first real screen on the overlay: what the player sees all the time.
 - Changes: Full content composes the preserved starter locations into a connected sixteen-place graph.
 - Changes: Six layout areas and their nav blockers/anchors activate the sixteen-place graph while preserving the starter cast and legacy map.
 - Changes: Trade tools and all seven new profiles compose existing content without changing the starter cast. Pip's private sighting is reserved for the seed.
-- Leads to: Remaining profiles, relationships and full-cast runtime activation.
+- Changes: Directed starting relationships add family ties, debts and disagreements without player entries.
+- Leads to: Seed hooks, arrival and full-cast runtime activation.
 
 Spec366 extends the full-cast overview with composed trade objects, checked use rules, fixed points/slots and original prop builds. The graph remains separate from art; subsequent profiles use these places and tools.
