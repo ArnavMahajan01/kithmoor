@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–384. Last updated: 2026-10-26.
+Covers: specs379–385. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -63,3 +63,8 @@ The overlay only owns the fade and a skippable two-second Day N — Morning card
 ## Each dawn
 
 Spec384 observes forward snapshot crossings of the existing05:00 dawn boundary, including ticks that skip the exact minute. A two-second, skippable Day N — Morning card marks the latest day. Initial snapshots and restored saves establish a baseline without replaying old mornings. Overnight sleep suppresses intermediate dawn presentation and supplies its own card after06:00; world replacement clears the presentation. No clock is changed by the overlay.
+
+
+## Returning safely
+
+Spec385 replaces the pause menu placeholder and ending Title button with a shared confirmation. Cancel keeps the investigation. Save and return awaits writing the current world to the autosave, with manual slots preserved; return without saving is explicit. Storage errors retain the run and show an error. Busy confirmation cannot be dismissed, and stale asynchronous completions cannot leave a replacement world. The existing world exit disposes subscriptions, render services and the simulation client, terminating its worker. The title creates no replacement worker until another run is selected.

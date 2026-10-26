@@ -54,10 +54,10 @@ export const GAME_FLOW: Walkthroughs = {
           show: JSON.stringify(latestTitleSave([{ ...slot, status: "invalid" }])),
         },
         {
-          title: "No save means no Continue",
-          text: "The menu can show New Game and Settings without starting a worker or inventing a saved world.",
+          title: "Leave only after the chosen save finishes",
+          text: "Save and return awaits durable autosave storage. Cancel or storage failure keeps the investigation. Confirmed return disposes the world and terminates its worker.",
           code: ["src/bridge/title-saves.ts#latestTitleSave"],
-          show: JSON.stringify(latestTitleSave([])),
+          show: "confirm → save succeeds → world exits → static title",
         },
         {
           title: "Choose checked metadata",

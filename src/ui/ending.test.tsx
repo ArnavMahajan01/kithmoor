@@ -53,5 +53,11 @@ it("shows the final ending, pauses once, and sends new-game/title intents", asyn
       .find((b) => b.textContent === "Title")!
       .click();
   });
+  expect(title).not.toHaveBeenCalled();
+  await mounted.act(() => {
+    [...mounted!.container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((b) => b.textContent === "Return without saving")!
+      .click();
+  });
   expect(title).toHaveBeenCalledOnce();
 });
