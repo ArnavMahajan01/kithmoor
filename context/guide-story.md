@@ -747,7 +747,7 @@ The first real screen on the overlay: what the player sees all the time.
 - Builds on: [Locations](../guides/02-world-model/03-locations-and-pathing.md), the existing layout map pipeline.
 - Changes: Full content composes the preserved starter locations into a connected sixteen-place graph.
 - Changes: Six layout areas and their nav blockers/anchors activate the sixteen-place graph while preserving the starter cast and legacy map.
-- Changes: Trade tools and Pip/Bram/Hollis/Wren/Jory profiles compose existing content without changing the starter cast. Pip's private sighting is reserved for the seed.
+- Changes: Trade tools and Pip/Bram/Hollis/Wren/Jory/Cass profiles compose existing content without changing the starter cast. Pip's private sighting is reserved for the seed.
 - Leads to: Remaining profiles, relationships and full-cast runtime activation.
 
 Spec366 extends the full-cast overview with composed trade objects, checked use rules, fixed points/slots and original prop builds. The graph remains separate from art; subsequent profiles use these places and tools.

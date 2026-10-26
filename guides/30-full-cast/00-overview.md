@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–371. Last updated: 2026-10-26.
+Covers: specs364–372. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -51,3 +51,7 @@ Spec370 adds Wren, the quiet outsider herbalist. Forest-edge gathering, riverban
 ## Jory
 
 Spec371 adds Elda's nephew and tavern helper, living above the tavern. Sweeping, well-water errands, supplies and serving customers provide ordinary motives to walk and meet people. Jory uses the prepared woodcutter model with a cream tint and1.3 blip pitch. Being bad at keeping secrets is persona; the overheard fragment of Mara's argument is seed375 knowledge, giving the clue another witness. Real-model behavior remains deferred to the external GPU.
+
+## Old Cass
+
+Spec372 adds the retired soldier at Cass's cottage. Proud, nosy storytelling and an audience-seeking routine make a rumor source without granting true theft knowledge. The prepared woodcutter model has a lavender-grey tint and0.7 blip pitch. Spec375 supplies the untrue speculation as a belief, keeping rumor provenance and truth separate. Existing villagers are unchanged; real-model behavior remains pending the external GPU.
