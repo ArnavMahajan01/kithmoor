@@ -196,15 +196,23 @@ export function createWorldState(context: GameContext): WorldGameState {
       if (mine !== session) return; // exited while the worker was starting
       const loadSlot = context.pendingLoad;
       context.pendingLoad = undefined;
-      if (loadSlot) sim.pause();
+      const introPremise =
+        context.startAtTitle && !loadSlot && context.ui?.setArrivalIntro ? ready.premise : null;
+      if (loadSlot || introPremise) sim.pause();
       context.ui?.setSimClient(sim, ready);
       context.ui?.setGameActions?.({
         newGame: (seed) => beginNewGame(context, seed ?? context.start.seed),
+        finishIntro: () => {
+          if (mine !== session) return;
+          context.ui?.setArrivalIntro?.(null);
+          sim.resume();
+        },
         title: () => {
           void context.go("title");
         },
       });
       disposers.push(() => context.ui?.setGameActions?.(null));
+      disposers.push(() => context.ui?.setArrivalIntro?.(null));
       disposers.push(() => context.ui?.setSimClient(null));
       context.logger.info(
         `sim ready: seed ${ready.seed}, ${ready.people.length} villagers, model ${ready.model}`,
@@ -477,6 +485,7 @@ export function createWorldState(context: GameContext): WorldGameState {
           return snapshotCount;
         },
       };
+      if (introPremise) context.ui?.setArrivalIntro?.(introPremise);
       if (loadSlot) {
         try {
           await sim.load(loadSlot);

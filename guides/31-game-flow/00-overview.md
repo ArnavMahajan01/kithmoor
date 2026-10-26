@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–380. Last updated: 2026-10-26.
+Covers: specs379–381. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -31,3 +31,12 @@ Spec380 opens `NewGameDialog` from both the title and ending screen. A cryptogra
 Tests verify confirmation/cancellation, selected options reaching the world, input boundaries and identical starting-world hashes for the same seed. Different seeds produce different RNG state. The UI does not claim that a nondeterministic language model will repeat an entire story just because the starting world is the same.
 
 Additional files: `src/bridge/new-game.ts`, `src/game/states/new-game.ts`, `src/ui/new-game-dialog.tsx` and `src/ui/styles/new-game.css`.
+
+
+## The arrival premise
+
+Spec381 adds the checked seed's public premise to `ready`, leaving private facts outside that message. A fresh run through the title pauses its worker, builds the scene, then displays the exact premise on parchment. Words appear in a short crawl, with Skip intro available immediately. Reduced motion shows the whole text at once, and screen readers receive the complete fixed paragraph without repeated partial announcements. The player may read at leisure and choose Begin investigation when ready.
+
+The intro is owned by the fresh world lifecycle. Its dismiss action resumes that same client and is invalid after the world exits. Continuing a selected save, or loading within a run, does not show it again. A new run receives its own intro. Direct-start dev fixtures do not acquire a new overlay unexpectedly. No cutscene or model-generated narration is added.
+
+Files: `src/ui/arrival-intro.tsx`, `styles/arrival-intro.css`, the optional public `ready.premise`, `GameUiLink.setArrivalIntro` and `GameFlowActions.finishIntro`. Tests cover the crawl/skip, reduced motion, pause/resume, stale callback cleanup and no repeat on Continue.

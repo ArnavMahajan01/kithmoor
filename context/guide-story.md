@@ -763,4 +763,5 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Builds on: [Save/load](../guides/25-save-load/00-overview.md), [Settings](../guides/26-settings/00-overview.md), the existing state machine and world lifecycle.
 - Changes: The normal entry reaches a title before creating a worker, and saved-slot restoration runs after renderer listeners are installed.
 - Changes: A shared seed picker confirms a visible random/editable seed before either New Game entry point starts the fixed mystery.
-- Leads to: Intro, hints, sleep, day cards, confirmed quit and credits.
+- Changes: Fresh runs pause for a skippable fixed-premise parchment intro; Continue does not repeat it.
+- Leads to: Hints, sleep, day cards, confirmed quit and credits.

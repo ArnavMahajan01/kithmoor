@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–380 complete,381 next. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
+- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–381 complete,382 next. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
 
 - **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
@@ -502,20 +502,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 380 | [New Game](progress/380-new-game-flow.md) | Visible random/editable seed picker with checked fixed-mystery startup. | ✅ Done | 2026-10-26 |
 
+| 381 | [Arrival Intro](progress/381-intro-text.md) | Skippable fixed-premise parchment intro once per fresh run, with paused simulation. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 31-game-flow on `feature/31-game-flow`: spec 380 complete, 381 next.
+- Phase 31-game-flow on `feature/31-game-flow`: spec 381 complete, 382 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 381 | Arrival Intro |
 | 382 | Tutorial Hints |
 | 383 | Player Sleeping |
 | 384 | Day Card |
 | 385 | Quit to Title |
+| 386 | Credits |
 
 ## Follow-ups
 

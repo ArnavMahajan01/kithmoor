@@ -1,3 +1,4 @@
+import { ArrivalIntro } from "./arrival-intro";
 import { NewGameDialog } from "./new-game-dialog";
 import { ReportDialog } from "./report-line";
 import { TitleScreen } from "./title-screen";
@@ -16,6 +17,7 @@ export function App() {
     <>
       <TitleScreen />
       <NewGameDialog />
+      <ArrivalIntro />
       <Hud />
       <Inventory />
       <MindInspector />

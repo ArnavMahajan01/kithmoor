@@ -657,6 +657,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
     };
     post({
       type: "ready",
+      premise: world.mystery?.premise ?? null,
       seed: message.seed,
       mystery: message.mystery,
       model,

@@ -68,6 +68,8 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
   /** The world exists and the loop runs. Carries the names that never change, so snapshots can leave them out. */
   z.strictObject({
     type: z.literal("ready"),
+    /** Public opening premise, never private seed facts. */
+    premise: z.string().nullable().optional(),
     seed: z.number().int(),
     mystery: z.string().nullable(),
     /** The model the brain talks to (`mock` offline). */

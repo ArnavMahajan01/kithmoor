@@ -39,10 +39,10 @@ export const GAME_FLOW: Walkthroughs = {
           show: JSON.stringify(latestTitleSave([slot])),
         },
         {
-          title: "Desktop owns Quit",
-          text: "The title lifecycle installs a Quit intent only if the host supplies it. The browser menu has no Quit button.",
+          title: "A fresh arrival can be skipped",
+          text: "A fresh world pauses for the public seed premise, then resumes when the intro is skipped or finished. Continue restores an existing run without repeating it.",
           code: ["src/game/states/title-state.ts#createTitleState"],
-          show: "title → selected world → renderer and saved-slot restoration",
+          show: "title → chosen seed → fixed premise → running world; Continue → saved world",
         },
       ];
     },

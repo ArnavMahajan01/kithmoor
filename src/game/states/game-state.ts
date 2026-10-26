@@ -43,6 +43,7 @@ export interface GameUiLink {
   gamePreferences?(): GamePreferences;
   graphicsPreset?(): PerformancePreset;
   setTitleVisible?(visible: boolean): void;
+  setArrivalIntro?(premise: string | null): void;
   setTitleError?(message: string | null): void;
   /** Gives the overlay the sim client the world runs on, or null when that world stops. */
   setGameActions?(actions: GameFlowActions | null): void;
