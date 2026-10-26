@@ -47,3 +47,6 @@ tools/art/batches/*/textures/
 
 # Intermediate character exports; regenerate with npm run art:characters
 assets/art/characters/reference-humans/*.raw.glb
+
+# Blender/Python helper caches (source and generated assets are retained)
+__pycache__/

@@ -191,3 +191,5 @@ Not written until the work exists. Each is its own article when it happens.
 | 40 | [Sound That Follows the Village](../socials/29-audio/40-sound-that-follows-the-village.md) | Phase29, specs357–363 | Draft |
 
 | 41 | [A Conversation Is Not a Clue](../socials/12-sim-harness/41-a-conversation-is-not-a-clue.md) | Spec197 gate repairs before full cast, quality evaluation deferred | Draft |
+
+| 42 | [Seven More People to Ask](../socials/30-full-cast/42-seven-more-people-to-ask.md) | Phase30 implementation, specs364-377, quality evaluation deferred | Draft |

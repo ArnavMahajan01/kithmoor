@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete;378 deferred to external GPU, phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
@@ -498,18 +498,18 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 377 complete, 378 next.
+- Phase30 implementation complete. [378](progress/378-full-cast-gate.md) and367–373 model behavior checks are deferred by author. Continue379–386 on feature/31-game-flow.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 378 | Full Cast Evaluation |
 | 379 | Title Screen |
 | 380 | New Game |
 | 381 | Arrival Intro |
 | 382 | Tutorial Hints |
+| 383 | Player Sleeping |
 
 ## Follow-ups
 
@@ -694,3 +694,5 @@ A will_lie secret uses a code speech guard. Confession is permitted only in a di
 Retained seed1 evidence includes57 Elda/player conversations and270 Elda lines despite missing her clue, so busy eligibility alone does not establish a complete fix. Known-fact retention and explicit grounded question handling will be addressed separately in the reply prompt, with versioned snapshots and mock comparisons. No model-quality improvement will be claimed before the deferred evaluation.
 
 - **2026-10-26 — Gate code repairs:**315 files/2416 tests, typecheck/lint/build and exact mock replay pass. Article41,T114–T115,R46 record retained Elda evidence and deferred quality checks. See [repair record](progress/phase0-gate-repairs.md). Next:364 on feature/30-full-cast.
+
+- 2026-10-26: Phase30 implementation and media verified. Article42,T116–T117,R47,I33; two80.57s normal-speed live videos, no generated images. Spec378 real-model evaluation remains deferred by author. [Verification](progress/30-full-cast-verification.md).
