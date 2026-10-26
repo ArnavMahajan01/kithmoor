@@ -1,0 +1,9 @@
+.title-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; overflow: auto; background: radial-gradient(ellipse at top, var(--bg-panel-raised), var(--bg-panel)); pointer-events: auto; }
+.title-screen .title-card { width: min(100%, 560px); box-sizing: border-box; padding: 48px; text-align: center; color: var(--text-primary); }
+.title-card h1 { margin: 12px 0 20px; font-family: var(--font-display); font-size: clamp(40px, 8vw, 76px); line-height: 1.05; color: var(--trim-gold-light); }
+.title-kicker { margin: 0; color: var(--trim-gold); letter-spacing: .08em; text-transform: uppercase; }
+.title-screen .title-description { margin: 0 0 28px; line-height: 1.6; }
+.title-actions { display: grid; gap: 16px; }
+.title-actions .ui-btn { width: 100%; min-height: 52px; }
+.title-message { margin: 24px 0 0; line-height: 1.6; }
+@media (max-width: 600px) { .title-screen { padding: 20px; } .title-screen .title-card { padding: 32px 24px; } }

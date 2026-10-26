@@ -1,0 +1,65 @@
+import { latestTitleSave } from "@bridge/title-saves";
+import type { SaveSlotSummary } from "@bridge/save-slots";
+import type { Walkthroughs } from "./types";
+export const GAME_FLOW: Walkthroughs = {
+  "31-game-flow/00-overview.md": {
+    intro:
+      "Choose a run before the simulation starts, and keep save contents behind their validated display metadata.",
+    run() {
+      const slot: SaveSlotSummary = {
+        slot: "auto",
+        status: "valid",
+        savedAt: "2026-10-26T02:00:00.000Z",
+        meta: null,
+      };
+      return [
+        {
+          title: "Damaged saves are not continued",
+          text: "Validation status matters more than a slot's name. A damaged save cannot silently become the selected investigation.",
+          code: ["src/bridge/title-saves.ts#latestTitleSave"],
+          show: JSON.stringify(latestTitleSave([{ ...slot, status: "invalid" }])),
+        },
+        {
+          title: "No save means no Continue",
+          text: "The menu can show New Game and Settings without starting a worker or inventing a saved world.",
+          code: ["src/bridge/title-saves.ts#latestTitleSave"],
+          show: JSON.stringify(latestTitleSave([])),
+        },
+        {
+          title: "Choose checked metadata",
+          text: "A valid slot can be selected. The title sees display metadata, not private mystery facts.",
+          code: ["src/bridge/title-saves.ts#latestTitleSave"],
+          show: JSON.stringify(latestTitleSave([slot])),
+        },
+        {
+          title: "Desktop owns Quit",
+          text: "The title lifecycle installs a Quit intent only if the host supplies it. The browser menu has no Quit button.",
+          code: ["src/game/states/title-state.ts#createTitleState"],
+          show: "title → selected world → renderer and saved-slot restoration",
+        },
+      ];
+    },
+    questions: [
+      {
+        q: "When does the title create a worker?",
+        options: [
+          "It waits until a game is selected",
+          "As soon as the logo appears",
+          "Whenever save metadata is read",
+        ],
+        answer: 0,
+        why: "Metadata loads independently. The world state owns the simulation client.",
+      },
+      {
+        q: "Who makes Quit available?",
+        options: [
+          "A browser user-agent guess",
+          "The desktop host's explicit callback",
+          "The selected mystery",
+        ],
+        answer: 1,
+        why: "A browser session must not pretend it can shut down a desktop application.",
+      },
+    ],
+  },
+};
