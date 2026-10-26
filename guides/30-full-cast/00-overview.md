@@ -29,3 +29,9 @@ The runtime reader recognizes only the exact complete legacy ten-zone set as the
 The existing use interpreter handles hammer repairs, hoeing, floating and retrieving the toy boat, watering plants with a filled vessel, and consuming a draught for energy. No crafting or new primitive is added. Fixed anvil/cart points have blockers; additional loose-object slots keep their trades visible. Content checks include container capacities and complete placement coverage.
 
 The fifteen new GLBs are original Meadow models built by `tools/art/build-full-cast-objects.py`, which imports the starter builder without rebuilding its assets. Named `body` meshes survive the existing glTF optimization pipeline. The runtime manifest discovers the new files; world and held-object rendering now resolve the composed content. Tests load the actual files and exercise the existing use interpreter.
+
+## Pip
+
+Spec367 adds `npcs/pip.ts` to `ALL_NPCS`, preserving `STARTER_NPCS` and the runtime cast until377. Pip is ten, curious and restless, and believes in river spirits. Goals and routine hints take Pip from the cottage to the well, river and green before bedtime. The lost ring provides an everyday concern. The mystery seed in375 will give Pip a private sighting of a lady with a lantern near the well, interpreted as a ghost; putting this in the persona would expose seed knowledge in every prompt.
+
+Pip uses a child-sized derivative of the existing Kenney character, with a warm material tint and1.65 blip pitch. `tools/art/child-variant.py` wraps the existing derivative in a0.78-scale parent, preserving skins and animation tracks. Profile/schema, home and routine coverage are checked independently of model quality. The three-day offline check verifies mechanics; believable model behavior remains pending the author's GPU availability.

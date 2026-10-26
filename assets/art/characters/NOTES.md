@@ -23,3 +23,7 @@ The original phase-16 manifest imported this file; Vite hashes it along with the
 | `villager-elda.glb` | Elda | `character-female-c.glb` | 0.77553 | 2.06311 |
 
 Kenney Mini Characters, CC0, already recorded in `assets/CREDITS.md` and the pack's `SOURCE.md`. Originals remain unchanged. Each was prepared exactly like `player.glb`, with glTF Transform 4.5.1 (`NodeIO` with `ALL_EXTENSIONS`) and pngjs 7: the pack's `Textures/colormap.png` was embedded with every RGB pixel replaced by the nearest colour in the Meadow dirt, wood, stone, grass, water and flower ramps (alpha kept; no player gold), the scene's roots were parented under a new `villager-<name>-metres` node scaled uniformly so the model is 1.6 metres tall with feet at Y=0, then `dedup` and `resample` (no geometry simplification). All 32 source animation clips remain (`idle`, `walk`, `sit`, `interact-right` and the rest). Each file is about 180 KB and self-contained. The game loads them through the manifest by the `look.modelKey` on each villager's profile (`src/content/npcs/`).
+
+## Pip (367)
+
+`villager-pip.glb` derives from the preserved Kenney-based `villager-elda.glb` described above (character-female-c, CC0). `tools/art/child-variant.py` adds a uniform0.78 parent, giving1.248m stature without changing geometry, embedded texture, skin or32 clips. Warm tint belongs to the profile and is applied to each instance. No source assets replaced.

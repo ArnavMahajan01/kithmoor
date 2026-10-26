@@ -5,3 +5,5 @@ import { npcId } from "@shared/ids";
 export const MARA = npcId("npc:mara");
 export const TOM = npcId("npc:tom");
 export const ELDA = npcId("npc:elda");
+
+export const PIP = npcId("npc:pip");

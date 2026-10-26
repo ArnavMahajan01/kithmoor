@@ -1,3 +1,4 @@
+import { ALL_NPCS, STARTER_NPCS } from "@content/npcs";
 import layoutData from "../../../assets/maps/village.layout.json";
 import { parseLayout } from "@game/map/layout";
 import {
@@ -24,6 +25,15 @@ export const FULL_CAST: Walkthroughs = {
       const layout = parseLayout(layoutData);
       if (!layout.ok) throw Error(layout.error.join("\n"));
       return [
+        {
+          title: "A child joins the composed cast",
+          text: "The expanded profiles include Pip, with a cottage, ordinary goals and daily habits. The starter array remains three; the private sighting belongs in the mystery seed.",
+          code: ["src/sim/routine.ts#currentRoutine"],
+          show: JSON.stringify({
+            starter: STARTER_NPCS.length,
+            expanded: ALL_NPCS.map((npc) => npc.name),
+          }),
+        },
         {
           title: "Trades have real tools",
           text: "Thirty objects compose the preserved fifteen with trade props. Herbs and market goods start inside their containers; placement and use rules stay ordinary content.",

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testGame } from "../test-context";
 import { AssetLoadError, loadAssets } from "./load-assets";
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS } from "@content/npcs";
 import { duplicateKeys, MANIFEST, OBJECT_MANIFEST, AUDIO_MANIFEST, type AssetManifest } from "./manifest";
 
 /**
@@ -54,7 +54,7 @@ describe("asset manifest and loading (spec 212)", () => {
     const models = new Map<string, string>(
       MANIFEST.filter((entry) => entry.kind === "model").map((e) => [e.key, e.url]),
     );
-    for (const npc of STARTER_NPCS) {
+    for (const npc of ALL_NPCS) {
       expect(npc.look, npc.id).toBeDefined();
       expect(models.get(npc.look!.modelKey), npc.id).toMatch(/\/characters\/.+\.glb$/);
     }
@@ -70,6 +70,7 @@ describe("asset manifest and loading (spec 212)", () => {
       "villager-mara",
       "villager-tom",
       "villager-elda",
+      "villager-pip",
       "village-layout",
       "model-catalog",
     ]);
