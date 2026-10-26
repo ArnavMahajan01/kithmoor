@@ -193,3 +193,4 @@ Not written until the work exists. Each is its own article when it happens.
 | 41 | [A Conversation Is Not a Clue](../socials/12-sim-harness/41-a-conversation-is-not-a-clue.md) | Spec197 gate repairs before full cast, quality evaluation deferred | Draft |
 
 | 42 | [Seven More People to Ask](../socials/30-full-cast/42-seven-more-people-to-ask.md) | Phase30 implementation, specs364-377, quality evaluation deferred | Draft |
+| 43 | [A Night at the Inn](../socials/31-game-flow/43-a-night-at-the-inn.md) | Phase31, specs379-386: arrival, overnight work, safe return and credits | Draft |

@@ -56,13 +56,13 @@ export const GAME_FLOW: Walkthroughs = {
         {
           title: "Leave only after the chosen save finishes",
           text: "Save and return awaits durable autosave storage. Cancel or storage failure keeps the investigation. Confirmed return disposes the world and terminates its worker.",
-          code: ["src/bridge/title-saves.ts#latestTitleSave"],
+          code: ["src/ui/quit-to-title.tsx#QuitToTitle"],
           show: "confirm → save succeeds → world exits → static title",
         },
         {
           title: "Credit the creators",
           text: "The title and pause menu share a credit list. Coverage checks every retained third-party pack and shipped font, including icon author and derivative notices.",
-          code: ["src/bridge/title-saves.ts#latestTitleSave"],
+          code: ["src/ui/credits-screen.tsx#CreditsScreen"],
           show: "source → author → license → attribution",
         },
         {

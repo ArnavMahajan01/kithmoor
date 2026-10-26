@@ -89,3 +89,5 @@ Phase 27 adds T108–T109, R43 and I30 in `27-safety`: the selected-line report 
 Phase29 audio exports use the newly implemented game output from seven verified CC0 sources, with licences and credits retained. This phase-specific demonstration keeps the actual mix, blips and transitions instead of replacing them with the usual generated soundtrack. Capture metadata records audio start offsets; no social image generation is used.
 
 Phase30 adds T116-T117, R47 and I33: seven new villagers, private witnesses and Lune's Day2 arrival. New long videos retain actual credited game audio, normal speed and explicitly scripted capture decisions. Earlier exports stay unchanged.
+
+Phase31 adds T118-T119, R48 and I34: a night at the inn and leaving an unfinished case safely. Long new live captures retain actual game audio, normal speed, explicitly scripted villagers and the actual sleep time skip. Prior exports remain unchanged; no social image generation.

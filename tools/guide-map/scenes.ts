@@ -876,15 +876,23 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   },
   "30-full-cast/00-overview.md": {
     unlocks: [],
-    helped: ["Six new named places form a checked connected graph, with authored layout areas and fifteen trade props."],
-    notYet: ["The game and harness now default to the full cast; GPU quality evaluation is deferred by the author."],
+    helped: [
+      "Six new named places form a checked connected graph, with authored layout areas and fifteen trade props.",
+    ],
+    notYet: [
+      "The game and harness now default to the full cast; GPU quality evaluation is deferred by the author.",
+    ],
     tryThis: ["Use the walkthrough to inspect the market paths and a rejected self-edge."],
   },
   "31-game-flow/00-overview.md": {
     unlocks: [],
-    helped: ["The title selects a run before a simulation worker starts."],
-    notYet: ["New seeds, premise and one-time optional hints are available; night/day flow follows."],
-    tryThis: ["Open the main game for New Game, saved-game Continue and Settings."],
+    helped: [
+      "The title selects a run before a simulation worker starts; bed rest finishes overnight work, and confirmed return closes the worker.",
+    ],
+    notYet: ["Real-model quality evaluation remains deferred to the external GPU server."],
+    tryThis: [
+      "Choose a seed, read the premise, rest at night, then save and return; open Credits from title or pause.",
+    ],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------
   "dev-tools/viewer.md": {

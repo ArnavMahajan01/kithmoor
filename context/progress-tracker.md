@@ -6,9 +6,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–386 complete; phase31 media verification in progress. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
+- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–386 complete; article43 and new124.20s landscape/portrait videos verified. [Verification](progress/31-game-flow-verification.md). Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
 
-- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation and media subsequently completed. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
@@ -367,7 +367,6 @@ Update this file whenever the current phase, active feature, or implementation s
 | 283 | [Use Item on Target](progress/283-use-item.md) | Use on self, highlighted object or current location; sim result/refusal toasts. | ✅ Built | 2026-10-23 |
 | 284 | [Give Item](progress/284-give-item.md) | G near the selected NPC opens the slot picker; selection sends give after rechecking the physical target. | ✅ Built | 2026-10-23 |
 | 285 | [Put Into Container](progress/285-put-in-container.md) | Open containers offer Pick up or Put…; the picker sends drop with into and the sim validates capacity/open state. | ✅ Built | 2026-10-23 |
-
 | 286 | [Open Dialogue](progress/286-dialogue-open.md) | Talk routes through the 1.5 m world selection | ✅ Done | 2026-10-24 |
 | 287 | [Dialogue History](progress/287-dialogue-history.md) | Snapshot session turns render as a live scrolling log, with player lines right and NPC lines left | ✅ Done | 2026-10-24 |
 | 288 | [Free Text Input](progress/288-dialogue-input.md) | A skinned input has a 280-character limit and counter | ✅ Done | 2026-10-24 |
@@ -391,132 +390,71 @@ Update this file whenever the current phase, active feature, or implementation s
 | 322 | [Save slots UI](progress/322-save-slots-ui.md) | Padded four-slot modal, checked metadata and pause-menu save/load | ✅ Done | 2026-10-25 |
 | 323 | [Save migrations](progress/323-save-migrations.md) | Version-step dispatcher, future-version rejection and immutable v1 fixture | ✅ Done | 2026-10-25 |
 | 324 | [Corrupt save handling](progress/324-corrupt-save-handling.md) | Original-data export and confirmed deletion for unloadable slots | ✅ Done | 2026-10-25 |
-
 | 325 | [Export and import saves](progress/325-export-import-save.md) | Checked JSON file transfer preserves existing slots on invalid import | ✅ Done | 2026-10-25 |
-
 | 326 | [Settings Store](progress/326-settings-store.md) | Validated browser preferences with defaults and session fallback | ✅ Done | 2026-10-25 |
-
 | 327 | [Settings Modal](progress/327-settings-modal.md) | Four-tab settings modal with pause and title entries | ✅ Done | 2026-10-25 |
-
 | 328 | [Model Provider Setting](progress/328-model-provider-setting.md) | Live model configuration swaps between calls without restarting the world | ✅ Done | 2026-10-25 |
-
 | 329 | [Ollama Settings](progress/329-ollama-settings.md) | Ollama drafts, measured connection checks and browser-origin help | ✅ Done | 2026-10-25 |
-
 | 330 | [Performance Preset](progress/330-performance-preset.md) | One preset tunes worker costs and next-entry graphics quality | ✅ Done | 2026-10-25 |
-
 | 331 | [Game Settings](progress/331-game-settings.md) | Live bubble reading preferences, speed and inspector access | ✅ Done | 2026-10-25 |
-
 | 332 | [Accessibility Settings](progress/332-accessibility-settings.md) | Live accessibility across overlay, bubbles and scene motion | ✅ Done | 2026-10-25 |
-
 | 333 | [Key Remapping](progress/333-key-remapping.md) | Conflict-safe live keyboard remapping and reset | ✅ Done | 2026-10-25 |
-
 | 334 | [Skill: LLM Safety](progress/334-skill-llm-safety.md) | Project-local text safety workflow and authoritative reference links | ✅ Done | 2026-10-25 |
-
 | 335 | [Safety Types](progress/335-safety-types.md) | Shared asynchronous filter verdict and text context contracts | ✅ Done | 2026-10-25 |
-
 | 336 | [Blocklist Filter](progress/336-blocklist-filter.md) | Focused local blocklist with normalized obfuscation checks | ✅ Done | 2026-10-25 |
-
 | 337 | [Player Input Filter](progress/337-input-filter.md) | Block spoken player input before simulation and model prompts | ✅ Done | 2026-10-25 |
-
 | 338 | [NPC Output Filter](progress/338-output-filter.md) | Check generated text before events, storage or UI publication | ✅ Done | 2026-10-25 |
-
 | 339 | [Model-Based Moderation Adapter](progress/339-moderation-adapter.md) | Optional model moderation for player input and replies without blocking ticks | ✅ Done | 2026-10-25 |
-
 | 340 | [Guardrail Prompt Block](progress/340-guardrail-prompt-block.md) | Shared short guardrail in every character prompt, versioned snapshots and measured comparison. | ✅ Done | 2026-10-25 |
-
 | 341 | [Prompt Injection Test Set](progress/341-injection-tests.md) | Twenty-case injection CLI, scripted plumbing and honest 70% local-model result. | ✅ Done | 2026-10-25 |
-
 | 342 | [Report This Line](progress/342-report-line-button.md) | NPC line flags open an accessible local category/note form. | ✅ Done | 2026-10-25 |
-
 | 343 | [Report Storage](progress/343-report-storage.md) | Committed local reports, Settings JSON export and actual speech call provenance. | ✅ Done | 2026-10-25 |
-
 | 344 | [Flag Logging](progress/344-flag-logging.md) | Private filter events, per-category world counters and local harness report counts. | ✅ Done | 2026-10-25 |
-
 | 345 | [Content Settings](progress/345-content-settings.md) | Persisted mild-language setting changes every short guardrail through a checked worker port. | ✅ Done | 2026-10-25 |
-
 | 346 | [AI Disclosure Draft](progress/346-steam-disclosure-doc.md) | Plain disclosure draft matching implemented live text, guardrails and local reports. | ✅ Done | 2026-10-25 |
-
 | 347 | [Distance-Based Priority](progress/347-distance-priority.md) | Graph-derived near/far NPC priorities, near-first submission and stable result application. | ✅ Done | 2026-10-25 |
-
 | 348 | [Thinking Level of Detail](progress/348-think-lod.md) | Configured far decision interval ×3, cached game-time eligibility and measured call reduction. | ✅ Done | 2026-10-25 |
-
 | 349 | [Offscreen Routine Mode](progress/349-offscreen-summary.md) | Actual-queue routine admission for distant unpinned NPCs, with code memories and exact replay. | ✅ Done | 2026-10-25 |
-
 | 350 | [Prompt Prefix Caching](progress/350-prompt-prefix-caching.md) | Stable per-character system prefixes, worker warm-up and retained real-model repeat timings. | ✅ Done | 2026-10-25 |
-
 | 351 | [Parallel Requests](progress/351-parallel-slots.md) | Checked provider queue capacities and matching owned-server settings, verified with two real overlapping requests. | ✅ Done | 2026-10-25 |
-
 | 352 | [Call Budget per Game Hour](progress/352-hourly-call-budget.md) | Game-hour admission budget with urgent exemptions and preserved, resumable deferred work. | ✅ Done | 2026-10-25 |
-
 | 353 | [Night-Time Batch Work](progress/353-night-batching.md) | Night-window reflection/importance batches, preserved daytime claims and explicit sleep-transition runner hook. | ✅ Done | 2026-10-25 |
-
 | 354 | [Adaptive Time Scale](progress/354-adaptive-time.md) | Nearby decision waits temporarily halve effective time, with stable chosen speed and a padded HUD hint. | ✅ Done | 2026-10-25 |
-
 | 355 | [Performance Overlay (Dev)](progress/355-perf-overlay.md) | DEV-only F3 Babylon instrumentation joined with live checked worker performance counters. | ✅ Done | 2026-10-25 |
-
 | 356 | [Latency Benchmark Tool](progress/356-latency-benchmark.md) | Twenty fixed normal decision prompts per installed model, with retained latency/schema tables and raw logs. | ✅ Done | 2026-10-25 |
-
 | 357 | [Audio Manager](progress/357-audio-manager.md) | One lazy audio owner with independent buses and live persisted volume sliders. | ✅ Done | 2026-10-25 |
-
 | 358 | [Audio Assets](progress/358-audio-assets.md) | Seven CC0 sources retained with licences/hashes and twelve reproducible local playback derivatives. | ✅ Done | 2026-10-25 |
-
 | 359 | [Ambient Zones](progress/359-ambient-zones.md) | Snapshot-driven ambient zones with cached decoding, native crossfades and stale-result cleanup. | ✅ Done | 2026-10-25 |
-
 | 360 | [Music by Time of Day](progress/360-music-loop.md) | Day/night music with native three-second crossfades. | ✅ Done | 2026-10-25 |
-
 | 361 | [UI Sound Effects](progress/361-ui-sfx.md) | Single UI/action cues through a presentation port. | ✅ Done | 2026-10-25 |
-
 | 362 | [Speech Blips](progress/362-speech-blips.md) | Profile-pitched blips follow visible revealing speech. | ✅ Done | 2026-10-25 |
-
 | 363 | [Mute When Unfocused](progress/363-mute-on-blur.md) | Default-on focus muting preserves the chosen mix. | ✅ Done | 2026-10-25 |
-
 | 364 | [Locations for the Full Cast](progress/364-cast-locations.md) | Six connected full-cast homes/workplaces as data. | ✅ Done | 2026-10-26 |
-
 | 365 | [Village Map v2](progress/365-map-v2.md) | Six map areas with connected nav and preserved legacy assets. | ✅ Done | 2026-10-26 |
-
 | 366 | [Objects for the Full Cast](progress/366-cast-objects.md) | Fifteen original trade props, composed content/use rules and mapped placement points. | ✅ Done | 2026-10-26 |
-
 | 367 | [Villager: Pip](progress/367-villager-pip.md) | Pip profile, child-sized animated model, private seed hook reserved; model quality deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 368 | [Villager: Bram](progress/368-villager-bram.md) | Bram blacksmith profile with forge habits, distinct tint/pitch; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 369 | [Villager: Hollis](progress/369-villager-hollis.md) | Hollis farmer profile and harvest habits; GPU behavior check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 370 | [Villager: Wren](progress/370-villager-wren.md) | Wren herbalist profile and gathering habits; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 371 | [Villager: Jory](progress/371-villager-jory.md) | Jory tavern-helper profile, errands and Elda family link; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 372 | [Villager: Old Cass](progress/372-villager-cass.md) | Old Cass gossip profile with campaign stories and daily news rounds; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 373 | [Villager: Lune](progress/373-villager-lune.md) | Lune peddler completes ten profiles, market/trade habits; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
-
 | 374 | [Relationship Matrix](progress/374-relationship-matrix.md) | Directed notable relationships for ten villagers; neutral pairs and player strangers preserved. | ✅ Done | 2026-10-26 |
-
 | 375 | [Relic Seed v2](progress/375-relic-seed-v2.md) | Expanded relic seed with eight facts, multiple witnesses and false beliefs; same culprit/solution. | ✅ Done | 2026-10-26 |
-
 | 376 | [Peddler Arrival](progress/376-peddler-arrival.md) | Generic scheduled cast arrival, Lune off-map until Day2 08:00, optional saved presence. | ✅ Done | 2026-10-26 |
-
 | 377 | [Switch to the Full Cast](progress/377-full-cast-switch.md) | Game/harness default to full cast; explicit starter option, recorded casts and exact offline replay. | ✅ Done | 2026-10-26 |
-
 | 379 | [Title Screen](progress/379-title-scene.md) | Static title with New Game, checked-save Continue, Settings and desktop-only Quit. | ✅ Done | 2026-10-26 |
-
 | 380 | [New Game](progress/380-new-game-flow.md) | Visible random/editable seed picker with checked fixed-mystery startup. | ✅ Done | 2026-10-26 |
-
 | 381 | [Arrival Intro](progress/381-intro-text.md) | Skippable fixed-premise parchment intro once per fresh run, with paused simulation. | ✅ Done | 2026-10-26 |
-
 | 382 | [Tutorial Hints](progress/382-tutorial-hints.md) | Optional contextual control hints with persisted shown IDs and remapped-key text. | ✅ Done | 2026-10-26 |
-
 | 383 | [Player Sleeping](progress/383-player-sleep.md) | Checked inn rest with ordinary overnight NPC work. | ✅ Done | 2026-10-26 |
-
 | 384 | [Day Card](progress/384-day-card.md) | Two-second morning cards at ordinary dawn. | ✅ Done | 2026-10-26 |
-
 | 385 | [Quit to Title](progress/385-quit-to-title.md) | Confirm, optionally save, and terminate the run before title. | ✅ Done | 2026-10-26 |
-
 | 386 | [Credits](progress/386-credits.md) | Coverage-checked source and font credits on title and pause. | ✅ Done | 2026-10-26 |
 
 ## In Progress
 
-- Phase31 specs379–386 complete; verifying new long live videos and article43 before handoff. External GPU evaluations remain deferred by author.
+- Authorized phases23–31 implementation and media complete. External GPU quality evaluations remain deferred by author; no local inference authorized.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
@@ -535,7 +473,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **UI foundation (19):** the overlay now has the full HUD (273–279) and inventory (280–285). No sounds on controls (29), and nothing sets the text scale or reduced motion except the preview page until the settings panel (26). `--ui-scale` is set from the window size, so a very small window (below 1280 × 720) gets the 0.85 floor and panels may not fit: phase 28 (performance and small screens) should look. The tooltip has no positioning engine (a fixed side of its wrapper). The mood icons (a rainbow star and a tear-streaked face) are stand-ins: game-icons.net has no plain smiley. Fonts are Latin subsets: add `latin-ext` before translating. The Preact 11 passive-effect cleanup arrives after the next paint: use `useLayoutEffect` for cleanup that must be immediate (see the `preact` skill). The app entry grew from 330.73 kB to 543.70 kB (147.59 kB gzip) with Preact, the inlined icons and frame SVGs; the phase 28 bundle review should include the icons (47 × 2 tones).
 - **Villagers on screen (17):** with the browser's default `mock` brain villagers stay home all day (their routine activity at home, hidden indoors), so nothing walks unless the build uses Ollama (`VITE_BRAIN_PROVIDER=ollama`, `VITE_OLLAMA_MODEL`, `OLLAMA_ORIGINS`). At the default speed sim walks of 5–20 minutes over 20–50 m are fast (walk clip capped at 3×). The tavern and other indoor places have 2 anchors for 3 villagers (hidden at the door since 250, so it doesn't show). `sit` plays on bare ground (no seats). No fishing or sleeping clips in the pack. Frame cost of the villagers and bubble layer beside a running model is unmeasured (phase 28). Phase 18 now registers rendered objects with `interaction`.
 - **Village scene (15):** Babylon 9.31's default meshopt decoder address returns 404; since 219 the game bundles the decoder (`useBundledMeshoptDecoder`, the `meshoptimizer` package). glTF Transform's `optimize` defaults delete the named nodes the game reads: use the prune-then-optimize recipe in the `gltf-scenes` skill (216 record). Blender 5.2.2 is installed (Homebrew); `npm run map:build` needs it on the PATH. The village's recolour is automatic: review it now that it is lit (220). The largest Babylon chunk is 665.59 KB (143.17 KB gzipped) in the completed 15b build (the build reports a chunk-size warning); lazy-loading them is a phase 28 option. The shadow map is cached for scenery and refreshed for the animated player (230); phase 242 will include villagers.
-- **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is not in the flow yet (31). Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
+- **Babylon bootstrap (14):** the starter Kenney packs are about 1 unit to 2.5 m and use Kenney's colours: scale ×2.5 and recolour to the Meadow palette when making the `assets/art/` copies (218). Their models keep textures in a separate `colormap.png`; every model the game loads is packed with `gltf-transform copy` first. Mini Characters have no talk or wave animation (230 maps `interact-right` / `emote-yes` as future placeholders without playing emotes). The title state is now in the normal flow (31), with no simulation worker until a run is chosen. Frame cost on real hardware next to a running model is unmeasured: the browser checks so far ran on a software renderer. The loading bar fills per asset, not per byte (revisit at 219 for the village file).
 - **Worker bridge (13):** phase 25 now restores checked saves and clears pending thinking with generation isolation; no silent-worker watchdog in the client yet; the browser uses the `mock` brain (health check only, so villagers fall back to routines) unless the build sets `VITE_BRAIN_PROVIDER=ollama` and `VITE_OLLAMA_MODEL` (Ollama then needs `OLLAMA_ORIGINS`). The game's rounds run conversations every game minute and background work every 10, so its call volume differs from the harness; measure once a real model runs in the browser.
 - **Phase0 gate follow-up (2026-10-26):** code repairs verified in [the repair record](progress/phase0-gate-repairs.md). Both long quality batches are deferred by the author until the external GPU is available. No local model evaluations are authorized. Remaining phase30/31 implementation proceeds under that explicit direction; quality targets remain open.
 - **The mystery on a real model: first signs (197 record).** The harness applies `STOLEN_RELIC` to every run and reports progress, nudges and the outcome. On `qwen2.5:1.5b`, Mara's secret leaked on day 1, from her own mouth, in the first real run; the 10-seed gate batch will say how often.
@@ -614,6 +552,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Game client structure (211, 2026-10-18):** named states with `enter` / `exit` over one shared Babylon scene, a `GameContext` passed in (never globals), each state disposing what it made; the world state owns the sim client (`WorldServices`). Babylon is code-split (an entries-aware chunk group, glTF loaders registered on demand).
 
 ## Session Notes
+
+- **2026-10-26 — phase31 complete:** specs379–386,340 files/2462 tests, typecheck/lint/build, native lifecycle/overnight checks, article43 and new124.20s videos verified. No old branches/assets/exports removed or rewritten. Model evaluations remain deferred by author; no local inference. [Record](progress/31-game-flow-verification.md).
 
 - 2026-10-25: Article 38, T108–T109/R43/I30 drafted for phase 27. New readable scripted-villager safety/report videos recorded; separate real-model injection result remains 14/20 for both tone settings. Earlier media and posted drafts preserved.
 

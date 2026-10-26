@@ -765,7 +765,9 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Changes: A shared seed picker confirms a visible random/editable seed before either New Game entry point starts the fixed mystery.
 - Changes: Fresh runs pause for a skippable fixed-premise parchment intro; Continue does not repeat it.
 - Changes: Optional hints use current bindings, match nearby activity and persist shown IDs without blocking play.
-- Leads to: Sleep, day cards, confirmed quit and credits.
+- Changes: Checked bed rest runs ordinary overnight work before morning; ordinary dawn also gets a skippable day card.
+- Changes: Shared save-before-return confirmation awaits storage and disposes the worker. Source credits cover every retained pack/font.
+- Leads to: The deferred external-GPU evaluations and the separately scheduled cloud-brain phase.
 
 Game flow383 extends the same lifecycle with a checked bed interaction: presentation fades while ordinary worker stages and staged reflections continue, then the saved awake world receives a morning card.
 
