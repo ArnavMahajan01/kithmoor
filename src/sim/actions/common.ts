@@ -48,6 +48,7 @@ export const ACTION_MINUTES = { pick_up: 1, drop: 0, give: 0, say: 1 } as const;
 
 /** A rejection if the actor can't start something new because they are still busy, else nothing. O(1). */
 export function checkCanAct(world: WorldState, actor: ActorState): Rejection | undefined {
+  if (actor.offMap) return reject("not_present", { who: "that person" });
   return isBusy(actor, world.time) || actor.pending !== null ? reject("busy", {}) : undefined;
 }
 

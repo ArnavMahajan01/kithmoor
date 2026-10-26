@@ -56,11 +56,23 @@ export function checkInvariants(world: WorldState): string[] {
   for (const id of sortedKeys(world.npcs)) {
     const npc = world.npcs[id];
     if (!npc) continue;
+    if (
+      npc.offMap &&
+      (npc.pending !== null ||
+        npc.busyUntil !== null ||
+        npc.thinking ||
+        npc.inConversation !== null ||
+        npc.plan.length > 0)
+    )
+      violations.push(`${id} is off-map but has active work or conversation`);
+    if (npc.presentSince && compareTime(npc.presentSince, world.time) > 0)
+      violations.push(`${id} presence starts in the future`);
     if (npc.id !== id) violations.push(`villager ${id} has a state with id ${npc.id}`);
     if (!world.graph.locations[npc.location]) {
       violations.push(`${id} is at unknown location ${npc.location}`);
     }
   }
+  if (world.player.offMap) violations.push("the player cannot be off-map");
   if (world.player.id !== PLAYER) violations.push(`the player's state has id ${world.player.id}`);
   if (!world.graph.locations[world.player.location]) {
     violations.push(`${PLAYER} is at unknown location ${world.player.location}`);
@@ -406,9 +418,11 @@ function mysteryProblems(world: WorldState): string[] {
     problems.push(`the mystery's culprit ${mystery.solution.culprit} is not a villager`);
   }
   mystery.solution.requiredFactIds.forEach((id) => fact(id, "solution"));
-  mystery.timeline.forEach((event) =>
-    (event.teaches ?? []).forEach((id) => fact(id, `timeline ${event.id}`)),
-  );
+  mystery.timeline.forEach((event) => {
+    (event.teaches ?? []).forEach((id) => fact(id, `timeline ${event.id}`));
+    if (event.npcId && !world.npcs[event.npcId])
+      problems.push(`timeline ${event.id} names unknown villager ${event.npcId}`);
+  });
   mystery.nudges.forEach((nudge) => fact(nudge.factId, "nudges"));
   const timelineIds = new Set(mystery.timeline.map((event) => event.id));
   for (const done of mystery.timelineDone) {

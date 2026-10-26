@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–375. Last updated: 2026-10-26.
+Covers: specs364–376. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -74,3 +74,12 @@ Eight new facts add Pip's lady/ghost distinction, Bram's old repair and recent s
 True observations, false beliefs and guarded information use existing knowledge/secrecy fields. Cass starts with only the false smugglers theory, no true theft facts. Pip's ghost interpretation is false, while the lantern observation is true. Lune's seed note asks for a valuable gift or fair exchange before discussing the offer; it is a model-facing preference using the existing gifts/memory system, not a new guaranteed barter gate. Its behavioral quality remains untested until the GPU is available.
 
 Schema/reference/invariant checks apply the complete seed to the actual ten-profile, thirty-object world. Static solvability passes even when either Tom or Jory is removed as a starting witness. This is reachability evidence, not a claim that a model will volunteer every clue. The player receives none of the private initial knowledge.
+
+
+## Lune enters on Day2
+
+Spec376 adds the `peddler-arrives` timeline entry at Day2 08:00. Its optional `npcId` stages that member of the cast off-map when the mystery is applied. The actor keeps a valid home ID for save/reference consistency, but is absent from render snapshots, local actor lookup, talk/give targets, witnesses, thinking and nightly reflection. Needs do not decay while off-map. A no-mystery sandbox has no story timeline and starts everyone at home.
+
+At the first tick at or after the due time, `runTimeline` clears the staging flag, places the villager at the market, records `presentSince`, advances the speech cursor and makes thinking due. The existing typed arrival scene is emitted once and the timeline entry is marked done. The timestamp prevents delayed observation processing from assigning earlier village events to a newcomer. The speech cursor prevents old market dialogue being heard on arrival. No villager ID is hardcoded into these simulation rules.
+
+`offMap` and `presentSince` are optional save fields, without defaults that would rewrite old world hashes. Tests cover absent presence, talk, witnesses, needs/reflections, exact08:00 activation, large clock jumps, one-time scenes, another NPC reference using the same mechanism, rendered9→10 counts and save/hash preservation.

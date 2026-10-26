@@ -6,7 +6,7 @@ import type { TimelineEvent } from "./types";
 
 // The mystery's fixed events (spec 177): things that happen on a set day whatever the villagers are doing, such as the
 // bishop's agent arriving at the tavern on day 3. The tick runs them: each one happens once, at the first tick at or
-// after its time, as a scene (scene.ts). They never decide anything for a villager.
+// after its time, as a scene (scene.ts). A named cast arrival activates its staged actor; other events never move or decide anything for a villager.
 
 /** Timeline events whose time has come and that haven't happened yet, by time and then id. O(T log T). */
 export function dueTimelineEvents(world: WorldState): TimelineEvent[] {
@@ -26,6 +26,25 @@ export function dueTimelineEvents(world: WorldState): TimelineEvent[] {
 export function runTimeline(world: WorldState): WorldState {
   let next = world;
   for (const event of dueTimelineEvents(world)) {
+    if (event.kind === "arrive" && event.npcId) {
+      const npc = next.npcs[event.npcId];
+      if (!npc) throw new Error(`Arrival names unknown villager ${event.npcId}`);
+      const present = { ...npc };
+      delete present.offMap;
+      next = {
+        ...next,
+        npcs: {
+          ...next.npcs,
+          [event.npcId]: {
+            ...present,
+            location: event.locationId,
+            presentSince: next.time,
+            heardUpTo: next.counters.evt ?? 0,
+            nextThinkAt: next.time,
+          },
+        },
+      };
+    }
     next = playScene(next, { ...event, source: "timeline" });
     const mystery = next.mystery;
     if (mystery)

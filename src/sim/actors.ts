@@ -29,6 +29,10 @@ export type PendingAction = {
 export interface ActorState {
   readonly id: ActorId;
   readonly location: LocationId;
+  /** Staged for a future story arrival; no physical presence until the timeline clears it. */
+  readonly offMap?: boolean | undefined;
+  /** Earliest village event this newly arrived actor could have witnessed. */
+  readonly presentSince?: GameTime | undefined;
   /** Short description of what they are doing now, e.g. "fishing". */
   readonly activity: string;
   /** Set while an action is in progress; the actor can't start another until this time. */
@@ -45,7 +49,8 @@ export interface ActorWorld {
 
 /** O(1). */
 export function getActor(world: ActorWorld, id: ActorId): ActorState | undefined {
-  return id === PLAYER ? world.player : world.npcs[id];
+  const actor = id === PLAYER ? world.player : world.npcs[id];
+  return actor?.offMap ? undefined : actor;
 }
 
 /**
@@ -55,7 +60,7 @@ export function getActor(world: ActorWorld, id: ActorId): ActorState | undefined
 export function actorsAt(world: ActorWorld, locationId: LocationId): ActorState[] {
   const here: ActorState[] = [];
   for (const actor of Object.values(world.npcs)) {
-    if (actor.location === locationId) here.push(actor);
+    if (!actor.offMap && actor.location === locationId) here.push(actor);
   }
   if (world.player.location === locationId) here.push(world.player);
   return here.sort((a, b) => compareStrings(a.id, b.id));

@@ -1,6 +1,6 @@
 import { factId } from "@shared/ids";
 import type { MysterySeed } from "@sim/mystery/types";
-import { CHAPEL, COTTAGE_MARA, TAVERN, WELL, RIVER } from "../locations";
+import { CHAPEL, COTTAGE_MARA, TAVERN, WELL, RIVER, MARKET_STALL } from "../locations";
 import { ELDA, MARA, TOM, PIP, BRAM, HOLLIS, WREN, JORY, CASS, LUNE } from "../npcs/ids";
 import { CHAPEL_KEY, LANTERN, RELIC, RELIQUARY, SLEEPING_DRAUGHT } from "../objects";
 
@@ -251,6 +251,17 @@ export const RIVER_SMUGGLERS = factId("fact:river-smugglers");
 
 export const STOLEN_RELIC_FULL: MysterySeed = {
   ...STOLEN_RELIC,
+  timeline: [
+    {
+      id: "peddler-arrives",
+      at: { day: 2, minute: 8 * 60 },
+      kind: "arrive",
+      npcId: LUNE,
+      locationId: MARKET_STALL,
+      text: "Lune wheels a handcart into the market and begins setting out goods.",
+    },
+    ...STOLEN_RELIC.timeline,
+  ],
   facts: [
     ...STOLEN_RELIC.facts,
     {

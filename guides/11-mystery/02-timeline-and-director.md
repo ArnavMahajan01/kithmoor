@@ -46,3 +46,7 @@ When stuck, the director exposes **one clue a day through the world**. The ways 
 The director never makes a villager say anything. An approach only gives a reason to go somewhere; what they say there is up to them, and checked like any speech.
 
 A scene nudge with Mara kneeling at the well at dusk was drafted and left out: it would show a villager doing something she never decided.
+
+## Named cast arrivals (376)
+
+A timeline `arrive` can carry an optional `npcId`. The mystery application stages that future arrival off-map; the due event activates that actor at its location, sets the first observable time/speech cursor and emits the ordinary scene once. Anonymous arrivals such as the bishop's agent keep their original behavior. `seedProblems` validates the NPC reference. See the [full-cast guide](../30-full-cast/00-overview.md) for presence, saves and tests.

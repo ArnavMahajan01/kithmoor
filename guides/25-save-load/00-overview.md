@@ -31,3 +31,5 @@ Spec 323 routes deserialization through a migration dispatcher before current-sc
 Spec 324 marks tampered or invalid slots with “This save can't be loaded” and keeps Load disabled. Export original preserves the stored string unchanged, including invalid JSON, for a report. Delete asks for confirmation within the same modal and removes only the chosen slot. Reading and exporting never repair or rewrite data. Storage errors remain recoverable UI messages.
 
 Spec 325 exports valid slots as JSON downloads too. Each manual slot can import a chosen JSON file. Migration and whole-world validation happen before the transaction replaces that slot, so malformed or future saves leave the existing save intact. Import preserves the source saved time and does not load it automatically. Future-version slot cards explain that a newer game is needed. There is no cloud transfer.
+
+Spec376 adds optional actor `offMap` and `presentSince` fields for staged timeline arrivals. Saves before and after arrival validate; older actors without these fields remain absent-key values, preserving their hashes. No format-version migration is needed for the additive optional fields.

@@ -40,7 +40,8 @@ function finishedActors(world: WorldState, time: GameTime): ActorId[] {
 /** Villagers after time passes: hunger rises and energy falls (or is restored while sleeping). O(N). */
 function decayNeeds(world: WorldState, time: GameTime): WorldState["npcs"] {
   const npcs: Record<NpcId, NpcState> = {};
-  for (const [id, npc] of entriesOf(world.npcs)) npcs[id] = applyNeeds(npc, world.time, time);
+  for (const [id, npc] of entriesOf(world.npcs))
+    npcs[id] = npc.offMap ? npc : applyNeeds(npc, world.time, time);
   return npcs;
 }
 
@@ -90,6 +91,7 @@ export function dueThinkers(world: WorldState): NpcId[] {
   if (world.outcome !== null) return [];
   const due: NpcId[] = [];
   for (const [id, npc] of entriesOf(world.npcs)) {
+    if (npc.offMap) continue;
     const ready = compareTime(npc.nextThinkAt, world.time) <= 0 && !isBusy(npc, world.time);
     if (ready && npc.plan.length === 0 && !npc.thinking && npc.inConversation === null) {
       due.push(id);

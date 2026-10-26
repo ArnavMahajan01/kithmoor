@@ -82,7 +82,7 @@ export function startPlayerConversation(
   Rejection
 > {
   const npc = world.npcs[to];
-  if (!npc || npc.location !== world.player.location) {
+  if (!npc || npc.offMap || npc.location !== world.player.location) {
     return err(reject("not_present", { who: "that person" }));
   }
   if (activeConversationOf(world, PLAYER)) return err(reject("busy", {}));

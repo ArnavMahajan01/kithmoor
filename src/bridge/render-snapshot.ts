@@ -122,7 +122,7 @@ export function buildRenderSnapshot(world: WorldState, loop: LoopState): RenderS
   const actors: RenderActor[] = [];
   for (const id of sortedKeys(world.npcs)) {
     const npc = world.npcs[id];
-    if (!npc) continue;
+    if (!npc || npc.offMap) continue;
     actors.push({
       id,
       location: npc.location,
@@ -161,6 +161,7 @@ export function buildRenderSnapshot(world: WorldState, loop: LoopState): RenderS
       !("heldBy" in placement) ||
       !object ||
       object.properties.hidden === true ||
+      (placement.heldBy !== "player" && world.npcs[placement.heldBy]?.offMap) ||
       shownHolders.has(placement.heldBy)
     )
       continue;

@@ -59,7 +59,13 @@ export function queueDueReflections(world: WorldState): WorldState {
   let jobs: Partial<Record<NpcId, ReflectionJob>> | null = null;
   for (const id of sortedKeys(world.npcs)) {
     const npc = world.npcs[id];
-    if (!npc || world.reflections[id]?.day === day || !isReflectionTime(npc, world.time)) continue;
+    if (
+      !npc ||
+      npc.offMap ||
+      world.reflections[id]?.day === day ||
+      !isReflectionTime(npc, world.time)
+    )
+      continue;
     jobs ??= { ...world.reflections };
     jobs[id] = { npcId: id, day, status: "queued", questions: [] };
   }

@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–375 complete;376 next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
+- **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–376 complete;377 next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
 - **Audio (2026-10-25):** on `feature/29-audio`, specs 357–363 complete with article40 and new70.87-second videos verified; gate repairs subsequently preserved at `d1359d5`. Phase 28 is preserved at `33e8142`, with article39 and new77-second videos verified.
 
@@ -492,20 +492,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 375 | [Relic Seed v2](progress/375-relic-seed-v2.md) | Expanded relic seed with eight facts, multiple witnesses and false beliefs; same culprit/solution. | ✅ Done | 2026-10-26 |
 
+| 376 | [Peddler Arrival](progress/376-peddler-arrival.md) | Generic scheduled cast arrival, Lune off-map until Day2 08:00, optional saved presence. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 375 complete, 376 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 376 complete, 377 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 376 | Peddler Arrival |
 | 377 | Switch to the Full Cast |
 | 378 | Full Cast Evaluation |
 | 379 | Title Screen |
 | 380 | New Game |
+| 381 | Arrival Intro |
 
 ## Follow-ups
 

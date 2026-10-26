@@ -36,6 +36,8 @@ export const RngStateSchema = z.array(z.number().int().min(0).max(0xffff_ffff)).
 const actor = z.strictObject({
   id: ActorIdSchema,
   location: loc,
+  offMap: z.boolean().optional(),
+  presentSince: GameTimeSchema.optional(),
   activity: z.string(),
   busyUntil: GameTimeSchema.nullable(),
   pending: z.strictObject({ type: z.literal("move_to"), from: loc, to: loc }).nullable(),

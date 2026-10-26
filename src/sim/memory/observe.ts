@@ -1,3 +1,4 @@
+import { compareTime } from "../clock";
 import { type NpcId } from "@shared/ids";
 import { sortedKeys } from "@shared/records";
 import { PLAYER } from "../actors";
@@ -38,7 +39,11 @@ export const UNREMEMBERED_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
 /** The villagers who witness an event: everyone now at its location, and the villager who did it. Id order. O(N). */
 export function witnessesOf(world: WorldState, event: WorldEvent): NpcId[] {
   return sortedKeys(world.npcs).filter(
-    (id) => id === event.actorId || world.npcs[id]?.location === event.locationId,
+    (id) =>
+      !world.npcs[id]?.offMap &&
+      (!world.npcs[id]?.presentSince ||
+        compareTime(event.time, world.npcs[id]!.presentSince!) >= 0) &&
+      (id === event.actorId || world.npcs[id]?.location === event.locationId),
   );
 }
 

@@ -37,6 +37,7 @@ export const FULL_CAST: Walkthroughs = {
             expanded: ALL_NPCS.map((npc) => npc.name),
             relationships: FULL_CAST_RELATIONSHIPS,
             seedProblems: checkSolvable(STOLEN_RELIC_FULL),
+            arrival: STOLEN_RELIC_FULL.timeline.find((event) => event.npcId),
           }),
         },
         {

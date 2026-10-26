@@ -46,6 +46,8 @@ export const TimelineEventSchema = z
     id: slug,
     at: GameTimeSchema,
     kind: z.enum(TIMELINE_KINDS),
+    /** For an arriving member of the cast, as distinct from an unnamed visitor. */
+    npcId: idSchema("npc").optional(),
     locationId: LocationIdSchema,
     /** What happens, as told to anyone there; for `say`, the words themselves. */
     text,
@@ -57,6 +59,12 @@ export const TimelineEventSchema = z
     change: PropertyChangeSchema.optional(),
   })
   .superRefine((event, ctx) => {
+    if (event.npcId && event.kind !== "arrive")
+      ctx.addIssue({
+        code: "custom",
+        path: ["npcId"],
+        message: "only an arrive event may name a cast arrival",
+      });
     if (event.kind === "say" && !event.speaker) {
       ctx.addIssue({ code: "custom", path: ["speaker"], message: "a `say` needs a speaker" });
     }

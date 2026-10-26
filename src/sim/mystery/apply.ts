@@ -4,6 +4,7 @@ import { assertInvariants } from "../invariants";
 import { learn } from "../knowledge/knowledge";
 import { addFact } from "../knowledge/registry";
 import { addSecret } from "../knowledge/secrets";
+import { compareTime } from "../clock";
 import { PLAYER } from "../actors";
 import type { WorldObject } from "../objects";
 import type { WorldState } from "../world";
@@ -37,6 +38,7 @@ export function seedProblems(world: WorldState, seed: MysterySeed): string[] {
   npc(seed.solution.culprit, "solution");
   seed.timeline.forEach((event) => {
     place(event.locationId, `timeline ${event.id}`);
+    if (event.npcId) npc(event.npcId, `timeline ${event.id}`);
     if (event.change) object(event.change.objectId, `timeline ${event.id}`);
   });
   (seed.nudges ?? []).forEach((nudge, i) => {
@@ -93,7 +95,14 @@ export function applyMysterySeed(world: WorldState, input: MysterySeed): WorldSt
     personaNotes: seed.personaNotes ?? {},
     progress: [],
   };
-  next = { ...next, mystery };
+  const npcs = { ...next.npcs };
+  for (const event of seed.timeline) {
+    if (event.kind === "arrive" && event.npcId && compareTime(event.at, next.time) > 0) {
+      const npc = npcs[event.npcId];
+      if (npc) npcs[event.npcId] = { ...npc, offMap: true };
+    }
+  }
+  next = { ...next, mystery, npcs };
   assertInvariants(next);
   return next;
 }
