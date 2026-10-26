@@ -26,8 +26,8 @@ export const FULL_CAST: Walkthroughs = {
       if (!layout.ok) throw Error(layout.error.join("\n"));
       return [
         {
-          title: "A child joins the composed cast",
-          text: "The expanded profiles include Pip, with a cottage, ordinary goals and daily habits. The starter array remains three; the private sighting belongs in the mystery seed.",
+          title: "Different villagers share the composed cast",
+          text: "The expanded profiles include Pip and Bram, with homes, ordinary goals and daily habits. The starter array remains three; the private sighting belongs in the mystery seed.",
           code: ["src/sim/routine.ts#currentRoutine"],
           show: JSON.stringify({
             starter: STARTER_NPCS.length,

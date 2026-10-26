@@ -476,20 +476,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 367 | [Villager: Pip](progress/367-villager-pip.md) | Pip profile, child-sized animated model, private seed hook reserved; model quality deferred. | Implemented; GPU check deferred | 2026-10-26 |
 
+| 368 | [Villager: Bram](progress/368-villager-bram.md) | Bram blacksmith profile with forge habits, distinct tint/pitch; GPU check deferred. | Implemented; GPU check deferred | 2026-10-26 |
+
 ## In Progress
 
-- Phase 30-full-cast on `feature/30-full-cast`: spec 367 complete, 368 next.
+- Phase 30-full-cast on `feature/30-full-cast`: spec 368 complete, 369 next.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 368 | Villager: Bram |
 | 369 | Villager: Hollis |
 | 370 | Villager: Wren |
 | 371 | Villager: Jory |
 | 372 | Villager: Old Cass |
+| 373 | Villager: Lune |
 
 ## Follow-ups
 

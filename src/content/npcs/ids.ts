@@ -7,3 +7,5 @@ export const TOM = npcId("npc:tom");
 export const ELDA = npcId("npc:elda");
 
 export const PIP = npcId("npc:pip");
+
+export const BRAM = npcId("npc:bram");

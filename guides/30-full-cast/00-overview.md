@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–366. Last updated: 2026-10-26.
+Covers: specs364–368. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -35,3 +35,7 @@ The fifteen new GLBs are original Meadow models built by `tools/art/build-full-c
 Spec367 adds `npcs/pip.ts` to `ALL_NPCS`, preserving `STARTER_NPCS` and the runtime cast until377. Pip is ten, curious and restless, and believes in river spirits. Goals and routine hints take Pip from the cottage to the well, river and green before bedtime. The lost ring provides an everyday concern. The mystery seed in375 will give Pip a private sighting of a lady with a lantern near the well, interpreted as a ghost; putting this in the persona would expose seed knowledge in every prompt.
 
 Pip uses a child-sized derivative of the existing Kenney character, with a warm material tint and1.65 blip pitch. `tools/art/child-variant.py` wraps the existing derivative in a0.78-scale parent, preserving skins and animation tracks. Profile/schema, home and routine coverage are checked independently of model quality. The three-day offline check verifies mechanics; believable model behavior remains pending the author's GPU availability.
+
+## Bram
+
+Spec368 adds the fair, gruff blacksmith to the composed cast. Forge work, repairs and farm deliveries ground the daily habits; gossip is explicitly distrusted. Bram lives at the smithy, uses the prepared woodcutter model with a warm muted tint, and has a low0.65 blip pitch. The seed will supply the repaired reliquary lock and recent scratches as private knowledge. Existing villagers remain unchanged; the real-model three-day behavior check is deferred to the external GPU.

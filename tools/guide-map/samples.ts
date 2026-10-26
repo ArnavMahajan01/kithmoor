@@ -37,7 +37,7 @@ import { createQueuedBrain } from "@brain/queue";
 import { toJsonSchema } from "@brain/schema";
 import { fitToBudget } from "@brain/tokens";
 import { STOLEN_RELIC } from "@content/mysteries/stolen-relic";
-import { STARTER_NPCS } from "@content/npcs";
+import { ALL_NPCS, STARTER_NPCS } from "@content/npcs";
 import { starterUseRules } from "@content/use-rules";
 import { castList, createCast } from "@minds/cast";
 import { analyzeDecision } from "@minds/decide/apply";
@@ -242,7 +242,7 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     "src/sim/placement.ts#Placements": w.placements,
     "src/sim/actors.ts#ActorId": TOM,
     "src/sim/actors.ts#ActorState": w.player,
-    "src/sim/npc-profile.ts#NpcProfile": STARTER_NPCS.find((p) => p.id === MARA),
+    "src/sim/npc-profile.ts#NpcProfile": ALL_NPCS.find((p) => p.id === "npc:bram"),
     "src/sim/npc-profile.ts#RoutineEntry": STARTER_NPCS[0]?.routine?.[0],
     "src/sim/object-look.ts#ObjectLooks": starterObjects.find((object) => object.id === LANTERN)
       ?.looks,
