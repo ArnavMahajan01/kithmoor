@@ -1,6 +1,6 @@
 # More homes around the village
 
-Covers: specs364–369. Last updated: 2026-10-26.
+Covers: specs364–370. Last updated: 2026-10-26.
 
 `ALL_LOCATIONS` and `ALL_LOCATION_EDGES` in [locations.ts](../../src/content/locations.ts) compose the original ten places with six additions: the smithy, herb hut, farmhouse, Pip's cottage, Cass's cottage and market stall. Each has a stable ID, unique name/aliases, description, tags and indoor/outdoor classification. All new path costs are five to ten game minutes.
 
@@ -43,3 +43,7 @@ Spec368 adds the fair, gruff blacksmith to the composed cast. Forge work, repair
 ## Hollis
 
 Spec369 adds the practical farmer at the farmhouse, with crop/seed/weather concerns and field-to-market habits. The prepared woodcutter model has a green tint and0.95 blip pitch. Ordinary goals mention settling loans without exposing a seed fact; the loan to Tom is private initial knowledge added by375. The starter villagers remain unchanged, and model behavior quality remains deferred to the external GPU.
+
+## Wren
+
+Spec370 adds Wren, the quiet outsider herbalist. Forest-edge gathering, riverbank plants and tending the hut give the day a different shape from the forge and farm. Wren uses the prepared Mara model with a pale green tint and1.05 blip pitch. Customer discretion is personality; the sale of a sleeping draught to Mara is private seed knowledge supplied by375. The external-GPU behavior check remains pending.
