@@ -42,6 +42,8 @@ export type JournalTab = "clues" | "rumors" | "people" | "places" | "notes" | "a
 
 export interface UiStore {
   readonly titleVisible: Signal<boolean>;
+  readonly sleeping: Signal<boolean>;
+  readonly dayCard: Signal<number | null>;
   readonly arrivalIntro: Signal<string | null>;
   readonly newGameOpen: Signal<boolean>;
   readonly titleError: Signal<string | null>;
@@ -89,6 +91,8 @@ export const TEXT_SCALE_MAX = 1.4;
 
 export function createUiStore(): UiStore {
   const titleVisible = signal(false);
+  const sleeping = signal(false),
+    dayCard = signal<number | null>(null);
   const arrivalIntro = signal<string | null>(null);
   const newGameOpen = signal(false);
   const titleError = signal<string | null>(null);
@@ -116,6 +120,8 @@ export function createUiStore(): UiStore {
 
   return {
     titleVisible,
+    sleeping,
+    dayCard,
     arrivalIntro,
     newGameOpen,
     titleError,
@@ -153,7 +159,7 @@ export function createUiStore(): UiStore {
     modalOpened: (delta) => {
       modalDepth.value = Math.max(0, modalDepth.value + delta);
     },
-    inputBlocked: () => focusInText.value || modalDepth.value > 0,
+    inputBlocked: () => sleeping.value || focusInText.value || modalDepth.value > 0,
     toast(message, kind = "info") {
       const next: Toast = { id: nextToast++, kind, message };
       if (toasts.value.length < MAX_VISIBLE_TOASTS) show(next);
@@ -169,6 +175,8 @@ export function createUiStore(): UiStore {
     },
     reset() {
       titleVisible.value = false;
+      sleeping.value = false;
+      dayCard.value = null;
       arrivalIntro.value = null;
       newGameOpen.value = false;
       titleError.value = null;

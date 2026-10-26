@@ -3,7 +3,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { Scene } from "@babylonjs/core/scene";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ALL_LOCATIONS } from "@content/locations";
-import { RELIQUARY, ANVIL, CART, ALL_OBJECTS } from "@content/objects";
+import { RELIQUARY, ANVIL, CART, INN_BED, ALL_OBJECTS } from "@content/objects";
 import { locationId } from "@shared/ids";
 import type { MapLayout } from "./layout";
 import { createLayoutScene, type LayoutScene } from "./layout-scene";
@@ -105,7 +105,7 @@ describe("spawn and anchor points (spec 224)", () => {
 describe("object points (spec 225)", () => {
   it("has a point for every fixed object and slots per location", () => {
     const fixed = ALL_OBJECTS.filter(isFixed);
-    expect(fixed.map((o) => o.id)).toEqual([RELIQUARY, ANVIL, CART]);
+    expect(fixed.map((o) => o.id)).toEqual([RELIQUARY, ANVIL, CART, INN_BED]);
     const points = readObjectPoints(built.village, ALL_OBJECTS, ids);
     expect(points.problems).toEqual([]);
     for (const object of fixed) expect(points.points.has(object.id), object.id).toBe(true);
@@ -128,6 +128,7 @@ describe("object points (spec 225)", () => {
         "obj:reliquary is fixed in place but has no point:reliquary",
         "obj:anvil is fixed in place but has no point:anvil",
         "obj:cart is fixed in place but has no point:cart",
+        "obj:inn-bed is fixed in place but has no point:inn-bed",
       ]);
     } finally {
       without.village.remove();

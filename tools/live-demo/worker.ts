@@ -7,6 +7,9 @@ import { createWorkerHost, STEP_MS } from "@bridge/worker-host";
 import { startingWorld } from "@bridge/starting-world";
 import { locationId, npcId, objectId } from "@shared/ids";
 import { addMemory } from "@sim/memory/store";
+import { createHarnessMockBrain } from "../sim-cli/mock-brain";
+import { createCast } from "@minds/cast";
+import { ALL_NPCS, STARTER_NPCS } from "@content/npcs";
 import { createDemoBrain } from "./brain";
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const parameters = new URLSearchParams(scope.location.search);
@@ -15,20 +18,28 @@ const host = createWorkerHost({
   post: (message) => scope.postMessage(message),
   createBrain: (_id, _configuration, queueOptions) => {
     const brain = createQueuedBrain(
-      createDemoBrain(relaxed, parameters.has("slow") ? 9000 : 500, parameters.has("full")),
+      parameters.has("sleep")
+        ? createHarnessMockBrain({
+            seed: 42,
+            cast: createCast(parameters.has("full") ? ALL_NPCS : STARTER_NPCS),
+            world: () => host.world()!,
+          })
+        : createDemoBrain(relaxed, parameters.has("slow") ? 9000 : 500, parameters.has("full")),
       queueOptions,
     );
     return { brain, model: "scripted-live-demo", provider: "mock", stats: brain.stats };
   },
   startingWorld(seed, mystery) {
     const base = startingWorld(seed, mystery, parameters.has("full") ? "full" : "starter");
-    const initial = parameters.has("arrival")
-      ? tick(base, 26 * 60 - 1)
-      : parameters.has("dawn")
-        ? tick(base, 1438)
-        : parameters.has("night")
-          ? tick(base, 719)
-          : base;
+    const initial = parameters.has("sleep")
+      ? tick(base, 959)
+      : parameters.has("arrival")
+        ? tick(base, 26 * 60 - 1)
+        : parameters.has("dawn")
+          ? tick(base, 1438)
+          : parameters.has("night")
+            ? tick(base, 719)
+            : base;
     const square = locationId("loc:square"),
       tom = npcId("npc:tom");
     let world = addMemory(initial, {

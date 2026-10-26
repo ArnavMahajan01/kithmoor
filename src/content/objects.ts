@@ -289,6 +289,8 @@ export const SLEEPING_DRAUGHT = objectId("obj:sleeping-draught");
 export const COIN_PURSE = objectId("obj:coin-purse");
 export const COPPER_POT = objectId("obj:copper-pot");
 
+export const INN_BED = objectId("obj:inn-bed");
+
 export const ALL_OBJECTS: readonly WorldObject[] = [
   ...starterObjects,
   {
@@ -425,6 +427,15 @@ export const ALL_OBJECTS: readonly WorldObject[] = [
     tags: ["vessel", "metal"],
     properties: { wet: false, value: 12 },
   },
+  {
+    id: INN_BED,
+    modelKey: "item-inn-bed",
+    name: "Inn Bed",
+    aliases: ["bed"],
+    description: "A simple bed on the tavern's sheltered side porch offers a night's rest.",
+    tags: ["furniture", "bed", "wood"],
+    properties: { heavy: true, flammable: true },
+  },
 ];
 
 export const ALL_PLACEMENTS: Placements = {
@@ -444,4 +455,5 @@ export const ALL_PLACEMENTS: Placements = {
   [TOY_BOAT]: { at: COTTAGE_PIP },
   [WOODEN_SWORD]: { at: COTTAGE_CASS },
   [COPPER_POT]: { at: TAVERN },
+  [INN_BED]: { at: TAVERN },
 };

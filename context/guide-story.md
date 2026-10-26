@@ -766,3 +766,5 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Changes: Fresh runs pause for a skippable fixed-premise parchment intro; Continue does not repeat it.
 - Changes: Optional hints use current bindings, match nearby activity and persist shown IDs without blocking play.
 - Leads to: Sleep, day cards, confirmed quit and credits.
+
+Game flow383 extends the same lifecycle with a checked bed interaction: presentation fades while ordinary worker stages and staged reflections continue, then the saved awake world receives a morning card.

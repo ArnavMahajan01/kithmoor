@@ -1,0 +1,8 @@
+.sleep-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; background: var(--bg-panel); color: var(--text-primary); opacity: 0; pointer-events: none; transition: opacity 300ms ease; z-index: var(--z-modal); }
+.sleep-screen--active { opacity: 1; pointer-events: auto; }
+.sleep-screen h2 { font-family: var(--font-display); font-size: calc(32 * var(--u)); }
+.sleep-screen p { line-height: 1.7; }
+.morning-card { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: calc(var(--z-modal) + 1); }
+.morning-card > .ui-panel { padding: 32px 48px; text-align: center; pointer-events: auto; }
+.morning-card h2 { margin: 0 0 20px; font-family: var(--font-display); font-size: calc(36 * var(--u)); }
+.ui-reduced-motion .sleep-screen { transition: none; }

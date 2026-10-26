@@ -36,6 +36,7 @@ function makeClient(): SimClient {
       const url = new URL("./worker.ts", import.meta.url);
       if (new URLSearchParams(location.search).has("journal")) url.searchParams.set("journal", "1");
       if (parameters.has("relaxed")) url.searchParams.set("relaxed", "1");
+      if (parameters.has("sleep")) url.searchParams.set("sleep", "1");
       if (parameters.has("night")) url.searchParams.set("night", "1");
       if (parameters.has("slow")) url.searchParams.set("slow", "1");
       if (parameters.has("arrival")) url.searchParams.set("arrival", "1");
@@ -105,6 +106,7 @@ export interface DemoControls {
   hideBadge: () => void;
   /** Dev capture control: relocate the render player to an authored anchor; ordinary zone sync reports it. */
   visit: (place: string) => boolean;
+  visitBed: () => boolean;
 }
 declare global {
   interface Window {
@@ -143,6 +145,15 @@ window.liveVillageDemo = {
     if (id) focused = id;
   },
   hideBadge: () => badge.remove(),
+  visitBed: () => {
+    const player = EngineStore.LastCreatedScene?.getTransformNodeByName("player");
+    if (!player) return false;
+    follow = false;
+    player.setEnabled(true);
+    player.position.set(11.5, 0, 1.35);
+    player.rotation.y = 0;
+    return true;
+  },
   visit: (place) => {
     const scene = EngineStore.LastCreatedScene;
     const player = scene?.getTransformNodeByName("player");

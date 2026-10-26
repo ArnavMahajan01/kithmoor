@@ -31,10 +31,10 @@ const fresh = () =>
     placements: ALL_PLACEMENTS,
     useRules: ALL_USE_RULES,
   });
-it("validates thirty uniquely placed objects, retaining the starter fifteen and container capacities", () => {
-  expect(ALL_OBJECTS).toHaveLength(30);
+it("validates thirty-one uniquely placed objects, retaining the starter fifteen and container capacities", () => {
+  expect(ALL_OBJECTS).toHaveLength(31);
   expect(ALL_OBJECTS.slice(0, 15)).toEqual(starterObjects);
-  expect(new Set(ALL_OBJECTS.map((o) => o.id)).size).toBe(30);
+  expect(new Set(ALL_OBJECTS.map((o) => o.id)).size).toBe(31);
   for (const object of ALL_OBJECTS)
     expect(ObjectSchema.safeParse(object).success, object.id).toBe(true);
   for (const rule of ALL_USE_RULES)

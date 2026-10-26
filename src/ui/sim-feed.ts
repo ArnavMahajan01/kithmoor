@@ -14,6 +14,7 @@ import type { WorldEvent } from "@sim/events";
 // one subscription. Components never touch the client's worker; commands go through `send` and nothing else.
 
 export interface SimFeed {
+  sleep?: SimClient["sleep"];
   readonly inputRejection?: Signal<number>;
   setMildLanguage?: SimClient["setMildLanguage"];
   configurePerformance?: SimClient["configurePerformance"];
@@ -127,6 +128,7 @@ export function createSimFeed(
     setMildLanguage: (allowed) => client.setMildLanguage?.(allowed),
     configureBrain: (configuration) => client.configureBrain(configuration),
     configurePerformance: (preset) => client.configurePerformance(preset),
+    sleep: client.sleep ? (objectId) => client.sleep!(objectId) : undefined,
     save: (slot) => client.save(slot),
     load: (slot) => client.load(slot),
     getJournal: () => client.getJournal(),

@@ -460,7 +460,9 @@
     {"id":"block-market-handcart","kind":"block","name":"market-handcart","position":[15.5,0,16],"size":[1.5,3,1.8]},
     {"id":"slot-market-stall-3","kind":"slot","location":"market-stall","index":3,"position":[17,0,15.5]},
     {"id":"slot-herb-hut-3","kind":"slot","location":"herb-hut","index":3,"position":[43,0,-13]},
-    {"id":"slot-tavern-5","kind":"slot","location":"tavern","index":5,"position":[12.8,0,6.5]}
+    {"id":"slot-tavern-5","kind":"slot","location":"tavern","index":5,"position":[12.8,0,6.5]},
+    {"id":"point-inn-bed","kind":"point","object":"inn-bed","position":[11.5,0,2.5]},
+    {"id":"block-inn-bed","kind":"block","name":"inn-bed","position":[11.5,0,2.5],"size":[0.9,3,1.6]}
   ],
   "ground": {"origin":[-48,-48],"cells":[192,168],"cell":0.5,"heights":"village.ground/heights.f32","paint":"village.ground/paint.u8","layers":["grass","grass-dark","grass-dry","flowers","dirt","mud","sand","stone"]},
   "paths": [

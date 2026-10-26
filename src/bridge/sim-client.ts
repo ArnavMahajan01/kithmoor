@@ -7,6 +7,8 @@ import { listSaveSlots, type SaveSlotSummary } from "./save-slots";
 import { createSaveStore, type SaveStore } from "@persistence/idb-store";
 import type { SaveSlot } from "@persistence/save-slot";
 import type { JournalView } from "./journal-view";
+import type { GameTime } from "@sim/clock";
+import type { ObjectId } from "@shared/ids";
 import type { NpcId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import type { WorldEvent } from "@sim/events";
@@ -45,6 +47,7 @@ export interface SimError {
 }
 
 export interface SimClient {
+  sleep?(objectId: ObjectId): Promise<GameTime>;
   setMildLanguage?(allowed: boolean): void;
   configurePerformance(preset: PerformancePreset): Promise<PerformanceProfile>;
   configureBrain(configuration: BrainConfiguration): Promise<string>;
@@ -117,6 +120,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
   const snapshots = listeners<RenderSnapshot>();
   const loaded = listeners<RenderSnapshot>();
   const loads: Waiting<void>[] = [];
+  const sleeps: Waiting<GameTime>[] = [];
   const performanceRequests: Waiting<PerformanceProfile>[] = [];
   const configurations: Waiting<string>[] = [];
   const events = listeners<readonly WorldEvent[]>();
@@ -171,6 +175,12 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         return;
       case "error":
         fail({ message: message.message, stopped: message.stopped });
+        return;
+      case "sleepFinished":
+        sleeps.shift()?.resolve(message.time);
+        return;
+      case "sleepFailed":
+        sleeps.shift()?.reject(new Error(message.message));
         return;
       case "journal":
         journals.shift()?.resolve(message.journal);
@@ -251,6 +261,10 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         started.postMessage({ type: "init", seed, mystery, ...(cast ? { cast } : {}) });
       });
     },
+    sleep: (objectId) =>
+      sleeps.length
+        ? Promise.reject(new Error("You are already resting."))
+        : request(sleeps, { type: "sleep", objectId }),
     configurePerformance: (preset) =>
       request(performanceRequests, { type: "configurePerformance", preset }),
     async configureBrain(configuration) {
@@ -323,6 +337,7 @@ export function createSimClient(options: SimClientOptions = {}): SimClient {
         ...saves.splice(0),
         ...journals.splice(0),
         ...loads.splice(0),
+        ...sleeps.splice(0),
         ...performanceRequests.splice(0),
         ...configurations.splice(0),
       ])

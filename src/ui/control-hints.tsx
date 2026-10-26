@@ -12,6 +12,8 @@ export function ControlHints() {
     value = settings.value.value;
   const [current, setCurrent] = useState<TutorialHintId | null>(null);
   const blocked =
+    ui.sleeping.value ||
+    ui.dayCard.value !== null ||
     !feed ||
     !snapshot ||
     snapshot.paused ||

@@ -26,6 +26,7 @@ export const MAX_SPEED = 60;
 
 /** Main thread → worker. */
 export const ToWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("sleep"), objectId: ObjectIdSchema }),
   z.strictObject({ type: z.literal("setMildLanguage"), allowed: z.boolean() }),
   z.strictObject({ type: z.literal("configurePerformance"), preset: PerformancePresetSchema }),
   z.strictObject({ type: z.literal("configureBrain"), configuration: BrainConfigurationSchema }),
@@ -61,6 +62,8 @@ const NamedSchema = <S extends z.ZodType>(id: S) => z.strictObject({ id, name: z
 
 /** Worker → main thread. */
 export const FromWorkerSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("sleepFinished"), time: GameTimeSchema }),
+  z.strictObject({ type: z.literal("sleepFailed"), message: z.string() }),
   z.strictObject({ type: z.literal("performance"), performance: WorkerPerformanceSchema }),
   z.strictObject({ type: z.literal("performanceConfigured"), profile: PerformanceProfileSchema }),
   z.strictObject({ type: z.literal("brainConfigured"), model: z.string() }),
@@ -81,6 +84,7 @@ export const FromWorkerSchema = z.discriminatedUnion("type", [
       NamedSchema(ObjectIdSchema).extend({
         description: z.string().optional(),
         container: z.boolean().optional(),
+        sleepable: z.boolean().optional(),
       }),
     ),
   }),

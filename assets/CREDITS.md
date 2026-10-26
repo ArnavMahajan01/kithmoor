@@ -70,3 +70,7 @@ Font files are the Latin subsets in `assets/fonts/<family>/`, each with its OFL 
 | crowd | StarNinjas | CC0 1.0 | https://opengameart.org/content/crowd-shoutingspeaking-ambience | Filtered crowd bed for the tavern (not generated NPC speech) |
 
 Originals, shipped/transcribed licences, source-page evidence and hashes: `assets/third-party/audio/`. Modified playback files and reproduction notes: `assets/art/audio/NOTES.md`. All seven sources were checked on2026-10-25. CC0 credit is not required; the creators are credited here anyway. No custom recording is used.
+
+## Inn bed (spec383)
+
+`item-inn-bed.glb` is original procedural wood, mattress, pillow and blanket geometry from `tools/art/build-inn-bed.py`, using the existing Meadow palette. No third-party geometry or generated image is included. Optimized with `optimiseGlb`; the named body mesh remains. Prior object GLBs are unchanged.

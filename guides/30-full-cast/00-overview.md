@@ -73,7 +73,7 @@ Eight new facts add Pip's lady/ghost distinction, Bram's old repair and recent s
 
 True observations, false beliefs and guarded information use existing knowledge/secrecy fields. Cass starts with only the false smugglers theory, no true theft facts. Pip's ghost interpretation is false, while the lantern observation is true. Lune's seed note asks for a valuable gift or fair exchange before discussing the offer; it is a model-facing preference using the existing gifts/memory system, not a new guaranteed barter gate. Its behavioral quality remains untested until the GPU is available.
 
-Schema/reference/invariant checks apply the complete seed to the actual ten-profile, thirty-object world. Static solvability passes even when either Tom or Jory is removed as a starting witness. This is reachability evidence, not a claim that a model will volunteer every clue. The player receives none of the private initial knowledge.
+Schema/reference/invariant checks apply the complete seed to the actual ten-profile world (thirty objects at phase30; the inn bed is added in383). Static solvability passes even when either Tom or Jory is removed as a starting witness. This is reachability evidence, not a claim that a model will volunteer every clue. The player receives none of the private initial knowledge.
 
 
 ## Lune enters on Day2

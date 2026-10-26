@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–382. Last updated: 2026-10-26.
+Covers: specs379–383. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -49,3 +49,12 @@ Spec382 adds a small nonblocking hint panel. Movement appears when a run is acti
 `seenHints` is a checked unique list of hint IDs in browser settings. Each displayed hint is marked before another can be chosen, so it does not repeat after dismissal, remount, a new run or browser reload. Denied storage still retains the list for that session. Text uses the current key bindings. Show control hints can be disabled, and Reset control hints explicitly allows them again. Inspector hints respect its access setting.
 
 Files: `src/ui/control-hint-text.ts`, `control-hints.tsx`, `styles/control-hints.css` and the additive defaults in `settings.ts`. Tests cover persisted history, matching context, duplicate rejection, remapped keys and nonblocking one-time rendering.
+
+
+## A night at the inn
+
+Spec383 adds an original wooden bed on the tavern porch. Interact at night to fade out and rest until06:00. The worker validates the bed, its location and player availability. The player gains no stamina system. The existing used/waited events describe the rest, and the scheduler releases the sleeping player in the morning.
+
+`runSleepTransition` advances ordinary simulation ticks in ten-minute intervals and runs decisions, conversations and background work between them. Present villagers finish their staged reflections before the awake world is autosaved. Regular real-time stepping is suspended during this work; failure after a partial night leaves the village paused with a useful message. Invalid requests leave its previous pause state intact.
+
+The overlay only owns the fade and a skippable two-second Day N — Morning card. Session guards discard late completions after leaving a world. The new bed is original procedural geometry; existing assets and map item IDs are preserved. The live fixture's labelled `?sleep` uses the offline harness brain to exercise real reflection stages without local model inference.

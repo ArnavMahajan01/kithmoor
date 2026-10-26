@@ -1,3 +1,4 @@
+import { sleepAtInn } from "./sleep-at-inn";
 import { useLayoutEffect, useState } from "preact/hooks";
 import type { NpcId, ObjectId } from "@shared/ids";
 import type { WorldTarget } from "@bridge/world-interaction";
@@ -39,6 +40,10 @@ export function inventoryAction(feed: SimFeed, action: string): boolean {
 function interact(feed: SimFeed, target: WorldTarget): void {
   if (ui.inputBlocked() || ui.openPanel.peek() !== null) return;
   if (target.kind !== "object") return; // Dialogue is phase 22.
+  if (feed.things.get(target.targetId)?.sleepable) {
+    void sleepAtInn(feed, target.targetId);
+    return;
+  }
   const object = feed.snapshot.peek()?.objects.find((item) => item.id === target.targetId);
   if (feed.things.get(target.targetId)?.container && object?.properties.open === true) {
     inventoryRequest.value = { kind: "container", targetId: target.targetId };

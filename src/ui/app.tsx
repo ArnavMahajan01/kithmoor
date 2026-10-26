@@ -1,3 +1,4 @@
+import { SleepScreen, MorningCard } from "./sleep-screen";
 import { ControlHints } from "./control-hints";
 import { ArrivalIntro } from "./arrival-intro";
 import { NewGameDialog } from "./new-game-dialog";
@@ -20,6 +21,8 @@ export function App() {
       <NewGameDialog />
       <ArrivalIntro />
       <ControlHints />
+      <SleepScreen />
+      <MorningCard />
       <Hud />
       <Inventory />
       <MindInspector />

@@ -16,6 +16,12 @@ export const GAME_FLOW: Walkthroughs = {
       };
       return [
         {
+          title: "The village continues overnight",
+          text: "The bed validates night and proximity. Ordinary ticks and NPC stages advance until06:00, finish reflections and save the awake world before revealing the morning.",
+          code: ["src/bridge/sleep-runner.ts#runSleepTransition"],
+          show: "night → ticks + decisions + conversations + reflection →06:00",
+        },
+        {
           title: "Hints remember being shown",
           text: "Only a matching activity can select an unseen hint. A previously shown movement hint is excluded, without pausing the game or forcing a tutorial.",
           code: ["src/ui/control-hint-text.ts#nextControlHint"],

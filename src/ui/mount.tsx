@@ -1,3 +1,4 @@
+import { cancelSleepPresentation } from "./sleep-at-inn";
 import { createAudioFeedback } from "./audio-feedback";
 import type { AudioCue } from "@bridge/audio-cue";
 import type { AudioPreferences } from "@bridge/audio-preferences";
@@ -119,6 +120,7 @@ export function mountUi(host: HTMLElement): UiHandle {
       ui.titleVisible.value = visible;
     },
     setSimClient(client, ready) {
+      cancelSleepPresentation();
       feed.peek()?.dispose();
       feed.value = client ? createSimFeed(client, ready, feedback.emit) : null;
       if (client && ready) {

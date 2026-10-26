@@ -1,3 +1,4 @@
+import { runSleepTransition } from "./sleep-runner";
 import { recordFilterHit } from "@sim/filter-counts";
 import type { FilterObserver } from "@safety/types";
 import { configuredModeration, moderateText } from "@safety/model-filter";
@@ -32,7 +33,7 @@ import { runBackgroundWorkOn, type ReflectionOutcome } from "@minds/reflection/r
 import { worldRef, type WorldRef } from "@minds/world-ref";
 import { assertNever } from "@shared/assert-never";
 import { isDevBuild, loadEnv } from "@shared/env";
-import type { ConversationId, NpcId } from "@shared/ids";
+import type { ConversationId, NpcId, ObjectId } from "@shared/ids";
 import { createLogger, type Logger } from "@shared/logger";
 import { compareStrings, entriesOf, sortedKeys } from "@shared/records";
 import { PLAYER } from "@sim/actors";
@@ -195,6 +196,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
   );
   const queueOptions = { admission: callBudget };
   let paused = false;
+  let sleeping = false;
   let speed = DEFAULT_SPEED;
   const adaptiveTime = createAdaptiveTime();
   const loopState = (world: WorldState) => {
@@ -361,6 +363,59 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         if (configurations.length) applyConfigurations();
       });
     work.add(promise);
+  }
+
+  /** One owned overnight transition. Existing async work settles before the clock accelerates. */
+  function sleepAtBed(state: Running, objectId: ObjectId): void {
+    if (sleeping) {
+      post({ type: "sleepFailed", message: "You are already resting." });
+      return;
+    }
+    const wasPaused = paused;
+    sleeping = true;
+    paused = true;
+    commands.length = 0;
+    const pending = [...work];
+    background(async () => {
+      let completed = false;
+      let began = false;
+      try {
+        await Promise.all(pending);
+        if (running !== state || state.controller.signal.aborted) return;
+        const profile = PERFORMANCE_PROFILES[performancePreset ?? "medium"];
+        const time = await runSleepTransition(state.ref, state.brain, objectId, {
+          ...mindOptions(),
+          signal: state.controller.signal,
+          memory: { k: profile.memories },
+          thinkGapMinutes: profile.thinkGapMinutes,
+          lastThinkStarted,
+          onFilterHit: countFilterHits(state),
+          onAdvance: () => {
+            began = true;
+            flush(state.ref.get());
+            postSnapshot(state.ref.get());
+          },
+        });
+        if (running !== state) return;
+        const cache = options.embeddingCache?.serialize() ?? state.embeddingCache;
+        const saved = serializeSave(state.ref.get(), cache ? { embeddingCache: cache } : {});
+        if (saved.ok) post({ type: "autosaved", slot: "auto", data: saved.value });
+        else reportError(new Error(`Morning autosave failed: ${saved.error}`));
+        completed = true;
+        post({ type: "sleepFinished", time });
+      } catch (error) {
+        if (running === state) post({ type: "sleepFailed", message: messageOf(error) });
+      } finally {
+        if (running === state) {
+          sleeping = false;
+          paused = completed || !began ? wasPaused : true;
+          owedMs = 0;
+          roundMinute = -1;
+          flush(state.ref.get());
+          postSnapshot(state.ref.get());
+        }
+      }
+    });
   }
 
   /** A round of model work on the live world. If it throws, nobody is left marked as thinking forever. */
@@ -580,7 +635,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       statusSteps = 0;
       postModelStatus(state);
     }
-    if (paused) return;
+    if (paused || sleeping) return;
     try {
       for (
         let command = configurations.length ? undefined : commands.shift();
@@ -676,6 +731,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         name: world.objects[id]?.name ?? id,
         description: world.objects[id]?.description ?? "",
         container: world.objects[id]?.tags.includes("container") ?? false,
+        ...(world.objects[id]?.tags.includes("bed") ? { sleepable: true } : {}),
       })),
     });
     flush(world);
@@ -694,6 +750,9 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
       return;
     }
     switch (message.type) {
+      case "sleep":
+        sleepAtBed(state, message.objectId);
+        return;
       case "setMildLanguage":
         mildLanguage = message.allowed;
         return;
@@ -714,6 +773,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         applyConfigurations();
         return;
       case "command":
+        if (sleeping) return;
         if (message.command.type === "say" || message.command.type === "playerSay") {
           const verdict = checkPlayerInput(message.command.text);
           if (!verdict.allowed) {
@@ -797,6 +857,7 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         postSnapshot(state.ref.get());
         return;
       case "resume":
+        if (sleeping) return;
         paused = false;
         failedSteps = 0;
         postSnapshot(state.ref.get());
@@ -822,6 +883,13 @@ export function createWorkerHost(options: WorkerHostOptions): WorkerHost {
         return;
       }
       case "load": {
+        if (sleeping) {
+          post({
+            type: "loadFailed",
+            message: "Wait until the overnight rest finishes before loading.",
+          });
+          return;
+        }
         const parsed = deserializeSave(message.data);
         if (!parsed.ok) {
           post({ type: "loadFailed", message: parsed.error });
