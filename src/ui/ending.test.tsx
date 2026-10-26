@@ -43,7 +43,11 @@ it("shows the final ending, pauses once, and sends new-game/title intents", asyn
       .find((b) => b.textContent === "New Game")!
       .click();
   });
-  expect(newGame).toHaveBeenCalledOnce();
+  expect(newGame).not.toHaveBeenCalled();
+  expect(ui.newGameOpen.value).toBe(true);
+  await mounted.act(() => {
+    ui.newGameOpen.value = false;
+  });
   await mounted.act(() => {
     [...mounted!.container.querySelectorAll<HTMLButtonElement>("button")]
       .find((b) => b.textContent === "Title")!

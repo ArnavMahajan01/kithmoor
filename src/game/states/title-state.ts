@@ -1,3 +1,4 @@
+import { beginNewGame } from "./new-game";
 import type { GameContext, GameState } from "./game-state";
 
 /** Static title overlay. No sim client or worker is created until a game is selected. */
@@ -6,11 +7,7 @@ export function createTitleState(context: GameContext): GameState {
     name: "title",
     enter() {
       context.ui?.setGameActions?.({
-        newGame: () => {
-          context.pendingLoad = undefined;
-          context.ui?.setTitleError?.(null);
-          void context.go("world");
-        },
+        newGame: (seed) => beginNewGame(context, seed ?? context.start.seed),
         title: () => {
           void context.go("title");
         },

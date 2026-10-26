@@ -23,7 +23,8 @@ it("starts a game and opens settings while the browser has no desktop quit actio
   const buttons = () => [...mounted!.container.querySelectorAll<HTMLButtonElement>("button")];
   expect(buttons().map((b) => b.textContent)).toEqual(["New Game", "Settings"]);
   await mounted.act(() => buttons()[0]!.click());
-  expect(newGame).toHaveBeenCalledOnce();
+  expect(newGame).not.toHaveBeenCalled();
+  expect(ui.newGameOpen.value).toBe(true);
   await mounted.act(() => buttons()[1]!.click());
   expect(mounted.container.querySelector("[role=dialog]")?.textContent).toContain("Settings");
 });

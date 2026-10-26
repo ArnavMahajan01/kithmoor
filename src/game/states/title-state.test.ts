@@ -28,7 +28,9 @@ it("shows the static title without starting a worker and forwards a selected sav
     current?.continueGame?.("manual-1");
     expect(context.pendingLoad).toBe("manual-1");
     expect(game.switches).toEqual(["world"]);
-    current?.newGame();
+    current?.newGame(42);
+    expect(context.start.seed).toBe(42);
+    expect(context.start.mystery).toBe("stolen-relic");
     expect(context.pendingLoad).toBeUndefined();
     current?.quit?.();
     expect(quit).toHaveBeenCalledOnce();

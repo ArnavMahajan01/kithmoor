@@ -1,3 +1,4 @@
+import { beginNewGame } from "./new-game";
 import { createSpeechBlips } from "../audio/speech-blips";
 import { createMusicAudio } from "../audio/music";
 import { createAudioLibrary } from "../audio/audio-library";
@@ -198,9 +199,7 @@ export function createWorldState(context: GameContext): WorldGameState {
       if (loadSlot) sim.pause();
       context.ui?.setSimClient(sim, ready);
       context.ui?.setGameActions?.({
-        newGame: () => {
-          void context.go("world");
-        },
+        newGame: (seed) => beginNewGame(context, seed ?? context.start.seed),
         title: () => {
           void context.go("title");
         },

@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: spec379. Last updated: 2026-10-26.
+Covers: specs379–380. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -20,3 +20,14 @@ Files:
 - `src/game/main.ts` and `states/loading-state.ts`: normal startup path and explicit dev override.
 
 The next specs add editable seeds, the premise intro, contextual hints, sleep/day transitions, safe quit confirmation and credits.
+
+
+## A chosen seed
+
+Spec380 opens `NewGameDialog` from both the title and ending screen. A cryptographically random unsigned32-bit seed is visible and editable, with a Randomize button. Cancel creates no world. Blank, fractional, negative, nonnumeric and out-of-range input stays in the dialog with an error. The one offered mystery is The Stolen Relic.
+
+`parseGameSeed` checks text, and `newGameOptions` checks the numeric boundary again before `beginNewGame` installs main-thread start options and switches to a fresh world. The simulation still receives a plain seed through its checked init message. `GameContext.start` is a mutable run configuration, not mutable simulation state. Both menu entry points share the same options path. The running ending dialog yields to the seed picker and returns when it is cancelled.
+
+Tests verify confirmation/cancellation, selected options reaching the world, input boundaries and identical starting-world hashes for the same seed. Different seeds produce different RNG state. The UI does not claim that a nondeterministic language model will repeat an entire story just because the starting world is the same.
+
+Additional files: `src/bridge/new-game.ts`, `src/game/states/new-game.ts`, `src/ui/new-game-dialog.tsx` and `src/ui/styles/new-game.css`.

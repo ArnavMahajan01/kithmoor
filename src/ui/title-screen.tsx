@@ -37,7 +37,13 @@ export function TitleScreen() {
         <h1>Kithmoor</h1>
         <p class="title-description">Everyone has a story. Follow the missing relic.</p>
         <nav class="title-actions" aria-label="Main menu">
-          <Button variant="primary" disabled={!actions} onClick={() => actions?.newGame()}>
+          <Button
+            variant="primary"
+            disabled={!actions}
+            onClick={() => {
+              ui.newGameOpen.value = true;
+            }}
+          >
             New Game
           </Button>
           {latest && (

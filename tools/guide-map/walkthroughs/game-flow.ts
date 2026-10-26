@@ -1,3 +1,4 @@
+import { newGameOptions, parseGameSeed } from "@bridge/new-game";
 import { latestTitleSave } from "@bridge/title-saves";
 import type { SaveSlotSummary } from "@bridge/save-slots";
 import type { Walkthroughs } from "./types";
@@ -13,6 +14,12 @@ export const GAME_FLOW: Walkthroughs = {
         meta: null,
       };
       return [
+        {
+          title: "Check the chosen seed",
+          text: "A whole unsigned32-bit seed creates the same starting world. The picker rejects invalid text before a worker starts, and the numeric boundary is checked again.",
+          code: ["src/bridge/new-game.ts#parseGameSeed", "src/bridge/new-game.ts#newGameOptions"],
+          show: JSON.stringify({ bad: parseGameSeed("1.5"), start: newGameOptions(42) }),
+        },
         {
           title: "Damaged saves are not continued",
           text: "Validation status matters more than a slot's name. A damaged save cannot silently become the selected investigation.",

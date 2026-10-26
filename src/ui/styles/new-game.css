@@ -1,0 +1,5 @@
+.new-game-dialog { width: min(calc(560 * var(--u)), calc(100vw - 40px)); }
+.new-game-fields { display: grid; gap: var(--space-5); }
+.new-game-fields p { margin: 0; line-height: 1.6; }
+.new-game-seed { display: grid; gap: var(--space-3); }
+.new-game-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-4); }

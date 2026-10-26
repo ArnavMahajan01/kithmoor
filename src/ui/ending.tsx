@@ -16,7 +16,8 @@ export function EndingScreen() {
     ui.close();
     feed.pause();
   }, [feed, finished]);
-  if (!feed || !ending || !snapshot?.outcome || ui.openPanel.value !== null) return null;
+  if (!feed || !ending || !snapshot?.outcome || ui.openPanel.value !== null || ui.newGameOpen.value)
+    return null;
   return (
     <Modal
       open
@@ -40,7 +41,9 @@ export function EndingScreen() {
         <Button
           variant="primary"
           disabled={!ui.gameActions.value}
-          onClick={() => ui.gameActions.peek()?.newGame()}
+          onClick={() => {
+            ui.newGameOpen.value = true;
+          }}
         >
           New Game
         </Button>

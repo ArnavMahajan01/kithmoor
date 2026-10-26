@@ -78,7 +78,7 @@ export interface GameContext {
   /** The HTML overlay, when there is one. */
   readonly ui?: GameUiLink | undefined;
   /** The world to start: seed and mystery. */
-  readonly start: StartOptions;
+  start: StartOptions;
   /** Switches state: exits the current one, then enters `name`. Calls made during a switch wait their turn. */
   go(name: StateName): Promise<void>;
 }

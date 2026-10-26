@@ -883,7 +883,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   "31-game-flow/00-overview.md": {
     unlocks: [],
     helped: ["The title selects a run before a simulation worker starts."],
-    notYet: ["Seed editing, intro and the rest of player flow follow the title."],
+    notYet: ["Seed editing is available; intro and the rest of player flow follow."],
     tryThis: ["Open the main game for New Game, saved-game Continue and Settings."],
   },
   // --- dev tools --------------------------------------------------------------------------------------------------

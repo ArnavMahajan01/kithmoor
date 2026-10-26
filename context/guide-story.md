@@ -762,4 +762,5 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Adds: A static title with New Game, valid-save Continue, Settings and host-supplied desktop Quit.
 - Builds on: [Save/load](../guides/25-save-load/00-overview.md), [Settings](../guides/26-settings/00-overview.md), the existing state machine and world lifecycle.
 - Changes: The normal entry reaches a title before creating a worker, and saved-slot restoration runs after renderer listeners are installed.
-- Leads to: Editable seeds, intro, hints, sleep, day cards, confirmed quit and credits.
+- Changes: A shared seed picker confirms a visible random/editable seed before either New Game entry point starts the fixed mystery.
+- Leads to: Intro, hints, sleep, day cards, confirmed quit and credits.
