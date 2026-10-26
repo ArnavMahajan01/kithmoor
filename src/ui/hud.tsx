@@ -1,6 +1,7 @@
 import { eventCode, keyLabel } from "@bridge/key-bindings";
 import { settings } from "./settings";
 import { SettingsModal } from "./settings-modal";
+import { CreditsScreen } from "./credits-screen";
 import { QuitToTitle } from "./quit-to-title";
 import { SaveSlots } from "./save-slots";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
@@ -195,7 +196,9 @@ export function ModelDot() {
 
 function PauseMenu({ onClose }: { onClose: () => void }) {
   const feed = useSimFeed();
-  const [view, setView] = useState<"pause" | "save" | "load" | "settings" | "quit">("pause");
+  const [view, setView] = useState<"pause" | "save" | "load" | "settings" | "quit" | "credits">(
+    "pause",
+  );
   const wasPaused = useRef(true);
   useLayoutEffect(() => {
     if (!feed) return undefined;
@@ -211,6 +214,7 @@ function PauseMenu({ onClose }: { onClose: () => void }) {
         feed.resume();
     };
   }, [feed]);
+  if (view === "credits") return <CreditsScreen onClose={() => setView("pause")} />;
   if (view === "quit") return <QuitToTitle onClose={() => setView("pause")} />;
   if (view === "settings") return <SettingsModal onClose={() => setView("pause")} />;
   if (view !== "pause") return <SaveSlots mode={view} onClose={() => setView("pause")} />;
@@ -235,6 +239,7 @@ function PauseMenu({ onClose }: { onClose: () => void }) {
       <Button icon="settings" onClick={() => setView("settings")}>
         Settings
       </Button>
+      <Button onClick={() => setView("credits")}>Credits</Button>
       <Button icon="exit" onClick={() => setView("quit")}>
         Quit to Title
       </Button>

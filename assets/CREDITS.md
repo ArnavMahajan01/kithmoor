@@ -1,6 +1,6 @@
 # Credits
 
-Every pack, model, animation, texture, sound and font in the game, with its author and licence (the `asset-licensing` skill). The in-game credits screen will read from this list. One entry per source; edited copies in `assets/art/` are credited under the pack they came from.
+Every pack, model, animation, texture, sound and font in the game, with its author and licence (the `asset-licensing` skill). The in-game credits screen uses the matching list in `src/ui/credits.ts`; coverage checks retained pack/font folders and ledger attribution. One entry per source; edited copies in `assets/art/` are credited under the pack they came from.
 
 ## 3D models
 

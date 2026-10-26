@@ -1,0 +1,7 @@
+.credits-screen { width: min(calc(740 * var(--u)), calc(100vw - 40px)); }
+.credits-screen p { margin: 0 0 var(--space-3); line-height: 1.7; overflow-wrap: anywhere; }
+.credits-list { max-height: min(60vh, 640px); overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); }
+.credits-list section { padding: var(--space-5) 0; border-bottom: 1px solid var(--trim-gold); }
+.credits-list h3 { margin: 0 0 var(--space-3); font-family: var(--font-display); color: var(--trim-gold-light); }
+.credits-list a { color: var(--trim-gold-light); text-decoration: underline; text-underline-offset: 3px; }
+.credits-list .credits-usage { color: var(--text-muted); }

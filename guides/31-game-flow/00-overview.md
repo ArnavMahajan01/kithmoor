@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–385. Last updated: 2026-10-26.
+Covers: specs379–386. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -19,7 +19,7 @@ Files:
 - `src/game/states/world-state.ts`: selected-slot restoration after listeners are installed.
 - `src/game/main.ts` and `states/loading-state.ts`: normal startup path and explicit dev override.
 
-The next specs add editable seeds, the premise intro, contextual hints, sleep/day transitions, safe quit confirmation and credits.
+The complete flow adds editable seeds, a premise intro, contextual hints, sleep/day transitions, safe quit confirmation and credits.
 
 
 ## A chosen seed
@@ -68,3 +68,10 @@ Spec384 observes forward snapshot crossings of the existing05:00 dawn boundary, 
 ## Returning safely
 
 Spec385 replaces the pause menu placeholder and ending Title button with a shared confirmation. Cancel keeps the investigation. Save and return awaits writing the current world to the autosave, with manual slots preserved; return without saving is explicit. Storage errors retain the run and show an error. Busy confirmation cannot be dismissed, and stale asynchronous completions cannot leave a replacement world. The existing world exit disposes subscriptions, render services and the simulation client, terminating its worker. The title creates no replacement worker until another run is selected.
+
+
+## The people behind the assets
+
+Spec386 makes `credits.ts` the checked display list for a scrollable Credits screen on the title and pause menu. It includes every retained third-party pack, all seven audio sources, the three terrain assets, each shipped font and its license, the icon authors and recoloring notice, plus original work and the retained UI comparison source. Links lead to original sources and license text. The screen has its own padded scroll area and uses the shared focus-trapping modal.
+
+A filesystem coverage test checks every third-party pack, including nested audio and UI folders, every font folder and the attribution ledger. Adding a new source without adding its credit fails that check. Opening credits on the title creates no worker; opening them through pause preserves the same paused investigation.

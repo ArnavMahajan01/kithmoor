@@ -60,10 +60,10 @@ export const GAME_FLOW: Walkthroughs = {
           show: "confirm → save succeeds → world exits → static title",
         },
         {
-          title: "Choose checked metadata",
-          text: "A valid slot can be selected. The title sees display metadata, not private mystery facts.",
+          title: "Credit the creators",
+          text: "The title and pause menu share a credit list. Coverage checks every retained third-party pack and shipped font, including icon author and derivative notices.",
           code: ["src/bridge/title-saves.ts#latestTitleSave"],
-          show: JSON.stringify(latestTitleSave([slot])),
+          show: "source → author → license → attribution",
         },
         {
           title: "A fresh arrival can be skipped",

@@ -21,7 +21,7 @@ it("starts a game and opens settings while the browser has no desktop quit actio
   ui.titleVisible.value = true;
   mounted = await mount(<TitleScreen />);
   const buttons = () => [...mounted!.container.querySelectorAll<HTMLButtonElement>("button")];
-  expect(buttons().map((b) => b.textContent)).toEqual(["New Game", "Settings"]);
+  expect(buttons().map((b) => b.textContent)).toEqual(["New Game", "Settings", "Credits"]);
   await mounted.act(() => buttons()[0]!.click());
   expect(newGame).not.toHaveBeenCalled();
   expect(ui.newGameOpen.value).toBe(true);
@@ -50,4 +50,26 @@ it("continues the newest valid save and only exposes Quit when a desktop host su
   expect(continueGame).toHaveBeenCalledWith("auto");
   await mounted.act(() => button("Quit").click());
   expect(quit).toHaveBeenCalledOnce();
+});
+
+it("opens credited asset and font sources without starting a run", async () => {
+  vi.mocked(listTitleSaves).mockResolvedValue([]);
+  const newGame = vi.fn();
+  ui.gameActions.value = { newGame, title: vi.fn() };
+  ui.titleVisible.value = true;
+  mounted = await mount(<TitleScreen />);
+  await mounted.act(() => {
+    [...mounted!.container.querySelectorAll<HTMLButtonElement>("button")]
+      .find((b) => b.textContent === "Credits")!
+      .click();
+  });
+  expect(mounted.container.querySelector('[role="dialog"]')?.textContent).toContain(
+    "JetBrains Mono",
+  );
+  expect(mounted.container.querySelectorAll(".credits-list section")).toHaveLength(23);
+  expect(newGame).not.toHaveBeenCalled();
+  await mounted.act(() =>
+    mounted!.container.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click(),
+  );
+  expect(mounted.container.querySelector('[role="dialog"]')).toBeNull();
 });

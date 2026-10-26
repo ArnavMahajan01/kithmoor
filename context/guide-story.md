@@ -772,3 +772,5 @@ Game flow383 extends the same lifecycle with a checked bed interaction: presenta
 Game flow384 adds ordinary dawn observation and a two-second skippable day card, sharing the completed-sleep presentation without repeating cards on save restoration.
 
 Game flow385 adds shared save-before-return confirmation to the pause menu and ending, then uses world disposal to terminate the simulation worker.
+
+Game flow386 finishes the lifecycle guide with title/pause credits generated from a coverage-checked list of all retained asset sources and font licenses.

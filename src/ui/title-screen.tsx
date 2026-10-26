@@ -1,3 +1,4 @@
+import { CreditsScreen } from "./credits-screen";
 import { useEffect, useState } from "preact/hooks";
 import { latestTitleSave, listTitleSaves } from "@bridge/title-saves";
 import type { SaveSlotSummary } from "@bridge/save-slots";
@@ -8,6 +9,7 @@ import { ui } from "./state";
 import "./styles/title.css";
 
 export function TitleScreen() {
+  const [credits, setCredits] = useState(false);
   const visible = ui.titleVisible.value;
   const [slots, setSlots] = useState<readonly SaveSlotSummary[]>([]),
     [storageError, setStorageError] = useState(false);
@@ -55,6 +57,7 @@ export function TitleScreen() {
             </Button>
           )}
           <Button onClick={() => ui.open("settings")}>Settings</Button>
+          <Button onClick={() => setCredits(true)}>Credits</Button>
           {actions?.quit && <Button onClick={() => actions.quit?.()}>Quit</Button>}
         </nav>
         {(storageError || ui.titleError.value) && (
@@ -65,6 +68,7 @@ export function TitleScreen() {
         )}
       </Panel>
       {ui.openPanel.value === "settings" && <SettingsModal onClose={() => ui.close()} />}
+      {credits && <CreditsScreen onClose={() => setCredits(false)} />}
     </main>
   );
 }

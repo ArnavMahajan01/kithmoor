@@ -6,7 +6,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–385 complete,386 next. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
+- **Game flow (2026-10-26):** on `feature/31-game-flow`,379–386 complete; phase31 media verification in progress. Phase30 preserved at57c92f7. Real-model evaluations remain deferred by author.
 
 - **Full cast (2026-10-26):** on `feature/30-full-cast`, specs364–366 complete;367–373 implemented with model checks deferred;374–377 complete. Article42 and80.57s live videos verified. 378 deferred to external GPU; phase31 implementation next. Audio is preserved at `bff4642`, gate code repairs at `d1359d5`. The author deferred real-model evaluations until the external GPU is available and directed continuation of implementation. No local model evaluations.
 
@@ -512,20 +512,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 | 385 | [Quit to Title](progress/385-quit-to-title.md) | Confirm, optionally save, and terminate the run before title. | ✅ Done | 2026-10-26 |
 
+| 386 | [Credits](progress/386-credits.md) | Coverage-checked source and font credits on title and pause. | ✅ Done | 2026-10-26 |
+
 ## In Progress
 
-- Phase 31-game-flow on `feature/31-game-flow`: spec 385 complete, 386 next.
+- Phase31 specs379–386 complete; verifying new long live videos and article43 before handoff. External GPU evaluations remain deferred by author.
 - Twitter wording request (2026-10-25): [18 unposted drafts refreshed](progress/twitter-copy-refresh.md) using the early posts as the style reference. Social checks pass; future drafts follow the updated voice rule.
 
 ## Next Up
 
 | # | Spec |
 |---|---|
-| 386 | Credits |
 | 387 | Skill: Hono Proxy Server |
 | 388 | Proxy Server Scaffold |
 | 389 | Choose the Cloud Provider |
 | 390 | Proxy Chat Route |
+| 391 | Proxy Streaming |
 
 ## Follow-ups
 
