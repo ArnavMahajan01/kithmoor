@@ -1,6 +1,6 @@
 # Starting and leaving an investigation
 
-Covers: specs379–381. Last updated: 2026-10-26.
+Covers: specs379–382. Last updated: 2026-10-26.
 
 The normal entry now runs boot → loading → title. The title is a static Preact overlay with Kithmoor's text logo, New Game, Settings and Continue when a valid save exists. No animated background is added. Quit appears only when a desktop host supplies a callback. The browser does not try to close itself.
 
@@ -40,3 +40,12 @@ Spec381 adds the checked seed's public premise to `ready`, leaving private facts
 The intro is owned by the fresh world lifecycle. Its dismiss action resumes that same client and is invalid after the world exits. Continuing a selected save, or loading within a run, does not show it again. A new run receives its own intro. Direct-start dev fixtures do not acquire a new overlay unexpectedly. No cutscene or model-generated narration is added.
 
 Files: `src/ui/arrival-intro.tsx`, `styles/arrival-intro.css`, the optional public `ready.premise`, `GameUiLink.setArrivalIntro` and `GameFlowActions.finishIntro`. Tests cover the crawl/skip, reduced motion, pause/resume, stale callback cleanup and no repeat on Continue.
+
+
+## Optional control hints
+
+Spec382 adds a small nonblocking hint panel. Movement appears when a run is active, talk when a villager shares the place, journal when a clue/rumor exists, inspector near villagers only with always-on inspector access, and speed after the first few game minutes. One hint is shown at a time, for up to8seconds or until Got it. Modals, open panels, the intro and pause suppress it. It never pauses the world or takes keyboard focus.
+
+`seenHints` is a checked unique list of hint IDs in browser settings. Each displayed hint is marked before another can be chosen, so it does not repeat after dismissal, remount, a new run or browser reload. Denied storage still retains the list for that session. Text uses the current key bindings. Show control hints can be disabled, and Reset control hints explicitly allows them again. Inspector hints respect its access setting.
+
+Files: `src/ui/control-hint-text.ts`, `control-hints.tsx`, `styles/control-hints.css` and the additive defaults in `settings.ts`. Tests cover persisted history, matching context, duplicate rejection, remapped keys and nonblocking one-time rendering.

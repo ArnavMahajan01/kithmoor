@@ -243,6 +243,7 @@ async function buildSamples(): Promise<Record<string, unknown>> {
     "src/sim/placement.ts#Placements": w.placements,
     "src/sim/actors.ts#ActorId": TOM,
     "src/sim/actors.ts#ActorState": w.player,
+    "src/ui/settings.ts#TutorialHintId": "movement",
     "src/shared/cast-selection.ts#CastSelection": "full",
     "src/sim/npc-profile.ts#NpcProfile": ALL_NPCS.find((p) => p.id === BRAM),
     "src/sim/npc-profile.ts#RoutineEntry": STARTER_NPCS[0]?.routine?.[0],

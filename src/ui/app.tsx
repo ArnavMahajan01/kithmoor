@@ -1,3 +1,4 @@
+import { ControlHints } from "./control-hints";
 import { ArrivalIntro } from "./arrival-intro";
 import { NewGameDialog } from "./new-game-dialog";
 import { ReportDialog } from "./report-line";
@@ -18,6 +19,7 @@ export function App() {
       <TitleScreen />
       <NewGameDialog />
       <ArrivalIntro />
+      <ControlHints />
       <Hud />
       <Inventory />
       <MindInspector />

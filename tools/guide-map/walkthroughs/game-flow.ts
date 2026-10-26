@@ -1,3 +1,4 @@
+import { nextControlHint } from "@ui/control-hint-text";
 import { newGameOptions, parseGameSeed } from "@bridge/new-game";
 import { latestTitleSave } from "@bridge/title-saves";
 import type { SaveSlotSummary } from "@bridge/save-slots";
@@ -14,6 +15,20 @@ export const GAME_FLOW: Walkthroughs = {
         meta: null,
       };
       return [
+        {
+          title: "Hints remember being shown",
+          text: "Only a matching activity can select an unseen hint. A previously shown movement hint is excluded, without pausing the game or forcing a tutorial.",
+          code: ["src/ui/control-hint-text.ts#nextControlHint"],
+          show: JSON.stringify(
+            nextControlHint(["movement"], {
+              movement: true,
+              talk: false,
+              journal: false,
+              inspector: false,
+              speed: false,
+            }),
+          ),
+        },
         {
           title: "Check the chosen seed",
           text: "A whole unsigned32-bit seed creates the same starting world. The picker rejects invalid text before a worker starts, and the numeric boundary is checked again.",

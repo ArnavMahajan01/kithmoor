@@ -3,9 +3,17 @@ import { BrainConfigurationSchema } from "@bridge/brain-configuration";
 import { signal } from "@preact/signals";
 import { z } from "zod";
 
+export const TUTORIAL_HINTS = ["movement", "talk", "journal", "inspector", "speed"] as const;
+export type TutorialHintId = (typeof TUTORIAL_HINTS)[number];
+
 /** Browser preferences are separate from a saved investigation. No game truth belongs here. */
 export const SettingsSchema = z.strictObject({
   version: z.literal(1).default(1),
+  tutorialHints: z.boolean().default(true),
+  seenHints: z
+    .array(z.enum(TUTORIAL_HINTS))
+    .refine((value) => new Set(value).size === value.length, "Hint IDs must be unique")
+    .default([]),
   keyBindings: KeyBindingsSchema.default(DEFAULT_KEY_BINDINGS),
   provider: z.enum(["ollama", "cloud"]).default("ollama"),
   ollamaUrl: BrainConfigurationSchema.shape.ollamaUrl.default("http://localhost:11434"),

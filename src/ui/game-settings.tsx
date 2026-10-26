@@ -1,3 +1,4 @@
+import { Button } from "./components/button";
 import { KeySettings } from "./key-settings";
 import { useState } from "preact/hooks";
 import { PreferenceRange } from "./preference-controls";
@@ -14,6 +15,15 @@ export function GameSettings() {
   return (
     <>
       <PerformanceSettings />
+      <label class="settings-toggle">
+        <input
+          type="checkbox"
+          checked={value.tutorialHints}
+          onChange={(event) => update({ tutorialHints: event.currentTarget.checked })}
+        />
+        Show control hints
+      </label>
+      <Button onClick={() => update({ seenHints: [] })}>Reset control hints</Button>
       <label class="settings-toggle">
         <input
           type="checkbox"

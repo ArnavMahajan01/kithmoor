@@ -764,4 +764,5 @@ Spec366 extends the full-cast overview with composed trade objects, checked use 
 - Changes: The normal entry reaches a title before creating a worker, and saved-slot restoration runs after renderer listeners are installed.
 - Changes: A shared seed picker confirms a visible random/editable seed before either New Game entry point starts the fixed mystery.
 - Changes: Fresh runs pause for a skippable fixed-premise parchment intro; Continue does not repeat it.
-- Leads to: Hints, sleep, day cards, confirmed quit and credits.
+- Changes: Optional hints use current bindings, match nearby activity and persist shown IDs without blocking play.
+- Leads to: Sleep, day cards, confirmed quit and credits.
